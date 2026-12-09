@@ -41,3 +41,40 @@
 .stilledev-conversation :focus-visible { outline: 2px solid #b7efe8; outline-offset: 3px; }
 .stilledev-conversation output { white-space: pre-wrap; overflow-wrap: anywhere; }
 .conversation-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
+
+.stilledev-conversation {
+    width: min(520px, calc(100vw - 2rem));
+    background: radial-gradient(ellipse at 100% 0, #1a3740, transparent 62%), #0b151b;
+    box-shadow: 0 20px 70px rgb(0 0 0 / 48%);
+}
+.conversation-heading { display: flex; align-items: center; gap: .75rem; }
+.conversation-heading h2 { margin: 0; font-size: 1.25rem; }
+.conversation-top { margin-bottom: 1.25rem; }
+.stilledev-conversation button.conversation-close {
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    font: 1.35rem/1 system-ui, sans-serif;
+}
+.conversation-options { display: grid; gap: .65rem; }
+.conversation-options button {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: .25rem .65rem;
+    padding: .85rem 1rem;
+    border-radius: .65rem;
+    background: rgb(7 20 25 / 67%);
+    text-align: left;
+}
+.conversation-options button:hover { background: #19333a; }
+.conversation-options strong { grid-column: 1; color: #e7efef; }
+.conversation-options span:not(.conversation-arrow) { grid-column: 1; color: #a9c5c7; }
+.conversation-arrow { grid-column: 2; grid-row: 1 / span 2; align-self: center; font-size: 1.15rem; }
+.stilledev-conversation button.conversation-primary { color: #0a1a1d; background: #b7efe8; }
+.conversation-email { align-self: center; }
+.stilledev-conversation output:not(:empty) {
+    display: block;
+    padding: .8rem;
+    border-left: 2px solid #78b9b8;
+    background: #0b2228;
+}

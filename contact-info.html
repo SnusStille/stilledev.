@@ -38,20 +38,32 @@
     <footer class="contact-credit">developed by stilledev</footer>
     <dialog id="stilledev-conversation" class="stilledev-conversation" aria-labelledby="conversation-title">
         <div class="conversation-top">
-            <h2 id="conversation-title">Get in touch</h2>
-            <form method="dialog"><button>Close</button></form>
+            <div class="conversation-heading">
+                <img src="/assets/meta/stilledev.svg?v=6" width="32" height="32" alt="">
+                <h2 id="conversation-title">Get in touch</h2>
+            </div>
+            <form method="dialog"><button class="conversation-close" aria-label="Close dialog">×</button></form>
         </div>
-        <div class="conversation-actions" data-conversation-choices>
-            <button type="button" data-select-mode="private">Message Oliver privately</button>
-            <button type="button" data-select-mode="ai">Ask BudAI</button>
+        <div class="conversation-options" data-conversation-choices>
+            <button type="button" data-select-mode="private">
+                <strong>Message Oliver privately</strong>
+                <span>Project inquiries and collaborations</span>
+                <span class="conversation-arrow" aria-hidden="true">↗</span>
+            </button>
+            <button type="button" data-select-mode="ai">
+                <strong>Ask BudAI</strong>
+                <span>Questions about Stilledev or ideas for your project</span>
+                <span class="conversation-arrow" aria-hidden="true">↗</span>
+            </button>
         </div>
         <form data-mode="private" hidden>
-            <p>Your message goes to Oliver at <a href="mailto:info@stilledev.se">info@stilledev.se</a>.</p>
+            <p>Leave a reply address so Oliver can get back to you.</p>
             <label>Name <input name="name" autocomplete="name" maxlength="100" required></label>
             <label>Reply email <input name="email" type="email" autocomplete="email" maxlength="254" required></label>
             <label>Message <textarea name="message" rows="4" maxlength="2000" required></textarea></label>
             <div class="conversation-actions">
-                <button type="submit">Send message</button>
+                <button type="submit" class="conversation-primary">Send message</button>
+                <a class="conversation-email" data-email-fallback href="mailto:info@stilledev.se" hidden>Open in email app ↗</a>
                 <button type="button" data-select-mode="">Back</button>
             </div>
             <output data-conversation-status role="status"></output>
@@ -60,7 +72,7 @@
             <p>BudAI uses Claude. For private or sensitive questions, choose the message option.</p>
             <label>Your question <textarea name="message" rows="4" maxlength="2000" required></textarea></label>
             <div class="conversation-actions">
-                <button type="submit">Ask BudAI</button>
+                <button type="submit" class="conversation-primary">Ask BudAI</button>
                 <button type="button" data-select-mode="">Back</button>
             </div>
             <output data-conversation-status role="status"></output>
