@@ -192,3 +192,26 @@ p { margin: 0 0 1rem; }
     .privacy-hero { grid-template-columns: 1fr; }
     .privacy-page .privacy-layout nav { position: static; }
 }
+
+.company-page {
+    background: radial-gradient(ellipse at 70% 10%, #332619, transparent 40rem), #11100f;
+    color: #f3eadc;
+}
+.company-page main { max-width: 62rem; }
+.company-page a { color: #f2d1a2; }
+.company-page .brand img { border-color: #73583f; }
+.company-intro {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 1.5rem;
+    padding: clamp(1.5rem, 6vw, 4rem);
+    margin-block: 2rem;
+    background: #1a1512;
+    border: 1px solid #73583f;
+    border-radius: 1.15rem;
+}
+.company-intro h1 { margin-top: 0; }
+.company-intro > img { width: clamp(64px, 17vw, 160px); height: auto; }
+.company-page section { border-bottom: 1px solid #73583f; padding-bottom: 1.5rem; }

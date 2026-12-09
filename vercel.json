@@ -62,11 +62,30 @@
       "dest": "/cdn/$1"
     },
     {
+      "src": "/oliver-stille/?",
+      "dest": "/oliver-stille.html"
+    },
+    {
+      "src": "/legal/cookies/?",
+      "status": 308,
+      "headers": {"Location": "/privacy#browser-storage"}
+    },
+    {
+      "src": "/legal/gdpr/?",
+      "status": 308,
+      "headers": {"Location": "/privacy#rights"}
+    },
+    {
+      "src": "/legal/data/?",
+      "status": 308,
+      "headers": {"Location": "/privacy#website"}
+    },
+    {
       "src": "/labs/?",
       "dest": "/labs.html"
     },
     {
-      "src": "/privacy/?",
+      "src": "/(privacy|legal/privacy)/?",
       "dest": "/privacy.html"
     },
     {
