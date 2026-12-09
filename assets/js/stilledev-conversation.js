@@ -57,6 +57,35 @@
     dialog.querySelectorAll("[data-select-mode]").forEach(button => {
         button.addEventListener("click", () => select(button.dataset.selectMode));
     });
+    dialog.querySelectorAll("[data-prompt-chip]").forEach(chip => {
+        chip.addEventListener("click", () => {
+            const textarea = dialog.querySelector('form[data-mode="ai"] textarea[name="message"]');
+            if (!textarea) return;
+            textarea.value = chip.dataset.promptChip;
+            textarea.focus();
+        });
+    });
+    document.querySelectorAll("[data-copy-discord]").forEach(button => {
+        button.addEventListener("click", async () => {
+            const handle = button.dataset.copyDiscord;
+            try {
+                await navigator.clipboard.writeText(handle);
+            } catch {
+                // Ignore clipboard errors
+            }
+            let toast = document.getElementById("stilledev-discord-toast");
+            if (!toast) {
+                toast = document.createElement("div");
+                toast.id = "stilledev-discord-toast";
+                toast.style.cssText = "position:fixed;bottom:52px;right:20px;z-index:9999999;padding:8px 14px;border-radius:999px;border:1px solid rgba(183,239,232,0.35);background:rgba(8,15,20,0.92);color:#b7efe8;font:12px/1.3 nbarchitekt,monospace;backdrop-filter:blur(10px);box-shadow:0 10px 30px rgba(0,0,0,0.5);pointer-events:none;transition:opacity .2s ease;";
+                document.body.appendChild(toast);
+            }
+            toast.textContent = "Discord: " + handle + " (Copied!)";
+            toast.style.opacity = "1";
+            clearTimeout(toast._timer);
+            toast._timer = setTimeout(() => { toast.style.opacity = "0"; }, 2400);
+        });
+    });
 
     for (const form of forms) {
         const status = form.querySelector("[data-conversation-status]");

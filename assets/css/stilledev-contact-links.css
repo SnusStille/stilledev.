@@ -9,6 +9,18 @@
 .contact-directory[hidden] { display: none; }
 .contact-directory a { color: inherit; text-underline-offset: .27em; }
 .contact-directory a:hover, .contact-directory a:focus-visible { color: #fff; }
+.contact-discord {
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+    text-decoration: underline;
+    text-underline-offset: .27em;
+    text-align: left;
+}
+.contact-discord:hover, .contact-discord:focus-visible { color: #b7efe8; }
 
 .contact-socials {
     display: flex;
@@ -16,16 +28,30 @@
     margin: 0 0 .25rem;
 }
 
-.contact-socials a {
+.contact-socials a,
+.contact-socials .contact-discord-icon {
     display: inline-flex;
     width: 36px;
     height: 36px;
     align-items: center;
     justify-content: center;
     opacity: .8;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+    transition: opacity .18s ease, color .18s ease, transform .15s ease;
 }
 
-.contact-socials a:hover, .contact-socials a:focus-visible { opacity: 1; }
+.contact-socials a:hover,
+.contact-socials a:focus-visible,
+.contact-socials .contact-discord-icon:hover,
+.contact-socials .contact-discord-icon:focus-visible {
+    opacity: 1;
+    color: #b7efe8;
+    transform: translateY(-1px);
+}
 .contact-socials img { display: block; width: 23px; height: 23px; object-fit: contain; }
 
 .contact-directory--scene {

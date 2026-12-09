@@ -6,7 +6,6 @@ import { t } from "../i18n/utils/translate";
 import { useHeaderTheme } from "../composables/useHeaderTheme";
 import { lenis } from "../composables/useScroll";
 import { projectId } from "../composables/useRouteObserver";
-import { social } from "../content/social";
 import ButtonRound from "./ButtonRound.vue";
 import ArrowRight from "./icons/ArrowRight.vue";
 import SoundsToggle from "./SoundsToggle.vue";
@@ -68,6 +67,19 @@ const getInTouchClassNames = computed(() => {
 <template>
   <header :class="classNames">
     <div class="header-left">
+      <Button
+        v-if="projectId === null"
+        renderAs="a"
+        variant="accent"
+        href="/"
+        external
+        aria-label="Back to Stilledev"
+        class="header-home-back"
+        data-cursor="circle-white"
+        data-sound="click"
+        data-hoversound="hover"
+        >← Back to Stilledev</Button
+      >
       <ButtonRound
         v-if="projectId !== null"
         variant="accent"
@@ -100,7 +112,7 @@ const getInTouchClassNames = computed(() => {
         renderAs="a"
         variant="accent"
         :aria-label="t('get-in-touch')"
-        :href="social.find((item) => item.name === 'mail')?.url ?? ''"
+        href="/?contact=1"
         external
         :class="getInTouchClassNames"
         data-cursor="circle-white"
@@ -157,6 +169,12 @@ const getInTouchClassNames = computed(() => {
     left: var(--space-outer);
     top: 50%;
     transform: translateY(-50%);
+    pointer-events: auto;
+  }
+
+  &-home-back {
+    width: fit-content;
+    font-size: var(--font-size-sm);
   }
 
   &-get-in-touch {
