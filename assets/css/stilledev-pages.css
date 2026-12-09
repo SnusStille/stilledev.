@@ -169,7 +169,33 @@ p { margin: 0 0 1rem; }
     .profile-mark { width: min(40%, 125px); justify-self: end; }
 }
 
-.privacy-page { isolation: isolate; }
+.privacy-page {
+    isolation: isolate;
+    background: transparent;
+}
+
+.header-back-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: .45rem;
+    padding: .5rem 1.05rem;
+    border: 1px solid rgb(183 239 232 / 35%);
+    border-radius: 500px;
+    background: rgb(8 15 20 / 72%);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    color: var(--accent);
+    text-decoration: none;
+    font: .875rem/1.3 var(--mono);
+    transition: background-color .18s ease, border-color .18s ease, transform .15s ease;
+}
+
+.header-back-pill:hover,
+.header-back-pill:focus-visible {
+    background: rgb(183 239 232 / 14%);
+    border-color: var(--accent);
+    transform: translateY(-1px);
+}
 
 .privacy-backdrop {
     position: fixed;
