@@ -215,3 +215,29 @@ p { margin: 0 0 1rem; }
 .company-intro h1 { margin-top: 0; }
 .company-intro > img { width: clamp(64px, 17vw, 160px); height: auto; }
 .company-page section { border-bottom: 1px solid #73583f; padding-bottom: 1.5rem; }
+
+.privacy-summary {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    margin: -1rem 0 2.5rem;
+    border: 1px solid var(--edge);
+    border-radius: .8rem;
+    background: #10191c;
+}
+.privacy-summary > div { padding: 1rem 1.25rem; }
+.privacy-summary > div + div { border-left: 1px solid var(--edge); }
+.privacy-summary dt { color: #f2dec0; font: .85rem/1.45 nbarchitekt, monospace; }
+.privacy-summary dd { margin: .25rem 0 0; color: #cbd9dc; overflow-wrap: anywhere; }
+.privacy-request { display: inline-flex; gap: .6rem; }
+.privacy-footer {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 2rem;
+    font: .9rem nbarchitekt, monospace;
+}
+.privacy-footer a { color: #f2dec0; }
+
+@media (max-width: 670px) {
+    .privacy-summary { grid-template-columns: minmax(0, 1fr); margin-top: -1.5rem; }
+    .privacy-summary > div + div { border-left: 0; border-top: 1px solid var(--edge); }
+}
