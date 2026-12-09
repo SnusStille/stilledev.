@@ -1,0 +1,48 @@
+.contact-directory {
+    display: grid;
+    justify-items: start;
+    gap: .55rem;
+    color: #e0e2e8;
+    font: 14px/1.35 nbarchitekt, monospace;
+}
+
+.contact-directory[hidden] { display: none; }
+.contact-directory a { color: inherit; text-underline-offset: .27em; }
+.contact-directory a:hover, .contact-directory a:focus-visible { color: #fff; }
+
+.contact-socials {
+    display: flex;
+    gap: .45rem;
+    margin: 0 0 .25rem;
+}
+
+.contact-socials a {
+    display: inline-flex;
+    width: 36px;
+    height: 36px;
+    align-items: center;
+    justify-content: center;
+    opacity: .8;
+}
+
+.contact-socials a:hover, .contact-socials a:focus-visible { opacity: 1; }
+.contact-socials img { display: block; width: 23px; height: 23px; object-fit: contain; }
+
+.contact-directory--scene {
+    position: fixed;
+    left: max(clamp(20px, 6vw, 110px), env(safe-area-inset-left));
+    bottom: max(clamp(44px, 8vh, 105px), calc(env(safe-area-inset-bottom) + 35px));
+    z-index: 999998;
+}
+
+body.stilledev-contact-open .stilledev-footer-links a { display: none; }
+.contact-fallback .contact-directory { margin: 1.25rem 0; }
+
+@media (max-width: 700px) {
+    .contact-directory--scene {
+        left: max(20px, env(safe-area-inset-left));
+        bottom: max(42px, calc(env(safe-area-inset-bottom) + 32px));
+        font-size: 12px;
+        gap: .4rem;
+    }
+}

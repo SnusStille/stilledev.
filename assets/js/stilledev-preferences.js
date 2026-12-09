@@ -45,11 +45,11 @@
         panel.hidden = true;
         panel.innerHTML = `
             <h2 id="cookie-settings-title">Cookie settings</h2>
-            <p>We save your choice in this browser. You can also let Stilledev remember your sound setting. <a href="/privacy#browser-storage">Privacy Notice</a></p>
+            <p>We use browser storage to save your choice. Accept cookies to remember your sound setting between visits. Details in <a href="/privacy#browser-storage">Privacy Notice</a></p>
             <p class="cookie-panel-status" aria-live="polite"></p>
             <div class="cookie-panel-actions">
-                <button type="button" class="cookie-panel-essential">Essential only</button>
-                <button type="button" class="cookie-panel-allow">Remember sound setting</button>
+                <button type="button" class="cookie-panel-allow">Accept cookies</button>
+                <button type="button" class="cookie-panel-essential">Reject cookies</button>
             </div>`;
         document.body.append(panel);
         const status = panel.querySelector(".cookie-panel-status");
@@ -61,7 +61,7 @@
             const choice = preference?.rememberAudio ? "Remember sound setting" : "Essential only";
             status.textContent = preference ? "Current choice: " + choice : "";
             panel.hidden = false;
-            if (opener) essential.focus();
+            if (opener) panel.querySelector("button").focus();
         }
 
         function close() {
