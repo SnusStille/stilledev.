@@ -3,18 +3,10 @@ import Social from "./Social.vue";
 import Link from "./Link.vue";
 import NotchSection from "./NotchSection.vue";
 import { t } from "../i18n/utils/translate";
-import ButtonRound from "./ButtonRound.vue";
-import { lenis } from "../composables/useScroll";
-import ArrowRightLong from "./icons/ArrowRightLong.vue";
 
 interface Props {
   withSocial?: boolean;
 }
-
-const handleBackToTop = () => {
-  if (!lenis.value) return;
-  lenis.value.scrollTo(0);
-};
 
 const { withSocial = true } = defineProps<Props>();
 </script>
@@ -23,18 +15,6 @@ const { withSocial = true } = defineProps<Props>();
   <footer class="footer">
     <NotchSection class="footer-notch" />
     <div class="footer-content">
-      <div
-        class="footer-back-to-top"
-        tabindex="0"
-        @click="handleBackToTop"
-        @keydown.enter="handleBackToTop"
-        data-cursor="circle-white"
-        data-sound="click"
-      >
-        <ButtonRound renderAs="div" variant="border" class="children-unclickable" data-hoversound="hover">
-          <ArrowRightLong class="footer-back-to-top-icon" />
-        </ButtonRound>
-      </div>
       <div class="footer-top">
         <Social v-if="withSocial" />
       </div>
