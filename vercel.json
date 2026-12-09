@@ -1,7 +1,7 @@
 {
   "version": 2,
-  "buildCommand": null,
-  "outputDirectory": ".",
+  "buildCommand": "sh scripts/build-site.sh",
+  "outputDirectory": "dist",
   "routes": [
     {
       "src": "/(.*)",
@@ -62,8 +62,12 @@
       "dest": "/cdn/$1"
     },
     {
-      "src": "/oliver-stille/?",
+      "src": "/oliver-stille/basic/?",
       "dest": "/oliver-stille.html"
+    },
+    {
+      "src": "/oliver-stille(?:/project/stilledev)?/?",
+      "dest": "/oliver-profile/index.html"
     },
     {
       "src": "/legal/cookies/?",

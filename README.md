@@ -5776,3 +5776,7 @@ Active Theory's `ScrollController` (`app.js:154000`) and `Scroll` subsystem norm
 3. **Framerate-Normalized Exponential Damping**: Integrating virtual position via an exponential decay lerp that evaluates delta time $\Delta t$:
    $$x_{\text{curr}} = x_{\text{target}} + (x_{\text{curr}} - x_{\text{target}}) \cdot e^{-\lambda \cdot \Delta t}$$
    guaranteeing identical kinematic inertia, friction, and settling times whether rendering at 60 Hz, 120 Hz (Apple ProMotion), or 240 Hz gaming displays.
+
+## Oliver Stille portfolio
+
+The interactive profile at `/oliver-stille` adapts [David Heckhoff’s original portfolio](https://david-hckh.com/) with permission. The [upstream source](https://github.com/davidhckh/portfolio-2025/tree/f331fe16f507d52b60348fee73d56ab7ec330e56) and its [license](oliver-portfolio/license.md) are credited here and in the profile. Run `sh scripts/build-site.sh` to build the main site and the profile into `dist`.
