@@ -1,0 +1,33 @@
+:root {
+    color-scheme: dark;
+    font: 16px/1.65 system-ui, sans-serif;
+    background: #080f0f;
+    color: #e6f5f2;
+}
+
+body { margin: 0; }
+
+main {
+    max-width: 42rem;
+    margin: auto;
+    padding: clamp(2rem, 8vw, 6rem) 1.5rem;
+}
+
+a { color: #a8f4e3; text-underline-offset: .2em; }
+a:focus-visible { outline: 2px solid #a8f4e3; outline-offset: .3em; }
+
+.brand {
+    display: inline-flex;
+    align-items: center;
+    gap: .75rem;
+    color: inherit;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.brand img { border: 1px solid #31534f; border-radius: .65rem; }
+h1 { margin: 2rem 0 1rem; font-size: clamp(2.5rem, 8vw, 4.5rem); line-height: 1.05; letter-spacing: -.06em; }
+h2 { margin: 2rem 0 .4rem; font-size: 1.2rem; }
+p { margin: 0 0 1rem; }
+.contact-links { display: flex; flex-wrap: wrap; gap: .5rem 1.25rem; }
+.qr { display: block; width: 7rem; height: auto; margin: 1.75rem 0 .4rem; border-radius: .45rem; }

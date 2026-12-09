@@ -4,8 +4,54 @@
   "outputDirectory": ".",
   "routes": [
     {
+      "src": "/(.*)",
+      "headers": {
+        "Access-Control-Allow-Origin": "*",
+        "Access-Control-Allow-Methods": "GET, POST, OPTIONS, HEAD",
+        "Access-Control-Allow-Headers": "*",
+        "Cross-Origin-Opener-Policy": "same-origin",
+        "Cross-Origin-Embedder-Policy": "require-corp"
+      },
+      "continue": true
+    },
+    {
+      "src": "/(.*)\\.wasm",
+      "headers": {
+        "Content-Type": "application/wasm"
+      },
+      "continue": true
+    },
+    {
+      "src": "/(.*)\\.glb",
+      "headers": {
+        "Content-Type": "model/gltf-binary"
+      },
+      "continue": true
+    },
+    {
+      "src": "/(.*)\\.gltf",
+      "headers": {
+        "Content-Type": "model/gltf+json"
+      },
+      "continue": true
+    },
+    {
+      "src": "/(.*)\\.ktx2",
+      "headers": {
+        "Content-Type": "image/ktx2"
+      },
+      "continue": true
+    },
+    {
+      "src": "/(.*)\\.bin",
+      "headers": {
+        "Content-Type": "application/octet-stream"
+      },
+      "continue": true
+    },
+    {
       "src": "/geo",
-      "dest": "./cdn/us-central1-at-services.cloudfunctions.net/geo"
+      "dest": "/cdn/us-central1-at-services.cloudfunctions.net/geo"
     },
     {
       "src": "/assets/(.*)",
@@ -16,80 +62,19 @@
       "dest": "/cdn/$1"
     },
     {
+      "src": "/privacy/?",
+      "dest": "/privacy.html"
+    },
+    {
+      "src": "/(contact-info/?|unsupported\\.html)",
+      "dest": "/contact-info.html"
+    },
+    {
+      "handle": "filesystem"
+    },
+    {
       "src": "/(.*)",
       "dest": "/index.html"
-    }
-  ],
-  "headers": [
-    {
-      "source": "/(.*)",
-      "headers": [
-        {
-          "key": "Access-Control-Allow-Origin",
-          "value": "*"
-        },
-        {
-          "key": "Access-Control-Allow-Methods",
-          "value": "GET, POST, OPTIONS, HEAD"
-        },
-        {
-          "key": "Access-Control-Allow-Headers",
-          "value": "*"
-        },
-        {
-          "key": "Cross-Origin-Opener-Policy",
-          "value": "same-origin"
-        },
-        {
-          "key": "Cross-Origin-Embedder-Policy",
-          "value": "require-corp"
-        }
-      ]
-    },
-    {
-      "source": "/(.*)\\.wasm",
-      "headers": [
-        {
-          "key": "Content-Type",
-          "value": "application/wasm"
-        }
-      ]
-    },
-    {
-      "source": "/(.*)\\.glb",
-      "headers": [
-        {
-          "key": "Content-Type",
-          "value": "model/gltf-binary"
-        }
-      ]
-    },
-    {
-      "source": "/(.*)\\.gltf",
-      "headers": [
-        {
-          "key": "Content-Type",
-          "value": "model/gltf+json"
-        }
-      ]
-    },
-    {
-      "source": "/(.*)\\.ktx2",
-      "headers": [
-        {
-          "key": "Content-Type",
-          "value": "image/ktx2"
-        }
-      ]
-    },
-    {
-      "source": "/(.*)\\.bin",
-      "headers": [
-        {
-          "key": "Content-Type",
-          "value": "application/octet-stream"
-        }
-      ]
     }
   ]
 }
