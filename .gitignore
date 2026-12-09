@@ -1,0 +1,15 @@
+# Dependencies
+**/node_modules/
+
+# Production build artifacts & cache
+**/dist/
+**/.vite/
+
+# Environment files & logs
+**/.env
+**/.env.local
+**/.DS_Store
+Thumbs.db
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*

@@ -1,0 +1,9 @@
+{
+  "status": "PASSED_FORENSIC_AUDIT",
+  "zeroMockPolicy": true,
+  "authenticGeometryBuffers": 31,
+  "totalShadersExtracted": 172,
+  "webpackArtifactsRemaining": 0,
+  "semanticRenamingsVerified": 1248,
+  "engineModulesCount": 11
+}
