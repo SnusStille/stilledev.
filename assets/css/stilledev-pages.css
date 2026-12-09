@@ -6,238 +6,115 @@
 
 :root {
     color-scheme: dark;
+    --base: #080f14;
+    --panel: #0e1a20;
+    --edge: #2b444c;
+    --text: #e7efef;
+    --muted: #aabec3;
+    --accent: #b7efe8;
+    --mono: nbarchitekt, monospace;
     font: 16px/1.65 system-ui, sans-serif;
-    background: #080f0f;
-    color: #e6f5f2;
+    background: var(--base);
+    color: var(--text);
 }
 
-body { margin: 0; }
-
-main {
-    max-width: 42rem;
-    margin: auto;
-    padding: clamp(2rem, 8vw, 6rem) 1.5rem;
+body {
+    min-height: 100svh;
+    margin: 0;
+    background:
+        radial-gradient(ellipse at 93% 0, #122e36, transparent 39rem),
+        radial-gradient(ellipse at 0% 6%, #14252f, transparent 33rem),
+        var(--base);
 }
 
-a { color: #a8f4e3; text-underline-offset: .2em; }
-a:focus-visible { outline: 2px solid #a8f4e3; outline-offset: .3em; }
+main { max-width: 62rem; margin: auto; padding: clamp(1.75rem, 5vw, 4rem) 1.5rem; }
+a { color: var(--accent); text-underline-offset: .24em; }
+a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
 
 .brand {
     display: inline-flex;
     align-items: center;
     gap: .75rem;
-    color: inherit;
     font-weight: 700;
+    color: inherit;
     text-decoration: none;
 }
-
-.brand img { border: 1px solid #31534f; border-radius: .65rem; }
-h1 { margin: 2rem 0 1rem; font-size: clamp(2.5rem, 8vw, 4.5rem); line-height: 1.05; letter-spacing: -.06em; }
-h2 { margin: 2rem 0 .4rem; font-size: 1.2rem; }
-p { margin: 0 0 1rem; }
-.contact-links { display: flex; flex-wrap: wrap; gap: .5rem 1.25rem; }
-.qr { display: block; width: 7rem; height: auto; margin: 1.75rem 0 .4rem; border-radius: .45rem; }
-
-.settings-button {
-    align-self: center;
-    color: #a8f4e3;
-    background: transparent;
-    border: 1px solid #44696d;
-    border-radius: 500px;
-    padding: .45rem .8rem;
-    font: inherit;
-    font-size: .9rem;
-    cursor: pointer;
-}
-
-.settings-button:hover { border-color: #a8f4e3; }
-.settings-button:focus-visible { outline: 2px solid #a8f4e3; outline-offset: 3px; }
-
-.privacy-page {
-    background: radial-gradient(ellipse at 75% 0, #14262d, transparent 34rem), #080f0f;
-}
-
-.privacy-page main { max-width: 62rem; }
+.brand img { box-sizing: border-box; padding: 3px; border: 1px solid var(--edge); border-radius: .6rem; }
 .privacy-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem; }
-.privacy-intro { max-width: 38rem; margin-block: 4rem 2rem; }
-.privacy-intro h1 { margin-top: 0; }
-.privacy-intro > p { font-size: 1.1rem; color: #cbd9dc; }
-.privacy-intro .privacy-date { font: .85rem nbarchitekt, monospace; color: #aab9bc; }
+.header-contact, .page-footer, .privacy-date { font: .9rem/1.4 var(--mono); }
+h1 { margin: 1.7rem 0 .85rem; font-size: clamp(2.5rem, 8vw, 4.5rem); line-height: 1; letter-spacing: -.065em; }
+h2 { margin: 0 0 .65rem; font: 1.2rem/1.4 var(--mono); }
+p { margin: 0 0 1rem; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); }
 
+.privacy-date { color: var(--muted); margin: clamp(1.75rem, 5vw, 3.5rem) 0 1.1rem; }
 .privacy-layout {
     display: grid;
     grid-template-columns: minmax(12rem, 1fr) minmax(0, 3fr);
     gap: clamp(1.25rem, 4vw, 3.5rem);
-    border-top: 1px solid #31464c;
+    border-top: 1px solid var(--edge);
     padding-top: 1.5rem;
 }
-
-.privacy-layout nav { display: grid; align-content: start; gap: .65rem; }
-.privacy-layout nav a { font: .875rem/1.4 nbarchitekt, monospace; }
-.privacy-layout section { padding-bottom: 1.25rem; border-bottom: 1px solid #31464c; scroll-margin-top: 1rem; }
-.privacy-layout section:first-child h2 { margin-top: 0; }
-.privacy-layout h2 { color: #eef9f8; font: 1.25rem/1.3 nbarchitekt, monospace; margin-bottom: .85rem; }
-.storage-options { border: 1px solid #31464c; border-radius: .75rem; padding: 1rem; }
-.storage-options dt { font-weight: 650; color: #b9f4f3; }
+.privacy-layout nav { display: grid; align-self: start; gap: .65rem; position: sticky; top: 2rem; }
+.privacy-layout nav a { font: .875rem/1.4 var(--mono); }
+.privacy-layout section { padding: 1.35rem 0; border-bottom: 1px solid var(--edge); scroll-margin-top: 1rem; }
+.privacy-layout section:first-child { padding-top: 0; }
+.privacy-layout section:target h2 { color: var(--accent); }
+.storage-options { border: 1px solid var(--edge); background: var(--panel); border-radius: .65rem; padding: 1rem; }
+.storage-options dt { font-weight: 650; color: var(--accent); }
 .storage-options dd { margin: .15rem 0 1rem; }
 .storage-options dd:last-child { margin-bottom: 0; }
-
-@media (max-width: 600px) {
-    .privacy-intro { margin-top: 2.5rem; }
-    .privacy-layout { grid-template-columns: minmax(0, 1fr); }
-    .privacy-layout nav { padding-bottom: 1rem; border-bottom: 1px solid #31464c; }
-}
-
-.contact-fallback {
-    min-height: 100svh;
-    display: grid;
-    grid-template-rows: 1fr auto;
-}
-
-.contact-fallback main { box-sizing: border-box; width: 100%; }
-
-.contact-credit {
-    color: #a9afb8;
-    font: 11px/1.3 nbarchitekt, monospace;
-    padding: 0 20px max(15px, env(safe-area-inset-bottom));
-    text-align: right;
-}
-
-.privacy-page, .labs-page {
-    --edge: #2a4b52;
-    --ice: #b7efe8;
-    background: #070f14;
-    color: #e7f3f4;
-}
-
-.privacy-page main, .labs-page main { max-width: 70rem; padding-top: clamp(1.75rem, 5vw, 4rem); }
-
-.privacy-hero {
-    position: relative;
-    isolation: isolate;
-    overflow: hidden;
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(16rem, .7fr);
-    gap: clamp(1.5rem, 5vw, 5rem);
-    align-items: end;
-    margin-block: 2rem 3rem;
-    padding: clamp(1.5rem, 6vw, 4.5rem);
-    border: 1px solid var(--edge);
-    border-radius: 1.15rem;
-    background: radial-gradient(ellipse at 70% 14%, #164451, transparent 56%), linear-gradient(140deg, #10232d, #071017 67%);
-}
-
-.privacy-hero::before {
-    content: "";
-    position: absolute;
-    z-index: -1;
-    width: 70%;
-    aspect-ratio: 1;
-    right: -17%;
-    top: -90%;
-    border: 1px solid #78c9c852;
-    border-radius: 50%;
-    box-shadow: 0 0 0 2.5rem #599ca416, 0 0 0 5rem #599ca410, 0 0 7rem #3b92935e;
-}
-
-.privacy-hero .privacy-intro { margin: 0; }
-.privacy-hero h1 {
-    font-size: clamp(3rem, 8.5vw, 7rem);
-    line-height: .87;
-    letter-spacing: -.08em;
-    margin: 0 0 1.6rem;
-}
-.privacy-hero h1 span { color: var(--ice); }
-.privacy-hero .privacy-date { margin-bottom: 0; }
-.privacy-quick-links { display: grid; border-top: 1px solid #52848b; }
-.privacy-quick-links a {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 1rem;
-    min-height: 3.2rem;
-    border-bottom: 1px solid #52848b;
-    color: #e6f4f4;
-    font: .9rem/1.35 nbarchitekt, monospace;
-    text-decoration: none;
-}
-.privacy-quick-links a:hover { color: var(--ice); }
-.privacy-quick-links a span:last-child { color: var(--ice); }
-.header-contact { font: .9rem nbarchitekt, monospace; }
-.privacy-page .privacy-layout nav { position: sticky; top: 2rem; align-self: start; }
-.privacy-page .privacy-layout section { padding-bottom: 1.5rem; border-color: var(--edge); }
-.privacy-page section:target h2 { color: var(--ice); }
-
-.page-footer { display: flex; flex-wrap: wrap; gap: .75rem 1.5rem; padding-top: 1.5rem; font: .85rem nbarchitekt, monospace; }
-
-.labs-page .privacy-intro { margin-bottom: 2rem; }
-.lab-experiment { background: #0c202a; border: 1px solid var(--edge); border-radius: 1rem; overflow: hidden; }
-.lab-experiment canvas { display: block; width: 100%; height: auto; }
-.lab-controls, .lab-reference {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    align-items: center;
-    gap: 1.25rem 1.75rem;
-    padding: 1.25rem clamp(1rem, 4vw, 2rem);
-}
-.lab-controls h2, .lab-reference h2 { font: 1.25rem nbarchitekt, monospace; margin: 0 0 .4rem; }
-.lab-controls p, .lab-reference p { margin: 0; color: #bdcdd1; }
-.lab-controls label { display: grid; gap: .3rem; font: .9rem nbarchitekt, monospace; }
-.lab-controls input { accent-color: #9cebd9; }
-.lab-reference { border-bottom: 1px solid var(--edge); padding-inline: 0; margin-top: 1rem; }
-.lab-reference > div:last-child { display: grid; gap: .2rem; font-size: .9rem; }
-
-@media (max-width: 670px) {
-    .privacy-hero { grid-template-columns: 1fr; }
-    .privacy-page .privacy-layout nav { position: static; }
-}
-
-.company-page {
-    background: radial-gradient(ellipse at 70% 10%, #332619, transparent 40rem), #11100f;
-    color: #f3eadc;
-}
-.company-page main { max-width: 62rem; }
-.company-page a { color: #f2d1a2; }
-.company-page .brand img { border-color: #73583f; }
-.company-intro {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: 1.5rem;
-    padding: clamp(1.5rem, 6vw, 4rem);
-    margin-block: 2rem;
-    background: #1a1512;
-    border: 1px solid #73583f;
-    border-radius: 1.15rem;
-}
-.company-intro h1 { margin-top: 0; }
-.company-intro > img { width: clamp(64px, 17vw, 160px); height: auto; }
-.company-page section { border-bottom: 1px solid #73583f; padding-bottom: 1.5rem; }
-
-.privacy-summary {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    margin: -1rem 0 2.5rem;
-    border: 1px solid var(--edge);
-    border-radius: .8rem;
-    background: #10191c;
-}
-.privacy-summary > div { padding: 1rem 1.25rem; }
-.privacy-summary > div + div { border-left: 1px solid var(--edge); }
-.privacy-summary dt { color: #f2dec0; font: .85rem/1.45 nbarchitekt, monospace; }
-.privacy-summary dd { margin: .25rem 0 0; color: #cbd9dc; overflow-wrap: anywhere; }
 .privacy-request { display: inline-flex; gap: .6rem; }
-.privacy-footer {
-    display: flex;
-    justify-content: flex-end;
-    margin-top: 2rem;
-    font: .9rem nbarchitekt, monospace;
-}
-.privacy-footer a { color: #f2dec0; }
+.privacy-footer { display: flex; justify-content: flex-end; margin-top: 2rem; font: .9rem var(--mono); }
 
-@media (max-width: 670px) {
-    .privacy-summary { grid-template-columns: minmax(0, 1fr); margin-top: -1.5rem; }
-    .privacy-summary > div + div { border-left: 0; border-top: 1px solid var(--edge); }
+.settings-button {
+    align-self: center;
+    padding: .45rem .8rem;
+    color: var(--accent);
+    background: transparent;
+    border: 1px solid #44696d;
+    border-radius: 500px;
+    font: inherit;
+    font-size: .9rem;
+    cursor: pointer;
+}
+.settings-button:hover { border-color: var(--accent); }
+
+.contact-fallback { display: grid; grid-template-rows: 1fr auto; }
+.contact-fallback main { box-sizing: border-box; width: 100%; max-width: 42rem; }
+.contact-links { display: flex; flex-wrap: wrap; gap: .5rem 1.25rem; }
+.contact-credit { color: var(--muted); font: 11px/1.3 var(--mono); padding: 0 20px max(15px, env(safe-area-inset-bottom)); text-align: right; }
+.qr { display: block; width: 7rem; height: auto; margin: 1.75rem 0 .4rem; border-radius: .45rem; }
+
+.profile-intro {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr);
+    align-items: center;
+    gap: 1.5rem;
+    margin: 2rem 0 0;
+    padding: clamp(1.4rem, 6vw, 4rem);
+    border: 1px solid var(--edge);
+    border-radius: .85rem;
+    background: radial-gradient(ellipse at 80% 45%, #193a42, transparent 55%), var(--panel);
+}
+.profile-location { color: var(--accent); font: .9rem/1.4 var(--mono); }
+.profile-intro h1 { margin-top: .5rem; font-size: clamp(3.1rem, 9.5vw, 7rem); }
+.profile-intro div > p:last-child { color: var(--muted); margin-bottom: 0; }
+.profile-mark { width: min(100%, 256px); height: auto; justify-self: center; }
+.profile-details {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(1.25rem, 4vw, 3rem);
+    padding: 1.65rem 0;
+    border-bottom: 1px solid var(--edge);
+}
+.profile-socials, .page-footer { display: flex; flex-wrap: wrap; gap: .6rem 1.2rem; }
+.profile-socials { margin-top: .7rem; }
+.page-footer { padding-top: 1.5rem; }
+
+@media (max-width: 650px) {
+    .privacy-layout, .profile-details { grid-template-columns: minmax(0, 1fr); }
+    .privacy-layout nav { position: static; padding-bottom: 1rem; border-bottom: 1px solid var(--edge); }
+    .profile-intro { grid-template-columns: minmax(0, 1fr); }
+    .profile-mark { width: min(40%, 125px); justify-self: end; }
 }

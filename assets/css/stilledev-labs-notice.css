@@ -1,0 +1,24 @@
+.labs-notice {
+    box-sizing: border-box;
+    width: min(390px, calc(100vw - 2rem));
+    padding: 1.5rem;
+    color: #e7efef;
+    background: #0c171c;
+    border: 1px solid #41626a;
+    border-radius: 12px;
+    font: 14px/1.5 nbarchitekt, monospace;
+}
+.labs-notice::backdrop { background: rgb(2 8 12 / 65%); }
+.labs-notice h2 { margin: 0; font: inherit; }
+.labs-notice p { margin: .5rem 0 1.2rem; }
+.labs-notice form { text-align: right; }
+.labs-notice button {
+    border: 1px solid #527b7f;
+    border-radius: 500px;
+    padding: .5rem .85rem;
+    background: transparent;
+    color: #b7efe8;
+    font: inherit;
+    cursor: pointer;
+}
+.labs-notice button:focus-visible { outline: 2px solid #b7efe8; outline-offset: 3px; }

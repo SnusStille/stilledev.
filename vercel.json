@@ -81,8 +81,9 @@
       "headers": {"Location": "/privacy#website"}
     },
     {
-      "src": "/labs/?",
-      "dest": "/labs.html"
+      "src": "/labs(?:\\.html)?/?",
+      "status": 308,
+      "headers": {"Location": "/?labs=development"}
     },
     {
       "src": "/(privacy|legal/privacy)/?",
