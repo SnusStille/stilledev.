@@ -32,65 +32,31 @@
 	<meta name="msapplication-TileColor" content="#ffffff">
 	<meta name="theme-color" content="#000000">
     <style type="text/css">#Stage,body,html{margin:0;padding:0;width:100%;height:100%;overflow:hidden;-ms-content-zooming:none;-ms-touch-action:none;touch-action:none;background:#000}@font-face{font-family:"nbarchitekt";src:url(assets/fonts/NBArchitektStd-Regular-export/NBArchitektStd-Regular.woff2)format("woff2"),url(assets/fonts/NBArchitektStd-Regular-export/NBArchitektStd-Regular.woff)format("woff"),url(assets/fonts/NBArchitektStd-Regular-export/NBArchitektStd-Regular.otf)format("opentype");font-style:normal;font-weight:400}@font-face{font-family:"nbarchitekt";src:url(assets/fonts/NBArchitektStd-Light-export/NBArchitektStd-Light.woff2)format("woff2"),url(assets/fonts/NBArchitektStd-Light-export/NBArchitektStd-Light.woff)format("woff"),url(assets/fonts/NBArchitektStd-Light-export/NBArchitektStd-Light.otf)format("opentype");font-style:normal;font-weight:300}@font-face{font-family:"nbarchitekt";src:url(assets/fonts/NBArchitektStd-Bold-export/NBArchitektStd-Bold.woff2)format("woff2"),url(assets/fonts/NBArchitektStd-Bold-export/NBArchitektStd-Bold.woff)format("woff"),url(assets/fonts/NBArchitektStd-Bold-export/NBArchitektStd-Bold.otf)format("opentype");font-style:normal;font-weight:700}.ios,.ios #Stage,.ios body{overflow:visible}.ios,.mob{position:relative;height:100vh}.GLA11y{position:absolute;width:0;height:100%;clip:rect(0 0 0 0);overflow:hidden}:root{--baropacity:0.0}::-webkit-scrollbar{width:8px}::-webkit-scrollbar-track{background:0 0}::-webkit-scrollbar-thumb{background:rgba(255,255,255,var(--baropacity, 0.9));border-radius:10px}#Stage,#Stage *{user-select:none;-moz-user-select:none;-webkit-user-select:none;-o-user-select:none;-ms-user-select:none;-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:none}#Stage *,#Stage ::after,#Stage ::before{box-sizing:border-box}#Stage * input,#Stage * textarea{-moz-user-select:auto;-webkit-user-select:auto;-o-user-select:auto;-ms-user-select:auto;-webkit-tap-highlight-color:auto}.feature-detects{visibility:hidden;pointer-events:none;position:absolute;width:0;height:100vh;clip:rect(0 0 0 0)}@supports (--css:variables) and (padding:env(safe-area-inset-bottom)){.feature-detects{--safe-area-inset-top:env(safe-area-inset-top);--safe-area-inset-right:env(safe-area-inset-right);--safe-area-inset-bottom:env(safe-area-inset-bottom);--safe-area-inset-left:env(safe-area-inset-left)}}</style>
+    <link rel="stylesheet" href="/assets/css/stilledev-preferences.css">
+    <script src="/assets/js/stilledev-preferences.js"></script>
     <script>!function(){window._ENV_='production';window._CMS_="%CMS%";window._UNSUPPORTED_PAGE_="/unsupported.html";try{eval("let obj = {}; obj?.prop")}catch(e){window.location.replace(window._UNSUPPORTED_PAGE_);return}window._CACHE_="1780406240914",window.UIL_STATIC_PATH="assets/data/uil.1780406240914.json";var p,s="assets/js/app."+window._CACHE_+".js",h=document.head,e=document.createElement("link");e.href=s,e.rel="preload",e.as="script",h.appendChild(e),(e=document.createElement("script")).src=s,e.async=!0,h.appendChild(e)}();</script>
-    <style type="text/css">
-    .stilledev-signature {
+    <style>
+    .stilledev-signature, .stilledev-cookie-settings {
         position: fixed;
-        bottom: 15px;
-        right: 20px;
+        bottom: max(15px, env(safe-area-inset-bottom));
         z-index: 999999;
-        display: inline-flex;
-        align-items: center;
-        gap: 6px;
-        font-family: 'nbarchitekt', sans-serif;
-        font-size: 10px;
-        color: rgba(230, 245, 243, 0.62);
-        text-decoration: none;
-        letter-spacing: 0;
-        text-transform: uppercase;
-        pointer-events: auto;
-        background: rgba(5, 10, 11, 0.72);
-        border: 1px solid rgba(134, 237, 224, 0.32);
-        padding: 7px 10px;
-        border-radius: 999px;
-        backdrop-filter: blur(8px);
-        transition: color 0.2s ease, background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+        font: 11px/1.3 nbarchitekt, monospace;
+        color: #a9afb8;
     }
-    .stilledev-signature img { width: 18px; height: 18px; }
-    .stilledev-signature strong {
-        color: rgba(183, 255, 244, 0.92);
-        font-weight: 700;
+    .stilledev-signature { right: max(20px, env(safe-area-inset-right)); }
+    .stilledev-cookie-settings {
+        left: max(20px, env(safe-area-inset-left));
+        padding: 0;
+        background: transparent;
+        border: 0;
+        cursor: pointer;
     }
-    .stilledev-signature:hover,
-    .stilledev-signature:focus-visible {
-        color: #ffffff;
-        border-color: rgba(134, 237, 224, 0.62);
-        background: rgba(5, 10, 11, 0.88);
-        box-shadow: 0 0 16px rgba(83, 238, 216, 0.12);
-    }
-    @media (max-width: 480px) {
-        .stilledev-signature {
-            right: 12px;
-            bottom: 12px;
-            padding: 6px 9px;
-            font-size: 9px;
-        }
-    }
+    .stilledev-cookie-settings:hover, .stilledev-cookie-settings:focus-visible { color: #fff; }
     </style>
 </head>
-<body>
+<body data-cookie-notice>
     <noscript><p style="background: black; color: white; font-size: 20px; display: inline; font-family: Helvetica, Arial, sans-serif; padding: 10px;">JavaScript is required for the interactive site. <a href="/contact-info">Contact Stilledev</a></p></noscript>
-    <a href="/contact-info" class="stilledev-signature" aria-label="Contact Stilledev">
-        <img src="/assets/meta/stilledev.svg" width="18" height="18" alt="">
-        <strong>Stilledev</strong>
-    </a>
-    <script>
-        document.querySelector(".stilledev-signature")?.addEventListener("click", event => {
-            const contact = document.querySelector('[aria-label="Contact"]');
-            if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || !contact) return;
-            event.preventDefault();
-            contact.click();
-        });
-    </script>
+    <button class="stilledev-cookie-settings" type="button" data-cookie-settings hidden>Cookie settings</button>
+    <small class="stilledev-signature">developed by stilledev</small>
 </body>
 </html>

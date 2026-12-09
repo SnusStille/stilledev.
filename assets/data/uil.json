@@ -2090,7 +2090,7 @@
 	"INPUT_GROUP_home_scene_scene_name": "main_elements",
 	"INPUT_GROUP_homeScene_group_0_name": "main",
 	"INPUT_GROUP_homeScene_group_1_name": "secondary",
-	"INPUT_Element_4_About_text3d_text": "Founded in 2012\n\nWe blend story, art & technology as an in-house team of passionate makers\n\nOur industry-leading web toolset consistently delivers award-winning work through quality & performance",
+	"INPUT_Element_4_About_text3d_text": "2019 by stilledev\n\nAn independent digital studio in Gothenburg, Sweden.\n\nWe design and build interactive websites and digital experiences, bringing code, motion and design together.",
 	"INPUT_Element_4_About_text3d_data": "{\"font\":\"NBArchitektStd-Regular\",\"size\":0.075,\"lineHeight\":2,\"width\":2}",
 	"INPUT_Element_4_About_text3d_fontStyle": "font: NBArchitektStd-Regular\nsize: 0.075\nlineHeight: 2\nwidth: 2",
 	"INPUT_Element_4_About_text3d_renderRetina": false,

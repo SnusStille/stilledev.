@@ -1,0 +1,53 @@
+@font-face {
+    font-family: nbarchitekt;
+    src: url("/assets/fonts/NBArchitektStd-Regular-export/NBArchitektStd-Regular.woff2") format("woff2");
+    font-display: swap;
+}
+
+.cookie-panel {
+    box-sizing: border-box;
+    position: fixed;
+    right: max(2rem, env(safe-area-inset-right));
+    bottom: max(2.5rem, calc(env(safe-area-inset-bottom) + 2rem));
+    z-index: 1000000;
+    width: min(390px, calc(100vw - 2rem));
+    max-height: 100dvh;
+    overflow-y: auto;
+    padding: 1.25rem 1.5rem;
+    color: #fff;
+    background: rgb(8 11 15 / 92%);
+    border: 2px solid rgb(255 255 255 / 28%);
+    border-radius: 12px;
+    backdrop-filter: blur(8px);
+    font: 14px/1.5 nbarchitekt, monospace;
+    pointer-events: auto;
+}
+
+.cookie-panel h2 { margin: 0 0 .45rem; font: inherit; font-size: 1.1em; }
+.cookie-panel p { margin: 0 0 .8rem; }
+.cookie-panel a { color: #ccd1ff; text-underline-offset: .2em; }
+.cookie-panel-status:empty { display: none; }
+.cookie-panel-actions { display: flex; flex-wrap: wrap; gap: .55rem; }
+.cookie-panel button {
+    border: 1px solid rgb(255 255 255 / 50%);
+    border-radius: 500px;
+    padding: .5rem .75rem;
+    color: inherit;
+    background: transparent;
+    font: inherit;
+    font-size: 12px;
+    cursor: pointer;
+}
+.cookie-panel .cookie-panel-allow { background: rgb(156 165 255 / 24%); }
+.cookie-panel button:hover { border-color: #e3e5ff; }
+.cookie-panel :focus-visible { outline: 2px solid #ccd1ff; outline-offset: 3px; }
+
+@media (max-width: 600px) {
+    .cookie-panel {
+        right: 0;
+        bottom: 0;
+        width: 100%;
+        border-radius: 12px 12px 0 0;
+        padding-bottom: max(1.25rem, env(safe-area-inset-bottom));
+    }
+}

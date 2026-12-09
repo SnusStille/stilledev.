@@ -4,28 +4,77 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Privacy Notice · Stilledev</title>
-    <meta name="description" content="How Stilledev EF handles personal data when you visit stilledev.se or contact the studio.">
+    <meta name="description" content="How Stilledev EF handles personal data and browser preferences on stilledev.se.">
     <link rel="canonical" href="https://stilledev.se/privacy">
     <link rel="icon" type="image/svg+xml" href="/assets/meta/stilledev.svg">
     <link rel="stylesheet" href="/assets/css/stilledev-pages.css">
+    <link rel="stylesheet" href="/assets/css/stilledev-preferences.css">
+    <script src="/assets/js/stilledev-preferences.js"></script>
 </head>
-<body>
+<body class="privacy-page">
     <main>
-        <a class="brand" href="/"><img src="/assets/meta/stilledev.svg" width="36" height="36" alt="">Stilledev</a>
-        <h1>Privacy Notice</h1>
-        <p>Oliver Stille, operating as Stilledev EF in Gothenburg, Sweden, is responsible for handling personal data described here. Contact <a href="mailto:info@stilledev.se">info@stilledev.se</a> with privacy questions or requests.</p>
+        <header class="privacy-header">
+            <a class="brand" href="/"><img src="/assets/meta/stilledev.svg" width="36" height="36" alt="">Stilledev</a>
+            <a href="/contact-info">Contact us</a>
+        </header>
+        <div class="privacy-intro">
+            <h1>Privacy Notice</h1>
+            <p>This notice explains what happens to your data when you browse stilledev.se, use its sound settings or email the studio.</p>
+            <p class="privacy-date">Updated <time datetime="2026-12-09">9 December 2026</time></p>
+        </div>
 
-        <h2>When you visit</h2>
-        <p>Our hosting provider, Vercel, receives technical data such as your IP address and request details to deliver and secure the website. Hosting and security are based on our legitimate interest in operating a reliable site. The site may store functional preferences in your browser. You can clear them using your browser settings.</p>
+        <div class="privacy-layout">
+            <nav aria-label="On this page">
+                <a href="#controller">Who is responsible</a>
+                <a href="#website">When you visit</a>
+                <a href="#browser-storage">Cookies and browser storage</a>
+                <a href="#email">When you email us</a>
+                <a href="#providers">Service providers</a>
+                <a href="#rights">Your rights</a>
+            </nav>
 
-        <h2>When you email us</h2>
-        <p>We use your email address and the details you share to answer your inquiry and follow up on it. We process that information on the basis of our legitimate interest in responding, or to take steps at your request before entering a contract. We keep correspondence as long as needed for those purposes and any applicable legal obligations.</p>
+            <article>
+                <section id="controller">
+                    <h2>Who is responsible</h2>
+                    <p>Oliver Stille, operating as Stilledev EF in Gothenburg, Sweden, is the controller for the personal data described here. Email <a href="mailto:info@stilledev.se">info@stilledev.se</a> for privacy questions or requests.</p>
+                </section>
 
-        <h2>Service providers and external links</h2>
-        <p>Our hosting and email providers process the data needed to deliver their services. External websites linked from the portfolio have their own privacy notices.</p>
+                <section id="website">
+                    <h2>When you visit</h2>
+                    <p>Vercel receives technical request data such as your IP address, browser headers and the page you request. This is used to deliver pages, diagnose errors and protect the site. Stilledev EF relies on its legitimate interest in running a reliable and secure website.</p>
+                    <p>The website has no analytics or advertising tags. Your browser choice and remembered sound setting stay in the browser and are read by the site on that device.</p>
+                </section>
 
-        <h2>Your rights</h2>
-        <p>You may ask to access, correct or delete your personal data, restrict or object to its use, or receive it in a portable format where applicable. You can also lodge a complaint with the Swedish Authority for Privacy Protection, <a href="https://www.imy.se/en/">IMY</a>.</p>
+                <section id="browser-storage">
+                    <h2>Cookies and browser storage</h2>
+                    <p>The panel saves your choice in local storage so it can be respected on return visits. You can play and mute sound whichever option you choose.</p>
+                    <dl class="storage-options">
+                        <dt>Essential only</dt>
+                        <dd>Saves your choice. The site does not keep a sound preference for future visits.</dd>
+                        <dt>Remember sound setting</dt>
+                        <dd>With your consent, the site also saves whether you muted the sound. Choosing Essential only again removes the saved sound preference.</dd>
+                    </dl>
+                    <p>The choice and any saved sound setting are valid for 180 days from your last confirmation. They are cleared when you next visit after that period. You can change your choice below or clear site data through your browser.</p>
+                    <button class="settings-button" type="button" data-cookie-settings hidden>Open cookie settings</button>
+                </section>
+
+                <section id="email">
+                    <h2>When you email us</h2>
+                    <p>We use your email address and any details you send to answer your inquiry and follow up on it. The legal basis is our legitimate interest in responding, or taking steps at your request before entering a contract. We keep correspondence while it is needed for those purposes and for any applicable legal obligations.</p>
+                </section>
+
+                <section id="providers">
+                    <h2>Service providers and external links</h2>
+                    <p>Our hosting and email providers process the information needed to deliver their services. See <a href="https://vercel.com/legal/privacy-policy">Vercel’s privacy policy</a> for how it handles data on its platform. Links to other websites in the portfolio are governed by those sites’ own privacy notices.</p>
+                </section>
+
+                <section id="rights">
+                    <h2>Your rights</h2>
+                    <p>Where applicable, you can request access, correction, erasure, restriction or a copy of your data in a portable format. You can also object to processing based on legitimate interests and withdraw consent for the optional sound setting at any time.</p>
+                    <p>Send your request to <a href="mailto:info@stilledev.se">info@stilledev.se</a>. You also have the right to complain to the <a href="https://www.imy.se/en/">Swedish Authority for Privacy Protection (IMY)</a>.</p>
+                </section>
+            </article>
+        </div>
     </main>
 </body>
 </html>
