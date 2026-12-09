@@ -118,3 +118,59 @@ p { margin: 0 0 1rem; }
     .profile-intro { grid-template-columns: minmax(0, 1fr); }
     .profile-mark { width: min(40%, 125px); justify-self: end; }
 }
+
+.privacy-page { isolation: isolate; }
+
+.privacy-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity .65s ease;
+}
+
+.privacy-backdrop-ready { opacity: 1; }
+
+.privacy-backdrop iframe {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border: 0;
+}
+
+.privacy-backdrop::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, rgb(8 15 20 / 30%), rgb(8 15 20 / 7%) 55%, rgb(8 15 20 / 20%));
+}
+
+.privacy-page main { position: relative; }
+
+.privacy-page article {
+    min-width: 0;
+    padding: clamp(1rem, 3vw, 2rem);
+    border: 1px solid var(--edge);
+    border-radius: 12px;
+    background: rgb(8 15 20 / 89%);
+}
+
+.privacy-page article section:last-child { padding-bottom: 0; border-bottom: 0; }
+
+.privacy-page .privacy-layout nav {
+    padding: .8rem 1rem;
+    border: 1px solid var(--edge);
+    border-radius: 10px;
+    background: rgb(8 15 20 / 89%);
+}
+
+.privacy-page::before {
+    content: "";
+    position: fixed;
+    inset: 5vh 0;
+    z-index: -2;
+    pointer-events: none;
+    background: url("/assets/images/ui/globe.png") center / min(86vw, 1050px) auto no-repeat;
+    opacity: .14;
+}
