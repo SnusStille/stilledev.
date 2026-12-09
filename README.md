@@ -5780,3 +5780,7 @@ Active Theory's `ScrollController` (`app.js:154000`) and `Scroll` subsystem norm
 ## Oliver Stille portfolio
 
 The interactive profile at `/oliver-stille` adapts [David Heckhoff’s original portfolio](https://david-hckh.com/) with permission. The [upstream source](https://github.com/davidhckh/portfolio-2025/tree/f331fe16f507d52b60348fee73d56ab7ec330e56) and its [license](oliver-portfolio/license.md) are credited here and in the profile. Run `sh scripts/build-site.sh` to build the main site and the profile into `dist`.
+
+## Website messages and BudAI
+
+Set `RESEND_API_KEY` and `CONTACT_FROM_EMAIL` in Vercel to enable private delivery to `info@stilledev.se`. The sender address must belong to a domain verified in Resend. Set `ANTHROPIC_API_KEY` and `ANTHROPIC_MODEL` to enable BudAI. Use the Vercel project settings for Preview and Production. The browser only calls the same-origin `/api/conversation` function.

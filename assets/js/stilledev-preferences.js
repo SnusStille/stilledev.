@@ -27,7 +27,7 @@
 
     window.StilledevPreferences = {
         readMuted() {
-            return sessionMuted ?? (preference?.rememberAudio && preference.muted === true);
+            return sessionMuted ?? (preference?.rememberAudio ? preference.muted : undefined);
         },
         setMuted(muted) {
             sessionMuted = Boolean(muted);

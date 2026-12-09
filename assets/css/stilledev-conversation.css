@@ -1,0 +1,43 @@
+.stilledev-conversation {
+    box-sizing: border-box;
+    width: min(475px, calc(100vw - 2rem));
+    max-height: 85dvh;
+    padding: clamp(1.15rem, 3vw, 2rem);
+    color: #e7efef;
+    background: #0c171c;
+    border: 1px solid #41626a;
+    border-radius: 12px;
+    font: 14px/1.5 nbarchitekt, monospace;
+}
+
+.stilledev-conversation [hidden] { display: none; }
+.stilledev-conversation::backdrop { background: rgb(2 8 12 / 70%); }
+.stilledev-conversation h2 { margin: 0 0 .75rem; }
+.stilledev-conversation p { margin: 0 0 .75rem; }
+.stilledev-conversation a { color: #b7efe8; }
+.conversation-top { display: flex; justify-content: space-between; align-items: start; gap: .75rem; }
+.stilledev-conversation form[data-mode]:not([hidden]) { display: grid; gap: .7rem; }
+.stilledev-conversation label { display: grid; gap: .2rem; }
+.stilledev-conversation input, .stilledev-conversation textarea {
+    box-sizing: border-box;
+    width: 100%;
+    padding: .5rem;
+    color: inherit;
+    background: #071014;
+    border: 1px solid #41626a;
+    border-radius: .35rem;
+    font: inherit;
+}
+.stilledev-conversation textarea { resize: vertical; }
+.stilledev-conversation button {
+    border: 1px solid #527b7f;
+    border-radius: 500px;
+    padding: .45rem .7rem;
+    color: #b7efe8;
+    background: transparent;
+    font: inherit;
+    cursor: pointer;
+}
+.stilledev-conversation :focus-visible { outline: 2px solid #b7efe8; outline-offset: 3px; }
+.stilledev-conversation output { white-space: pre-wrap; overflow-wrap: anywhere; }
+.conversation-actions { display: flex; flex-wrap: wrap; gap: .5rem; }

@@ -64,6 +64,8 @@ const getMaterial = (name: string): Material | null => {
     transparent: true,
     uniforms: {
       uMatcap: { value: tex },
+      uShirtMatcap: { value: resources.items["matcap-white"] },
+      uWhiteShirt: { value: name === "gray" ? 1 : 0 },
       ...uniforms,
     },
   });

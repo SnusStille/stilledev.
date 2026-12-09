@@ -1,6 +1,7 @@
 #include <skinning_pars_vertex>
 #include ../includes/avatar-progress/vertex.glsl;
 
+varying float vRestHeight;
 varying vec3 vNormal;
 varying vec3 vViewPosition;
 
@@ -22,6 +23,7 @@ void main() {
     vec4 viewPosition = modelViewMatrix * vec4(position, 1.0);
     vViewPosition = viewPosition.xyz;
     vNormal = skinnedNormal.xyz;
+    vRestHeight = position.y;
 
     vModelProgress = getModelProgress(transformed);
 }

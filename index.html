@@ -68,7 +68,7 @@
         max-width: 46%;
         left: max(20px, env(safe-area-inset-left));
     }
-    .stilledev-footer-links a, .stilledev-cookie-settings {
+    .stilledev-footer-links a, .stilledev-footer-links button {
         position: static;
         font: 11px/1.3 nbarchitekt, monospace;
         color: #a9afb8;
@@ -80,10 +80,13 @@
     }
     .stilledev-footer-links a:hover, .stilledev-footer-links a:focus-visible, .stilledev-cookie-settings:hover, .stilledev-cookie-settings:focus-visible { color: #fff; }
     </style>
+    <link rel="stylesheet" href="/assets/css/stilledev-conversation.css">
 </head>
 <body data-cookie-notice>
     <noscript><p style="background: black; color: white; font-size: 20px; display: inline; font-family: Helvetica, Arial, sans-serif; padding: 10px;">JavaScript is required for the interactive site. <a href="/contact-info">Contact Stilledev</a></p></noscript>
     <div class="stilledev-footer-links">
+        <button type="button" data-open-conversation hidden>Ask me anything</button>
+        <button type="button" data-site-music aria-pressed="false" hidden>Play music</button>
         <a href="/privacy">Privacy Notice</a>
         <button class="stilledev-cookie-settings" type="button" data-cookie-settings hidden>Cookie settings</button>
     </div>
@@ -109,5 +112,37 @@
             history.replaceState(history.state, "", labsUrl);
         }
     </script>
+    <dialog id="stilledev-conversation" class="stilledev-conversation" aria-labelledby="conversation-title">
+        <div class="conversation-top">
+            <h2 id="conversation-title">Get in touch</h2>
+            <form method="dialog"><button>Close</button></form>
+        </div>
+        <div class="conversation-actions" data-conversation-choices>
+            <button type="button" data-select-mode="private">Message Oliver privately</button>
+            <button type="button" data-select-mode="ai">Ask BudAI</button>
+        </div>
+        <form data-mode="private" hidden>
+            <p>Your message goes to Oliver at <a href="mailto:info@stilledev.se">info@stilledev.se</a>.</p>
+            <label>Name <input name="name" autocomplete="name" maxlength="100" required></label>
+            <label>Reply email <input name="email" type="email" autocomplete="email" maxlength="254" required></label>
+            <label>Message <textarea name="message" rows="4" maxlength="2000" required></textarea></label>
+            <div class="conversation-actions">
+                <button type="submit">Send message</button>
+                <button type="button" data-select-mode="">Back</button>
+            </div>
+            <output data-conversation-status role="status"></output>
+        </form>
+        <form data-mode="ai" hidden>
+            <p>BudAI uses Claude. For private or sensitive questions, choose the message option.</p>
+            <label>Your question <textarea name="message" rows="4" maxlength="2000" required></textarea></label>
+            <div class="conversation-actions">
+                <button type="submit">Ask BudAI</button>
+                <button type="button" data-select-mode="">Back</button>
+            </div>
+            <output data-conversation-status role="status"></output>
+        </form>
+    </dialog>
+    <script defer src="/assets/js/stilledev-conversation.js"></script>
+    <script defer src="/assets/js/stilledev-music.js"></script>
 </body>
 </html>
