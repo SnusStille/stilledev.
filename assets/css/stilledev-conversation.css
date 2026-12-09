@@ -1,80 +1,238 @@
+@keyframes stilledevDialogIn {
+    from {
+        opacity: 0;
+        transform: translateY(12px) scale(0.985);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
 .stilledev-conversation {
     box-sizing: border-box;
-    width: min(475px, calc(100vw - 2rem));
-    max-height: 85dvh;
-    padding: clamp(1.15rem, 3vw, 2rem);
+    width: min(540px, calc(100vw - 2rem));
+    max-height: 86dvh;
+    padding: clamp(1.35rem, 3.2vw, 2.15rem);
     color: #e7efef;
-    background: #0c171c;
-    border: 1px solid #41626a;
-    border-radius: 12px;
-    font: 14px/1.5 nbarchitekt, monospace;
+    background:
+        radial-gradient(ellipse at 95% 0%, rgb(29 72 82 / 55%), transparent 58%),
+        radial-gradient(ellipse at 0% 100%, rgb(16 42 49 / 45%), transparent 55%),
+        rgb(9 18 23 / 94%);
+    border: 1px solid rgb(183 239 232 / 20%);
+    border-radius: 16px;
+    box-shadow:
+        0 24px 80px rgb(0 0 0 / 68%),
+        inset 0 1px 0 rgb(183 239 232 / 12%);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    font: 14px/1.55 nbarchitekt, monospace;
+    overflow-y: auto;
+}
+
+.stilledev-conversation[open] {
+    animation: stilledevDialogIn 0.24s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 .stilledev-conversation [hidden] { display: none; }
-.stilledev-conversation::backdrop { background: rgb(2 8 12 / 70%); }
-.stilledev-conversation h2 { margin: 0 0 .75rem; }
-.stilledev-conversation p { margin: 0 0 .75rem; }
-.stilledev-conversation a { color: #b7efe8; }
-.conversation-top { display: flex; justify-content: space-between; align-items: start; gap: .75rem; }
-.stilledev-conversation form[data-mode]:not([hidden]) { display: grid; gap: .7rem; }
-.stilledev-conversation label { display: grid; gap: .2rem; }
-.stilledev-conversation input, .stilledev-conversation textarea {
-    box-sizing: border-box;
-    width: 100%;
-    padding: .5rem;
-    color: inherit;
-    background: #071014;
-    border: 1px solid #41626a;
-    border-radius: .35rem;
-    font: inherit;
+
+.stilledev-conversation::backdrop {
+    background: rgb(2 8 12 / 72%);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
 }
-.stilledev-conversation textarea { resize: vertical; }
+
+.stilledev-conversation h2 { margin: 0; font-size: 1.25rem; letter-spacing: -0.02em; }
+.stilledev-conversation p { margin: 0 0 0.85rem; color: #b5cdd0; font-size: 0.9rem; }
+.stilledev-conversation a { color: #b7efe8; text-underline-offset: 0.25em; }
+
+.conversation-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.75rem;
+    padding-bottom: 1.05rem;
+    margin-bottom: 1.25rem;
+    border-bottom: 1px solid rgb(183 239 232 / 12%);
+}
+
+.conversation-heading {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+}
+
+.conversation-heading img {
+    padding: 4px;
+    border: 1px solid rgb(183 239 232 / 22%);
+    border-radius: 9px;
+    background: rgb(183 239 232 / 5%);
+}
+
 .stilledev-conversation button {
-    border: 1px solid #527b7f;
+    border: 1px solid rgb(183 239 232 / 28%);
     border-radius: 500px;
-    padding: .45rem .7rem;
+    padding: 0.5rem 0.95rem;
     color: #b7efe8;
-    background: transparent;
+    background: rgb(183 239 232 / 4%);
     font: inherit;
     cursor: pointer;
+    transition: background-color 0.18s ease, border-color 0.18s ease, transform 0.15s ease, color 0.18s ease;
 }
-.stilledev-conversation :focus-visible { outline: 2px solid #b7efe8; outline-offset: 3px; }
-.stilledev-conversation output { white-space: pre-wrap; overflow-wrap: anywhere; }
-.conversation-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
 
-.stilledev-conversation {
-    width: min(520px, calc(100vw - 2rem));
-    background: radial-gradient(ellipse at 100% 0, #1a3740, transparent 62%), #0b151b;
-    box-shadow: 0 20px 70px rgb(0 0 0 / 48%);
+.stilledev-conversation button:hover {
+    background: rgb(183 239 232 / 12%);
+    border-color: rgb(183 239 232 / 55%);
 }
-.conversation-heading { display: flex; align-items: center; gap: .75rem; }
-.conversation-heading h2 { margin: 0; font-size: 1.25rem; }
-.conversation-top { margin-bottom: 1.25rem; }
+
 .stilledev-conversation button.conversation-close {
     width: 36px;
     height: 36px;
     padding: 0;
-    font: 1.35rem/1 system-ui, sans-serif;
+    display: grid;
+    place-items: center;
+    font: 1.3rem/1 system-ui, sans-serif;
+    color: #aabec3;
+    border-color: rgb(183 239 232 / 18%);
 }
-.conversation-options { display: grid; gap: .65rem; }
+
+.stilledev-conversation button.conversation-close:hover {
+    color: #fff;
+    border-color: rgb(183 239 232 / 48%);
+}
+
+.conversation-options {
+    display: grid;
+    gap: 0.75rem;
+}
+
 .conversation-options button {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
-    gap: .25rem .65rem;
-    padding: .85rem 1rem;
-    border-radius: .65rem;
-    background: rgb(7 20 25 / 67%);
+    gap: 0.25rem 0.75rem;
+    padding: 1rem 1.15rem;
+    border-radius: 12px;
+    border: 1px solid rgb(183 239 232 / 16%);
+    background: linear-gradient(135deg, rgb(14 31 38 / 85%), rgb(8 19 24 / 85%));
     text-align: left;
 }
-.conversation-options button:hover { background: #19333a; }
-.conversation-options strong { grid-column: 1; color: #e7efef; }
-.conversation-options span:not(.conversation-arrow) { grid-column: 1; color: #a9c5c7; }
-.conversation-arrow { grid-column: 2; grid-row: 1 / span 2; align-self: center; font-size: 1.15rem; }
-.stilledev-conversation button.conversation-primary { color: #0a1a1d; background: #b7efe8; }
-.conversation-email { align-self: center; }
+
+.conversation-options button:hover {
+    background: linear-gradient(135deg, rgb(22 49 58 / 95%), rgb(11 27 34 / 95%));
+    border-color: rgb(183 239 232 / 48%);
+    transform: translateY(-1px);
+}
+
+.conversation-options strong {
+    grid-column: 1;
+    color: #f0f7f7;
+    font-size: 0.98rem;
+}
+
+.conversation-options span:not(.conversation-arrow) {
+    grid-column: 1;
+    color: #9bb8bb;
+    font-size: 0.85rem;
+}
+
+.conversation-arrow {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    align-self: center;
+    font-size: 1.15rem;
+    color: #b7efe8;
+    transition: transform 0.18s ease;
+}
+
+.conversation-options button:hover .conversation-arrow {
+    transform: translate(2px, -2px);
+}
+
+.stilledev-conversation form[data-mode]:not([hidden]) {
+    display: grid;
+    gap: 0.85rem;
+}
+
+.stilledev-conversation label {
+    display: grid;
+    gap: 0.35rem;
+    font-size: 0.82rem;
+    color: #b7efe8;
+    letter-spacing: 0.02em;
+}
+
+.stilledev-conversation input,
+.stilledev-conversation textarea {
+    box-sizing: border-box;
+    width: 100%;
+    padding: 0.65rem 0.75rem;
+    color: #f0f7f7;
+    background: rgb(6 14 18 / 85%);
+    border: 1px solid rgb(183 239 232 / 22%);
+    border-radius: 8px;
+    font: inherit;
+    transition: border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.stilledev-conversation input:focus,
+.stilledev-conversation textarea:focus {
+    outline: none;
+    border-color: #b7efe8;
+    box-shadow: 0 0 0 3px rgb(183 239 232 / 14%);
+}
+
+.stilledev-conversation textarea { resize: vertical; min-height: 92px; }
+
+.conversation-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+}
+
+.conversation-chips button {
+    padding: 0.32rem 0.7rem;
+    font-size: 0.78rem;
+    border-color: rgb(183 239 232 / 20%);
+    color: #cbe7e4;
+    background: rgb(183 239 232 / 5%);
+}
+
+.conversation-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.6rem;
+    margin-top: 0.2rem;
+}
+
+.stilledev-conversation button.conversation-primary {
+    color: #071417;
+    background: #b7efe8;
+    border-color: #b7efe8;
+    font-weight: 700;
+}
+
+.stilledev-conversation button.conversation-primary:hover {
+    background: #d2f7f2;
+    border-color: #d2f7f2;
+}
+
+.conversation-email { align-self: center; font-size: 0.85rem; }
+
+.stilledev-conversation :focus-visible { outline: 2px solid #b7efe8; outline-offset: 3px; }
+
+.stilledev-conversation output {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
 .stilledev-conversation output:not(:empty) {
     display: block;
-    padding: .8rem;
-    border-left: 2px solid #78b9b8;
-    background: #0b2228;
+    padding: 0.9rem 1rem;
+    border-radius: 8px;
+    border: 1px solid rgb(183 239 232 / 18%);
+    border-left: 3px solid #78b9b8;
+    background: rgb(11 34 40 / 85%);
+    color: #e7efef;
+    font-size: 0.9rem;
 }

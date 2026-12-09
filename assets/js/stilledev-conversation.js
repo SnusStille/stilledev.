@@ -57,6 +57,27 @@
     dialog.querySelectorAll("[data-select-mode]").forEach(button => {
         button.addEventListener("click", () => select(button.dataset.selectMode));
     });
+    dialog.querySelectorAll("[data-prompt-chip]").forEach(chip => {
+        chip.addEventListener("click", () => {
+            const textarea = dialog.querySelector('form[data-mode="ai"] textarea[name="message"]');
+            if (!textarea) return;
+            textarea.value = chip.dataset.promptChip;
+            textarea.focus();
+        });
+    });
+    document.querySelectorAll("[data-copy-discord]").forEach(button => {
+        button.addEventListener("click", async () => {
+            const handle = button.dataset.copyDiscord;
+            const original = button.textContent;
+            try {
+                await navigator.clipboard.writeText(handle);
+                button.textContent = "Discord: " + handle + " (Copied!)";
+            } catch {
+                button.textContent = "Discord: " + handle;
+            }
+            setTimeout(() => { button.textContent = original; }, 2200);
+        });
+    });
 
     for (const form of forms) {
         const status = form.querySelector("[data-conversation-status]");

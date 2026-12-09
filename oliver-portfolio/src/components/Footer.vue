@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import Social from "./Social.vue";
 import Link from "./Link.vue";
-import Clickable from "./Clickable.vue";
 import NotchSection from "./NotchSection.vue";
 import { t } from "../i18n/utils/translate";
 import ButtonRound from "./ButtonRound.vue";
@@ -38,36 +37,20 @@ const { withSocial = true } = defineProps<Props>();
       </div>
       <div class="footer-top">
         <Social v-if="withSocial" />
-        <div class="footer-top-links">
-          <div class="footer-top-links-legal">
-            <Clickable renderAs="div">
-              <Link
-                href="/privacy"
-                class="footer-link"
-                :external="true"
-                data-cursor="circle-white"
-                data-sound="click"
-                data-hoversound="hover"
-                >{{ t("privacy") }}</Link
-              >
-            </Clickable>
-            <Clickable renderAs="div">
-              <Link
-                href="/"
-                class="footer-link children-unclickable"
-                :external="true"
-                data-cursor="circle-white"
-                data-sound="click"
-                data-hoversound="hover"
-                >{{ t("stilledev-home") }}</Link
-              >
-            </Clickable>
-          </div>
-        </div>
       </div>
       <div class="footer-credits">
         <p>Developed by Stilledev</p>
-        <p>© {{ new Date().getFullYear() }} Oliver Stille · Stilledev EF</p>
+        <p>
+          © {{ new Date().getFullYear() }} Oliver Stille · Stilledev EF ·
+          <Link
+            href="/privacy"
+            class="footer-privacy-subtle"
+            :external="true"
+            data-cursor="circle-white"
+            data-sound="click"
+            >{{ t("privacy") }}</Link
+          >
+        </p>
       </div>
     </div>
   </footer>
@@ -143,6 +126,15 @@ const { withSocial = true } = defineProps<Props>();
 
   &-link {
     font-weight: 700;
+  }
+
+  &-privacy-subtle {
+    opacity: 0.65;
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+    &:hover {
+      opacity: 1;
+    }
   }
 
   &-credits {

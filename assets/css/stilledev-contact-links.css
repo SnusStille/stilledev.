@@ -9,6 +9,18 @@
 .contact-directory[hidden] { display: none; }
 .contact-directory a { color: inherit; text-underline-offset: .27em; }
 .contact-directory a:hover, .contact-directory a:focus-visible { color: #fff; }
+.contact-discord {
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+    text-decoration: underline;
+    text-underline-offset: .27em;
+    text-align: left;
+}
+.contact-discord:hover, .contact-discord:focus-visible { color: #b7efe8; }
 
 .contact-socials {
     display: flex;

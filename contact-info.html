@@ -30,6 +30,7 @@
             <a href="https://www.instagram.com/stille.oliver/" aria-label="Oliver Stille on Instagram"><img src="/assets/images/ui/ig.png" alt="" width="23" height="23"></a>
             <a href="https://se.linkedin.com/in/oliver-stille-8bb48a403" aria-label="Oliver Stille on LinkedIn"><img src="/assets/images/ui/in.png" alt="" width="23" height="23"></a>
         </div>
+        <button type="button" class="contact-discord" data-copy-discord="stille#3780" aria-label="Copy Discord username stille#3780">Discord: stille#3780</button>
         <a href="/privacy">Privacy Notice</a>
         <a href="/oliver-stille">Oliver Stille</a>
     </nav>
@@ -70,6 +71,11 @@
         </form>
         <form data-mode="ai" hidden>
             <p>BudAI uses Claude. For private or sensitive questions, choose the message option.</p>
+            <div class="conversation-chips" aria-label="Suggested questions">
+                <button type="button" data-prompt-chip="What does Stilledev build?">What does Stilledev build?</button>
+                <button type="button" data-prompt-chip="Tell me about BudAI">Tell me about BudAI</button>
+                <button type="button" data-prompt-chip="How do I get a quote?">How do I get a quote?</button>
+            </div>
             <label>Your question <textarea name="message" rows="4" maxlength="2000" required></textarea></label>
             <div class="conversation-actions">
                 <button type="submit" class="conversation-primary">Ask BudAI</button>
