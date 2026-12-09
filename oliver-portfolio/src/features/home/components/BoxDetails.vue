@@ -110,6 +110,14 @@ const handleTimelineCreated = (timeline: gsap.core.Timeline, delay: number) => {
             @timeline:created="(tl: gsap.core.Timeline) => handleTimelineCreated(tl, 0)"
           />
         </div>
+        <div class="box-details-portrait">
+          <img
+            :src="'/assets/meta/oliver-stille.jpg'"
+            alt="Oliver Stille, 24, creative developer at Stilledev in Gothenburg, Sweden"
+            width="180"
+            height="240"
+          />
+        </div>
         <div class="box-details-items">
           <div class="box-details-item">
             <PinIcon class="box-details-icon" />
@@ -122,6 +130,7 @@ const handleTimelineCreated = (timeline: gsap.core.Timeline, delay: number) => {
               @timeline:created="(tl: gsap.core.Timeline) => handleTimelineCreated(tl, 0.1)"
             />
           </div>
+          <div class="box-details-item box-details-age">24 years old · Stilledev EF</div>
         </div>
       </div>
     </div>
@@ -129,6 +138,28 @@ const handleTimelineCreated = (timeline: gsap.core.Timeline, delay: number) => {
 </template>
 
 <style scoped lang="scss">
+.box-details-portrait {
+  margin-bottom: 10px;
+  border: 1px solid rgba(183, 239, 232, 0.35);
+  border-radius: 8px;
+  overflow: hidden;
+  background: rgba(8, 15, 20, 0.65);
+
+  img {
+    display: block;
+    width: 100%;
+    height: 150px;
+    object-fit: cover;
+    object-position: center 18%;
+  }
+}
+
+.box-details-age {
+  font-size: 12px;
+  opacity: 0.85;
+  margin-top: 2px;
+}
+
 .box-details {
   --line-length: min(48px, calc(var(--svw) * 5));
 
