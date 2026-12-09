@@ -62,6 +62,10 @@
       "dest": "/cdn/$1"
     },
     {
+      "src": "/labs/?",
+      "dest": "/labs.html"
+    },
+    {
       "src": "/privacy/?",
       "dest": "/privacy.html"
     },

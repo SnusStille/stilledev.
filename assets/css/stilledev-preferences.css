@@ -1,9 +1,3 @@
-@font-face {
-    font-family: nbarchitekt;
-    src: url("/assets/fonts/NBArchitektStd-Regular-export/NBArchitektStd-Regular.woff2") format("woff2");
-    font-display: swap;
-}
-
 .cookie-panel {
     box-sizing: border-box;
     position: fixed;

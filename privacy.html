@@ -6,7 +6,7 @@
     <title>Privacy Notice · Stilledev</title>
     <meta name="description" content="How Stilledev EF handles personal data and browser preferences on stilledev.se.">
     <link rel="canonical" href="https://stilledev.se/privacy">
-    <link rel="icon" type="image/svg+xml" href="/assets/meta/stilledev.svg">
+    <link rel="icon" type="image/svg+xml" href="/assets/meta/stilledev.svg?v=3">
     <link rel="stylesheet" href="/assets/css/stilledev-pages.css">
     <link rel="stylesheet" href="/assets/css/stilledev-preferences.css">
     <script src="/assets/js/stilledev-preferences.js"></script>
@@ -14,13 +14,20 @@
 <body class="privacy-page">
     <main>
         <header class="privacy-header">
-            <a class="brand" href="/"><img src="/assets/meta/stilledev.svg" width="36" height="36" alt="">Stilledev</a>
-            <a href="/contact-info">Contact us</a>
+            <a class="brand" href="/"><img src="/assets/meta/stilledev.svg?v=3" width="36" height="36" alt="">Stilledev</a>
+            <a class="header-contact" href="/?contact=1">Contact us <span aria-hidden="true">↗</span></a>
         </header>
-        <div class="privacy-intro">
-            <h1>Privacy Notice</h1>
-            <p>This notice explains what happens to your data when you browse stilledev.se, use its sound settings or email the studio.</p>
-            <p class="privacy-date">Updated <time datetime="2026-12-09">9 December 2026</time></p>
+        <div class="privacy-hero">
+            <div class="privacy-intro">
+                <h1>Privacy<br>Notice<span aria-hidden="true">.</span></h1>
+                <p>Learn what data Stilledev handles when you visit the site, save a sound setting or get in touch.</p>
+                <p class="privacy-date">Updated <time datetime="2026-12-09">9 December 2026</time></p>
+            </div>
+            <aside class="privacy-quick-links" aria-label="Privacy shortcuts">
+                <a href="#browser-storage"><span>Manage site preferences</span><span aria-hidden="true">↘</span></a>
+                <a href="#rights"><span>Find out your rights</span><span aria-hidden="true">↘</span></a>
+                <a href="mailto:info@stilledev.se?subject=Privacy%20request"><span>Email a privacy request</span><span aria-hidden="true">↗</span></a>
+            </aside>
         </div>
 
         <div class="privacy-layout">
@@ -75,6 +82,7 @@
                 </section>
             </article>
         </div>
+        <footer class="page-footer"><a href="/">Back to Stilledev</a><a href="/?contact=1">Contact us</a></footer>
     </main>
 </body>
 </html>

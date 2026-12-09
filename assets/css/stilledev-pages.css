@@ -1,3 +1,9 @@
+@font-face {
+    font-family: nbarchitekt;
+    src: url("/assets/fonts/NBArchitektStd-Regular-export/NBArchitektStd-Regular.woff2") format("woff2");
+    font-display: swap;
+}
+
 :root {
     color-scheme: dark;
     font: 16px/1.65 system-ui, sans-serif;
@@ -95,4 +101,94 @@ p { margin: 0 0 1rem; }
     font: 11px/1.3 nbarchitekt, monospace;
     padding: 0 20px max(15px, env(safe-area-inset-bottom));
     text-align: right;
+}
+
+.privacy-page, .labs-page {
+    --edge: #2a4b52;
+    --ice: #b7efe8;
+    background: #070f14;
+    color: #e7f3f4;
+}
+
+.privacy-page main, .labs-page main { max-width: 70rem; padding-top: clamp(1.75rem, 5vw, 4rem); }
+
+.privacy-hero {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(16rem, .7fr);
+    gap: clamp(1.5rem, 5vw, 5rem);
+    align-items: end;
+    margin-block: 2rem 3rem;
+    padding: clamp(1.5rem, 6vw, 4.5rem);
+    border: 1px solid var(--edge);
+    border-radius: 1.15rem;
+    background: radial-gradient(ellipse at 70% 14%, #164451, transparent 56%), linear-gradient(140deg, #10232d, #071017 67%);
+}
+
+.privacy-hero::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    width: 70%;
+    aspect-ratio: 1;
+    right: -17%;
+    top: -90%;
+    border: 1px solid #78c9c852;
+    border-radius: 50%;
+    box-shadow: 0 0 0 2.5rem #599ca416, 0 0 0 5rem #599ca410, 0 0 7rem #3b92935e;
+}
+
+.privacy-hero .privacy-intro { margin: 0; }
+.privacy-hero h1 {
+    font-size: clamp(3rem, 8.5vw, 7rem);
+    line-height: .87;
+    letter-spacing: -.08em;
+    margin: 0 0 1.6rem;
+}
+.privacy-hero h1 span { color: var(--ice); }
+.privacy-hero .privacy-date { margin-bottom: 0; }
+.privacy-quick-links { display: grid; border-top: 1px solid #52848b; }
+.privacy-quick-links a {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    min-height: 3.2rem;
+    border-bottom: 1px solid #52848b;
+    color: #e6f4f4;
+    font: .9rem/1.35 nbarchitekt, monospace;
+    text-decoration: none;
+}
+.privacy-quick-links a:hover { color: var(--ice); }
+.privacy-quick-links a span:last-child { color: var(--ice); }
+.header-contact { font: .9rem nbarchitekt, monospace; }
+.privacy-page .privacy-layout nav { position: sticky; top: 2rem; align-self: start; }
+.privacy-page .privacy-layout section { padding-bottom: 1.5rem; border-color: var(--edge); }
+.privacy-page section:target h2 { color: var(--ice); }
+
+.page-footer { display: flex; flex-wrap: wrap; gap: .75rem 1.5rem; padding-top: 1.5rem; font: .85rem nbarchitekt, monospace; }
+
+.labs-page .privacy-intro { margin-bottom: 2rem; }
+.lab-experiment { background: #0c202a; border: 1px solid var(--edge); border-radius: 1rem; overflow: hidden; }
+.lab-experiment canvas { display: block; width: 100%; height: auto; }
+.lab-controls, .lab-reference {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1.25rem 1.75rem;
+    padding: 1.25rem clamp(1rem, 4vw, 2rem);
+}
+.lab-controls h2, .lab-reference h2 { font: 1.25rem nbarchitekt, monospace; margin: 0 0 .4rem; }
+.lab-controls p, .lab-reference p { margin: 0; color: #bdcdd1; }
+.lab-controls label { display: grid; gap: .3rem; font: .9rem nbarchitekt, monospace; }
+.lab-controls input { accent-color: #9cebd9; }
+.lab-reference { border-bottom: 1px solid var(--edge); padding-inline: 0; margin-top: 1rem; }
+.lab-reference > div:last-child { display: grid; gap: .2rem; font-size: .9rem; }
+
+@media (max-width: 670px) {
+    .privacy-hero { grid-template-columns: 1fr; }
+    .privacy-page .privacy-layout nav { position: static; }
 }
