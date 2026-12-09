@@ -16,7 +16,7 @@ export const useMusic = () => {
 
   const tickVolumes = () => {
     // If not on home route, always use base volume
-    if (path.value !== "/") {
+    if (path.value !== "/" && path.value !== "/oliver-stille" && path.value !== "/oliver-stille/") {
       musicTracks.luci.volume(BASE_VOLUMES.luci);
       musicTracks.about.volume(0);
       return;

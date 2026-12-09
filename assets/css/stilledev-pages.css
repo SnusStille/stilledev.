@@ -65,7 +65,57 @@ p { margin: 0 0 1rem; }
 .storage-options dd { margin: .15rem 0 1rem; }
 .storage-options dd:last-child { margin-bottom: 0; }
 .privacy-request { display: inline-flex; gap: .6rem; }
-.privacy-footer { display: flex; justify-content: flex-end; margin-top: 2rem; font: .9rem var(--mono); }
+.privacy-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 2rem;
+    font: .9rem var(--mono);
+}
+
+.page-back-to-top {
+    display: flex;
+    justify-content: center;
+    margin-top: 2rem;
+}
+
+.back-to-top-round {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    border: 1px solid rgb(183 239 232 / 35%);
+    background: rgb(8 15 20 / 75%);
+    color: var(--accent);
+    cursor: pointer;
+    transition: background-color .18s ease, border-color .18s ease, transform .18s ease;
+}
+
+.back-to-top-round:hover,
+.back-to-top-round:focus-visible {
+    background: rgb(183 239 232 / 14%);
+    border-color: var(--accent);
+    transform: translateY(-2px);
+}
+
+.stilledev-signature-link {
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--text);
+    font: inherit;
+    cursor: pointer;
+    border-bottom: 1px solid rgb(183 239 232 / 35%);
+    transition: color .18s ease, border-color .18s ease;
+}
+
+.stilledev-signature-link:hover,
+.stilledev-signature-link:focus-visible {
+    color: var(--accent);
+    border-color: var(--accent);
+}
 
 .settings-button {
     align-self: center;
@@ -143,7 +193,7 @@ p { margin: 0 0 1rem; }
     content: "";
     position: absolute;
     inset: 0;
-    background: linear-gradient(90deg, rgb(8 15 20 / 30%), rgb(8 15 20 / 7%) 55%, rgb(8 15 20 / 20%));
+    background: radial-gradient(circle at 50% 45%, rgb(8 15 20 / 6%), rgb(8 15 20 / 32%));
 }
 
 .privacy-page main { position: relative; }
