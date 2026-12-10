@@ -1,13 +1,11 @@
 import { resources } from "../../../utils/resources";
-import { Mesh, Vector3, Vector4, Euler, Group, ShaderMaterial, LinearSRGBColorSpace } from "three";
+import { Mesh, Vector3, Euler, Group, ShaderMaterial, LinearSRGBColorSpace } from "three";
 import { scene } from "../../core/scene";
 import { animations } from "./animations";
 import { sceneWeights, sceneWeightsInOut } from "../../../animations/scenes";
 import { clone as cloneSkeleton } from "three/examples/jsm/utils/SkeletonUtils.js";
 import { face } from "./face";
 import { leftDesktop as avatarLeftDesktop } from "./left-desktop";
-import { appleWatch } from "./apple-watch";
-import { shirtPrint } from "./shirt-print";
 import matcapVertexShader from "../../shaders/avatar-matcap/vertex.glsl";
 import matcapFragmentShader from "../../shaders/avatar-matcap/fragment.glsl";
 import headVertexShader from "../../shaders/avatar-head/vertex.glsl";
@@ -20,20 +18,8 @@ import type { Material, Bone, Texture } from "three";
 
 let mesh: Mesh | null = null;
 let rightHandBone: Bone | null = null;
-let watchMounted = false;
 
 const tIdleIntensity = { value: 0 };
-
-const WHITE = [1, 1, 1] as const;
-
-/** Chest print box in bind space: x, y, width, height. */
-const PRINT_BOX = new Vector4(-0.01, 4.44, 0.42, 0.24);
-
-/** Garment colours in linear space: a cream knit over charcoal trousers. */
-const CLOTH: Record<string, { top: readonly [number, number, number]; bottom: readonly [number, number, number] }> = {
-  gray: { top: [0.86, 0.79, 0.66], bottom: [0.055, 0.06, 0.07] },
-  black: { top: [0.055, 0.06, 0.07], bottom: [0.045, 0.05, 0.06] },
-};
 
 const waypointsPosition = new Vector3();
 const waypointsRotation = new Euler();
@@ -72,8 +58,6 @@ const getMaterial = (name: string): Material | null => {
   tex.colorSpace = LinearSRGBColorSpace;
   tex.generateMipmaps = false;
 
-  const cloth = CLOTH[name];
-
   return new ShaderMaterial({
     vertexShader: matcapVertexShader,
     fragmentShader: matcapFragmentShader,
@@ -82,12 +66,6 @@ const getMaterial = (name: string): Material | null => {
       uMatcap: { value: tex },
       uShirtMatcap: { value: resources.items["matcap-white"] },
       uWhiteShirt: { value: name === "gray" ? 1 : 0 },
-      uCloth: { value: cloth ? 1 : 0 },
-      uClothTop: { value: new Vector3(...(cloth?.top ?? WHITE)) },
-      uClothBottom: { value: new Vector3(...(cloth?.bottom ?? WHITE)) },
-      uShirtPrint: { value: shirtPrint.getTexture() },
-      uPrintStrength: { value: name === "gray" ? 1 : 0 },
-      uPrintBox: { value: PRINT_BOX },
       ...uniforms,
     },
   });
@@ -153,16 +131,6 @@ const setupMesh = () => {
   scene.instance.add(transform);
 };
 
-/** Mount the wristwatch once the idle pose and the avatar transform are live. */
-const mountWatch = () => {
-  if (watchMounted || !mesh || !rightHandBone) return;
-  const forearm = mesh.getObjectByName("rightForearmBone") as Bone | null;
-  if (!forearm) return;
-  transform.updateMatrixWorld(true);
-  appleWatch.attach(forearm, rightHandBone);
-  watchMounted = true;
-};
-
 const tick = () => {
   animations.update();
 
@@ -184,8 +152,6 @@ const tick = () => {
   uniforms.uProgress.value = aboutProgress.value * 1.1 - 0.1;
   uniforms.uAmbientStrength.value = sceneWeightsInOut.about.in;
 
-  mountWatch();
-
   if (!mesh) return;
   if (uniforms.uProgress.value > 0.999 && sceneWeights.contact > 0.99) {
     mesh.visible = false;
@@ -198,8 +164,6 @@ const destroy = () => {
   //mesh = null;
   //transform.clear();
   face.destroy();
-  appleWatch.destroy();
-  watchMounted = false;
   gsap.ticker.remove(tick);
 };
 

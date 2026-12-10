@@ -1,6 +1,9 @@
 # Dependencies
 **/node_modules/
 
+# TypeScript emit from local `vue-tsc -b` builds
+oliver-portfolio/src/**/*.js
+
 # Production build artifacts & cache
 **/dist/
 **/.vite/

@@ -2,8 +2,6 @@
 #include ../includes/avatar-progress/vertex.glsl;
 
 varying float vRestHeight;
-varying vec3 vRestPosition;
-varying vec3 vRestNormal;
 varying vec3 vNormal;
 varying vec3 vViewPosition;
 
@@ -26,8 +24,6 @@ void main() {
     vViewPosition = viewPosition.xyz;
     vNormal = skinnedNormal.xyz;
     vRestHeight = position.y;
-    vRestPosition = position;
-    vRestNormal = normal;
 
     vModelProgress = getModelProgress(transformed);
 }
