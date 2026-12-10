@@ -46,8 +46,23 @@ onMounted(loadPreviews);
           decoding="async"
         />
         <div class="projects-profile-copy">
+          <div class="projects-profile-meta">
+            <span class="projects-profile-dot" aria-hidden="true"></span>
+            <span>{{ t("location-value") }}</span>
+          </div>
           <h2 id="profile-title">Oliver Stille</h2>
           <p>{{ t("profile-bio") }}</p>
+          <ul class="projects-profile-skills" :aria-label="t('services')">
+            <li>{{ t("skill-development") }}</li>
+            <li>{{ t("skill-webgl") }}</li>
+            <li>{{ t("skill-motion") }}</li>
+          </ul>
+          <div class="projects-profile-actions">
+            <a class="projects-profile-cta" href="mailto:info@stilledev.se?subject=Project%20inquiry">
+              {{ t("profile-cta") }} <span aria-hidden="true">↗</span>
+            </a>
+            <span class="projects-profile-since">{{ t("profile-since") }}</span>
+          </div>
         </div>
       </section>
     </div>
@@ -132,16 +147,92 @@ onMounted(loadPreviews);
     padding: clamp(24px, 4vw, 56px);
 
     h2 {
+      margin: 0;
       font-size: var(--font-size-title-md);
       line-height: var(--line-height-title);
     }
 
     p {
       max-width: 39ch;
+      margin: 0;
       color: var(--color-text-300);
       font-size: var(--font-size-md);
       line-height: var(--line-height-copy);
     }
+  }
+
+  &-profile-meta {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    width: fit-content;
+    padding: 5px 12px;
+    border: 1px solid var(--color-beige-700);
+    border-radius: 999px;
+    color: var(--color-text-300);
+    font-size: var(--font-size-xs);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  &-profile-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: currentColor;
+    animation: projects-profile-pulse 2.8s ease-out infinite;
+  }
+
+  &-profile-skills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 4px 0 0;
+    padding: 0;
+    list-style: none;
+
+    li {
+      padding: 5px 10px;
+      border: 1px solid var(--color-beige-700);
+      border-radius: 6px;
+      color: var(--color-text-300);
+      font-size: var(--font-size-xs);
+      letter-spacing: 0.03em;
+    }
+  }
+
+  &-profile-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px 16px;
+    margin-top: 6px;
+  }
+
+  &-profile-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 9px 16px;
+    border: 1px solid currentColor;
+    border-radius: 999px;
+    color: var(--color-text-100);
+    font-size: var(--font-size-sm);
+    text-decoration: none;
+    transition: transform 0.25s ease, background-color 0.25s ease, color 0.25s ease;
+
+    &:hover {
+      transform: translateY(-2px);
+      background-color: var(--color-text-100);
+      color: var(--color-beige-400);
+    }
+  }
+
+  &-profile-since {
+    color: var(--color-text-300);
+    font-size: var(--font-size-xs);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
   }
 
   &-title {
@@ -223,6 +314,20 @@ onMounted(loadPreviews);
     @include mixins.mq("xl") {
       grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
     }
+  }
+}
+@keyframes projects-profile-pulse {
+  0% {
+    box-shadow: 0 0 0 0 currentColor;
+    opacity: 1;
+  }
+  70% {
+    box-shadow: 0 0 0 7px transparent;
+    opacity: 0.6;
+  }
+  100% {
+    box-shadow: 0 0 0 0 transparent;
+    opacity: 1;
   }
 }
 </style>

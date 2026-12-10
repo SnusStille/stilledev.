@@ -8,13 +8,13 @@
     <meta name="description" content="Oliver Stille, the developer behind Stilledev EF in Gothenburg, Sweden.">
     <link rel="canonical" href="https://stilledev.se/oliver-stille">
     <link rel="icon" type="image/svg+xml" href="/assets/meta/stilledev.svg?v=6">
-    <link rel="stylesheet" href="/assets/css/stilledev-pages.css">
+    <link rel="stylesheet" href="/assets/css/stilledev-pages.css?v=2">
     <link rel="stylesheet" href="/assets/css/stilledev-scene-nav.css">
     <link rel="stylesheet" href="/assets/css/stilledev-transitions.css">
     <script src="/assets/js/stilledev-preferences.js"></script>
-    <script defer src="/assets/js/stilledev-music.js"></script>
+    <script defer src="/assets/js/stilledev-music.js?v=2"></script>
 </head>
-<body class="company-page" data-music-track="oliver">
+<body class="company-page profile-page" data-music-track="oliver">
     <main>
         <header class="privacy-header">
             <a class="brand" href="/"><img src="/assets/meta/stilledev.svg?v=6" width="36" height="36" alt="">Stilledev</a>
@@ -24,16 +24,67 @@
                 <a href="/?contact=1">Contact</a>
             </nav>
         </header>
+
         <section class="profile-intro" aria-labelledby="profile-name">
-            <div>
-                <p class="profile-location">Gothenburg, Sweden</p>
+            <div class="profile-intro-copy">
+                <p class="profile-eyebrow">
+                    <span class="profile-live-dot" aria-hidden="true"></span>
+                    <span>Gothenburg, Sweden</span>
+                    <span class="profile-eyebrow-rule" aria-hidden="true"></span>
+                    <span>Studio since 2019</span>
+                </p>
                 <h1 id="profile-name">Oliver<br>Stille</h1>
-                <p>I’m 24 and originally from Helsingborg, Sweden. I now live in Gothenburg with my partner Julia, and build interactive websites through Stilledev.</p>
+                <p class="profile-lead">I’m 24 and originally from Helsingborg, Sweden. I now live in Gothenburg with my partner Julia, and build interactive websites through Stilledev.</p>
+                <div class="profile-actions">
+                    <a class="profile-button" href="mailto:info@stilledev.se?subject=Project%20inquiry">Start a project</a>
+                    <a class="profile-button profile-button-ghost" href="/">See the studio</a>
+                </div>
             </div>
-            <img class="profile-portrait" src="/assets/meta/oliver-stille.jpg" alt="Oliver Stille" width="1170" height="2026">
+            <figure class="profile-portrait-frame">
+                <img class="profile-portrait" src="/assets/meta/oliver-stille.jpg" alt="Oliver Stille" width="1170" height="2026">
+                <figcaption>Oliver Stille · Founder, Stilledev EF</figcaption>
+            </figure>
         </section>
-        <div class="profile-details">
-            <section id="about">
+
+        <div class="profile-marquee" aria-hidden="true">
+            <div class="profile-marquee-track">
+                <span>Creative development</span><span>WebGL &amp; 3D</span><span>Motion design</span><span>Interaction</span><span>Art direction</span><span>Creative development</span><span>WebGL &amp; 3D</span><span>Motion design</span><span>Interaction</span><span>Art direction</span>
+            </div>
+        </div>
+
+        <section class="profile-facts" aria-label="At a glance">
+            <div><strong>24</strong><span>Years old</span></div>
+            <div><strong>2019</strong><span>Stilledev founded</span></div>
+            <div><strong>2</strong><span>Cities — Helsingborg &amp; Gothenburg</span></div>
+            <div><strong>1</strong><span>Studio, built end to end</span></div>
+        </section>
+
+        <section class="profile-section" id="services" aria-labelledby="services-title">
+            <div class="profile-section-head">
+                <p class="profile-kicker">What I do</p>
+                <h2 id="services-title">Code, motion and design in one pair of hands.</h2>
+            </div>
+            <div class="profile-cards">
+                <article class="profile-card">
+                    <span class="profile-card-index" aria-hidden="true">01</span>
+                    <h3>Interactive websites</h3>
+                    <p>Custom-built sites where the experience carries the brand — from first sketch to production deploy.</p>
+                </article>
+                <article class="profile-card">
+                    <span class="profile-card-index" aria-hidden="true">02</span>
+                    <h3>WebGL &amp; 3D</h3>
+                    <p>Real-time scenes, shaders and animated characters that stay fast on real devices, not just a fast laptop.</p>
+                </article>
+                <article class="profile-card">
+                    <span class="profile-card-index" aria-hidden="true">03</span>
+                    <h3>Motion &amp; detail</h3>
+                    <p>Transitions, easing, sound and micro-interactions tuned until the whole thing feels like one object.</p>
+                </article>
+            </div>
+        </section>
+
+        <div class="profile-details" id="about">
+            <section>
                 <h2>About Stilledev</h2>
                 <p>I started Stilledev in 2019. My work focuses on creative development and interactive experiences for the web.</p>
             </section>
@@ -47,29 +98,44 @@
                 </div>
             </section>
         </div>
+
         <section class="profile-projects" aria-labelledby="profile-projects-title">
-            <h2 id="profile-projects-title">Selected projects</h2>
-            <div class="profile-details">
-                <article id="budai">
-                    <h3>BudAI</h3>
-                    <p>See how BudAI Premium switches between conversation styles and languages.</p>
+            <div class="profile-section-head">
+                <p class="profile-kicker">Selected work</p>
+                <h2 id="profile-projects-title">Projects</h2>
+            </div>
+            <div class="profile-projects-grid">
+                <article class="profile-project profile-project-featured" id="budai">
+                    <div class="profile-project-body">
+                        <p class="profile-project-tag">AI product</p>
+                        <h3>BudAI</h3>
+                        <p>See how BudAI Premium switches between conversation styles and languages.</p>
+                    </div>
                     <video controls playsinline preload="none" width="720" height="1280"
                         aria-label="BudAI Premium showcase" src="/assets/video/budai-showcase.mp4"
                         poster="/assets/video/budai-showcase.webp"></video>
                 </article>
-                <article id="stillemaklarna">
+                <article class="profile-project" id="stillemaklarna">
+                    <p class="profile-project-tag">Real estate</p>
                     <h3>StilleMäklarna</h3>
                     <p>An interactive website concept for Julia Stille, a real estate agent in Helsingborg.</p>
-                    <a href="https://stillemaklarna.vercel.app/">View StilleMäklarna</a>
+                    <a href="https://stillemaklarna.vercel.app/">View StilleMäklarna <span aria-hidden="true">↗</span></a>
                 </article>
-                <article id="stilledev">
+                <article class="profile-project" id="stilledev">
+                    <p class="profile-project-tag">Studio</p>
                     <h3>Stilledev</h3>
                     <p>The interactive website for my creative development studio.</p>
-                    <a href="/">Visit Stilledev</a>
+                    <a href="/">Visit Stilledev <span aria-hidden="true">↗</span></a>
                 </article>
             </div>
-            <a href="/?contact=1">Want to work together?</a>
         </section>
+
+        <section class="profile-cta" aria-labelledby="profile-cta-title">
+            <h2 id="profile-cta-title">Have something in mind?</h2>
+            <p>Send a short brief with your goals and timing — I’ll reply with a plan.</p>
+            <a class="profile-button" href="mailto:info@stilledev.se?subject=Project%20inquiry">info@stilledev.se</a>
+        </section>
+
         <footer class="page-footer">
             <span>Developed by Stilledev</span>
             <a href="/?contact=1">Contact</a>
