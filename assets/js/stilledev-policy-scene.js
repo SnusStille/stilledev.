@@ -109,7 +109,7 @@
         previousContact = false;
         dismiss();
         history.replaceState(null, "", "/");
-        window.StilledevContact?.home();
+        window.StilledevContact?.home?.();
     }
 
     function openPortfolio() {

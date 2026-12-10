@@ -20,6 +20,7 @@
     let sceneGain;
     let portfolioGain;
     let portfolioActive = false;
+    let portfolioReady = false;
     let foregroundMedia = false;
     let pausePortfolioTimer;
     let seekTime;
@@ -84,7 +85,7 @@
     }
 
     function mix() {
-        const usePortfolio = portfolioActive && !portfolioAudio.paused;
+        const usePortfolio = portfolioActive && portfolioReady;
         const nextScene = foregroundMedia || usePortfolio ? 0 : 1;
         const nextPortfolio = foregroundMedia || !usePortfolio ? 0 : 1;
         if (sceneGain && portfolioGain) {
@@ -126,7 +127,7 @@
                     nextFilter.Q.value = 0;
                     sceneGain = context.createGain();
                     portfolioGain = context.createGain();
-                    sceneGain.gain.value = portfolioActive ? 0 : 1;
+                    sceneGain.gain.value = 1;
                     portfolioGain.gain.value = 0;
                     nextFilter.connect(sceneGain).connect(context.destination);
                     context.createMediaElementSource(audio).connect(nextFilter);
@@ -167,9 +168,10 @@
     }
 
     restorePosition();
-    portfolioAudio.addEventListener("playing", mix);
-    portfolioAudio.addEventListener("pause", mix);
-    portfolioAudio.addEventListener("error", mix);
+    portfolioAudio.addEventListener("playing", () => { portfolioReady = true; mix(); });
+    for (const event of ["pause", "error", "waiting"]) {
+        portfolioAudio.addEventListener(event, () => { portfolioReady = false; mix(); });
+    }
     audio.addEventListener("loadedmetadata", () => {
         if (seekTime !== undefined && Number.isFinite(audio.duration)) {
             audio.currentTime = seekTime % audio.duration;
