@@ -338,7 +338,8 @@
 @media (max-width: 820px) {
     .contact-grid { grid-template-columns: minmax(0, 1fr); }
     .contact-actions { flex-direction: column; align-items: stretch; }
-    .contact-primary, .contact-secondary { justify-content: space-between; }
+    .contact-secondary { justify-content: space-between; }
+    .contact-primary { gap: .25rem; }
     .contact-footer { justify-content: flex-start; }
 }
 
