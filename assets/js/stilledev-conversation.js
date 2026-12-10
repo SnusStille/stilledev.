@@ -113,10 +113,22 @@
         if (/göteborg|gothenburg|var.*finns|location|based|sweden|sverige/.test(words)) {
             return "Stilledev EF is based in Gothenburg, Sweden.";
         }
-        if (/stilledev|tjänst|services|webb|website|design|projekt|project|build/.test(words)) {
-            return "Stilledev EF is Oliver Stille’s independent digital studio. It builds interactive websites and digital experiences using code, motion and design.";
+        if (/automat|workflow|process|integrat/.test(words)) {
+            return "We automate repeated work: workflows, business processes and connections between the tools you already use.";
         }
-        return "Try asking what Stilledev does, where it’s based, how to get a quote, or how to contact Oliver.";
+        if (/\bai\b|assistant|chatbot|artificiell/.test(words)) {
+            return "We build AI solutions: assistants, intelligent applications and AI connected to your own systems.";
+        }
+        if (/mjukvara|software|system|app|platform|plattform/.test(words)) {
+            return "We build custom software: web applications, business systems and digital platforms shaped around how you work.";
+        }
+        if (/produkt|product|budai/.test(words)) {
+            return "BudAI is our own product. It answers questions about Stilledev on this site. You can open it from the menu.";
+        }
+        if (/stilledev|tjänst|services|webb|website|hemsida|design|projekt|project|build/.test(words)) {
+            return "We build websites, software and AI solutions — designed around your business and built for your future.";
+        }
+        return "Try asking what Stilledev builds, where we are based, how to get a quote, or how to contact Oliver.";
     }
 
     function showFallback(form, payload, status) {

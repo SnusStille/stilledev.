@@ -7,11 +7,11 @@
     <base href="/">
     <link href="https://stilledev.se" rel="canonical">
     <title>Stilledev · Creative Digital Experiences</title>
-    <meta name="description" content="Stilledev is a creative digital studio in Gothenburg, Sweden, by Oliver Stille.">
+    <meta name="description" content="Stilledev is a digital studio in Gothenburg, Sweden. We build websites, software and AI solutions.">
     <meta property="og:url" content="https://stilledev.se">
     <meta property="og:type" content="website">
     <meta property="og:title" content="Stilledev · Creative Digital Experiences">
-    <meta property="og:description" content="Stilledev is a creative digital studio in Gothenburg, Sweden, by Oliver Stille.">
+    <meta property="og:description" content="Stilledev is a digital studio in Gothenburg, Sweden. We build websites, software and AI solutions.">
     <meta property="og:image" content="https://stilledev.se/assets/meta/stilledev-social.jpg">
     <meta property="og:site_name" content="Stilledev">
     <meta property="og:image:alt" content="Stilledev — Gothenburg, Sweden">
@@ -73,6 +73,41 @@
         cursor: pointer;
     }
     .stilledev-footer-links a:hover, .stilledev-footer-links a:focus-visible, .stilledev-cookie-settings:hover, .stilledev-cookie-settings:focus-visible { color: #fff; }
+
+    .stilledev-home-intro {
+        position: fixed;
+        left: 50%;
+        bottom: clamp(52px, 8vh, 86px);
+        z-index: 999998;
+        display: grid;
+        gap: 5px;
+        width: min(92vw, 40rem);
+        margin: 0;
+        text-align: center;
+        pointer-events: none;
+        opacity: 0;
+        transform: translate(-50%, 10px);
+        transition: opacity 1.2s ease, transform 1.2s cubic-bezier(.16,.84,.24,1);
+    }
+    .stilledev-home-intro[data-visible="true"] { opacity: 1; transform: translate(-50%, 0); }
+    .stilledev-home-intro-lead {
+        font: 400 clamp(13px, 1.15vw, 16px)/1.45 nbarchitekt, monospace;
+        letter-spacing: .035em;
+        color: #f2f5f6;
+    }
+    .stilledev-home-intro-sub {
+        font: 300 clamp(11px, .95vw, 13px)/1.5 nbarchitekt, monospace;
+        letter-spacing: .03em;
+        color: #a9afb8;
+    }
+    body.stilledev-contact-open .stilledev-home-intro,
+    body.stilledev-policy-open .stilledev-home-intro { opacity: 0 !important; }
+    @media (max-width: 640px) {
+        .stilledev-home-intro { bottom: max(46px, calc(env(safe-area-inset-bottom) + 36px)); gap: 4px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+        .stilledev-home-intro { transform: translate(-50%, 0); transition: opacity .6s ease; }
+    }
     </style>
     <link rel="stylesheet" href="/assets/css/stilledev-conversation.css?v=2">
     <link rel="stylesheet" href="/assets/css/stilledev-transitions.css">
@@ -116,6 +151,7 @@
 	</script>
     <link rel="stylesheet" href="/assets/css/stilledev-cursor.css">
     <script defer src="/assets/js/stilledev-cursor.js"></script>
+    <script defer src="/assets/js/stilledev-home-intro.js?v=1"></script>
 </head>
 <body data-cookie-notice>
     <noscript><p style="background: black; color: white; font-size: 20px; display: inline; font-family: Helvetica, Arial, sans-serif; padding: 10px;">JavaScript is required for the interactive site. <a href="/contact-info">Contact Stilledev</a></p></noscript>
@@ -132,6 +168,10 @@
         <a href="/privacy">Privacy Notice</a>
         <a href="/oliver-stille">Oliver Stille</a>
     </nav>
+    <p class="stilledev-home-intro" data-home-intro>
+        <span class="stilledev-home-intro-lead">We build websites, software and AI solutions.</span>
+        <span class="stilledev-home-intro-sub">Designed around your business. Built for your future.</span>
+    </p>
     <small class="stilledev-signature">developed by <a href="/?contact=1" data-stilledev-credit>stilledev</a></small>
     <section class="stilledev-policy-reader" id="stilledev-policy-reader" aria-labelledby="stilledev-policy-title" hidden></section>
     <dialog id="stilledev-labs-notice" class="labs-notice" aria-labelledby="labs-notice-title">
@@ -217,7 +257,7 @@
             <output data-conversation-status role="status"></output>
         </form>
     </dialog>
-    <script defer src="/assets/js/stilledev-conversation.js?v=2"></script>
+    <script defer src="/assets/js/stilledev-conversation.js?v=3"></script>
     <script defer src="/assets/js/stilledev-music.js?v=2"></script>
     <script defer src="/assets/js/stilledev-policy-scene.js"></script>
 </body>
