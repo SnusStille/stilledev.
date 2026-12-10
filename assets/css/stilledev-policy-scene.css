@@ -399,3 +399,69 @@
     .privacy-hero { border: 0; background: none; box-shadow: none; padding: 0; }
     .privacy-layout section { border: 0; background: none; padding: 0 0 1rem; }
 }
+
+/* ---------- Controller card + reading progress ---------- */
+
+.privacy-layout > .privacy-controller { grid-column: 2; }
+
+.privacy-controller {
+    margin-top: 1.1rem;
+    padding: 1.15rem 1.25rem 1.25rem;
+    border: 1px solid rgb(155 206 209 / 18%);
+    border-radius: 16px;
+    background:
+        radial-gradient(ellipse at 0 0, rgb(48 104 116 / 22%), transparent 65%),
+        rgb(8 19 25 / 72%);
+}
+
+.privacy-controller-kicker {
+    margin: 0 0 .8rem;
+    color: #7fd3c9;
+    font-size: .68rem;
+    text-transform: uppercase;
+    letter-spacing: .2em;
+}
+
+.privacy-controller dl {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(10.5rem, 1fr));
+    gap: .9rem 1.4rem;
+    margin: 0;
+}
+
+.privacy-controller div { display: grid; gap: .22rem; }
+
+.privacy-controller dt {
+    color: #7d959b;
+    font-size: .64rem;
+    text-transform: uppercase;
+    letter-spacing: .14em;
+}
+
+.privacy-controller dd {
+    margin: 0;
+    color: #e3f2f2;
+    font-size: .86rem;
+    line-height: 1.4;
+}
+
+.privacy-controller a { color: #b7efe8; text-decoration: none; border-bottom: 1px solid rgb(183 239 232 / 32%); }
+.privacy-controller a:hover, .privacy-controller a:focus-visible { border-bottom-color: currentColor; color: #fff; }
+
+.privacy-progress {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 999999;
+    width: 100%;
+    height: 2px;
+    background: linear-gradient(90deg, #7fd3c9, #b7efe8);
+    transform: scaleX(0);
+    transform-origin: 0 50%;
+    pointer-events: none;
+    transition: transform .12s linear;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .privacy-progress { transition: none; }
+}

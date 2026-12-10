@@ -12,6 +12,26 @@
     let observer = null;
     let observed = new Set();
 
+
+    // Reading progress for the standalone notice (the in-scene reader scrolls itself).
+    const progress = (() => {
+        const bar = document.createElement("div");
+        bar.className = "privacy-progress";
+        bar.setAttribute("aria-hidden", "true");
+        const standalone = !document.querySelector("#stilledev-policy-reader");
+        if (!standalone) return null;
+        document.body.appendChild(bar);
+        const update = () => {
+            const max = document.documentElement.scrollHeight - window.innerHeight;
+            const ratio = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
+            bar.style.transform = `scaleX(${ratio.toFixed(4)})`;
+        };
+        window.addEventListener("scroll", update, { passive: true });
+        window.addEventListener("resize", update);
+        update();
+        return bar;
+    })();
+
     const setCurrent = id => {
         document.querySelectorAll(NAV_LINK_SELECTOR).forEach(link => {
             const hash = link.getAttribute("href").split("#")[1];

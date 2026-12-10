@@ -11,6 +11,7 @@ import { messagePopup } from "./message-popup";
 import { penguin } from "./penguin";
 import { music } from "./music";
 import { redbull } from "./redbull";
+import { deskClock } from "./desk-clock";
 
 import type { Object3D } from "three";
 
@@ -45,6 +46,7 @@ const init = () => {
   if (objects?.music) music.init(objects.music);
 
   redbull.init();
+  deskClock.init();
 };
 
 const initObjects = () => {
@@ -109,6 +111,7 @@ const destroy = () => {
   penguin.destroy();
   music.destroy();
   redbull.destroy();
+  deskClock.destroy();
 };
 
 export const room = { init, destroy, group, chairScrollRotation };

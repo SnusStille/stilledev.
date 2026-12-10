@@ -2,6 +2,7 @@
 #include ../includes/avatar-progress/vertex.glsl;
 
 varying vec2 vUv;
+varying float vHeadHeight;
 
 void main() {
     #include <skinbase_vertex>
@@ -12,4 +13,6 @@ void main() {
 
     vModelProgress = getModelProgress(transformed);
     vUv = uv;
+    // Skinned height in avatar space: stable whatever scene the avatar stands in.
+    vHeadHeight = transformed.y;
 }

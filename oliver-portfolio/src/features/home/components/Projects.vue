@@ -12,6 +12,7 @@ import type { ProjectPreview } from "../../../content/types";
 
 const loadedPreviews = ref<ProjectPreview[] | null>(null);
 const portrait = "/assets/meta/oliver-stille.jpg";
+const mapsUrl = "https://www.google.com/maps/search/?api=1&query=Gothenburg%2C%20Sweden";
 
 const emit = defineEmits<{
   (e: "loaded", previews: ProjectPreview[]): void;
@@ -48,21 +49,20 @@ onMounted(loadPreviews);
         <div class="projects-profile-copy">
           <div class="projects-profile-meta">
             <span class="projects-profile-dot" aria-hidden="true"></span>
-            <span>{{ t("location-value") }}</span>
+            <a
+              class="projects-profile-location"
+              :href="mapsUrl"
+              target="_blank"
+              rel="noopener noreferrer"
+              :aria-label="`${t('location-value')} on Google Maps`"
+            >
+              {{ t("location-value") }}
+            </a>
           </div>
           <h2 id="profile-title">Oliver Stille</h2>
+          <p class="projects-profile-role">{{ t("job-title") }}</p>
           <p>{{ t("profile-bio") }}</p>
-          <ul class="projects-profile-skills" :aria-label="t('services')">
-            <li>{{ t("skill-development") }}</li>
-            <li>{{ t("skill-webgl") }}</li>
-            <li>{{ t("skill-motion") }}</li>
-          </ul>
-          <div class="projects-profile-actions">
-            <a class="projects-profile-cta" href="mailto:info@stilledev.se?subject=Project%20inquiry">
-              {{ t("profile-cta") }} <span aria-hidden="true">↗</span>
-            </a>
-            <span class="projects-profile-since">{{ t("profile-since") }}</span>
-          </div>
+          <p class="projects-profile-since">{{ t("profile-since") }}</p>
         </div>
       </section>
     </div>
@@ -183,49 +183,32 @@ onMounted(loadPreviews);
     animation: projects-profile-pulse 2.8s ease-out infinite;
   }
 
-  &-profile-skills {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-    margin: 4px 0 0;
-    padding: 0;
-    list-style: none;
-
-    li {
-      padding: 5px 10px;
-      border: 1px solid var(--color-beige-700);
-      border-radius: 6px;
-      color: var(--color-text-300);
-      font-size: var(--font-size-xs);
-      letter-spacing: 0.03em;
-    }
-  }
-
-  &-profile-actions {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 12px 16px;
-    margin-top: 6px;
-  }
-
-  &-profile-cta {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    padding: 9px 16px;
-    border: 1px solid currentColor;
-    border-radius: 999px;
-    color: var(--color-text-100);
-    font-size: var(--font-size-sm);
+  &-profile-location {
+    color: inherit;
     text-decoration: none;
-    transition: transform 0.25s ease, background-color 0.25s ease, color 0.25s ease;
+    border-bottom: 1px solid transparent;
+    transition: color 0.25s ease, border-color 0.25s ease;
 
-    &:hover {
-      transform: translateY(-2px);
-      background-color: var(--color-text-100);
-      color: var(--color-beige-400);
+    &:hover,
+    &:focus-visible {
+      color: var(--color-text-100);
+      border-bottom-color: currentColor;
     }
+  }
+
+  &-profile-role {
+    margin-top: -4px;
+    color: var(--color-text-100);
+    font-size: var(--font-size-xs);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+
+  &-profile-since {
+    color: var(--color-text-400);
+    font-size: var(--font-size-xs);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
   }
 
   &-profile-since {

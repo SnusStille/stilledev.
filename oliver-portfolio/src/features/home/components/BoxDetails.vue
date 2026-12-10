@@ -9,6 +9,7 @@ import PinIcon from "../../../components/icons/Pin.vue";
 import ProjectedElement from "../../../components/ProjectedElement.vue";
 
 const point = new Vector3(-0.76, 3.6, 6.75);
+const mapsUrl = "https://www.google.com/maps/search/?api=1&query=Gothenburg%2C%20Sweden";
 
 const wrapperRef = ref<HTMLDivElement | null>(null);
 const timelines = ref<{ timeline: gsap.core.Timeline; delay: number }[]>([]);
@@ -102,25 +103,34 @@ const handleTimelineCreated = (timeline: gsap.core.Timeline, delay: number) => {
   <ProjectedElement :point="point">
     <div ref="wrapperRef" class="box-details">
       <div class="box-details-content">
-        <div class="box-details-title">
-          <AppearingText
-            text="Oliver"
-            :steps="1"
-            :duration="0.35"
-            @timeline:created="(tl: gsap.core.Timeline) => handleTimelineCreated(tl, 0)"
-          />
+        <div class="box-details-group">
+          <div class="box-details-title">
+            <AppearingText
+              text="Oliver"
+              :steps="1"
+              :duration="0.35"
+              @timeline:created="(tl: gsap.core.Timeline) => handleTimelineCreated(tl, 0)"
+            />
+          </div>
+          <p class="box-details-role">{{ t("job-title") }}</p>
         </div>
         <div class="box-details-items">
           <div class="box-details-item">
             <PinIcon class="box-details-icon" />
-            <AppearingText
-              v-if="t('location-value')"
-              class="box-details-content-copy"
-              :text="t('location-value')"
-              :steps="3"
-              :duration="0.35"
-              @timeline:created="(tl: gsap.core.Timeline) => handleTimelineCreated(tl, 0.1)"
-            />
+            <a
+              class="box-details-content-copy box-details-location"
+              :href="mapsUrl"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <AppearingText
+                v-if="t('location-value')"
+                :text="t('location-value')"
+                :steps="3"
+                :duration="0.35"
+                @timeline:created="(tl: gsap.core.Timeline) => handleTimelineCreated(tl, 0.1)"
+              />
+            </a>
           </div>
         </div>
       </div>
@@ -217,6 +227,36 @@ const handleTimelineCreated = (timeline: gsap.core.Timeline, delay: number) => {
 
     @include mixins.mq("md") {
       width: var(--icon-size-xs);
+    }
+  }
+
+  &-group {
+    display: flex;
+    flex-direction: column;
+  }
+
+  &-role {
+    color: var(--color-white-400);
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    line-height: 1.2;
+    text-transform: uppercase;
+    opacity: 0.72;
+
+    @include mixins.mq("md") {
+      font-size: var(--font-size-xs);
+    }
+  }
+
+  &-location {
+    color: inherit;
+    text-decoration: none;
+    border-bottom: 1px solid transparent;
+    transition: border-color 0.25s ease;
+
+    &:hover,
+    &:focus-visible {
+      border-bottom-color: currentColor;
     }
   }
 

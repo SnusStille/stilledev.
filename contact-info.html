@@ -4,56 +4,118 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Contact · Stilledev</title>
-    <meta name="description" content="Contact Oliver Stille at Stilledev EF in Gothenburg, Sweden.">
+    <meta name="description" content="Contact Oliver Stille at Stilledev EF in Gothenburg, Sweden. Interactive websites, software and AI assistants for teams in Sweden, Norway and Denmark.">
     <link rel="canonical" href="https://stilledev.se/contact-info">
-    <link rel="icon" type="image/svg+xml" href="/assets/meta/stilledev.svg?v=6">
-    <link rel="stylesheet" href="/assets/css/stilledev-pages.css?v=2">
+    <link rel="icon" type="image/svg+xml" href="/assets/meta/stilledev.svg?v=7">
+    <link rel="stylesheet" href="/assets/css/stilledev-pages.css?v=3">
     <link rel="stylesheet" href="/assets/css/stilledev-preferences.css">
-    <link rel="stylesheet" href="/assets/css/stilledev-contact-links.css">
-    <script src="/assets/js/stilledev-preferences.js"></script>
-    <link rel="stylesheet" href="/assets/css/stilledev-conversation.css?v=3">
-    <link rel="stylesheet" href="/assets/css/stilledev-clock.css?v=1">
+    <link rel="stylesheet" href="/assets/css/stilledev-contact.css?v=1">
+    <link rel="stylesheet" href="/assets/css/stilledev-conversation.css?v=4">
     <link rel="stylesheet" href="/assets/css/stilledev-transitions.css">
+    <script src="/assets/js/stilledev-preferences.js"></script>
 </head>
-<body class="contact-fallback" data-cookie-notice>
-    <main>
-        <a class="brand" href="/"><img src="/assets/meta/stilledev.svg?v=6" width="36" height="36" alt="">Stilledev</a>
-        <h1>Contact us</h1>
-        <p>Oliver Stille · Stilledev EF<br>Based in Göteborg, Sweden</p>
-        <p>Norway · Sweden · Denmark</p>
-        <p class="contact-clock" data-studio-clock hidden>
-            <span class="stilledev-clock-dot" aria-hidden="true"></span>
-            <span><span class="stilledev-clock-time" data-clock-time>--:--</span> in Gothenburg</span>
-            <span class="stilledev-clock-state" data-clock-state>probably asleep</span>
-        </p>
-        <p>Have a project in mind? Share a short brief and your timing.</p>
-        <ul class="contact-brief">
-            <li>What you are building, and who it is for</li>
-            <li>When you would like it live</li>
-            <li>A rough budget, or the range you have in mind</li>
-        </ul>
-        <p class="contact-note">Usually answered within one working day. No newsletters, no sales calls.</p>
-        <div class="contact-links">
-            <button type="button" class="settings-button" data-open-conversation hidden>Ask me anything</button>
-            <a href="mailto:info@stilledev.se?subject=Project%20inquiry">info@stilledev.se</a>
-            <button type="button" class="settings-button" data-cookie-settings hidden>Cookie settings</button>
-        </div>
-    <nav class="contact-directory" aria-label="Contact links">
-        <div class="contact-socials">
-            <a href="https://www.instagram.com/stille.oliver/" aria-label="Oliver Stille on Instagram"><img src="/assets/images/ui/ig.png" alt="" width="23" height="23"></a>
-            <a href="https://se.linkedin.com/in/oliver-stille-8bb48a403" aria-label="Oliver Stille on LinkedIn"><img src="/assets/images/ui/in.png" alt="" width="23" height="23"></a>
-            <a href="https://discord.com/users/353944097301594123" aria-label="Oliver Stille on Discord" title="Discord · stille3780"><img src="/assets/images/ui/discord.svg" alt="" width="23" height="23"></a>
-        </div>
-        <a href="/privacy">Privacy Notice</a>
-        <a href="/oliver-stille">Oliver Stille</a>
-    </nav>
-        <a href="https://stilledev.se/"><img class="qr" src="/assets/meta/stilledev-qr.png" width="512" height="512" alt="">stilledev.se</a>
-    </main>
-    <footer class="contact-credit">developed by <a href="/?contact=1">stilledev</a></footer>
+<body class="contact-page" data-cookie-notice>
+    <div class="contact-shell">
+        <header class="contact-top">
+            <a class="brand" href="/"><img src="/assets/meta/stilledev.svg?v=7" width="36" height="36" alt="">Stilledev</a>
+            <nav class="contact-nav" aria-label="Site">
+                <a href="/">Studio</a>
+                <a href="/oliver-stille">Oliver Stille</a>
+                <a href="/privacy">Privacy Notice</a>
+            </nav>
+        </header>
+
+        <main class="contact-main">
+            <section class="contact-hero" aria-labelledby="contact-title">
+                <p class="contact-eyebrow">
+                    <span class="contact-dot" aria-hidden="true"></span>
+                    Stilledev EF
+                    <span class="contact-rule" aria-hidden="true"></span>
+                    <a href="https://www.google.com/maps/search/?api=1&amp;query=G%C3%B6teborg%2C%20Sweden" target="_blank" rel="noopener noreferrer">Gothenburg, Sweden</a>
+                </p>
+                <h1 id="contact-title">Tell me what<br>you are building.</h1>
+                <p class="contact-lede">Interactive websites, software and AI assistants, built in Gothenburg for teams in Sweden, Norway and Denmark. One person from the first sketch to the live deploy.</p>
+
+                <div class="contact-actions">
+                    <a class="contact-primary" href="mailto:info@stilledev.se?subject=Project%20inquiry">
+                        <span class="contact-primary-label">info@stilledev.se</span>
+                        <span class="contact-primary-hint">Write directly<span aria-hidden="true"> ↗</span></span>
+                    </a>
+                    <button type="button" class="contact-secondary" data-open-conversation hidden>
+                        Ask me anything
+                        <span aria-hidden="true">→</span>
+                    </button>
+                </div>
+
+                <p class="contact-meta">Usually answered within one working day. No newsletters, no sales calls.</p>
+            </section>
+
+            <div class="contact-grid">
+                <section class="contact-card" aria-labelledby="contact-brief-title">
+                    <h2 id="contact-brief-title"><span aria-hidden="true">01</span> A good first message</h2>
+                    <ul class="contact-brief">
+                        <li>What you are building, and who it is for</li>
+                        <li>When you would like it live</li>
+                        <li>A rough budget, or the range you have in mind</li>
+                    </ul>
+                    <p class="contact-note">A few honest lines beat a long brief. If you only have a sketch, send the sketch.</p>
+                </section>
+
+                <section class="contact-card" aria-labelledby="contact-elsewhere-title">
+                    <h2 id="contact-elsewhere-title"><span aria-hidden="true">02</span> Elsewhere</h2>
+                    <ul class="contact-channels">
+                        <li>
+                            <a href="https://www.instagram.com/stille.oliver/" target="_blank" rel="noopener noreferrer">
+                                <img src="/assets/images/ui/ig.png" alt="" width="23" height="23">
+                                <span class="contact-channel-copy"><strong>Instagram</strong><em>@stille.oliver</em></span>
+                                <span class="contact-channel-arrow" aria-hidden="true">↗</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="https://se.linkedin.com/in/oliver-stille-8bb48a403" target="_blank" rel="noopener noreferrer">
+                                <img src="/assets/images/ui/in.png" alt="" width="23" height="23">
+                                <span class="contact-channel-copy"><strong>LinkedIn</strong><em>Oliver Stille</em></span>
+                                <span class="contact-channel-arrow" aria-hidden="true">↗</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="https://discord.com/users/353944097301594123" target="_blank" rel="noopener noreferrer" title="Discord · stille3780">
+                                <img src="/assets/images/ui/discord.svg" alt="" width="23" height="23">
+                                <span class="contact-channel-copy"><strong>Discord</strong><em>stille3780</em></span>
+                                <span class="contact-channel-arrow" aria-hidden="true">↗</span>
+                            </a>
+                        </li>
+                    </ul>
+                </section>
+
+                <section class="contact-card contact-card-wide" aria-labelledby="contact-hours-title">
+                    <h2 id="contact-hours-title"><span aria-hidden="true">03</span> Studio hours</h2>
+                    <div class="contact-hours">
+                        <div><strong>Mon–Fri</strong><span>09:00–18:00 CET</span></div>
+                        <div><strong>Studio</strong><span>Stilledev EF, Gothenburg</span></div>
+                        <div><strong>Languages</strong><span>Swedish, English, German</span></div>
+                    </div>
+                    <p class="contact-note">If it is the middle of the night here, your message will be the first thing read in the morning.</p>
+                </section>
+            </div>
+        </main>
+
+        <footer class="contact-footer">
+            <span>Stilledev EF · Gothenburg, Sweden</span>
+            <span class="contact-footer-links">
+                <a href="/">Studio</a>
+                <a href="/oliver-stille">Oliver Stille</a>
+                <a href="/privacy">Privacy Notice</a>
+                <button type="button" data-cookie-settings hidden>Cookie settings</button>
+            </span>
+            <span>developed by <a href="/">stilledev</a></span>
+        </footer>
+    </div>
+
     <dialog id="stilledev-conversation" class="stilledev-conversation" aria-labelledby="conversation-title">
         <header class="conversation-top">
             <div class="conversation-heading">
-                <span class="conversation-mark" aria-hidden="true"><img src="/assets/meta/stilledev.svg?v=6" width="24" height="24" alt=""></span>
+                <span class="conversation-mark" aria-hidden="true"><img src="/assets/meta/stilledev.svg?v=7" width="24" height="24" alt=""></span>
                 <div class="conversation-titles">
                     <p class="conversation-kicker" data-conversation-kicker>Ask me anything</p>
                     <h2 id="conversation-title">Get in touch</h2>
@@ -129,6 +191,5 @@
         </form>
     </dialog>
     <script defer src="/assets/js/stilledev-conversation.js?v=3"></script>
-    <script defer src="/assets/js/stilledev-studio-clock.js?v=1"></script>
 </body>
 </html>
