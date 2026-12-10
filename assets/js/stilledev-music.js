@@ -1,19 +1,50 @@
 (() => {
 
     const oliverProfile = document.body.dataset.musicTrack === "oliver";
-    const audio = new Audio(oliverProfile ? "/assets/music/oliver-luci.mp3" : "/assets/music/ghost-cities.mp3");
+    const usePlaylist = !oliverProfile;
+
+    // nocopyrightsounds: the single uploaded compilation, looped.
+    // Tracks whose files are missing are skipped automatically.
+    const SONGS = [
+        { title: "Alan Walker - Top 5 Best Songs 2023", src: "/assets/music/Alan Walker - Top 5 Best Songs 2023.mp3" },
+    ];
+
+    const singleSrc = oliverProfile ? "/assets/music/oliver-luci.mp3" : SONGS[0].src;
+    const audio = new Audio();
     audio.preload = "none";
-    audio.loop = true;
     audio.volume = 0.25;
 
     const preferences = window.StilledevPreferences;
-    const positionKey = oliverProfile ? "stilledev.oliver-music-position" : "stilledev.music-position";
+    const basePositionKey = oliverProfile ? "stilledev.oliver-music-position" : "stilledev.music-position";
     const muteKey = "stilledev.session-muted";
     const environments = new Set(document.body.classList.contains("privacy-page") ? ["contact"] : []);
     let context;
     let filter;
     let seekTime;
     let suspendedForNavigation = false;
+    let currentSrc = singleSrc;
+
+    // --- Playlist state (main site only) ---
+    let order = [];
+    let position = 0;
+    let consecutiveErrors = 0;
+
+    function shuffled(list) {
+        const copy = [...list];
+        for (let i = copy.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [copy[i], copy[j]] = [copy[j], copy[i]];
+        }
+        return copy;
+    }
+
+    function currentSong() {
+        return SONGS[order[position]];
+    }
+
+    function positionKeyFor(src) {
+        return usePlaylist ? `${basePositionKey}:${src}` : basePositionKey;
+    }
 
     function saved(key) {
         try {
@@ -32,8 +63,12 @@
         }
     }
 
-    function restorePosition() {
-        const value = Number(saved(positionKey));
+    function isMuted() {
+        return saved(muteKey) === "1" || preferences?.readMuted() === true;
+    }
+
+    function restorePosition(src) {
+        const value = Number(saved(positionKeyFor(src)));
         seekTime = preferences?.remembersAudio() && value > 0 ? value : undefined;
         if (seekTime !== undefined && Number.isFinite(audio.duration)) {
             audio.currentTime = seekTime % audio.duration;
@@ -96,7 +131,9 @@
         try {
             await audio.play();
         } catch {
-            update(false);
+            // A newer track may already be playing (e.g. after skipping a
+            // missing file). Only report stopped if nothing is playing.
+            if (audio.paused) update(false);
         }
     }
 
@@ -110,11 +147,34 @@
 
     function rememberPosition() {
         if (preferences?.remembersAudio() && Number.isFinite(audio.currentTime) && audio.currentTime > 0) {
-            store(positionKey, String(audio.currentTime));
+            store(positionKeyFor(currentSrc), String(audio.currentTime));
         }
     }
 
-    restorePosition();
+    function loadTrack(nextPosition, { autoplay = false } = {}) {
+        if (!usePlaylist) return;
+        rememberPosition();
+        position = ((nextPosition % order.length) + order.length) % order.length;
+        const song = currentSong();
+        currentSrc = song.src;
+        audio.src = song.src;
+        restorePosition(song.src);
+        if (autoplay) void play();
+    }
+
+    if (usePlaylist) {
+        order = shuffled(SONGS.map((_, index) => index));
+        position = Math.floor(Math.random() * order.length);
+        audio.loop = false;
+        currentSrc = currentSong().src;
+        audio.src = currentSrc;
+        restorePosition(currentSrc);
+    } else {
+        audio.loop = true;
+        audio.src = singleSrc;
+        restorePosition(singleSrc);
+    }
+
     audio.addEventListener("loadedmetadata", () => {
         if (seekTime !== undefined && Number.isFinite(audio.duration)) {
             audio.currentTime = seekTime % audio.duration;
@@ -122,15 +182,31 @@
         }
     });
     audio.addEventListener("playing", () => {
+        consecutiveErrors = 0;
         store(muteKey, null);
         preferences?.setMuted(false);
         update(true);
     });
     audio.addEventListener("pause", () => update(false));
-    audio.addEventListener("error", () => update(false));
+    audio.addEventListener("ended", () => {
+        if (usePlaylist) loadTrack(position + 1, { autoplay: true });
+    });
+    audio.addEventListener("error", () => {
+        if (usePlaylist && !isMuted()) {
+            consecutiveErrors += 1;
+            // Allow a full cycle through the list before giving up, so a
+            // playable track is always reached even if it is last in order.
+            if (consecutiveErrors <= order.length) {
+                loadTrack(position + 1, { autoplay: true });
+                return;
+            }
+        }
+        update(false);
+    });
     window.addEventListener("stilledev-audio-preference", () => {
         if (!preferences?.remembersAudio()) {
-            store(positionKey, null);
+            store(basePositionKey, null);
+            SONGS.forEach(song => store(positionKeyFor(song.src), null));
             seekTime = undefined;
         }
     });
@@ -141,7 +217,7 @@
     });
     window.addEventListener("pageshow", ({ persisted }) => {
         if (!persisted) return;
-        restorePosition();
+        restorePosition(currentSrc);
         if (suspendedForNavigation && saved(muteKey) !== "1" && preferences?.readMuted() !== true) void play();
         suspendedForNavigation = false;
     });
