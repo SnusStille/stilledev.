@@ -2,7 +2,7 @@ import { Box3, Mesh } from "three";
 import { raycast } from "../../utils/raycast";
 import { isFeatureEnabled } from "../../../utils/features";
 import { room } from ".";
-import { soundsEnabled } from "../../../features/sounds/composables/useHowler";
+import { toggleSounds } from "../../../features/sounds/composables/useHowler";
 import { notes } from "./notes";
 import { playSound } from "../../../features/sounds/utils/sounds";
 
@@ -12,7 +12,7 @@ let mesh: Mesh | null = null;
 let box3: ClickableBox3 | null = null;
 
 const handleClick = () => {
-  soundsEnabled.value = !soundsEnabled.value;
+  toggleSounds();
   playSound("click");
 };
 

@@ -17,9 +17,9 @@ export const sounds = {
   //hover2: { howl: new Howl({ src: [soundHover2], loop: false, volume: 0.05, preload: false }) },
   //hover3: { howl: new Howl({ src: [soundHover3], loop: false, volume: 0.05, preload: false }) },
   keyboard: { spriteKey: "room", name: "keyboard" },
-  mouseWheel0: { spriteKey: "room", name: "mouse-wheel-0" },
-  mouseWheel1: { spriteKey: "room", name: "mouse-wheel-1" },
-  mouseWheel2: { spriteKey: "room", name: "mouse-wheel-2" },
+  mouseWheel0: { spriteKey: "wheel", name: "mouse-wheel-0" },
+  mouseWheel1: { spriteKey: "wheel", name: "mouse-wheel-1" },
+  mouseWheel2: { spriteKey: "wheel", name: "mouse-wheel-2" },
   notification: { spriteKey: "room", name: "notification" },
   snore: { spriteKey: "contact", name: "snore" },
 } as const satisfies SoundsData;

@@ -21,11 +21,20 @@ export const sprites = {
       sprite: {
         bird: [0, 136.89342403628119, false],
         keyboard: [1200, 2856.666666666667, false],
+        notification: [8000, 961.972789115647, false],
+      },
+      preload: false,
+    }),
+  },
+  wheel: {
+    howl: new Howl({
+      src: [roomSprite],
+      sprite: {
         "mouse-wheel-0": [4400, 208.6167800453515, false],
         "mouse-wheel-1": [5600, 312.993197278912, false],
         "mouse-wheel-2": [6800, 266.5532879818596, false],
-        notification: [8000, 961.972789115647, false],
       },
+      volume: 0.22,
       preload: false,
     }),
   },

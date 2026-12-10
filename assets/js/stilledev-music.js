@@ -1,12 +1,13 @@
 (() => {
 
-    const audio = new Audio("/assets/music/ghost-cities.mp3");
+    const oliverProfile = document.body.dataset.musicTrack === "oliver";
+    const audio = new Audio(oliverProfile ? "/assets/music/oliver-luci.mp3" : "/assets/music/ghost-cities.mp3");
     audio.preload = "none";
     audio.loop = true;
     audio.volume = 0.25;
 
     const preferences = window.StilledevPreferences;
-    const positionKey = "stilledev.music-position";
+    const positionKey = oliverProfile ? "stilledev.oliver-music-position" : "stilledev.music-position";
     const muteKey = "stilledev.session-muted";
     const environments = new Set(document.body.classList.contains("privacy-page") ? ["contact"] : []);
     let context;

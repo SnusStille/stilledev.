@@ -1,7 +1,7 @@
 (() => {
 
     const reader = document.querySelector("#stilledev-policy-reader");
-    for (const type of ["wheel", "touchmove"]) {
+    for (const type of ["wheel", "touchstart", "touchmove", "touchend", "touchcancel", "mousedown", "mousemove", "mouseup"]) {
         reader.addEventListener(type, event => event.stopPropagation(), { passive: true });
     }
 
@@ -54,7 +54,7 @@
             reader.hidden = true;
         } else {
             reader.setAttribute("data-leaving", "");
-            closeTimer = setTimeout(() => { reader.hidden = true; }, 1000);
+            closeTimer = setTimeout(() => { reader.hidden = true; }, 1500);
         }
         document.body.classList.remove("stilledev-policy-open");
         if (!previousContact) window.StilledevContact.close();

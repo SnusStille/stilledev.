@@ -47,26 +47,6 @@ h2 { margin: 0 0 .65rem; font: 1.2rem/1.4 var(--mono); }
 p { margin: 0 0 1rem; }
 .visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); }
 
-.privacy-date { color: var(--muted); margin: clamp(1.75rem, 5vw, 3.5rem) 0 1.1rem; }
-.privacy-layout {
-    display: grid;
-    grid-template-columns: minmax(12rem, 1fr) minmax(0, 3fr);
-    gap: clamp(1.25rem, 4vw, 3.5rem);
-    border-top: 1px solid var(--edge);
-    padding-top: 1.5rem;
-}
-.privacy-layout nav { display: grid; align-self: start; gap: .65rem; position: sticky; top: 2rem; }
-.privacy-layout nav a { font: .875rem/1.4 var(--mono); }
-.privacy-layout section { padding: 1.35rem 0; border-bottom: 1px solid var(--edge); scroll-margin-top: 1rem; }
-.privacy-layout section:first-child { padding-top: 0; }
-.privacy-layout section:target h2 { color: var(--accent); }
-.storage-options { border: 1px solid var(--edge); background: var(--panel); border-radius: .65rem; padding: 1rem; }
-.storage-options dt { font-weight: 650; color: var(--accent); }
-.storage-options dd { margin: .15rem 0 1rem; }
-.storage-options dd:last-child { margin-bottom: 0; }
-.privacy-request { display: inline-flex; gap: .6rem; }
-.privacy-footer { display: flex; justify-content: flex-end; margin-top: 2rem; font: .9rem var(--mono); }
-
 .settings-button {
     align-self: center;
     padding: .45rem .8rem;
@@ -137,8 +117,7 @@ p { margin: 0 0 1rem; }
 .page-footer { padding-top: 1.5rem; }
 
 @media (max-width: 650px) {
-    .privacy-layout, .profile-details { grid-template-columns: minmax(0, 1fr); }
-    .privacy-layout nav { position: static; padding-bottom: 1rem; border-bottom: 1px solid var(--edge); }
+    .profile-details { grid-template-columns: minmax(0, 1fr); }
     .profile-intro { grid-template-columns: minmax(0, 1fr); }
     .profile-portrait { justify-self: start; }
 }
@@ -146,23 +125,6 @@ p { margin: 0 0 1rem; }
 .privacy-page { isolation: isolate; }
 
 .privacy-page main { position: relative; }
-
-.privacy-page article {
-    min-width: 0;
-    padding: clamp(1rem, 3vw, 2rem);
-    border: 1px solid var(--edge);
-    border-radius: 12px;
-    background: rgb(8 15 20 / 89%);
-}
-
-.privacy-page article section:last-child { padding-bottom: 0; border-bottom: 0; }
-
-.privacy-page .privacy-layout nav {
-    padding: .8rem 1rem;
-    border: 1px solid var(--edge);
-    border-radius: 10px;
-    background: rgb(8 15 20 / 89%);
-}
 
 .privacy-page::before {
     content: "";
@@ -174,14 +136,6 @@ p { margin: 0 0 1rem; }
     opacity: .14;
 }
 
-.privacy-title {
-    font-size: clamp(2.4rem, 6vw, 4.5rem);
-    margin-block: clamp(2rem, 6vw, 4.4rem) .5rem;
-    overflow-wrap: anywhere;
-}
-.privacy-date { margin: 0 0 clamp(1.25rem, 4vw, 2.4rem); }
-.document-utilities { display: flex; align-items: center; flex-wrap: wrap; gap: .7rem 1rem; }
-.document-utilities [data-document-music] { font: .85rem/1.35 var(--mono); }
 .skip-document {
     position: fixed;
     left: 1rem;
@@ -192,30 +146,6 @@ p { margin: 0 0 1rem; }
     z-index: 1000001;
 }
 .skip-document:focus { transform: none; }
-.document-number { color: var(--muted); margin-right: .8rem; font-size: .75rem; }
-.privacy-page article {
-    max-width: 67ch;
-    border: 0;
-    border-radius: 0;
-    background: linear-gradient(90deg, rgb(8 15 20 / 93%), rgb(8 15 20 / 84%));
-}
-.privacy-page .privacy-layout nav {
-    padding: .55rem 0 .55rem .85rem;
-    border: 0;
-    border-left: 1px solid var(--edge);
-    border-radius: 0;
-    background: rgb(8 15 20 / 85%);
-}
-.privacy-layout nav a { min-height: 24px; display: flex; align-items: center; }
-
-@media (max-width: 650px) {
-    .privacy-page .privacy-layout nav {
-        grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
-        padding: .65rem;
-        border-left: 0;
-        border-bottom: 1px solid var(--edge);
-    }
-}
 @media print {
     .privacy-page { background: white; color: black; }
     .privacy-page main { padding: 0; max-width: none; }
@@ -224,7 +154,6 @@ p { margin: 0 0 1rem; }
     .privacy-page .settings-button, .privacy-page .skip-document { display: none; }
     .privacy-page .privacy-layout { display: block; }
     .privacy-page article, .privacy-page .storage-options { max-width: none; padding: 0; background: none; }
-    .privacy-page a, .privacy-page dt, .privacy-page .privacy-date, .privacy-page .document-number { color: black; }
     .privacy-layout h2 { break-after: avoid; }
 }
 

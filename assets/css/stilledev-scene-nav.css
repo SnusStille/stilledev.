@@ -3,6 +3,12 @@
     src: url("/assets/fonts/NBArchitektStd-Regular-export/NBArchitektStd-Regular.woff2") format("woff2");
     font-display: swap;
 }
+@font-face {
+    font-family: Urbanist;
+    src: url("/oliver-profile/fonts/urbanist-700.woff2") format("woff2");
+    font-weight: 700;
+    font-display: swap;
+}
 
 .stilledev-scene-nav {
     display: inline-flex;
@@ -43,6 +49,23 @@
 }
 .stilledev-scene-nav button:hover img,
 .stilledev-scene-nav button[aria-pressed="true"] img { transform: none; filter: drop-shadow(0 0 4px #a5e8e4); }
+
+[data-music-track="oliver"] .stilledev-scene-nav {
+    gap: clamp(4px, 1vw, 10px);
+    padding: 3px 6px;
+    background: #102027;
+    border-color: #1c323b;
+    box-shadow: none;
+    font: 700 .875rem/1 Urbanist, system-ui, sans-serif;
+    letter-spacing: .02em;
+}
+[data-music-track="oliver"] .stilledev-scene-nav :is(a, button) {
+    min-height: 38px;
+    padding-inline: clamp(6px, .7vw, 12px);
+    border-radius: 100px;
+}
+[data-music-track="oliver"] .stilledev-scene-nav :is(a, button):hover { background: #1c323b; }
+[data-music-track="oliver"] .stilledev-scene-nav img { width: clamp(32px, 3.8vw, 44px); height: 17px; filter: none; }
 
 @media (prefers-reduced-motion: reduce) {
     .stilledev-scene-nav img { transition: none; }

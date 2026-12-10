@@ -1,109 +1,132 @@
-import { onMounted, onUnmounted, ref, watch } from "vue";
+import { onMounted, onUnmounted, watch, ref } from "vue";
 import gsap from "gsap";
-import { lerp } from "../../../utils/math";
 import { Howler } from "howler";
+import { lerp } from "../../../utils/math";
 import { isFeatureEnabled } from "../../../utils/features";
-import { tick as contactTick } from "../core/contact";
-import { useAgent } from "../../../composables/useAgent";
-import { stopSnoreRepetition } from "../core/contact";
+import { projectId } from "../../../composables/useRouteObserver";
+import { tick as contactTick, stopSnoreRepetition } from "../core/contact";
 import { tick as roomTick } from "../core/room";
 import { sounds } from "../definitions/sounds";
-import { getSoundsHowl } from "../utils/sounds";
+import { getSoundsHowl, playSound } from "../utils/sounds";
 
 import type { SoundKey } from "../types";
 
 export const howlerUnlocked = ref(false);
 export const soundsEnabled = ref(false);
 
+const muteKey = "stilledev.session-muted";
+
+declare global {
+  interface Window {
+    StilledevPreferences?: {
+      readMuted(): boolean | undefined;
+      setMuted(muted: boolean): void;
+    };
+  }
+}
+
 Howler.volume(0);
 
-export const useHowler = () => {
-  const { isTouch } = useAgent();
-  const enabledVolume = ref<number>(0);
+function savedMute() {
+  try {
+    if (sessionStorage.getItem(muteKey) === "1") return true;
+  } catch {
+    // The preference can still be read when browser storage is disabled.
+  }
+  return window.StilledevPreferences?.readMuted() === true;
+}
 
-  const handleUnlocked = () => {
+function unlockAudio() {
+  const context = Howler.ctx;
+  if (!context || context.state === "running") {
     howlerUnlocked.value = true;
+    return;
+  }
+  void context.resume().then(() => { howlerUnlocked.value = true; }).catch(() => {});
+}
 
-    // Disable sounds completely on touch devices
-    if (isTouch.value) {
-      soundsEnabled.value = false;
-      return;
-    }
+export function toggleSounds() {
+  const enabled = !(howlerUnlocked.value && soundsEnabled.value);
+  soundsEnabled.value = enabled;
+  window.StilledevPreferences?.setMuted(!enabled);
+  try {
+    if (enabled) sessionStorage.removeItem(muteKey);
+    else sessionStorage.setItem(muteKey, "1");
+  } catch {
+    // The current page still respects the change.
+  }
+  if (enabled) unlockAudio();
+}
 
-    const storeItem = localStorage.getItem("portfolio-soundsEnabled");
-    if (storeItem) {
-      soundsEnabled.value = storeItem === "true";
-    } else {
-      soundsEnabled.value = true;
-      localStorage.setItem("portfolio-soundsEnabled", "true");
-    }
-  };
+export const useHowler = () => {
+  let lastWheelSound = -Infinity;
 
   const tick = () => {
-    if (!howlerUnlocked.value) {
-      if (Howler.ctx.state !== "running") return;
-      handleUnlocked();
-    } else if (!isTouch.value) {
-      // Only process sounds on non-touch devices
-      contactTick();
-      roomTick();
+    if (!howlerUnlocked.value) return;
+    contactTick();
+    roomTick();
 
-      const currentVolume = Howler.volume();
-      if (currentVolume > 0.99 && enabledVolume.value === 1) {
-        return;
-      }
-      const speed = enabledVolume.value === 1 ? 0.01 : 0.05;
-      Howler.volume(lerp(currentVolume, enabledVolume.value, speed));
-    }
+    const target = soundsEnabled.value ? 1 : 0;
+    const current = Howler.volume();
+    const next = Math.abs(current - target) < 0.005 ? target : lerp(current, target, target ? 0.035 : 0.12);
+    if (current !== next) Howler.volume(next);
   };
 
-  const handleVisibilityChange = () => {
-    Howler.mute(document.visibilityState === "hidden");
+  const startAudio = (event: Event) => {
+    if (howlerUnlocked.value || !event.isTrusted ||
+        (event.target instanceof Element && event.target.closest("[data-portfolio-sound], video[controls]"))) return;
+    if (savedMute()) return;
+    soundsEnabled.value = true;
+    unlockAudio();
   };
 
   const handleKeyPress = (event: KeyboardEvent) => {
-    if (event.code === "KeyM" && !isTouch.value) {
-      soundsEnabled.value = !soundsEnabled.value;
+    if (event.code === "KeyM" && !event.repeat && !event.metaKey && !event.ctrlKey && !event.altKey &&
+        !(event.target instanceof Element && event.target.closest("input, textarea, [contenteditable]"))) {
+      toggleSounds();
+    } else {
+      startAudio(event);
     }
   };
 
-  watch(soundsEnabled, (newVal) => {
-    if (!isFeatureEnabled("sounds") || isTouch.value) return;
-    enabledVolume.value = newVal ? 1 : 0;
-    localStorage.setItem("portfolio-soundsEnabled", newVal.toString());
-  });
-
-  const loadAllSounds = () => {
-    for (const sound of Object.keys(sounds) as SoundKey[]) {
-      const howl = getSoundsHowl(sound);
-      if (howl) {
-        howl.load();
-      }
-    }
+  const handleWheel = (event: WheelEvent) => {
+    if (!soundsEnabled.value || !howlerUnlocked.value || event.ctrlKey || !event.deltaY) return;
+    const now = performance.now();
+    if (now - lastWheelSound < 230) return;
+    lastWheelSound = now;
+    playSound("mouseWheel");
   };
+
+  const updateMediaMute = () => {
+    const playingVideo = Array.from(document.querySelectorAll<HTMLVideoElement>("video[controls]"))
+      .some(video => !video.paused && !video.ended && !video.muted && video.volume > 0);
+    Howler.mute(document.hidden || playingVideo);
+  };
+  const mediaEvents = ["play", "pause", "ended", "volumechange"] as const;
+
+  watch(projectId, updateMediaMute, { flush: "post" });
 
   onMounted(() => {
     if (!isFeatureEnabled("sounds")) return;
-    Howler.volume(0);
-
-    if (howlerUnlocked.value) {
-      soundsEnabled.value = localStorage.getItem("portfolio-soundsEnabled") === "true";
-    }
-
     gsap.ticker.add(tick);
-    window.addEventListener("visibilitychange", handleVisibilityChange);
+    window.addEventListener("click", startAudio);
     window.addEventListener("keydown", handleKeyPress);
-
-    if (!isTouch.value) {
-      loadAllSounds();
+    window.addEventListener("wheel", handleWheel, { passive: true });
+    document.addEventListener("visibilitychange", updateMediaMute);
+    for (const event of mediaEvents) document.addEventListener(event, updateMediaMute, true);
+    for (const howl of new Set((Object.keys(sounds) as SoundKey[]).map(getSoundsHowl))) {
+      howl.load();
     }
   });
 
   onUnmounted(() => {
     if (!isFeatureEnabled("sounds")) return;
     gsap.ticker.remove(tick);
-    window.removeEventListener("visibilitychange", handleVisibilityChange);
+    window.removeEventListener("click", startAudio);
     window.removeEventListener("keydown", handleKeyPress);
+    window.removeEventListener("wheel", handleWheel);
+    document.removeEventListener("visibilitychange", updateMediaMute);
+    for (const event of mediaEvents) document.removeEventListener(event, updateMediaMute, true);
     stopSnoreRepetition();
   });
 };

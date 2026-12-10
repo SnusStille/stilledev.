@@ -9,6 +9,7 @@ import ButtonRound from "./ButtonRound.vue";
 import ArrowRight from "./icons/ArrowRight.vue";
 import { useRouter } from "../composables/useRouter";
 import { useFirstRoute } from "../composables/useFirstRoute";
+import { howlerUnlocked, soundsEnabled, toggleSounds } from "../features/sounds/composables/useHowler";
 
 const sceneWave = "/assets/images/ui/scene-wave.svg";
 const router = useRouter();
@@ -87,11 +88,19 @@ const classNames = computed(() => {
       <Logo class="header-logo-image" />
     </div>
     <div class="header-right">
-      <nav class="stilledev-scene-nav" aria-label="Stilledev navigation">
-                <a href="/work">Work</a>
-                <button type="button" data-document-music aria-label="Toggle audio" aria-pressed="false"><img :src="sceneWave" alt="" width="65" height="22"></button>
-                <a href="/?contact=1">Contact</a>
-            </nav>
+      <nav class="header-scene-nav" aria-label="Stilledev navigation">
+        <a href="/work">Work</a>
+        <button
+          type="button"
+          data-portfolio-sound
+          aria-label="Toggle audio"
+          :aria-pressed="soundsEnabled && howlerUnlocked"
+          @click="toggleSounds"
+        >
+          <img :src="sceneWave" alt="" width="44" height="17" />
+        </button>
+        <a href="/?contact=1">Contact</a>
+      </nav>
     </div>
   </header>
 </template>
@@ -155,8 +164,50 @@ const classNames = computed(() => {
     gap: var(--space-sm);
   }
 
-  &-music-toggle {
+  &-scene-nav {
     display: flex;
+    align-items: center;
+    gap: clamp(4px, 1vw, 10px);
+    padding: 3px 6px;
+    border: 1px solid var(--color-beige-700);
+    border-radius: 100px;
+    background: var(--color-beige-500);
+    color: var(--color-text-400);
+
+    :is(a, button) {
+      display: grid;
+      place-items: center;
+      min-height: 38px;
+      padding: 0 clamp(6px, .7vw, 12px);
+      border: 0;
+      border-radius: 100px;
+      color: inherit;
+      background: none;
+      font: 700 var(--font-size-sm)/1 Urbanist, sans-serif;
+      letter-spacing: .02em;
+      text-transform: uppercase;
+      text-decoration: none;
+      cursor: pointer;
+    }
+
+    :is(a, button):hover { background: var(--color-beige-700); }
+    :focus-visible { outline: 2px solid var(--color-orange-400); outline-offset: 2px; }
+
+    button {
+      min-width: 44px;
+      padding-inline: 5px;
+    }
+
+    img {
+      width: clamp(32px, 3.8vw, 44px);
+      height: 17px;
+      transform: scaleY(.22);
+      opacity: .68;
+      transition: transform .22s ease, opacity .22s ease;
+    }
+
+    button:hover img,
+    button[aria-pressed="true"] img { transform: none; opacity: 1; }
   }
 
   &-dark {

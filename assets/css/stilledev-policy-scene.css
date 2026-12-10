@@ -6,50 +6,131 @@
 
 .stilledev-policy-reader {
     position: fixed;
-    inset: clamp(110px, 17vh, 185px) max(16px, 10vw) max(40px, env(safe-area-inset-bottom));
+    inset-block: clamp(120px, 17vh, 174px) max(36px, calc(env(safe-area-inset-bottom) + 22px));
+    inset-inline: max(0px, calc((100% - 1040px) / 2));
     z-index: 999997;
     overflow: auto;
     overscroll-behavior: contain;
     touch-action: pan-y;
-    color: #e7efef;
-    font: 16px/1.6 system-ui, sans-serif;
     scrollbar-color: #69898c transparent;
+    scrollbar-width: thin;
+    mask-image: linear-gradient(transparent, black 12px, black calc(100% - 18px), transparent);
 }
 .stilledev-policy-reader main {
     box-sizing: border-box;
-    max-width: 62rem;
-    margin: auto;
-    padding: clamp(1rem, 3vw, 2rem);
-    background: rgb(7 15 20 / 78%);
-    border: 1px solid rgb(183 239 232 / 25%);
+    margin-inline: auto;
+    padding: 18px max(22px, env(safe-area-inset-left)) 40px;
+    text-shadow: 0 1px 5px #071013, 0 1px 14px #071013;
 }
-.stilledev-policy-reader h1 { margin: 0; font-size: clamp(2rem, 6vw, 4rem); line-height: 1.05; }
-.stilledev-policy-reader .privacy-date { margin: .6rem 0 1.4rem; color: #afc8ca; }
-.stilledev-policy-reader .privacy-layout { display: grid; grid-template-columns: minmax(9rem, 1fr) minmax(0, 3fr); gap: 1rem 2rem; }
-.stilledev-policy-reader nav { display: grid; align-content: start; gap: .45rem; }
-.stilledev-policy-reader nav,
-.stilledev-policy-reader h2,
-.stilledev-policy-reader .privacy-date { font-family: nbarchitekt, monospace; }
-.stilledev-policy-reader h2 { font-size: 1.15rem; }
-.stilledev-policy-reader article section { padding-bottom: .65rem; border-bottom: 1px solid #41626a; }
-.stilledev-policy-reader .document-number { margin-right: .55rem; color: #afc8ca; }
-.stilledev-policy-reader .storage-options { margin: .8rem 0; }
-.stilledev-policy-reader .storage-options dd { margin: 0 0 .6rem; }
-.stilledev-policy-reader a { color: #b7efe8; text-underline-offset: .22em; }
+
+:is(.stilledev-policy-reader, .privacy-page) main {
+    color: #e7efef;
+    font: clamp(14px, 1.25vw, 16px)/1.62 nbarchitekt, monospace;
+}
+.privacy-title {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: clamp(.55rem, 2vw, 1.25rem);
+    margin: 0;
+    font-size: clamp(1.6rem, 5vw, 4rem);
+    font-weight: 400;
+    line-height: 1.08;
+    letter-spacing: .035em;
+    text-align: center;
+    text-transform: uppercase;
+}
+.privacy-page .privacy-title { margin-top: clamp(2.5rem, 7vw, 5rem); }
+.privacy-title::before, .privacy-title::after {
+    content: "";
+    flex: 0 0 clamp(12px, 2vw, 22px);
+    aspect-ratio: 1;
+    background: url("/assets/images/ui/star.png") center / contain no-repeat;
+}
+.privacy-date {
+    margin: .75rem 0 clamp(1.55rem, 3.5vw, 2.8rem);
+    text-align: center;
+    color: #bdd0d4;
+    font-size: .88em;
+}
+.privacy-layout > nav {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: .35rem 1.45rem;
+    max-width: 46rem;
+    margin-inline: auto;
+    padding: .8rem 0;
+    border-block: 1px solid rgb(170 206 209 / 24%);
+    font-size: .88em;
+}
+.privacy-layout nav a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 30px;
+}
+.privacy-layout article, .privacy-footer {
+    width: min(100%, 66ch);
+    margin-inline: auto;
+}
+.privacy-layout section {
+    padding: clamp(1.1rem, 3vw, 1.65rem) 0;
+    border-bottom: 1px solid rgb(170 206 209 / 24%);
+    scroll-margin-top: 16px;
+}
+.privacy-layout h2 {
+    margin: 0 0 .65rem;
+    color: #f0f7f8;
+    font: 400 clamp(1.05rem, 2.7vw, 1.3rem)/1.3 nbarchitekt, monospace;
+    text-transform: uppercase;
+    letter-spacing: .035em;
+}
+.privacy-layout section:target h2 { color: #b7efe8; }
+.privacy-layout p { margin: 0 0 .9rem; }
+.privacy-layout p:last-child { margin-bottom: 0; }
+.privacy-layout .storage-options { margin: 1rem 0; padding-left: 1rem; border-left: 1px solid #68888d; }
+.privacy-layout .storage-options dt { color: #c4eeeb; }
+.privacy-layout .storage-options dd { margin: .2rem 0 .75rem; }
+.privacy-layout .storage-options dd:last-child { margin-bottom: 0; }
+:is(.stilledev-policy-reader, .privacy-page) :is(.privacy-layout, .privacy-footer) a {
+    color: #b7efe8;
+    text-underline-offset: .22em;
+}
+:is(.stilledev-policy-reader, .privacy-page) :is(.privacy-layout, .privacy-footer) a:hover { color: #fff; }
 .stilledev-policy-reader :focus-visible { outline: 2px solid #b7efe8; outline-offset: 3px; }
-.stilledev-policy-reader .privacy-footer { margin-top: 1rem; text-align: right; }
+.stilledev-policy-reader .privacy-title:focus { outline: none; }
+.privacy-footer { margin-top: 1.2rem; text-align: right; }
+
+.privacy-layout .settings-button {
+    min-height: 42px;
+    padding: .4rem .8rem;
+    border: 1px solid #5b7f83;
+    border-radius: 999px;
+    background: rgb(8 15 20 / 62%);
+    color: #b7efe8;
+    font: inherit;
+    cursor: pointer;
+}
+.privacy-layout .settings-button:hover { border-color: #b7efe8; }
 
 @media (max-width: 640px) {
-    .stilledev-policy-reader { inset-inline: max(12px, env(safe-area-inset-left)); }
-    .stilledev-policy-reader .privacy-layout { grid-template-columns: 1fr; }
-    .stilledev-policy-reader nav { grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr)); }
+    .stilledev-policy-reader main {
+        padding-left: max(19px, env(safe-area-inset-left));
+        padding-right: max(19px, env(safe-area-inset-right));
+    }
+    .privacy-layout > nav { justify-content: flex-start; gap: .15rem 1rem; }
 }
 @media (prefers-reduced-motion: no-preference) {
-    .stilledev-policy-reader:not([hidden]) { animation: stilledev-policy-reveal 2s cubic-bezier(.37, 0, .63, 1) both; }
+    .stilledev-policy-reader:not([hidden]) { animation: stilledev-policy-reveal 1500ms cubic-bezier(.29,.05,.06,.92) both; }
     .stilledev-policy-reader[data-leaving] {
-        animation: stilledev-policy-leave 1s cubic-bezier(.37, 0, .63, 1) both;
+        animation: stilledev-policy-leave 1500ms cubic-bezier(.29,.05,.06,.92) both;
         pointer-events: none;
     }
     @keyframes stilledev-policy-leave { from { opacity: 1; } to { opacity: 0; } }
     @keyframes stilledev-policy-reveal { from { opacity: 0; } to { opacity: 1; } }
+}
+@media print {
+    .privacy-page main, .privacy-page .privacy-layout h2,
+    .privacy-page .storage-options dt, .privacy-page .privacy-date,
+    .privacy-page :is(.privacy-layout, .privacy-footer) a { color: #000; }
 }

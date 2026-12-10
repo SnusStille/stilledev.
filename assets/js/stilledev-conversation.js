@@ -3,19 +3,70 @@
     if (!dialog) return;
     const choices = dialog.querySelector("[data-conversation-choices]");
     const forms = [...dialog.querySelectorAll("form[data-mode]")];
+    const title = dialog.querySelector("#conversation-title");
+    const titles = { private: "Message Oliver", ai: "Ask BudAI" };
+    const triggerSelector = "[data-open-conversation]";
+    let opener;
+    let sceneLock;
 
     function select(mode) {
         choices.hidden = Boolean(mode);
         for (const form of forms) form.hidden = form.dataset.mode !== mode;
+        title.textContent = titles[mode] || "Get in touch";
         const chosen = forms.find(form => !form.hidden);
         (chosen?.querySelector("input, textarea") || choices.querySelector("button")).focus();
     }
 
-    function open() {
+    function open(trigger = document.activeElement) {
         if (dialog.open) return;
+        opener = trigger;
         dialog.showModal();
+        const scene = window.GLUI;
+        if (scene && !sceneLock) {
+            sceneLock = { scene, previous: scene.PREVENT_INTERACTION };
+            scene.PREVENT_INTERACTION = true;
+        }
         select("");
     }
+
+    dialog.addEventListener("close", () => {
+        if (dialog.open) return;
+        if (sceneLock) {
+            sceneLock.scene.PREVENT_INTERACTION = sceneLock.previous;
+            sceneLock = undefined;
+        }
+        opener?.focus({ preventScroll: true });
+    });
+
+    // Hydra listens for mouse and touch input on window, outside the browser's modal focus scope.
+    for (const type of [
+        "pointerdown", "pointermove", "pointerup", "pointercancel", "mousedown", "mousemove", "mouseup",
+        "touchstart", "touchmove", "touchend", "touchcancel", "click", "dblclick", "auxclick",
+        "contextmenu", "wheel", "keydown", "keyup",
+    ]) {
+        dialog.addEventListener(type, event => event.stopPropagation());
+    }
+
+    // The trigger is projected over the canvas. Its press must never reach the canvas hit test.
+    for (const type of ["pointerdown", "pointerup", "mousedown", "mouseup", "touchstart", "touchend"]) {
+        document.addEventListener(type, event => {
+            if (event.target.closest?.(triggerSelector)) event.stopPropagation();
+        }, { capture: true, passive: true });
+    }
+    document.addEventListener("click", event => {
+        const trigger = event.target.closest?.(triggerSelector);
+        if (!trigger) return;
+        event.preventDefault();
+        event.stopPropagation();
+        open(trigger);
+    }, true);
+    document.addEventListener("keydown", event => {
+        const trigger = event.target.closest?.(triggerSelector);
+        if (!trigger?.matches("input, textarea") || (event.key !== "Enter" && event.key !== " ")) return;
+        event.preventDefault();
+        event.stopPropagation();
+        open(trigger);
+    }, true);
 
     function studioAnswer(question) {
         const words = question.toLowerCase();
@@ -49,9 +100,10 @@
     }
 
     window.StilledevConversation = { open };
-    document.querySelectorAll("[data-open-conversation]").forEach(button => {
-        button.hidden = false;
-        button.addEventListener("click", open);
+    document.querySelectorAll(triggerSelector).forEach(trigger => {
+        trigger.hidden = false;
+        trigger.setAttribute("aria-haspopup", "dialog");
+        trigger.setAttribute("aria-controls", dialog.id);
     });
     dialog.querySelectorAll("[data-select-mode]").forEach(button => {
         button.addEventListener("click", () => select(button.dataset.selectMode));
