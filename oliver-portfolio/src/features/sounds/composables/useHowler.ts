@@ -8,6 +8,7 @@ import { projectId } from "../../../composables/useRouteObserver";
 import { tick as contactTick, stopSnoreRepetition } from "../core/contact";
 import { tick as roomTick } from "../core/room";
 import { sounds } from "../definitions/sounds";
+import { sprites } from "../definitions/sprites";
 import { getSoundsHowl, playSound } from "../utils/sounds";
 
 import type { SoundKey } from "../types";
@@ -118,6 +119,10 @@ export const useHowler = () => {
 
   onMounted(() => {
     if (!isFeatureEnabled("sounds")) return;
+    if (embeddedPortfolio) {
+      sprites.room.howl.mute(true);
+      sprites.contact.howl.mute(true);
+    }
     gsap.ticker.add(tick);
     window.addEventListener("click", startAudio);
     window.addEventListener("keydown", handleKeyPress);
