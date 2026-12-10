@@ -3,10 +3,13 @@
     const oliverProfile = document.body.dataset.musicTrack === "oliver";
     const usePlaylist = !oliverProfile;
 
-    // nocopyrightsounds: the single uploaded compilation, looped.
-    // Tracks whose files are missing are skipped automatically.
+    // The uploaded track is the site's music and repeats for as long as the
+    // visit lasts. Representation is handled by the uploader, so the player
+    // simply plays what is in /assets/music. Adding a second entry here turns
+    // this into a playlist again; tracks whose files are missing are skipped
+    // automatically.
     const SONGS = [
-        { title: "Alan Walker - Top 5 Best Songs 2023", src: "/assets/music/Alan Walker - Top 5 Best Songs 2023.mp3" },
+        { title: "Travis Scott - THANK GOD", src: "/assets/music/Travis Scott - THANK GOD (Official Audio).mp3" },
     ];
 
     const TARGET_VOLUME = 0.25;
@@ -205,7 +208,9 @@
     if (usePlaylist) {
         order = shuffled(SONGS.map((_, index) => index));
         position = Math.floor(Math.random() * order.length);
-        audio.loop = false;
+        // One track on the list means it loops: let the element do the repeat
+        // so the seam is gapless instead of a reloaded source.
+        audio.loop = order.length === 1;
         currentSrc = currentSong().src;
         audio.src = currentSrc;
         restorePosition(currentSrc);

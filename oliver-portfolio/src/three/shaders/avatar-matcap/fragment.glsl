@@ -4,15 +4,7 @@
 uniform sampler2D uMatcap;
 uniform sampler2D uShirtMatcap;
 uniform float uWhiteShirt;
-uniform float uCloth;
-uniform vec3 uClothTop;
-uniform vec3 uClothBottom;
-uniform sampler2D uShirtPrint;
-uniform float uPrintStrength;
-uniform vec4 uPrintBox;
 varying float vRestHeight;
-varying vec3 vRestPosition;
-varying vec3 vRestNormal;
 
 varying vec3 vViewNormal;
 varying vec3 vViewPosition;
@@ -25,27 +17,7 @@ void main() {
     vec3 y = cross(viewDir, x);
     vec2 uv = vec2(dot(x, vNormal), dot(y, vNormal)) * 0.495 + 0.5;
 
-    float shirtMask = uWhiteShirt * smoothstep(4.0, 4.08, vRestHeight);
-
-    vec3 matcapColor = mix(texture2D(uMatcap, uv).rgb, texture2D(uShirtMatcap, uv).rgb, shirtMask);
-
-    float lum = clamp(dot(matcapColor, vec3(0.299, 0.587, 0.114)), 0.0, 1.4);
-
-    if (uCloth > 0.5) {
-        // Keep the matcap's shading, swap the colour for a real garment colour.
-        vec3 cloth = mix(uClothBottom, uClothTop, shirtMask);
-        matcapColor = cloth * (0.25 + 0.8 * lum);
-    }
-
-    if (uPrintStrength > 0.5) {
-        // Chest print, projected in bind space so it sticks to the knit.
-        vec2 puv = (vRestPosition.xy - uPrintBox.xy) / uPrintBox.zw;
-        float inside = step(0.0, puv.x) * step(puv.x, 1.0) * step(0.0, puv.y) * step(puv.y, 1.0);
-        float facing = smoothstep(0.1, 0.6, vRestNormal.z);
-        vec4 print = texture2D(uShirtPrint, puv);
-        float mask = print.a * inside * facing * shirtMask;
-        matcapColor = mix(matcapColor, print.rgb * (0.5 + 0.7 * lum), mask);
-    }
+    vec3 matcapColor = mix(texture2D(uMatcap, uv).rgb, texture2D(uShirtMatcap, uv).rgb, uWhiteShirt * smoothstep(4.0, 4.12, vRestHeight));
 
     float progress = getProgress();
 
