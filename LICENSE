@@ -1,43 +1,107 @@
-MIT License
+# STILLEDEV PROPRIETARY SOFTWARE LICENSE
 
-Copyright (c) 2025 DDW-X (Cybersecurity Researcher & Reverse Engineer)
+**Version 1.0 — December 2026**
 
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
+Copyright © 2026 Oliver Stille, operating under the name Stilledev.
 
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
+All rights reserved.
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
+Official website: https://stilledev.se  
+Licensing inquiries: info@stilledev.se
 
-===============================================================================
-SPECIAL NOTICE & NON-COMMERCIAL RESEARCH CLAUSE ON PROPRIETARY THIRD-PARTY MEDIA
-===============================================================================
+## 1. Ownership and Intellectual Property
 
-1. Strict Academic & Educational Exemption:
-   This repository represents an independent academic reverse-engineering study,
-   systems architecture analysis, and educational dissection of the interactive
-   WebGL/WebAudio engine operating on activetheory.net.
+All original source code, software, applications, systems, documentation, algorithms, architectures, graphical interfaces, animations, visual assets, designs, branding and other original materials contained within this repository (collectively referred to as the “Software”) remain the intellectual property of Stilledev or their respective lawful rights holders.
 
-2. Third-Party Creative Assets:
-   All third-party media, brand identities, custom typography, audio compositions,
-   3D mesh models (.bin, .glb), transcoded textures (.ktx2, .basis), and client
-   portfolio case studies remain the exclusive, all-rights-reserved intellectual
-   property of Active Theory LLC and their respective commercial clients.
+No ownership or intellectual property rights are transferred through access to this repository.
 
-3. Non-Commercial Limitation:
-   No license is granted herein for the commercial redistribution, monetization,
-   or production deployment of any proprietary Active Theory brand asset or media
-   component. The MIT License applies strictly to original analytical text,
-   reverse-engineered architectural specifications, mathematical formulations,
-   telemetry test harnesses, and structural code derivatives authored by DDW-X.
+## 2. Reservation of Rights
+
+The Software is proprietary and is not released under an open-source license.
+
+Public availability of this repository does not constitute permission to use, reproduce, modify, distribute or commercially exploit the Software.
+
+All rights not expressly granted in writing by Stilledev are reserved, subject to applicable law and the applicable GitHub Terms of Service.
+
+## 3. Restrictions
+
+Unless prior written authorization has been obtained from Stilledev, and except where expressly permitted by applicable law or platform terms, no individual, organization or legal entity may:
+
+- Copy, reproduce or republish the Software.
+- Use the Software for personal or commercial projects.
+- Modify, adapt, translate or create derivative works.
+- Distribute, sublicense, sell, lease or otherwise transfer the Software.
+- Incorporate the Software into third-party products, services or platforms.
+- Deploy unauthorized copies of the Software.
+- Remove, conceal or alter copyright notices, ownership information or attribution.
+- Misrepresent the origin, authorship or ownership of the Software.
+- Exploit protected design elements, animations, interfaces or visual assets.
+- Circumvent technical protection or access-control mechanisms.
+
+## 4. Artificial Intelligence and Automated Processing
+
+To the extent permitted by applicable law, the use of the Software for artificial intelligence training, machine learning, dataset creation, model fine-tuning, automated code extraction or similar purposes is prohibited without prior written authorization from Stilledev.
+
+Stilledev expressly reserves its rights regarding text and data mining, including under Article 4(3) of Directive (EU) 2019/790, where applicable.
+
+## 5. Trademarks and Brand Identity
+
+The Stilledev name, logos, original brand identity, product names and associated branding may not be used in a manner that infringes applicable intellectual property rights or falsely implies endorsement, partnership, affiliation or authorization.
+
+No trademark license is granted under this document.
+
+## 6. Commercial Licensing and Permissions
+
+Commercial licenses, development partnerships, distribution rights and other permissions may be granted through a separate written agreement with Stilledev.
+
+All licensing inquiries must be directed to:
+
+**info@stilledev.se**
+
+Permission granted for one specific purpose does not automatically extend to any other purpose, project, individual or organization.
+
+## 7. Third-Party Components
+
+The Software may incorporate third-party libraries, frameworks, dependencies, assets or other materials governed by separate license agreements.
+
+Such materials remain subject to their respective licenses and ownership rights.
+
+Nothing in this license shall restrict rights independently granted under an applicable third-party license.
+
+## 8. Unauthorized Use and Enforcement
+
+Unauthorized use of protected materials may constitute infringement of intellectual property rights or a violation of applicable law.
+
+Stilledev reserves the right to pursue available legal remedies, including removal requests, injunctive relief, damages and other remedies permitted by law.
+
+## 9. Disclaimer of Warranty
+
+TO THE MAXIMUM EXTENT PERMITTED BY APPLICABLE LAW, THE SOFTWARE IS PROVIDED “AS IS” AND “AS AVAILABLE”, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NON-INFRINGEMENT.
+
+## 10. Limitation of Liability
+
+To the maximum extent permitted by applicable law, Stilledev shall not be liable for damages, losses, business interruptions, loss of data or other consequences arising from unauthorized access to or use of the Software.
+
+Nothing in this license excludes liability that cannot lawfully be excluded.
+
+## 11. Governing Law and Jurisdiction
+
+This license shall be governed by the laws of Sweden, subject to mandatory provisions of applicable national and international law.
+
+Any dispute shall be resolved by a competent Swedish court, unless otherwise required by applicable law.
+
+## 12. Severability
+
+If any provision of this license is determined to be invalid or unenforceable, the remaining provisions shall continue in full force and effect.
+
+---
+
+**STILLEDEV**
+
+Proprietary Software & Digital Innovation
+
+Developed by Stilledev.
+
+Copyright © 2026 Oliver Stille. All rights reserved.
+
+https://stilledev.se
