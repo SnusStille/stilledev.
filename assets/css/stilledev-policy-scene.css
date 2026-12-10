@@ -1,0 +1,50 @@
+.stilledev-signature a { color: #b7efe8; text-underline-offset: .25em; }
+.stilledev-signature a:focus-visible { outline: 1px solid currentColor; outline-offset: 3px; }
+
+.stilledev-policy-open .contact-directory,
+.stilledev-policy-open .stilledev-footer-links { visibility: hidden; }
+
+.stilledev-policy-reader {
+    position: fixed;
+    inset: clamp(110px, 17vh, 185px) max(16px, 10vw) max(40px, env(safe-area-inset-bottom));
+    z-index: 999997;
+    overflow: auto;
+    overscroll-behavior: contain;
+    touch-action: pan-y;
+    color: #e7efef;
+    font: 16px/1.6 system-ui, sans-serif;
+    scrollbar-color: #69898c transparent;
+}
+.stilledev-policy-reader main {
+    box-sizing: border-box;
+    max-width: 62rem;
+    margin: auto;
+    padding: clamp(1rem, 3vw, 2rem);
+    background: rgb(7 15 20 / 78%);
+    border: 1px solid rgb(183 239 232 / 25%);
+}
+.stilledev-policy-reader h1 { margin: 0; font-size: clamp(2rem, 6vw, 4rem); line-height: 1.05; }
+.stilledev-policy-reader .privacy-date { margin: .6rem 0 1.4rem; color: #afc8ca; }
+.stilledev-policy-reader .privacy-layout { display: grid; grid-template-columns: minmax(9rem, 1fr) minmax(0, 3fr); gap: 1rem 2rem; }
+.stilledev-policy-reader nav { display: grid; align-content: start; gap: .45rem; }
+.stilledev-policy-reader nav,
+.stilledev-policy-reader h2,
+.stilledev-policy-reader .privacy-date { font-family: nbarchitekt, monospace; }
+.stilledev-policy-reader h2 { font-size: 1.15rem; }
+.stilledev-policy-reader article section { padding-bottom: .65rem; border-bottom: 1px solid #41626a; }
+.stilledev-policy-reader .document-number { margin-right: .55rem; color: #afc8ca; }
+.stilledev-policy-reader .storage-options { margin: .8rem 0; }
+.stilledev-policy-reader .storage-options dd { margin: 0 0 .6rem; }
+.stilledev-policy-reader a { color: #b7efe8; text-underline-offset: .22em; }
+.stilledev-policy-reader :focus-visible { outline: 2px solid #b7efe8; outline-offset: 3px; }
+.stilledev-policy-reader .privacy-footer { margin-top: 1rem; text-align: right; }
+
+@media (max-width: 640px) {
+    .stilledev-policy-reader { inset-inline: max(12px, env(safe-area-inset-left)); }
+    .stilledev-policy-reader .privacy-layout { grid-template-columns: 1fr; }
+    .stilledev-policy-reader nav { grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr)); }
+}
+@media (prefers-reduced-motion: no-preference) {
+    .stilledev-policy-reader:not([hidden]) { animation: stilledev-policy-reveal .55s ease-out both; }
+    @keyframes stilledev-policy-reveal { from { opacity: 0; } to { opacity: 1; } }
+}

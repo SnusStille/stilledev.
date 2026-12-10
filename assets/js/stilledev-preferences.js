@@ -90,9 +90,10 @@
         panel.addEventListener("keydown", event => {
             if (event.key === "Escape") close();
         });
-        document.querySelectorAll("[data-cookie-settings]").forEach(button => {
-            button.hidden = false;
-            button.addEventListener("click", () => open(button));
+        document.querySelectorAll("[data-cookie-settings]").forEach(button => { button.hidden = false; });
+        document.addEventListener("click", event => {
+            const button = event.target.closest("[data-cookie-settings]");
+            if (button) open(button);
         });
         if (!preference && document.body.hasAttribute("data-cookie-notice")) open();
     });
