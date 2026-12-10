@@ -91,6 +91,10 @@
     },
     {
       "src": "/(privacy|legal/privacy)/?",
+      "dest": "/privacy-scene.html"
+    },
+    {
+      "src": "/privacy/read/?",
       "dest": "/privacy.html"
     },
     {

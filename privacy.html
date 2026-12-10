@@ -11,19 +11,20 @@
     <link rel="stylesheet" href="/assets/css/stilledev-transitions.css">
     <link rel="stylesheet" href="/assets/css/stilledev-preferences.css">
     <script src="/assets/js/stilledev-preferences.js"></script>
-    <script defer src="/assets/js/stilledev-privacy-backdrop.js"></script>
+    <meta name="robots" content="noindex">
+    <link rel="stylesheet" href="/assets/css/stilledev-scene-nav.css">
     <script defer src="/assets/js/stilledev-music.js"></script>
 </head>
 <body class="privacy-page">
-    <div class="privacy-backdrop" aria-hidden="true"></div>
     <a class="skip-document" href="#privacy-document">Skip to Privacy Notice</a>
     <main>
         <header class="privacy-header">
             <a class="brand" href="/"><img src="/assets/meta/stilledev.svg?v=6" width="36" height="36" alt="">Stilledev</a>
-            <div class="document-utilities">
-                <button class="settings-button" type="button" data-document-music aria-pressed="false" hidden>Play sound</button>
-                <a class="header-contact" href="/?contact=1">Close <span aria-hidden="true">×</span></a>
-            </div>
+            <nav class="stilledev-scene-nav" aria-label="Stilledev navigation">
+                <a href="/work">Work</a>
+                <button type="button" data-document-music aria-label="Toggle audio" aria-pressed="false"><img src="/assets/images/ui/scene-wave.svg" alt="" width="65" height="22"></button>
+                <a href="/?contact=1">Close ×</a>
+            </nav>
         </header>
         <h1 class="privacy-title">Privacy Notice</h1>
         <p class="privacy-date">Updated <time datetime="2026-12-09">9 December 2026</time></p>

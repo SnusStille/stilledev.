@@ -1,19 +1,16 @@
 <script setup lang="ts">
-import Button from "./Button.vue";
 import Logo from "./Logo.vue";
 import { computed, ref } from "vue";
 import { t } from "../i18n/utils/translate";
 import { useHeaderTheme } from "../composables/useHeaderTheme";
 import { lenis } from "../composables/useScroll";
 import { projectId } from "../composables/useRouteObserver";
-import { social } from "../content/social";
 import ButtonRound from "./ButtonRound.vue";
 import ArrowRight from "./icons/ArrowRight.vue";
-import SoundsToggle from "./SoundsToggle.vue";
-import { isFeatureEnabled } from "../utils/features";
 import { useRouter } from "../composables/useRouter";
 import { useFirstRoute } from "../composables/useFirstRoute";
 
+const sceneWave = "/assets/images/ui/scene-wave.svg";
 const router = useRouter();
 const { isFirstRoute } = useFirstRoute();
 
@@ -57,12 +54,6 @@ const classNames = computed(() => {
   };
 });
 
-const getInTouchClassNames = computed(() => {
-  return {
-    "header-get-in-touch": true,
-    "header-get-in-touch-isProjectPage": projectId.value !== null,
-  };
-});
 </script>
 
 <template>
@@ -96,18 +87,11 @@ const getInTouchClassNames = computed(() => {
       <Logo class="header-logo-image" />
     </div>
     <div class="header-right">
-      <Button
-        renderAs="a"
-        variant="accent"
-        :aria-label="t('get-in-touch')"
-        :href="social.find((item) => item.name === 'mail')?.url ?? ''"
-        external
-        :class="getInTouchClassNames"
-        data-cursor="circle-white"
-        data-hoversound="hover"
-        >{{ t("get-in-touch") }}</Button
-      >
-      <SoundsToggle class="header-sounds-toggle" :isDarkTheme="isDarkTheme" v-if="isFeatureEnabled('sounds')" />
+      <nav class="stilledev-scene-nav" aria-label="Stilledev navigation">
+                <a href="/work">Work</a>
+                <button type="button" data-document-music aria-label="Toggle audio" aria-pressed="false"><img :src="sceneWave" alt="" width="65" height="22"></button>
+                <a href="/?contact=1">Contact</a>
+            </nav>
     </div>
   </header>
 </template>
@@ -159,13 +143,6 @@ const getInTouchClassNames = computed(() => {
     transform: translateY(-50%);
   }
 
-  &-get-in-touch {
-    width: fit-content;
-
-    &-isProjectPage {
-      opacity: 1 !important;
-    }
-  }
 
   &-right {
     position: absolute;
@@ -187,13 +164,6 @@ const getInTouchClassNames = computed(() => {
     --icon-color: var(--color-white-400);
   }
 
-  &-get-in-touch {
-    display: none;
-
-    @include mixins.mq("md") {
-      display: flex;
-    }
-  }
 
   &-logo {
     cursor: pointer;

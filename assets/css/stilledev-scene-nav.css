@@ -1,0 +1,49 @@
+@font-face {
+    font-family: nbarchitekt;
+    src: url("/assets/fonts/NBArchitektStd-Regular-export/NBArchitektStd-Regular.woff2") format("woff2");
+    font-display: swap;
+}
+
+.stilledev-scene-nav {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: clamp(.55rem, 1.8vw, 1.35rem);
+    padding: .2rem clamp(.8rem, 2vw, 1.35rem);
+    border: 1px solid rgb(139 218 212 / 42%);
+    border-radius: 999px;
+    background: rgb(9 15 18 / 91%);
+    box-shadow: 0 9px 26px -16px #89d8ce;
+    color: #e7efef;
+    font: .9rem/1.2 nbarchitekt, monospace;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+.stilledev-scene-nav a,
+.stilledev-scene-nav button {
+    display: grid;
+    place-items: center;
+    min-height: 42px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-decoration: none;
+    cursor: pointer;
+}
+.stilledev-scene-nav :is(a, button):hover { color: #b7efe8; }
+.stilledev-scene-nav :focus-visible { outline: 1px solid #b7efe8; outline-offset: 3px; border-radius: 4px; }
+.stilledev-scene-nav button { min-width: 46px; }
+.stilledev-scene-nav img {
+    width: clamp(36px, 5vw, 65px);
+    height: 22px;
+    transform: scaleY(.18);
+    transition: transform .3s ease, filter .3s ease;
+}
+.stilledev-scene-nav button:hover img,
+.stilledev-scene-nav button[aria-pressed="true"] img { transform: none; filter: drop-shadow(0 0 4px #a5e8e4); }
+
+@media (prefers-reduced-motion: reduce) {
+    .stilledev-scene-nav img { transition: none; }
+}

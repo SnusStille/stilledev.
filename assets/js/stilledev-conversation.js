@@ -1,5 +1,4 @@
 (() => {
-    if (window.StilledevContactBackdrop) return;
     const dialog = document.querySelector("#stilledev-conversation");
     if (!dialog) return;
     const choices = dialog.querySelector("[data-conversation-choices]");

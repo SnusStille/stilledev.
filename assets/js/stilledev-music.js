@@ -1,5 +1,4 @@
 (() => {
-    if (window.StilledevContactBackdrop) return;
 
     const audio = new Audio("/assets/music/ghost-cities.mp3");
     audio.preload = "none";
@@ -9,7 +8,6 @@
     const preferences = window.StilledevPreferences;
     const positionKey = "stilledev.music-position";
     const muteKey = "stilledev.session-muted";
-    const standaloneControl = document.querySelector("[data-document-music]");
     const environments = new Set(document.body.classList.contains("privacy-page") ? ["contact"] : []);
     let context;
     let filter;
@@ -69,10 +67,9 @@
 
     function update(playing) {
         window.AppState?.set?.("Global/audioEnabled", playing);
-        if (standaloneControl) {
-            standaloneControl.textContent = playing ? "Pause sound" : "Play sound";
-            standaloneControl.setAttribute("aria-pressed", String(playing));
-        }
+        document.querySelectorAll("[data-document-music]").forEach(control => {
+            control.setAttribute("aria-pressed", String(playing));
+        });
     }
 
     async function play() {
@@ -148,12 +145,11 @@
         suspendedForNavigation = false;
     });
     document.addEventListener("click", event => {
-        if (event.isTrusted && event.target !== standaloneControl &&
+        if (event.isTrusted && !event.target.closest("[data-document-music]") &&
             audio.paused && saved(muteKey) !== "1" && preferences?.readMuted() !== true) void play();
     }, { once: true });
-    if (standaloneControl) {
-        standaloneControl.hidden = false;
-        standaloneControl.addEventListener("click", toggle);
-    }
+    document.addEventListener("click", event => {
+        if (event.target.closest("[data-document-music]")) void toggle();
+    });
     window.StilledevMusic = { toggle, setEnvironment };
 })();

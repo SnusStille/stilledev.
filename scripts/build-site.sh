@@ -9,5 +9,6 @@ rm -rf dist
 mkdir -p dist
 cp -R assets cdn dist/
 cp index.html contact-info.html privacy.html oliver-stille.html qrious.min.js.map dist/
+node scripts/build-privacy-scene.mjs
 mkdir -p dist/oliver-profile
 cp -R oliver-portfolio/dist/. dist/oliver-profile/

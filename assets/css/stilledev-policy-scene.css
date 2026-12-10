@@ -45,6 +45,11 @@
     .stilledev-policy-reader nav { grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr)); }
 }
 @media (prefers-reduced-motion: no-preference) {
-    .stilledev-policy-reader:not([hidden]) { animation: stilledev-policy-reveal .55s ease-out both; }
+    .stilledev-policy-reader:not([hidden]) { animation: stilledev-policy-reveal 2s cubic-bezier(.37, 0, .63, 1) both; }
+    .stilledev-policy-reader[data-leaving] {
+        animation: stilledev-policy-leave 1s cubic-bezier(.37, 0, .63, 1) both;
+        pointer-events: none;
+    }
+    @keyframes stilledev-policy-leave { from { opacity: 1; } to { opacity: 0; } }
     @keyframes stilledev-policy-reveal { from { opacity: 0; } to { opacity: 1; } }
 }

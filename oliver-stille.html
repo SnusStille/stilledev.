@@ -9,12 +9,19 @@
     <link rel="canonical" href="https://stilledev.se/oliver-stille">
     <link rel="icon" type="image/svg+xml" href="/assets/meta/stilledev.svg?v=6">
     <link rel="stylesheet" href="/assets/css/stilledev-pages.css">
+    <link rel="stylesheet" href="/assets/css/stilledev-scene-nav.css">
+    <script src="/assets/js/stilledev-preferences.js"></script>
+    <script defer src="/assets/js/stilledev-music.js"></script>
 </head>
 <body class="company-page">
     <main>
         <header class="privacy-header">
             <a class="brand" href="/"><img src="/assets/meta/stilledev.svg?v=6" width="36" height="36" alt="">Stilledev</a>
-            <a class="header-contact" href="/?contact=1">Contact us</a>
+            <nav class="stilledev-scene-nav" aria-label="Stilledev navigation">
+                <a href="/work">Work</a>
+                <button type="button" data-document-music aria-label="Toggle audio" aria-pressed="false"><img src="/assets/images/ui/scene-wave.svg" alt="" width="65" height="22"></button>
+                <a href="/?contact=1">Contact</a>
+            </nav>
         </header>
         <section class="profile-intro" aria-labelledby="profile-name">
             <div>
@@ -42,7 +49,7 @@
         <footer class="page-footer">
             <span>Developed by Stilledev</span>
             <a href="/?contact=1">Contact</a>
-            <a href="/legal/privacy">Privacy Notice</a>
+            <a class="profile-privacy" href="/privacy">Privacy Notice</a>
         </footer>
     </main>
 </body>

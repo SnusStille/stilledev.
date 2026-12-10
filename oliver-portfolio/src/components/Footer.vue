@@ -1,9 +1,6 @@
 <script setup lang="ts">
 import Social from "./Social.vue";
-import Link from "./Link.vue";
-import Clickable from "./Clickable.vue";
 import NotchSection from "./NotchSection.vue";
-import { t } from "../i18n/utils/translate";
 import ButtonRound from "./ButtonRound.vue";
 import { lenis } from "../composables/useScroll";
 import ArrowRightLong from "./icons/ArrowRightLong.vue";
@@ -38,36 +35,11 @@ const { withSocial = true } = defineProps<Props>();
       </div>
       <div class="footer-top">
         <Social v-if="withSocial" />
-        <div class="footer-top-links">
-          <div class="footer-top-links-legal">
-            <Clickable renderAs="div">
-              <Link
-                href="/privacy"
-                class="footer-link"
-                :external="true"
-                data-cursor="circle-white"
-                data-sound="click"
-                data-hoversound="hover"
-                >{{ t("privacy") }}</Link
-              >
-            </Clickable>
-            <Clickable renderAs="div">
-              <Link
-                href="/"
-                class="footer-link children-unclickable"
-                :external="true"
-                data-cursor="circle-white"
-                data-sound="click"
-                data-hoversound="hover"
-                >{{ t("stilledev-home") }}</Link
-              >
-            </Clickable>
-          </div>
-        </div>
       </div>
       <div class="footer-credits">
         <p>Developed by Stilledev</p>
         <p>© {{ new Date().getFullYear() }} Oliver Stille · Stilledev EF</p>
+        <a class="footer-privacy" href="/privacy">Privacy Notice</a>
       </div>
     </div>
   </footer>
@@ -75,6 +47,13 @@ const { withSocial = true } = defineProps<Props>();
 
 <style scoped lang="scss">
 .footer {
+  &-privacy {
+    color: inherit;
+    opacity: .7;
+    font-size: .75rem;
+    text-underline-offset: .22em;
+  }
+  &-privacy:is(:hover, :focus-visible) { opacity: 1; }
   background: var(--color-background-300, var(--color-beige-400));
   width: 100%;
   display: flex;

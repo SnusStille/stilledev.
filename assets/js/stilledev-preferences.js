@@ -1,5 +1,4 @@
 (() => {
-    if (window.StilledevContactBackdrop) return;
     const key = "stilledev.preferences";
     const lifetime = 180 * 24 * 60 * 60 * 1000;
     let preference = null;
