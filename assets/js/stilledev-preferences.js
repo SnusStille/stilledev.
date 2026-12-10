@@ -26,6 +26,9 @@
     }
 
     window.StilledevPreferences = {
+        remembersAudio() {
+            return preference?.rememberAudio === true;
+        },
         readMuted() {
             return sessionMuted ?? (preference?.rememberAudio ? preference.muted : undefined);
         },
@@ -78,6 +81,7 @@
                 if (rememberAudio) preference.muted = muted;
             }
             save();
+            window.dispatchEvent(new Event("stilledev-audio-preference"));
             close();
         }
 

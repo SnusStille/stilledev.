@@ -12,7 +12,7 @@ export const path = ref(typeof window !== "undefined" ? window.location.pathname
 // -----------------------------------------------------------------------------
 
 export const isProjectRoute = (path: string) => {
-  return path.match(/^\/oliver-stille\/project\/(stilledev)\/?$/);
+  return path.match(/^\/oliver-stille\/project\/(stilledev|budai)\/?$/);
 };
 
 export const projectId = computed(() => {

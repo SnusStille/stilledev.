@@ -1,0 +1,9 @@
+/* Native transitions enhance same-origin navigation without replacing history or scrolling. */
+@media (prefers-reduced-motion: no-preference) {
+    @view-transition { navigation: auto; }
+    ::view-transition-old(root),
+    ::view-transition-new(root) {
+        animation-duration: 210ms;
+        animation-timing-function: ease-out;
+    }
+}

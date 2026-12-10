@@ -5,4 +5,9 @@ export default [{
   slug: "stilledev",
   thumbnail: "/assets/meta/stilledev-social.jpg",
   description: "Interaktive Studio-Website",
+}, {
+  title: "BudAI",
+  slug: "budai",
+  thumbnail: "/assets/meta/stilledev-budai.svg",
+  description: "Assistent für das Studio",
 }] as const satisfies ProjectPreview[];

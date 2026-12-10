@@ -8,18 +8,24 @@
     <link rel="canonical" href="https://stilledev.se/privacy">
     <link rel="icon" type="image/svg+xml" href="/assets/meta/stilledev.svg?v=6">
     <link rel="stylesheet" href="/assets/css/stilledev-pages.css">
+    <link rel="stylesheet" href="/assets/css/stilledev-transitions.css">
     <link rel="stylesheet" href="/assets/css/stilledev-preferences.css">
     <script src="/assets/js/stilledev-preferences.js"></script>
     <script defer src="/assets/js/stilledev-privacy-backdrop.js"></script>
+    <script defer src="/assets/js/stilledev-music.js"></script>
 </head>
 <body class="privacy-page">
     <div class="privacy-backdrop" aria-hidden="true"></div>
+    <a class="skip-document" href="#privacy-document">Skip to Privacy Notice</a>
     <main>
         <header class="privacy-header">
             <a class="brand" href="/"><img src="/assets/meta/stilledev.svg?v=6" width="36" height="36" alt="">Stilledev</a>
-            <a class="header-contact" href="/?contact=1">Contact us <span aria-hidden="true">↗</span></a>
+            <div class="document-utilities">
+                <button class="settings-button" type="button" data-document-music aria-pressed="false" hidden>Play sound</button>
+                <a class="header-contact" href="/?contact=1">Contact us <span aria-hidden="true">↗</span></a>
+            </div>
         </header>
-        <h1 class="visually-hidden">Privacy Notice</h1>
+        <h1 class="privacy-title">Privacy Notice</h1>
         <p class="privacy-date">Updated <time datetime="2026-12-09">9 December 2026</time></p>
 
         <div class="privacy-layout">
@@ -28,53 +34,54 @@
                 <a href="#website">When you visit</a>
                 <a href="#browser-storage">Cookies and browser storage</a>
                 <a href="#email">When you email us</a>
+                <a href="#budai">Messages and BudAI</a>
                 <a href="#providers">Service providers</a>
                 <a href="#rights">Your rights</a>
             </nav>
 
-            <article>
+            <article id="privacy-document" tabindex="-1">
                 <section id="controller">
-                    <h2>Who is responsible</h2>
+                    <h2><span aria-hidden="true" class="document-number">01</span>Who is responsible</h2>
                     <p>Oliver Stille, operating as Stilledev EF in Gothenburg, Sweden, is the controller for the personal data described here. Email <a href="mailto:info@stilledev.se">info@stilledev.se</a> for privacy questions or requests.</p>
                 </section>
 
                 <section id="website">
-                    <h2>When you visit</h2>
+                    <h2><span aria-hidden="true" class="document-number">02</span>When you visit</h2>
                     <p>Vercel receives technical request data such as your IP address, browser headers and the page you request. This is used to deliver pages, diagnose errors and protect the site. Stilledev EF relies on its legitimate interest in running a reliable and secure website.</p>
                     <p>The website has no analytics or advertising tags. Your browser choice and remembered sound setting stay in the browser and are read by the site on that device.</p>
                 </section>
 
                 <section id="browser-storage">
-                    <h2>Cookies and browser storage</h2>
-                    <p>The panel saves your choice in local storage so it can be respected on return visits. You can play and mute sound whichever option you choose. If sound is enabled, playback can start after your first interaction. You can also use the music control.</p>
+                    <h2><span aria-hidden="true" class="document-number">03</span>Cookies and browser storage</h2>
+                    <p>The panel saves your choice in local storage so it can be respected on return visits. You can play and mute sound whichever option you choose. If sound is enabled, playback can start after your first interaction. You can also use the music control. An explicit mute applies within the current tab.</p>
                     <dl class="storage-options">
                         <dt>Reject cookies · Essential only</dt>
                         <dd>Saves your choice. The site does not keep a sound preference for future visits.</dd>
                         <dt>Accept cookies · Remember sound setting</dt>
-                        <dd>With your consent, the site also saves whether you muted the sound. Choosing Reject cookies again removes the saved sound preference.</dd>
+                        <dd>With your consent, the site also saves whether you muted the sound and can keep your playback position in the current tab. Choosing Reject cookies again removes the saved sound preference.</dd>
                     </dl>
                     <p>The choice and any saved sound setting are valid for 180 days from your last confirmation. They are cleared when you next visit after that period. You can change your choice below at any time or clear site data through your browser.</p>
                     <button class="settings-button" type="button" data-cookie-settings hidden>Open cookie settings</button>
                 </section>
 
                 <section id="email">
-                    <h2>When you email us</h2>
+                    <h2><span aria-hidden="true" class="document-number">04</span>When you email us</h2>
                     <p>We use your email address and any details you send to answer your inquiry and follow up on it. The legal basis is our legitimate interest in responding, or taking steps at your request before entering a contract. We keep correspondence while it is needed for those purposes and for any applicable legal obligations.</p>
                 </section>
 
                 <section id="budai">
-                    <h2>Messages and BudAI</h2>
+                    <h2><span aria-hidden="true" class="document-number">05</span>Messages and BudAI</h2>
                     <p>The private form sends your name, reply address and message to Oliver by email through Resend when delivery is enabled. Otherwise, you can open a prefilled message in your own email app. Its purpose and legal basis are the same as when you email us directly.</p>
                     <p>If you choose BudAI, your question is sent to Anthropic to generate a reply when the service is enabled. If Claude is unavailable, the studio guide answers basic questions locally in your browser. Use the private channel for personal inquiries and leave sensitive details out of AI questions. BudAI answers may contain mistakes.</p>
                 </section>
 
                 <section id="providers">
-                    <h2>Service providers and external links</h2>
+                    <h2><span aria-hidden="true" class="document-number">06</span>Service providers and external links</h2>
                     <p>Our hosting and email providers process the information needed to deliver their services. See <a href="https://vercel.com/legal/privacy-policy">Vercel’s privacy policy</a> for how it handles data on its platform. Links to other websites in the portfolio are governed by those sites’ own privacy notices.</p>
                 </section>
 
                 <section id="rights">
-                    <h2>Your rights</h2>
+                    <h2><span aria-hidden="true" class="document-number">07</span>Your rights</h2>
                     <p>Where applicable, you can request access, correction, erasure, restriction or a copy of your data in a portable format. You can also object to processing based on legitimate interests and withdraw consent for the optional sound setting at any time.</p>
                     <p>Tell us which right you want to exercise and any details that help us identify the relevant correspondence. You can also complain to the <a href="https://www.imy.se/en/">Swedish Authority for Privacy Protection (IMY)</a>.</p>
                     <a class="privacy-request" href="mailto:info@stilledev.se?subject=Privacy%20request">Email a privacy request <span aria-hidden="true">↗</span></a>
