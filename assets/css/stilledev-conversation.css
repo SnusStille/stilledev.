@@ -151,3 +151,10 @@ body:has(.stilledev-conversation[open]) { overflow: hidden; }
     .stilledev-conversation[open] { animation: conversation-arrive .3s ease-out both; }
     @keyframes conversation-arrive { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 }
+
+.conversation-prompts { display: flex; flex-wrap: wrap; gap: .45rem; }
+.conversation-prompts button {
+    min-height: 34px;
+    color: var(--conversation-accent);
+    font-size: 12px;
+}

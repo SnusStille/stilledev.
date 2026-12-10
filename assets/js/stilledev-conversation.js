@@ -121,7 +121,15 @@
     dialog.querySelectorAll("[data-select-mode]").forEach(button => {
         button.addEventListener("click", () => select(button.dataset.selectMode));
     });
-
+    dialog.querySelectorAll("[data-prompt-chip]").forEach(chip => {
+        chip.addEventListener("click", () => {
+            const textarea = dialog.querySelector('form[data-mode="ai"] textarea[name="message"]');
+            if (!textarea) return;
+            textarea.value = chip.dataset.promptChip;
+            textarea.dispatchEvent(new Event("input", { bubbles: true }));
+            textarea.focus();
+        });
+    });
     for (const form of forms) {
         const status = form.querySelector("[data-conversation-status]");
         const submit = form.querySelector('[type="submit"]');

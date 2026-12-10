@@ -13,6 +13,8 @@
     <script src="/assets/js/stilledev-preferences.js"></script>
     <link rel="stylesheet" href="/assets/css/stilledev-conversation.css">
     <link rel="stylesheet" href="/assets/css/stilledev-transitions.css">
+    <link rel="stylesheet" href="/assets/css/stilledev-cursor.css">
+    <script defer src="/assets/js/stilledev-cursor.js"></script>
 </head>
 <body class="contact-fallback" data-cookie-notice>
     <main>
@@ -81,6 +83,10 @@
         <form data-mode="ai" hidden>
             <p>Ask about Stilledev or a project idea. For personal or sensitive questions, message Oliver privately.</p>
             <label>Your question <textarea name="message" rows="4" maxlength="2000" required></textarea></label>
+            <div class="conversation-prompts" aria-label="Suggested questions">
+                <button type="button" data-prompt-chip="What does Stilledev do?">Studio services</button>
+                <button type="button" data-prompt-chip="How can I get a quote for a website?">Project quote</button>
+            </div>
             <div class="conversation-actions">
                 <button type="submit" class="conversation-primary">Ask BudAI</button>
                 <button type="button" data-select-mode="">Back</button>

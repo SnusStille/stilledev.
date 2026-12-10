@@ -80,6 +80,45 @@
     <link rel="stylesheet" href="/assets/css/stilledev-conversation.css">
     <link rel="stylesheet" href="/assets/css/stilledev-transitions.css">
     <link rel="stylesheet" href="/assets/css/stilledev-policy-scene.css">
+    <script type="application/ld+json">
+	{
+	  "@context": "https://schema.org",
+	  "@graph": [
+	    {
+	      "@type": "Organization",
+	      "name": "Stilledev EF",
+	      "alternateName": "Stilledev",
+	      "url": "https://stilledev.se",
+	      "logo": "https://stilledev.se/assets/meta/stilledev-512.png",
+	      "founder": { "@type": "Person", "name": "Oliver Stille" },
+	      "email": "info@stilledev.se",
+	      "sameAs": [
+	        "https://se.linkedin.com/in/oliver-stille-8bb48a403",
+	        "https://www.instagram.com/stille.oliver/"
+	      ]
+	    },
+	    {
+	      "@type": "Person",
+	      "name": "Oliver Stille",
+	      "url": "https://stilledev.se/oliver-stille",
+	      "jobTitle": "Creative Developer & Founder",
+	      "worksFor": { "@type": "Organization", "name": "Stilledev EF" },
+	      "sameAs": [
+	        "https://stilledev.se",
+	        "https://se.linkedin.com/in/oliver-stille-8bb48a403",
+	        "https://www.instagram.com/stille.oliver/"
+	      ]
+	    },
+	    {
+	      "@type": "WebSite",
+	      "name": "Stilledev · Oliver Stille",
+	      "url": "https://stilledev.se"
+	    }
+	  ]
+	}
+	</script>
+    <link rel="stylesheet" href="/assets/css/stilledev-cursor.css">
+    <script defer src="/assets/js/stilledev-cursor.js"></script>
 </head>
 <body data-cookie-notice>
     <noscript><p style="background: black; color: white; font-size: 20px; display: inline; font-family: Helvetica, Arial, sans-serif; padding: 10px;">JavaScript is required for the interactive site. <a href="/contact-info">Contact Stilledev</a></p></noscript>
@@ -157,6 +196,10 @@
         <form data-mode="ai" hidden>
             <p>Ask about Stilledev or a project idea. For personal or sensitive questions, message Oliver privately.</p>
             <label>Your question <textarea name="message" rows="4" maxlength="2000" required></textarea></label>
+            <div class="conversation-prompts" aria-label="Suggested questions">
+                <button type="button" data-prompt-chip="What does Stilledev do?">Studio services</button>
+                <button type="button" data-prompt-chip="How can I get a quote for a website?">Project quote</button>
+            </div>
             <div class="conversation-actions">
                 <button type="submit" class="conversation-primary">Ask BudAI</button>
                 <button type="button" data-select-mode="">Back</button>
