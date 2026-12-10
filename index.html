@@ -34,18 +34,15 @@
     <style type="text/css">#Stage,body,html{margin:0;padding:0;width:100%;height:100%;overflow:hidden;-ms-content-zooming:none;-ms-touch-action:none;touch-action:none;background:#000}@font-face{font-family:"nbarchitekt";src:url(assets/fonts/NBArchitektStd-Regular-export/NBArchitektStd-Regular.woff2)format("woff2"),url(assets/fonts/NBArchitektStd-Regular-export/NBArchitektStd-Regular.woff)format("woff"),url(assets/fonts/NBArchitektStd-Regular-export/NBArchitektStd-Regular.otf)format("opentype");font-style:normal;font-weight:400}@font-face{font-family:"nbarchitekt";src:url(assets/fonts/NBArchitektStd-Light-export/NBArchitektStd-Light.woff2)format("woff2"),url(assets/fonts/NBArchitektStd-Light-export/NBArchitektStd-Light.woff)format("woff"),url(assets/fonts/NBArchitektStd-Light-export/NBArchitektStd-Light.otf)format("opentype");font-style:normal;font-weight:300}@font-face{font-family:"nbarchitekt";src:url(assets/fonts/NBArchitektStd-Bold-export/NBArchitektStd-Bold.woff2)format("woff2"),url(assets/fonts/NBArchitektStd-Bold-export/NBArchitektStd-Bold.woff)format("woff"),url(assets/fonts/NBArchitektStd-Bold-export/NBArchitektStd-Bold.otf)format("opentype");font-style:normal;font-weight:700}.ios,.ios #Stage,.ios body{overflow:visible}.ios,.mob{position:relative;height:100vh}.GLA11y{position:absolute;width:0;height:100%;clip:rect(0 0 0 0);overflow:hidden}:root{--baropacity:0.0}::-webkit-scrollbar{width:8px}::-webkit-scrollbar-track{background:0 0}::-webkit-scrollbar-thumb{background:rgba(255,255,255,var(--baropacity, 0.9));border-radius:10px}#Stage,#Stage *{user-select:none;-moz-user-select:none;-webkit-user-select:none;-o-user-select:none;-ms-user-select:none;-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:none}#Stage *,#Stage ::after,#Stage ::before{box-sizing:border-box}#Stage * input,#Stage * textarea{-moz-user-select:auto;-webkit-user-select:auto;-o-user-select:auto;-ms-user-select:auto;-webkit-tap-highlight-color:auto}.feature-detects{visibility:hidden;pointer-events:none;position:absolute;width:0;height:100vh;clip:rect(0 0 0 0)}@supports (--css:variables) and (padding:env(safe-area-inset-bottom)){.feature-detects{--safe-area-inset-top:env(safe-area-inset-top);--safe-area-inset-right:env(safe-area-inset-right);--safe-area-inset-bottom:env(safe-area-inset-bottom);--safe-area-inset-left:env(safe-area-inset-left)}}</style>
     <script>
         window.StilledevPolicyEntry = /^\/(?:legal\/)?privacy\/?$/.test(location.pathname);
-        window.StilledevPortfolioEntry = /^\/oliver-stille(?:\/project\/[^/]+)?\/?$/.test(location.pathname);
         if (window.StilledevPolicyEntry && matchMedia("(prefers-reduced-motion: reduce)").matches) {
             location.replace("/privacy/read" + location.hash);
-        } else if (window.StilledevPortfolioEntry && matchMedia("(prefers-reduced-motion: reduce)").matches) {
-            location.replace("/oliver-stille/basic" + (location.pathname.split("/")[3] ? "#" + location.pathname.split("/")[3] : ""));
         }
     </script>
     <link rel="stylesheet" href="/assets/css/stilledev-preferences.css">
     <link rel="stylesheet" href="/assets/css/stilledev-labs-notice.css">
     <link rel="stylesheet" href="/assets/css/stilledev-contact-links.css">
     <script src="/assets/js/stilledev-preferences.js"></script>
-    <script>!function(){window._ENV_='production';window._CMS_="%CMS%";window._UNSUPPORTED_PAGE_=window.StilledevPolicyEntry?"/privacy/read"+location.hash:window.StilledevPortfolioEntry?"/oliver-stille/basic"+(location.pathname.split("/")[3]?"#"+location.pathname.split("/")[3]:""):"/unsupported.html";try{eval("let obj = {}; obj?.prop")}catch(e){window.location.replace(window._UNSUPPORTED_PAGE_);return}window._CACHE_="1780406240914",window.UIL_STATIC_PATH="assets/data/uil.1780406240914.json";var p,s="assets/js/app."+window._CACHE_+".js",h=document.head,e=document.createElement("link");e.href=s,e.rel="preload",e.as="script",h.appendChild(e),(e=document.createElement("script")).src=s,e.async=!0,h.appendChild(e)}();</script>
+    <script>!function(){window._ENV_='production';window._CMS_="%CMS%";window._UNSUPPORTED_PAGE_=window.StilledevPolicyEntry?"/privacy/read"+location.hash:"/unsupported.html";try{eval("let obj = {}; obj?.prop")}catch(e){window.location.replace(window._UNSUPPORTED_PAGE_);return}window._CACHE_="1780406240914",window.UIL_STATIC_PATH="assets/data/uil.1780406240914.json";var p,s="assets/js/app."+window._CACHE_+".js",h=document.head,e=document.createElement("link");e.href=s,e.rel="preload",e.as="script",h.appendChild(e),(e=document.createElement("script")).src=s,e.async=!0,h.appendChild(e)}();</script>
     <style>
     .stilledev-signature, .stilledev-cookie-settings {
         position: fixed;
@@ -137,9 +134,6 @@
     </nav>
     <small class="stilledev-signature">developed by <a href="/?contact=1" data-stilledev-credit>stilledev</a></small>
     <section class="stilledev-policy-reader" id="stilledev-policy-reader" aria-labelledby="stilledev-policy-title" hidden></section>
-    <section class="stilledev-portfolio-reader" id="stilledev-portfolio-reader" aria-label="Oliver Stille portfolio" hidden>
-        <iframe title="Oliver Stille portfolio" allow="autoplay; fullscreen"></iframe>
-    </section>
     <dialog id="stilledev-labs-notice" class="labs-notice" aria-labelledby="labs-notice-title">
         <h2 id="labs-notice-title">Labs</h2>
         <p>Under development.</p>

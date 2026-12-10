@@ -1,15 +1,10 @@
 (() => {
 
-    if (document.body.dataset.musicTrack === "inherited") return;
     const oliverProfile = document.body.dataset.musicTrack === "oliver";
     const audio = new Audio(oliverProfile ? "/assets/music/oliver-luci.mp3" : "/assets/music/ghost-cities.mp3");
-    const portfolioAudio = new Audio("/assets/music/oliver-luci.mp3");
     audio.preload = "none";
     audio.loop = true;
     audio.volume = 0.25;
-    portfolioAudio.preload = "none";
-    portfolioAudio.loop = true;
-    portfolioAudio.volume = 0.2;
 
     const preferences = window.StilledevPreferences;
     const positionKey = oliverProfile ? "stilledev.oliver-music-position" : "stilledev.music-position";
@@ -17,12 +12,6 @@
     const environments = new Set(document.body.classList.contains("privacy-page") ? ["contact"] : []);
     let context;
     let filter;
-    let sceneGain;
-    let portfolioGain;
-    let portfolioActive = false;
-    let portfolioReady = false;
-    let foregroundMedia = false;
-    let pausePortfolioTimer;
     let seekTime;
     let suspendedForNavigation = false;
 
@@ -84,37 +73,6 @@
         });
     }
 
-    function mix() {
-        const usePortfolio = portfolioActive && portfolioReady;
-        const nextScene = foregroundMedia || usePortfolio ? 0 : 1;
-        const nextPortfolio = foregroundMedia || !usePortfolio ? 0 : 1;
-        if (sceneGain && portfolioGain) {
-            const now = context.currentTime;
-            for (const [gain, target] of [[sceneGain.gain, nextScene], [portfolioGain.gain, nextPortfolio]]) {
-                if (gain.cancelAndHoldAtTime) gain.cancelAndHoldAtTime(now);
-                else {
-                    gain.cancelScheduledValues(now);
-                    gain.setValueAtTime(gain.value, now);
-                }
-                gain.linearRampToValueAtTime(target, now + 1.25);
-            }
-        } else {
-            audio.volume = nextScene * .25;
-            portfolioAudio.volume = nextPortfolio * .2;
-        }
-    }
-
-    function setPortfolio(active) {
-        clearTimeout(pausePortfolioTimer);
-        portfolioActive = active;
-        foregroundMedia = false;
-        if (active && !audio.paused) void portfolioAudio.play().catch(() => {});
-        mix();
-        if (!active) {
-            pausePortfolioTimer = setTimeout(() => { if (!portfolioActive) portfolioAudio.pause(); }, 1300);
-        }
-    }
-
     async function play() {
         if (!context) {
             const AudioContext = window.AudioContext || window.webkitAudioContext;
@@ -125,13 +83,8 @@
                     nextFilter.type = "lowpass";
                     nextFilter.frequency.value = cutoff();
                     nextFilter.Q.value = 0;
-                    sceneGain = context.createGain();
-                    portfolioGain = context.createGain();
-                    sceneGain.gain.value = 1;
-                    portfolioGain.gain.value = 0;
-                    nextFilter.connect(sceneGain).connect(context.destination);
+                    nextFilter.connect(context.destination);
                     context.createMediaElementSource(audio).connect(nextFilter);
-                    context.createMediaElementSource(portfolioAudio).connect(portfolioGain).connect(context.destination);
                     filter = nextFilter;
                 } catch {
                     if (context) void context.close().catch(() => {});
@@ -140,7 +93,6 @@
             }
         }
         if (context && context.state !== "running") void context.resume().catch(() => {});
-        if (portfolioActive) void portfolioAudio.play().catch(() => { mix(); });
         try {
             await audio.play();
         } catch {
@@ -154,11 +106,6 @@
         store(muteKey, "1");
         preferences?.setMuted(true);
         audio.pause();
-        portfolioAudio.pause();
-    }
-
-    function activate() {
-        if (audio.paused && saved(muteKey) !== "1" && preferences?.readMuted() !== true) void play();
     }
 
     function rememberPosition() {
@@ -168,10 +115,6 @@
     }
 
     restorePosition();
-    portfolioAudio.addEventListener("playing", () => { portfolioReady = true; mix(); });
-    for (const event of ["pause", "error", "waiting"]) {
-        portfolioAudio.addEventListener(event, () => { portfolioReady = false; mix(); });
-    }
     audio.addEventListener("loadedmetadata", () => {
         if (seekTime !== undefined && Number.isFinite(audio.duration)) {
             audio.currentTime = seekTime % audio.duration;
@@ -195,7 +138,6 @@
         rememberPosition();
         suspendedForNavigation = !audio.paused;
         audio.pause();
-        portfolioAudio.pause();
     });
     window.addEventListener("pageshow", ({ persisted }) => {
         if (!persisted) return;
@@ -204,14 +146,11 @@
         suspendedForNavigation = false;
     });
     document.addEventListener("click", event => {
-        if (event.isTrusted && !event.target.closest("[data-document-music]")) activate();
+        if (event.isTrusted && !event.target.closest("[data-document-music]") &&
+            audio.paused && saved(muteKey) !== "1" && preferences?.readMuted() !== true) void play();
     }, { once: true });
     document.addEventListener("click", event => {
         if (event.target.closest("[data-document-music]")) void toggle();
     });
-    window.StilledevMusic = {
-        toggle, activate, setEnvironment, setPortfolio,
-        isPlaying: () => !audio.paused,
-        setForegroundMedia(playing) { foregroundMedia = playing; mix(); },
-    };
+    window.StilledevMusic = { toggle, setEnvironment };
 })();

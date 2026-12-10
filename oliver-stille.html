@@ -10,23 +10,11 @@
     <link rel="icon" type="image/svg+xml" href="/assets/meta/stilledev.svg?v=6">
     <link rel="stylesheet" href="/assets/css/stilledev-pages.css">
     <link rel="stylesheet" href="/assets/css/stilledev-scene-nav.css">
+    <link rel="stylesheet" href="/assets/css/stilledev-transitions.css">
     <script src="/assets/js/stilledev-preferences.js"></script>
     <script defer src="/assets/js/stilledev-music.js"></script>
 </head>
 <body class="company-page" data-music-track="oliver">
-    <script>
-    if (parent !== window && new URLSearchParams(location.search).has("embedded")) {
-        document.documentElement.classList.add("portfolio-basic-embedded");
-        document.body.dataset.musicTrack = "inherited";
-        document.addEventListener("click", event => {
-            const link = event.target.closest("a[href]");
-            if (link?.origin === location.origin && link.pathname === "/") {
-                event.preventDefault();
-                parent.postMessage({ type: link.search ? "stilledev-portfolio-contact" : "stilledev-portfolio-home" }, location.origin);
-            }
-        });
-    }
-    </script>
     <main>
         <header class="privacy-header">
             <a class="brand" href="/"><img src="/assets/meta/stilledev.svg?v=6" width="36" height="36" alt="">Stilledev</a>

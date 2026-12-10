@@ -41,5 +41,4 @@
     }
 }
 
-body:has(.stilledev-conversation[open]) .stilledev-cursor,
-.stilledev-portfolio-open .stilledev-cursor { visibility: hidden; }
+body:has(.stilledev-conversation[open]) .stilledev-cursor { visibility: hidden; }

@@ -2,7 +2,6 @@ import { WebGLRenderer, Vector3 } from "three";
 import gsap from "gsap";
 import { scene } from "./scene";
 import { renderTarget } from "./renderTarget";
-import { embeddedPortfolio } from "../../composables/scenePortfolio";
 import { camera } from "./camera";
 import { sceneWeights } from "../../animations/scenes";
 import { colors } from "../common/colors";
@@ -23,7 +22,7 @@ const init = (_canvas: HTMLCanvasElement | null) => {
   instance = new WebGLRenderer({
     canvas: canvas!,
     antialias: true,
-    alpha: embeddedPortfolio,
+    alpha: false,
   });
 
   gsap.ticker.add(tick);
@@ -38,8 +37,7 @@ const getInstance = () => {
 
 const resize = () => {
   if (!instance) return;
-  instance.setSize(threeSizes.width, threeSizes.height, false);
-  instance.setPixelRatio(threeSizes.pixelRatio);
+  instance.setDrawingBufferSize(threeSizes.width, threeSizes.height, threeSizes.pixelRatio);
 };
 
 const tick = () => {
@@ -50,14 +48,14 @@ const tick = () => {
     visible = shouldBeVisible;
   }
 
-  if (!instance || !shouldBeVisible) return;
+  if (!instance || !shouldBeVisible || document.hidden) return;
 
   if (sceneWeights.about > 0.001) {
     renderTarget.render();
   }
 
   const color = sceneWeights.contact > 0.001 ? colors.beigeDark : colors.beigeLight;
-  instance.setClearColor(color, embeddedPortfolio ? 0 : 1);
+  instance.setClearColor(color);
   instance.render(scene.instance, camera.instance);
 };
 

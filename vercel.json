@@ -67,10 +67,6 @@
     },
     {
       "src": "/oliver-stille(?:/project/(?:stilledev|budai|stillemaklarna))?/?",
-      "dest": "/oliver-scene.html"
-    },
-    {
-      "src": "/oliver-experience(?:/project/(?:stilledev|budai|stillemaklarna))?/?",
       "dest": "/oliver-profile/index.html"
     },
     {

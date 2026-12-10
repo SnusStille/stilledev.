@@ -12,7 +12,7 @@ export const path = ref(typeof window !== "undefined" ? window.location.pathname
 // COMPUTED HELPERS
 // -----------------------------------------------------------------------------
 
-const projectRoute = new RegExp(`^/(?:oliver-stille|oliver-experience)/project/(${projectIds.join("|")})/?$`);
+const projectRoute = new RegExp(`^/oliver-stille/project/(${projectIds.join("|")})/?$`);
 
 export const projectId = computed(() => {
   const match = path.value.match(projectRoute);

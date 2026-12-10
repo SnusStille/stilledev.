@@ -1,5 +1,7 @@
 import EventEmitter from "../../utils/EventEmitter";
 
+const maxCanvasPixels = 1920 * 1080;
+
 class ThreeSizes extends EventEmitter<{
   resize: { width: number; height: number; pixelRatio: number };
 }> {
@@ -18,9 +20,12 @@ class ThreeSizes extends EventEmitter<{
   resize() {
     const rect = this.canvas?.getBoundingClientRect();
     if (!rect || !rect.width || !rect.height) return;
-    this.width = rect?.width ?? 0;
-    this.height = rect?.height ?? 0;
-    this.pixelRatio = Math.min(window.devicePixelRatio, 2);
+    const { width, height } = rect;
+    const pixelRatio = Math.min(window.devicePixelRatio, 2, Math.sqrt(maxCanvasPixels / (width * height)));
+    if (this.width === width && this.height === height && this.pixelRatio === pixelRatio) return;
+    this.width = width;
+    this.height = height;
+    this.pixelRatio = pixelRatio;
     this.emit("resize", { width: this.width, height: this.height, pixelRatio: this.pixelRatio });
   }
 

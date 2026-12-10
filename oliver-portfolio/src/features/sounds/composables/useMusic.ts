@@ -1,5 +1,4 @@
 import { onMounted, onUnmounted, watchEffect } from "vue";
-import { embeddedPortfolio } from "../../../composables/scenePortfolio";
 import { projectId } from "../../../composables/useRouteObserver";
 import gsap from "gsap";
 import { BASE_VOLUMES, musicTracks } from "../definitions/music";
@@ -12,7 +11,6 @@ import { isFeatureEnabled } from "../../../utils/features";
 import type { MusicTrack } from "../types";
 
 export const useMusic = () => {
-  if (embeddedPortfolio) return;
   const tickVolumes = () => {
     if (projectId.value !== null) {
       musicTracks.luci.volume(BASE_VOLUMES.luci);

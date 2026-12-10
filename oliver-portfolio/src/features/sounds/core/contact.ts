@@ -11,22 +11,21 @@ let snoreTimeout: gsap.core.Tween | null = null;
 let currentId: number | undefined;
 
 const scheduleNextSnore = () => {
-  if (snoreTimeout) {
-    snoreTimeout.kill();
-  }
-
   snoreTimeout = gsap.delayedCall(SNORE_INTERVAL, () => {
     currentId = playSound("snore");
     scheduleNextSnore();
   });
 };
 
-scheduleNextSnore();
-playSound("snore");
-
-export const tick = () => {
-  const volume = projectVisible.value ? 0 : clamp(sceneWeights.contact * 0.5, 0, 1);
+export const tick = (enabled: boolean) => {
+  const volume = enabled && !projectVisible.value ? clamp(sceneWeights.contact * 0.5, 0, 1) : 0;
   sprites.contact.howl.volume(volume);
+  if (volume <= 0.01) {
+    stopSnoreRepetition();
+  } else if (!snoreTimeout) {
+    currentId = playSound("snore");
+    scheduleNextSnore();
+  }
 };
 
 export const stopSnoreRepetition = () => {

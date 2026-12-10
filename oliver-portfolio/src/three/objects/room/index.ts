@@ -10,7 +10,6 @@ import { mouse } from "./mouse";
 import { messagePopup } from "./message-popup";
 import { penguin } from "./penguin";
 import { music } from "./music";
-import { embeddedPortfolio } from "../../../composables/scenePortfolio";
 
 import type { Object3D } from "three";
 
@@ -35,7 +34,7 @@ let objects: {
 const init = () => {
   gsap.ticker.add(tick);
   initObjects();
-  if (!embeddedPortfolio) shadow.init();
+  shadow.init();
   desktops.init();
   messagePopup.init();
   if (objects?.mouse) mouse.init(objects.mouse);
@@ -67,7 +66,6 @@ const initObjects = () => {
 
   Object.values(objects).forEach((object) => {
     if (!object) return;
-    if (embeddedPortfolio && object === objects?.room) return;
     const mat = getRoomMaterial();
     object.material = mat;
     group.add(object);

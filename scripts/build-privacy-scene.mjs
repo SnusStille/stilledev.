@@ -18,19 +18,3 @@ const scene = home
     .replace(/<noscript>[\s\S]*?<\/noscript>/, '<noscript><meta http-equiv="refresh" content="0;url=/privacy/read"></noscript>')
     .replace(reader, reader.replace("</section>", content + "</section>"));
 writeFileSync("dist/privacy-scene.html", scene);
-
-const portfolioScene = home
-    .replace(/<title>[^<]+<\/title>/, "<title>Oliver Stille · Stilledev</title>")
-    .replace(/<meta name="description" content="[^"]*">/,
-        '<meta name="description" content="Oliver Stille, creative developer and founder of Stilledev in Gothenburg, Sweden.">')
-    .replace(/<link [^>]+rel="canonical"[^>]*>/, '<link rel="canonical" href="https://stilledev.se/oliver-stille">')
-    .replace(/(<meta (?:property="og:|name="twitter:)(?:url|title|description|image)" content=")[^"]*/g, (_, tag) => {
-        if (tag.includes(":url")) return tag + "https://stilledev.se/oliver-stille";
-        if (tag.includes(":title")) return tag + "Oliver Stille · Stilledev";
-        if (tag.includes(":description")) return tag + "Oliver Stille, creative developer and founder of Stilledev in Gothenburg, Sweden.";
-        return tag + "https://stilledev.se/assets/meta/oliver-stille.jpg";
-    })
-    .replace('property="og:image:alt" content="Stilledev — Gothenburg, Sweden"', 'property="og:image:alt" content="Oliver Stille"')
-    .replace('<body data-cookie-notice>', '<body data-portfolio-entry>')
-    .replace(/<noscript>[\s\S]*?<\/noscript>/, '<noscript><meta http-equiv="refresh" content="0;url=/oliver-stille/basic"></noscript>');
-writeFileSync("dist/oliver-scene.html", portfolioScene);
