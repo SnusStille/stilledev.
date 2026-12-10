@@ -60,6 +60,22 @@
           id="logo-path"
           d="M 213.5 76 L 212.7 67.7 L 210.3 59.3 L 206.3 51.6 L 199.9 43.6 L 193.5 38.2 L 185 33 L 175.8 29 L 164.2 25.6 L 149.8 23.2 L 134.2 22.1 L 119.5 22.2 L 105.4 23.7 L 92.3 26.6 L 81.8 30.2 L 70.7 35.9 L 62.2 42 L 54.9 49.4 L 49 57.9 L 44.9 67.6 L 42.8 78 L 42.8 88.6 L 44.5 97.3 L 48.5 107 L 54.3 115.5 L 60.2 121.5 L 68.1 127.5 L 76.7 132.5 L 86 136.7 L 106.6 143.4 L 143.4 152.4 L 160.3 158.7 L 166.6 162.4 L 170.9 166 L 173 169.5 L 173.5 173.6 L 172 178.7 L 168.4 183.1 L 162.2 187.2 L 154.9 190.3 L 145.6 192.6 L 135.8 193.7 L 124.6 194 L 112.3 193.2 L 98.6 190.8 L 88 186.7 L 83.2 182.6 L 81.9 175.7 L 80.6 172 L 75.9 165.8 L 72.7 163.4 L 67.3 161.2 L 63.4 160.7 L 57.6 161.3 L 52.2 163.5 L 47.7 167.3 L 44.4 172.2 L 42.7 177.8 L 42.8 184.8 L 44.6 193.4 L 47.9 201.4 L 52.7 208.6 L 57.3 213.5 L 63.8 218.7 L 71 223 L 78.6 226.4 L 86.7 229.1 L 97.1 231.4 L 108.1 233 L 119.8 233.8 L 142.7 233.3 L 161.9 229.9 L 170.8 227.1 L 179.1 223.5 L 186.8 219.2 L 193.8 214 L 201.1 206.6 L 207 198.1 L 211.1 188.4 L 213.2 178 L 213.2 167.4 L 211.5 158.7 L 207.5 149 L 201.7 140.5 L 195.8 134.5 L 187.9 128.5 L 179.3 123.5 L 170 119.3 L 149.4 112.6 L 112.6 103.6 L 95.7 97.3 L 89.4 93.6 L 84.8 89.7 L 82.9 86.2 L 82.6 81.5 L 84.5 76.5 L 88.6 72.1 L 95.4 68 L 103.2 65.1 L 113.1 63 L 123.2 62.1 L 134.6 62.1 L 146.5 63.1 L 160.4 66 L 169.5 70.2 L 173 73.9 L 174.5 82.5 L 178.2 89.4 L 182.7 93.2 L 186.2 95 L 193.8 96.4 L 201.5 94.7 L 207.9 90.3 L 212.1 83.7 Z"
         ></path>
+        <linearGradient id="preloader-silver" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#ffffff"></stop>
+          <stop offset="0.34" stop-color="#d3dee0"></stop>
+          <stop offset="0.58" stop-color="#8fa1a6"></stop>
+          <stop offset="0.78" stop-color="#cfdadd"></stop>
+          <stop offset="1" stop-color="#f2f8f8"></stop>
+        </linearGradient>
+        <path
+          id="preloader-logo"
+          d="M 52.4 46.4 L 182.4 46.4 L 206.6 64.5 L 206.6 82.7 L 182.4 100.8 L 73.6 155.2 L 49.4 173.3 L 49.4 191.5 L 73.6 209.6 L 203.6 209.6"
+          fill="none"
+          stroke="url(#preloader-silver)"
+          stroke-width="45.34"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        ></path>
       </defs>
     </svg>
     <noscript><meta http-equiv="refresh" content="0;url=/oliver-stille/basic" /></noscript>
@@ -71,8 +87,8 @@
           <rect fill="white" height="256" width="256" class="preloader-rect" style="transform: scaleY(0)"></rect>
         </mask>
 
-        <use href="#logo-path" class="preloader-path" opacity="0.3"></use>
-        <use href="#logo-path" class="preloader-path" mask="url(#preloader-mask)"></use>
+        <use href="#preloader-logo" class="preloader-path" opacity="0.3"></use>
+        <use href="#preloader-logo" class="preloader-path" mask="url(#preloader-mask)"></use>
       </svg>
     </div>
     <script type="module" src="./src/main.ts"></script>
