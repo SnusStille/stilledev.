@@ -428,3 +428,12 @@ p { margin: 0 0 1rem; }
 
 .profile-privacy { color: var(--muted); font-size: .75rem; }
 .profile-privacy:hover { color: var(--accent); }
+
+/* ---------- Profile: availability note ---------- */
+.profile-availability {
+    max-width: 46ch;
+    margin: 20px 0 0;
+    color: #7d8478;
+    font: 300 12.5px/1.65 nbarchitekt, monospace;
+    letter-spacing: .01em;
+}
