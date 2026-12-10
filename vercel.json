@@ -70,32 +70,71 @@
       "dest": "/oliver-profile/index.html"
     },
     {
-      "src": "/legal/cookies/?",
+      "src": "/labs(?:\\.html)?/?",
       "status": 308,
-      "headers": {"Location": "/privacy#browser-storage"}
+      "headers": {
+        "Location": "/?labs=development"
+      }
+    },
+    {
+      "src": "/privacy/?",
+      "status": 308,
+      "headers": {
+        "Location": "/legal/privacy"
+      }
+    },
+    {
+      "src": "/(?:privacy/read/?|privacy\\.html)",
+      "status": 308,
+      "headers": {
+        "Location": "/legal/read/privacy"
+      }
     },
     {
       "src": "/legal/gdpr/?",
       "status": 308,
-      "headers": {"Location": "/privacy#gdpr"}
+      "headers": {
+        "Location": "/legal/privacy#gdpr"
+      }
     },
     {
       "src": "/legal/data/?",
       "status": 308,
-      "headers": {"Location": "/privacy#website"}
+      "headers": {
+        "Location": "/legal/privacy#website"
+      }
     },
     {
-      "src": "/labs(?:\\.html)?/?",
-      "status": 308,
-      "headers": {"Location": "/?labs=development"}
+      "src": "/legal/read/sv/?",
+      "dest": "/_legal/read/sv/overview.html"
     },
     {
-      "src": "/(privacy|legal/privacy)/?",
-      "dest": "/privacy-scene.html"
+      "src": "/legal/read/sv/([a-z][a-z0-9-]*)/?",
+      "dest": "/_legal/read/sv/$1.html"
     },
     {
-      "src": "/privacy/read/?",
-      "dest": "/privacy.html"
+      "src": "/legal/read/?",
+      "dest": "/_legal/read/en/overview.html"
+    },
+    {
+      "src": "/legal/read/([a-z][a-z0-9-]*)/?",
+      "dest": "/_legal/read/en/$1.html"
+    },
+    {
+      "src": "/legal/sv/?",
+      "dest": "/_legal/scene/sv/overview.html"
+    },
+    {
+      "src": "/legal/sv/([a-z][a-z0-9-]*)/?",
+      "dest": "/_legal/scene/sv/$1.html"
+    },
+    {
+      "src": "/legal/?",
+      "dest": "/_legal/scene/en/overview.html"
+    },
+    {
+      "src": "/legal/([a-z][a-z0-9-]*)/?",
+      "dest": "/_legal/scene/en/$1.html"
     },
     {
       "src": "/(contact-info/?|unsupported\\.html)",
