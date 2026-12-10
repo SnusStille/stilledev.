@@ -2,6 +2,7 @@ import { WebGLRenderer, Vector3 } from "three";
 import gsap from "gsap";
 import { scene } from "./scene";
 import { renderTarget } from "./renderTarget";
+import { embeddedPortfolio } from "../../composables/scenePortfolio";
 import { camera } from "./camera";
 import { sceneWeights } from "../../animations/scenes";
 import { colors } from "../common/colors";
@@ -22,7 +23,7 @@ const init = (_canvas: HTMLCanvasElement | null) => {
   instance = new WebGLRenderer({
     canvas: canvas!,
     antialias: true,
-    alpha: false,
+    alpha: embeddedPortfolio,
   });
 
   gsap.ticker.add(tick);
@@ -56,7 +57,7 @@ const tick = () => {
   }
 
   const color = sceneWeights.contact > 0.001 ? colors.beigeDark : colors.beigeLight;
-  instance.setClearColor(color);
+  instance.setClearColor(color, embeddedPortfolio ? 0 : 1);
   instance.render(scene.instance, camera.instance);
 };
 

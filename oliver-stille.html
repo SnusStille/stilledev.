@@ -14,11 +14,24 @@
     <script defer src="/assets/js/stilledev-music.js"></script>
 </head>
 <body class="company-page" data-music-track="oliver">
+    <script>
+    if (parent !== window && new URLSearchParams(location.search).has("embedded")) {
+        document.documentElement.classList.add("portfolio-basic-embedded");
+        document.body.dataset.musicTrack = "inherited";
+        document.addEventListener("click", event => {
+            const link = event.target.closest("a[href]");
+            if (link?.origin === location.origin && link.pathname === "/") {
+                event.preventDefault();
+                parent.postMessage({ type: link.search ? "stilledev-portfolio-contact" : "stilledev-portfolio-home" }, location.origin);
+            }
+        });
+    }
+    </script>
     <main>
         <header class="privacy-header">
             <a class="brand" href="/"><img src="/assets/meta/stilledev.svg?v=6" width="36" height="36" alt="">Stilledev</a>
             <nav class="stilledev-scene-nav" aria-label="Stilledev navigation">
-                <a href="/work">Work</a>
+                <a href="/">Home</a>
                 <button type="button" data-document-music aria-label="Toggle audio" aria-pressed="false"><img src="/assets/images/ui/scene-wave.svg" alt="" width="65" height="22"></button>
                 <a href="/?contact=1">Contact</a>
             </nav>

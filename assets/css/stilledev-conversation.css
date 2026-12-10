@@ -7,7 +7,7 @@ body:has(.stilledev-conversation[open]) { overflow: hidden; }
     --conversation-accent: #b7efe8;
     --conversation-line: rgb(155 206 209 / 24%);
     box-sizing: border-box;
-    width: min(680px, calc(100vw - 2rem));
+    width: min(580px, calc(100vw - 2rem));
     max-height: calc(100dvh - 2rem);
     padding: clamp(1.25rem, 4vw, 2.4rem);
     overflow: auto;
@@ -27,8 +27,8 @@ body:has(.stilledev-conversation[open]) { overflow: hidden; }
 
 .stilledev-conversation [hidden] { display: none; }
 .stilledev-conversation::backdrop {
-    background: rgb(3 9 14 / 64%);
-    backdrop-filter: blur(7px);
+    background: rgb(3 8 12 / 82%);
+    backdrop-filter: blur(9px);
 }
 .stilledev-conversation p { margin: 0; color: var(--conversation-muted); }
 .stilledev-conversation a { color: var(--conversation-accent); text-underline-offset: .24em; }
@@ -72,35 +72,40 @@ body:has(.stilledev-conversation[open]) { overflow: hidden; }
 }
 .conversation-close span { font-size: 21px; line-height: 1; }
 
-.conversation-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .85rem; }
+.conversation-options { display: grid; gap: .65rem; }
 .conversation-options button {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-content: start;
-    align-items: start;
-    gap: .45rem;
-    min-height: 168px;
-    padding: 1.1rem;
+    grid-template-columns: 44px minmax(0, 1fr) 22px;
+    grid-template-areas: "icon title arrow" "icon detail arrow";
+    gap: .15rem .9rem;
+    align-items: center;
+    min-height: 84px;
+    padding: .8rem 1rem;
     border-radius: 12px;
     background:
-        radial-gradient(ellipse at top left, rgb(103 180 189 / 13%), transparent 75%),
+        linear-gradient(90deg, rgb(121 207 204 / 10%), transparent 75%),
         rgb(10 22 30 / 88%);
     text-align: left;
 }
 .conversation-options button:hover, .conversation-options button:focus-visible { background-color: #17323c; }
-.conversation-option-icon { grid-column: 1; margin-bottom: .4rem; color: var(--conversation-accent); }
-.conversation-options strong { grid-column: 1 / -1; font-size: 17px; font-weight: 400; }
+.conversation-option-icon {
+    grid-area: icon;
+    box-sizing: border-box;
+    width: 44px;
+    height: 44px;
+    padding: 8px;
+    border: 1px solid var(--conversation-line);
+    border-radius: 50%;
+    color: var(--conversation-accent);
+}
+.conversation-options strong { grid-area: title; align-self: end; font-size: 16px; font-weight: 400; }
 .conversation-options span:not(.conversation-arrow) {
-    grid-column: 1 / -1;
+    grid-area: detail;
+    align-self: start;
     color: var(--conversation-muted);
     font-size: 13px;
 }
-.conversation-arrow {
-    grid-column: 2;
-    grid-row: 1;
-    color: var(--conversation-accent);
-    font-size: 1.2rem;
-}
+.conversation-arrow { grid-area: arrow; justify-self: end; color: var(--conversation-accent); font-size: 1.2rem; }
 
 .stilledev-conversation form[data-mode]:not([hidden]) { display: grid; gap: .95rem; }
 .conversation-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .85rem; }
@@ -139,8 +144,8 @@ body:has(.stilledev-conversation[open]) { overflow: hidden; }
 
 @media (max-width: 485px) {
     .stilledev-conversation { width: calc(100vw - 1.25rem); }
-    .conversation-options, .conversation-fields { grid-template-columns: minmax(0, 1fr); }
-    .conversation-options button { min-height: auto; }
+    .conversation-fields { grid-template-columns: minmax(0, 1fr); }
+    .conversation-options button { gap: .2rem .6rem; padding-inline: .7rem; }
 }
 @media (prefers-reduced-motion: no-preference) {
     .stilledev-conversation[open] { animation: conversation-arrive .3s ease-out both; }

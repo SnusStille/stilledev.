@@ -67,6 +67,10 @@
     },
     {
       "src": "/oliver-stille(?:/project/(?:stilledev|budai|stillemaklarna))?/?",
+      "dest": "/oliver-scene.html"
+    },
+    {
+      "src": "/oliver-experience(?:/project/(?:stilledev|budai|stillemaklarna))?/?",
       "dest": "/oliver-profile/index.html"
     },
     {
@@ -77,7 +81,7 @@
     {
       "src": "/legal/gdpr/?",
       "status": 308,
-      "headers": {"Location": "/privacy#rights"}
+      "headers": {"Location": "/privacy#gdpr"}
     },
     {
       "src": "/legal/data/?",

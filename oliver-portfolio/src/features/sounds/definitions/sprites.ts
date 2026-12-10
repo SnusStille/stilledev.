@@ -34,7 +34,7 @@ export const sprites = {
         "mouse-wheel-1": [5600, 312.993197278912, false],
         "mouse-wheel-2": [6800, 266.5532879818596, false],
       },
-      volume: 0.22,
+      volume: 0.10,
       preload: false,
     }),
   },

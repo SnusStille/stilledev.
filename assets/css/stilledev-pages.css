@@ -159,3 +159,6 @@ p { margin: 0 0 1rem; }
 
 .profile-privacy { color: var(--muted); font-size: .75rem; }
 .profile-privacy:hover { color: var(--accent); }
+
+.portfolio-basic-embedded, .portfolio-basic-embedded body { background: transparent; }
+.portfolio-basic-embedded .privacy-header { display: none; }

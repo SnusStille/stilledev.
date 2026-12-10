@@ -3,6 +3,7 @@ import gsap from "gsap";
 import { Howler } from "howler";
 import { lerp } from "../../../utils/math";
 import { isFeatureEnabled } from "../../../utils/features";
+import { embeddedPortfolio, notifyScene, sceneMusic } from "../../../composables/scenePortfolio";
 import { projectId } from "../../../composables/useRouteObserver";
 import { tick as contactTick, stopSnoreRepetition } from "../core/contact";
 import { tick as roomTick } from "../core/room";
@@ -46,6 +47,8 @@ function unlockAudio() {
 }
 
 export function toggleSounds() {
+  const parent = sceneMusic();
+  if (parent) { parent.toggle(); return; }
   const enabled = !(howlerUnlocked.value && soundsEnabled.value);
   soundsEnabled.value = enabled;
   window.StilledevPreferences?.setMuted(!enabled);
@@ -59,14 +62,17 @@ export function toggleSounds() {
 }
 
 export const useHowler = () => {
+  let lastWheelGesture = -Infinity;
   let lastWheelSound = -Infinity;
 
   const tick = () => {
     if (!howlerUnlocked.value) return;
-    contactTick();
-    roomTick();
+    if (!embeddedPortfolio) {
+      contactTick();
+      roomTick();
+    }
 
-    const target = soundsEnabled.value ? 1 : 0;
+    const target = (sceneMusic()?.isPlaying() ?? soundsEnabled.value) ? 1 : 0;
     const current = Howler.volume();
     const next = Math.abs(current - target) < 0.005 ? target : lerp(current, target, target ? 0.035 : 0.12);
     if (current !== next) Howler.volume(next);
@@ -75,6 +81,7 @@ export const useHowler = () => {
   const startAudio = (event: Event) => {
     if (howlerUnlocked.value || !event.isTrusted ||
         (event.target instanceof Element && event.target.closest("[data-portfolio-sound], video[controls]"))) return;
+    sceneMusic()?.activate();
     if (savedMute()) return;
     soundsEnabled.value = true;
     unlockAudio();
@@ -92,7 +99,9 @@ export const useHowler = () => {
   const handleWheel = (event: WheelEvent) => {
     if (!soundsEnabled.value || !howlerUnlocked.value || event.ctrlKey || !event.deltaY) return;
     const now = performance.now();
-    if (now - lastWheelSound < 230) return;
+    const startsGesture = now - lastWheelGesture > 700;
+    lastWheelGesture = now;
+    if (!startsGesture || now - lastWheelSound < 2400 || sceneMusic()?.isPlaying() === false) return;
     lastWheelSound = now;
     playSound("mouseWheel");
   };
@@ -101,6 +110,7 @@ export const useHowler = () => {
     const playingVideo = Array.from(document.querySelectorAll<HTMLVideoElement>("video[controls]"))
       .some(video => !video.paused && !video.ended && !video.muted && video.volume > 0);
     Howler.mute(document.hidden || playingVideo);
+    notifyScene("stilledev-portfolio-media", { playing: playingVideo });
   };
   const mediaEvents = ["play", "pause", "ended", "volumechange"] as const;
 

@@ -8,6 +8,7 @@
     const triggerSelector = "[data-open-conversation]";
     let opener;
     let sceneLock;
+    let stageLock;
 
     function select(mode) {
         choices.hidden = Boolean(mode);
@@ -26,6 +27,11 @@
             sceneLock = { scene, previous: scene.PREVENT_INTERACTION };
             scene.PREVENT_INTERACTION = true;
         }
+        const stage = document.querySelector("#Stage");
+        if (stage && !stageLock) {
+            stageLock = { stage, previous: stage.inert };
+            stage.inert = true;
+        }
         select("");
     }
 
@@ -34,6 +40,10 @@
         if (sceneLock) {
             sceneLock.scene.PREVENT_INTERACTION = sceneLock.previous;
             sceneLock = undefined;
+        }
+        if (stageLock) {
+            stageLock.stage.inert = stageLock.previous;
+            stageLock = undefined;
         }
         opener?.focus({ preventScroll: true });
     });
@@ -99,7 +109,10 @@
         status.textContent = "Website delivery is unavailable. Your message is ready to send in your email app.";
     }
 
-    window.StilledevConversation = { open };
+    window.StilledevConversation = {
+        open,
+        blocksScene: event => dialog.open || Boolean(event.target?.closest?.(triggerSelector)),
+    };
     document.querySelectorAll(triggerSelector).forEach(trigger => {
         trigger.hidden = false;
         trigger.setAttribute("aria-haspopup", "dialog");

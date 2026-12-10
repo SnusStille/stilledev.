@@ -89,7 +89,7 @@ const classNames = computed(() => {
     </div>
     <div class="header-right">
       <nav class="header-scene-nav" aria-label="Stilledev navigation">
-        <a href="/work">Work</a>
+        <a href="/">Home</a>
         <button
           type="button"
           data-portfolio-sound
