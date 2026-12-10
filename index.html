@@ -7,11 +7,11 @@
     <base href="/">
     <link href="https://stilledev.se" rel="canonical">
     <title>Stilledev · Creative Digital Experiences</title>
-    <meta name="description" content="Stilledev is a creative digital studio in Gothenburg, Sweden, by Oliver Stille.">
+    <meta name="description" content="Stilledev is a digital studio in Gothenburg, Sweden. We build websites, software and AI solutions.">
     <meta property="og:url" content="https://stilledev.se">
     <meta property="og:type" content="website">
     <meta property="og:title" content="Stilledev · Creative Digital Experiences">
-    <meta property="og:description" content="Stilledev is a creative digital studio in Gothenburg, Sweden, by Oliver Stille.">
+    <meta property="og:description" content="Stilledev is a digital studio in Gothenburg, Sweden. We build websites, software and AI solutions.">
     <meta property="og:image" content="https://stilledev.se/assets/meta/stilledev-social.jpg">
     <meta property="og:site_name" content="Stilledev">
     <meta property="og:image:alt" content="Stilledev — Gothenburg, Sweden">
@@ -26,7 +26,7 @@
 	<link rel="apple-touch-icon" sizes="180x180" href="assets/meta/apple-touch-icon.png?v=6">
 	<link rel="icon" type="image/png" sizes="32x32" href="assets/meta/favicon-32x32.png?v=6">
 	<link rel="icon" type="image/png" sizes="16x16" href="assets/meta/favicon-16x16.png?v=6">
-	<link rel="icon" type="image/svg+xml" href="/assets/meta/stilledev.svg?v=6">
+	<link rel="icon" type="image/svg+xml" href="/assets/meta/stilledev.svg?v=7">
 	<link rel="manifest" href="assets/meta/manifest.json?v=6">
 	<link rel="mask-icon" href="assets/meta/safari-pinned-tab.svg?v=6" color="#333333">
 	<meta name="msapplication-TileColor" content="#ffffff">
@@ -37,6 +37,13 @@
         if (window.StilledevPolicyEntry && matchMedia("(prefers-reduced-motion: reduce)").matches) {
             location.replace("/privacy/read" + location.hash);
         }
+    </script>
+    <script>
+        (function () {
+            var root = document.documentElement;
+            root.classList.add("stilledev-chrome-pending");
+            window.setTimeout(function () { root.classList.remove("stilledev-chrome-pending"); }, 14000);
+        })();
     </script>
     <link rel="stylesheet" href="/assets/css/stilledev-preferences.css">
     <link rel="stylesheet" href="/assets/css/stilledev-labs-notice.css">
@@ -52,6 +59,19 @@
         color: #a9afb8;
     }
     .stilledev-signature { right: max(20px, env(safe-area-inset-right)); }
+    .stilledev-signature, .stilledev-footer-links {
+        transition: color .3s ease, opacity 1.2s ease, transform 1.2s ease;
+    }
+    html.stilledev-chrome-pending .stilledev-signature,
+    html.stilledev-chrome-pending .stilledev-footer-links {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+    @media (prefers-reduced-motion: reduce) {
+        .stilledev-signature, .stilledev-footer-links { transition: color .3s ease, opacity .6s ease; }
+        html.stilledev-chrome-pending .stilledev-signature,
+        html.stilledev-chrome-pending .stilledev-footer-links { opacity: 0; transform: none; }
+    }
     .stilledev-footer-links {
         position: fixed;
         bottom: max(15px, env(safe-area-inset-bottom));
@@ -73,10 +93,45 @@
         cursor: pointer;
     }
     .stilledev-footer-links a:hover, .stilledev-footer-links a:focus-visible, .stilledev-cookie-settings:hover, .stilledev-cookie-settings:focus-visible { color: #fff; }
+
+    .stilledev-home-intro {
+        position: fixed;
+        left: 50%;
+        bottom: clamp(52px, 8vh, 86px);
+        z-index: 999998;
+        display: grid;
+        gap: 5px;
+        width: min(92vw, 40rem);
+        margin: 0;
+        text-align: center;
+        pointer-events: none;
+        opacity: 0;
+        transform: translate(-50%, 10px);
+        transition: opacity 1.2s ease, transform 1.2s cubic-bezier(.16,.84,.24,1);
+    }
+    .stilledev-home-intro[data-visible="true"] { opacity: 1; transform: translate(-50%, 0); }
+    .stilledev-home-intro-lead {
+        font: 400 clamp(13px, 1.15vw, 16px)/1.45 nbarchitekt, monospace;
+        letter-spacing: .035em;
+        color: #f2f5f6;
+    }
+    .stilledev-home-intro-sub {
+        font: 300 clamp(11px, .95vw, 13px)/1.5 nbarchitekt, monospace;
+        letter-spacing: .03em;
+        color: #a9afb8;
+    }
+    body.stilledev-contact-open .stilledev-home-intro,
+    body.stilledev-policy-open .stilledev-home-intro { opacity: 0 !important; }
+    @media (max-width: 640px) {
+        .stilledev-home-intro { bottom: max(46px, calc(env(safe-area-inset-bottom) + 36px)); gap: 4px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+        .stilledev-home-intro { transform: translate(-50%, 0); transition: opacity .6s ease; }
+    }
     </style>
-    <link rel="stylesheet" href="/assets/css/stilledev-conversation.css?v=2">
+    <link rel="stylesheet" href="/assets/css/stilledev-conversation.css?v=4">
     <link rel="stylesheet" href="/assets/css/stilledev-transitions.css">
-    <link rel="stylesheet" href="/assets/css/stilledev-policy-scene.css?v=2">
+    <link rel="stylesheet" href="/assets/css/stilledev-policy-scene.css?v=4">
     <script type="application/ld+json">
 	{
 	  "@context": "https://schema.org",
@@ -114,8 +169,8 @@
 	  ]
 	}
 	</script>
-    <link rel="stylesheet" href="/assets/css/stilledev-cursor.css">
-    <script defer src="/assets/js/stilledev-cursor.js"></script>
+    <script defer src="/assets/js/stilledev-home-intro.js?v=1"></script>
+    <script defer src="/assets/js/stilledev-chrome-reveal.js?v=1"></script>
 </head>
 <body data-cookie-notice>
     <noscript><p style="background: black; color: white; font-size: 20px; display: inline; font-family: Helvetica, Arial, sans-serif; padding: 10px;">JavaScript is required for the interactive site. <a href="/contact-info">Contact Stilledev</a></p></noscript>
@@ -132,6 +187,10 @@
         <a href="/privacy">Privacy Notice</a>
         <a href="/oliver-stille">Oliver Stille</a>
     </nav>
+    <p class="stilledev-home-intro" data-home-intro>
+        <span class="stilledev-home-intro-lead">We build websites, software and AI solutions.</span>
+        <span class="stilledev-home-intro-sub">Designed around your business. Built for your future.</span>
+    </p>
     <small class="stilledev-signature">developed by <a href="/?contact=1" data-stilledev-credit>stilledev</a></small>
     <section class="stilledev-policy-reader" id="stilledev-policy-reader" aria-labelledby="stilledev-policy-title" hidden></section>
     <dialog id="stilledev-labs-notice" class="labs-notice" aria-labelledby="labs-notice-title">
@@ -148,77 +207,86 @@
         }
     </script>
     <dialog id="stilledev-conversation" class="stilledev-conversation" aria-labelledby="conversation-title">
-        <div class="conversation-top">
+        <header class="conversation-top">
             <div class="conversation-heading">
-                <button type="button" class="conversation-back" data-conversation-back hidden aria-label="Back to options">
-                    <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5 8 12l7 7"/></svg>
-                </button>
-                <img src="/assets/meta/stilledev.svg?v=6" width="32" height="32" alt="">
+                <span class="conversation-mark" aria-hidden="true"><img src="/assets/meta/stilledev.svg?v=7" width="24" height="24" alt=""></span>
                 <div class="conversation-titles">
                     <p class="conversation-kicker" data-conversation-kicker>Ask me anything</p>
                     <h2 id="conversation-title">Get in touch</h2>
                 </div>
             </div>
-            <form method="dialog"><button class="conversation-close" aria-label="Close dialog" autofocus>Close <span aria-hidden="true">×</span></button></form>
-        </div>
+            <form method="dialog"><button class="conversation-close" aria-label="Close dialog"><span aria-hidden="true">×</span></button></form>
+        </header>
+
         <div class="conversation-options" data-conversation-choices>
             <button type="button" data-select-mode="private">
                 <span class="conversation-option-icon" aria-hidden="true">
-                    <svg viewBox="0 0 32 32" width="26" height="26" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
-                        <rect x="4" y="7" width="24" height="18" rx="3"/><path d="m5 9 11 8 11-8"/>
+                    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m4 7 8 6 8-6"/>
                     </svg>
                 </span>
-                <span class="conversation-option-meta">01 · Private</span>
-                <strong>Message Oliver privately</strong>
-                <span class="conversation-option-detail">Send a project inquiry or a private note to Oliver.</span>
-                <span class="conversation-arrow" aria-hidden="true">↗</span>
+                <span class="conversation-option-copy">
+                    <strong>Message Oliver privately</strong>
+                    <span class="conversation-option-detail">A project brief or a private note. Goes straight to his inbox.</span>
+                </span>
+                <span class="conversation-option-meta" aria-hidden="true">01</span>
+                <span class="conversation-arrow" aria-hidden="true">→</span>
             </button>
+
             <button type="button" data-select-mode="ai">
                 <span class="conversation-option-icon" aria-hidden="true">
-                    <svg viewBox="0 0 32 32" width="26" height="26" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
-                        <circle cx="16" cy="16" r="10.5"/><ellipse cx="16" cy="16" rx="4.6" ry="10.5" transform="rotate(42 16 16)"/><circle cx="16" cy="16" r="1.7" fill="currentColor" stroke="none"/>
+                    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 3.2c1.9 0 3.4 1.9 3.4 4.3S13.9 11.8 12 11.8 8.6 9.9 8.6 7.5 10.1 3.2 12 3.2Z"/>
+                        <path d="M4.6 20.8c0-3.3 3.3-6 7.4-6s7.4 2.7 7.4 6"/>
+                        <path d="M18.2 4.6h2.6M19.5 3.3v2.6"/>
                     </svg>
                 </span>
-                <span class="conversation-option-meta">02 · Instant</span>
-                <strong>Ask BudAI</strong>
-                <span class="conversation-option-detail">Get a quick answer about Stilledev or explore a project idea.</span>
-                <span class="conversation-arrow" aria-hidden="true">↗</span>
+                <span class="conversation-option-copy">
+                    <strong>Ask BudAI</strong>
+                    <span class="conversation-option-detail">A quick answer about the studio, services or an idea. Instant.</span>
+                </span>
+                <span class="conversation-option-meta" aria-hidden="true">02</span>
+                <span class="conversation-arrow" aria-hidden="true">→</span>
             </button>
-            <p class="conversation-hint"><kbd>1</kbd><kbd>2</kbd> choose · <kbd>Esc</kbd> back</p>
+
+            <p class="conversation-hint"><kbd>1</kbd><kbd>2</kbd><span>choose</span><kbd>esc</kbd><span>close</span></p>
         </div>
+
         <form data-mode="private" hidden>
-            <p class="conversation-lead">Leave a reply address so Oliver can get back to you.</p>
+            <p class="conversation-lead">Leave a reply address and Oliver will get back to you.</p>
             <div class="conversation-fields">
                 <label>Name <input name="name" autocomplete="name" maxlength="100" required></label>
                 <label>Reply email <input name="email" type="email" autocomplete="email" maxlength="254" required></label>
             </div>
-            <label>Message <textarea name="message" rows="4" maxlength="2000" required></textarea></label>
+            <label>Message <textarea name="message" rows="4" maxlength="2000" required placeholder="What are you building, and when do you need it?"></textarea></label>
             <div class="conversation-actions">
                 <button type="submit" class="conversation-primary">Send message</button>
                 <a class="conversation-email" data-email-fallback href="mailto:info@stilledev.se" hidden>Open in email app ↗</a>
-                <button type="button" data-select-mode="">Back</button>
+                <button type="button" class="conversation-ghost" data-select-mode="">Back</button>
             </div>
             <output data-conversation-status role="status"></output>
         </form>
+
         <form data-mode="ai" hidden>
-            <p class="conversation-lead">Ask about Stilledev or a project idea. For personal or sensitive questions, message Oliver privately.</p>
-            <label>Your question <textarea name="message" rows="4" maxlength="2000" required></textarea></label>
+            <p class="conversation-lead">Ask about Stilledev, a service or an idea. For anything personal, message Oliver privately.</p>
+            <label>Your question <textarea name="message" rows="4" maxlength="2000" required placeholder="e.g. Could you build an AI assistant for our booking system?"></textarea></label>
             <p class="conversation-count" data-conversation-count aria-hidden="true">0 / 2000</p>
             <div class="conversation-prompts" aria-label="Suggested questions">
-                <button type="button" data-prompt-chip="What does Stilledev do?">Studio services</button>
-                <button type="button" data-prompt-chip="How can I get a quote for a website?">Project quote</button>
+                <button type="button" data-prompt-chip="What does Stilledev do?">What do you do?</button>
+                <button type="button" data-prompt-chip="How can I get a quote for a website?">Get a quote</button>
+                <button type="button" data-prompt-chip="Can you automate a workflow?">Automation</button>
                 <button type="button" data-prompt-chip="Where is Stilledev based?">Location</button>
-                <button type="button" data-prompt-chip="How do I contact Oliver?">Contact</button>
             </div>
             <div class="conversation-actions">
                 <button type="submit" class="conversation-primary">Ask BudAI</button>
-                <button type="button" data-select-mode="">Back</button>
+                <button type="button" class="conversation-ghost" data-select-mode="">Back</button>
             </div>
             <output data-conversation-status role="status"></output>
         </form>
     </dialog>
-    <script defer src="/assets/js/stilledev-conversation.js?v=2"></script>
+    <script defer src="/assets/js/stilledev-conversation.js?v=3"></script>
     <script defer src="/assets/js/stilledev-music.js?v=2"></script>
     <script defer src="/assets/js/stilledev-policy-scene.js"></script>
+    <script defer src="/assets/js/stilledev-policy-doc.js?v=2"></script>
 </body>
 </html>

@@ -10,6 +10,9 @@ import { mouse } from "./mouse";
 import { messagePopup } from "./message-popup";
 import { penguin } from "./penguin";
 import { music } from "./music";
+import { redbull } from "./redbull";
+import { deskClock } from "./desk-clock";
+import { props } from "./props";
 
 import type { Object3D } from "three";
 
@@ -42,6 +45,10 @@ const init = () => {
     penguin.init(objects.penguin, { left: objects["penguin-wing-left"], right: objects["penguin-wing-right"] });
 
   if (objects?.music) music.init(objects.music);
+
+  redbull.init();
+  deskClock.init();
+  props.init();
 };
 
 const initObjects = () => {
@@ -105,6 +112,9 @@ const destroy = () => {
   mouse.destroy();
   penguin.destroy();
   music.destroy();
+  redbull.destroy();
+  deskClock.destroy();
+  props.destroy();
 };
 
 export const room = { init, destroy, group, chairScrollRotation };

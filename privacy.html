@@ -6,23 +6,22 @@
     <title>Privacy Notice · Stilledev</title>
     <meta name="description" content="How Stilledev EF handles personal data and browser preferences on stilledev.se.">
     <link rel="canonical" href="https://stilledev.se/privacy">
-    <link rel="icon" type="image/svg+xml" href="/assets/meta/stilledev.svg?v=6">
-    <link rel="stylesheet" href="/assets/css/stilledev-pages.css?v=2">
+    <link rel="icon" type="image/svg+xml" href="/assets/meta/stilledev.svg?v=7">
+    <link rel="stylesheet" href="/assets/css/stilledev-pages.css?v=3">
     <link rel="stylesheet" href="/assets/css/stilledev-transitions.css">
     <link rel="stylesheet" href="/assets/css/stilledev-preferences.css">
     <script src="/assets/js/stilledev-preferences.js"></script>
     <meta name="robots" content="noindex">
     <link rel="stylesheet" href="/assets/css/stilledev-scene-nav.css">
-    <link rel="stylesheet" href="/assets/css/stilledev-policy-scene.css?v=2">
+    <link rel="stylesheet" href="/assets/css/stilledev-policy-scene.css?v=4">
     <script defer src="/assets/js/stilledev-music.js?v=2"></script>
-    <link rel="stylesheet" href="/assets/css/stilledev-cursor.css">
-    <script defer src="/assets/js/stilledev-cursor.js"></script>
+    <script defer src="/assets/js/stilledev-policy-doc.js?v=2"></script>
 </head>
 <body class="privacy-page">
     <a class="skip-document" href="#privacy-document">Skip to Privacy Notice</a>
     <main>
         <header class="privacy-header">
-            <a class="brand" href="/"><img src="/assets/meta/stilledev.svg?v=6" width="36" height="36" alt="">Stilledev</a>
+            <a class="brand" href="/"><img src="/assets/meta/stilledev.svg?v=7" width="36" height="36" alt="">Stilledev</a>
             <nav class="stilledev-scene-nav" aria-label="Stilledev navigation">
                 <a href="/work">Work</a>
                 <button type="button" data-document-music aria-label="Toggle audio" aria-pressed="false"><img src="/assets/images/ui/scene-wave.svg" alt="" width="65" height="22"></button>
@@ -47,14 +46,14 @@
             <nav aria-label="On this page">
                 <p class="privacy-nav-label">Contents</p>
                 <ol>
-                    <li><a href="#controller"><span aria-hidden="true">01</span>Who is responsible</a></li>
-                    <li><a href="#website"><span aria-hidden="true">02</span>When you visit</a></li>
-                    <li><a href="#browser-storage"><span aria-hidden="true">03</span>Cookies and browser storage</a></li>
-                    <li><a href="#email"><span aria-hidden="true">04</span>When you email us</a></li>
-                    <li><a href="#budai"><span aria-hidden="true">05</span>Messages and BudAI</a></li>
-                    <li><a href="#providers"><span aria-hidden="true">06</span>Service providers</a></li>
-                    <li><a href="#gdpr"><span aria-hidden="true">07</span>GDPR and transfers</a></li>
-                    <li><a href="#rights"><span aria-hidden="true">08</span>Your rights</a></li>
+                    <li><a href="#controller">Who is responsible</a></li>
+                    <li><a href="#website">When you visit</a></li>
+                    <li><a href="#browser-storage">Cookies and browser storage</a></li>
+                    <li><a href="#email">When you email us</a></li>
+                    <li><a href="#budai">Messages and BudAI</a></li>
+                    <li><a href="#providers">Service providers</a></li>
+                    <li><a href="#gdpr">GDPR and transfers</a></li>
+                    <li><a href="#rights">Your rights</a></li>
                 </ol>
             </nav>
 
@@ -113,9 +112,23 @@
                     <h2><span aria-hidden="true" class="document-number">08</span>Your rights</h2>
                     <p>Where applicable, you can request access, correction, erasure, restriction or a copy of your data in a portable format. You can also object to processing based on legitimate interests and withdraw consent for the optional sound setting at any time.</p>
                     <p>Tell us which right you want to exercise and any details that help us identify the relevant correspondence. We generally respond within one month under the GDPR. You can also complain to the <a href="https://www.imy.se/en/">Swedish Authority for Privacy Protection (IMY)</a>.</p>
-                    <a class="privacy-request" href="mailto:info@stilledev.se?subject=Privacy%20request">Email a privacy request <span aria-hidden="true">↗</span></a>
+                    <div class="privacy-request-row">
+                        <a class="privacy-request" href="mailto:info@stilledev.se?subject=Privacy%20request">Email a privacy request <span aria-hidden="true">↗</span></a>
+                        <button class="privacy-copy" type="button" data-copy-email="info@stilledev.se">Copy address</button>
+                    </div>
+                    <p class="privacy-copy-status" data-copy-status role="status"></p>
                 </section>
             </article>
+
+            <aside class="privacy-controller" aria-labelledby="privacy-controller-title">
+                <p class="privacy-controller-kicker" id="privacy-controller-title">Who to contact</p>
+                <dl>
+                    <div><dt>Controller</dt><dd>Stilledev EF, Gothenburg, Sweden</dd></div>
+                    <div><dt>Responsible</dt><dd>Oliver Stille, founder</dd></div>
+                    <div><dt>Email</dt><dd><a href="mailto:info@stilledev.se">info@stilledev.se</a></dd></div>
+                    <div><dt>Authority</dt><dd><a href="https://www.imy.se/en/" target="_blank" rel="noopener noreferrer">IMY, Sweden<span aria-hidden="true"> ↗</span></a></dd></div>
+                </dl>
+            </aside>
         </div>
     </main>
 </body>

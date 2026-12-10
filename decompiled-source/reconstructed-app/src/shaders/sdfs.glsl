@@ -13,16 +13,26 @@ float logoSegmentDistance(vec2 point, vec2 start, vec2 end) {
 
 float logo_sdf(vec3 p) {
         vec2 shape = p.xy;
-        float sdf = logoSegmentDistance(shape, vec2(-0.25, 0.27), vec2(0.18, 0.27));
-        sdf = min(sdf, logoSegmentDistance(shape, vec2(0.18, 0.27), vec2(0.26, 0.21)));
-        sdf = min(sdf, logoSegmentDistance(shape, vec2(0.26, 0.21), vec2(0.26, 0.15)));
-        sdf = min(sdf, logoSegmentDistance(shape, vec2(0.26, 0.15), vec2(0.18, 0.09)));
-        sdf = min(sdf, logoSegmentDistance(shape, vec2(0.18, 0.09), vec2(-0.18, -0.09)));
-        sdf = min(sdf, logoSegmentDistance(shape, vec2(-0.18, -0.09), vec2(-0.26, -0.15)));
-        sdf = min(sdf, logoSegmentDistance(shape, vec2(-0.26, -0.15), vec2(-0.26, -0.21)));
-        sdf = min(sdf, logoSegmentDistance(shape, vec2(-0.26, -0.21), vec2(-0.18, -0.27)));
-        sdf = min(sdf, logoSegmentDistance(shape, vec2(-0.18, -0.27), vec2(0.25, -0.27)));
-        return max(sdf - 0.075, abs(p.z) - 0.0256);
+        float sdf = logoSegmentDistance(shape, vec2(0.2158, 0.1701), vec2(0.1827, 0.2383));
+        sdf = min(sdf, logoSegmentDistance(shape, vec2(0.1827, 0.2383), vec2(0.085, 0.277));
+        sdf = min(sdf, logoSegmentDistance(shape, vec2(0.085, 0.277), vec2(-0.0641, 0.2786));
+        sdf = min(sdf, logoSegmentDistance(shape, vec2(-0.0641, 0.2786), vec2(-0.1711, 0.2357));
+        sdf = min(sdf, logoSegmentDistance(shape, vec2(-0.1711, 0.2357), vec2(-0.2153, 0.1584));
+        sdf = min(sdf, logoSegmentDistance(shape, vec2(-0.2153, 0.1584), vec2(-0.211, 0.1162));
+        sdf = min(sdf, logoSegmentDistance(shape, vec2(-0.211, 0.1162), vec2(-0.1879, 0.0785));
+        sdf = min(sdf, logoSegmentDistance(shape, vec2(-0.1879, 0.0785), vec2(-0.1091, 0.0308));
+        sdf = min(sdf, logoSegmentDistance(shape, vec2(-0.1091, 0.0308), vec2(0.1544, -0.0524));
+        sdf = min(sdf, logoSegmentDistance(shape, vec2(0.1544, -0.0524), vec2(0.2027, -0.0978));
+        sdf = min(sdf, logoSegmentDistance(shape, vec2(0.2027, -0.0978), vec2(0.2153, -0.1584));
+        sdf = min(sdf, logoSegmentDistance(shape, vec2(0.2153, -0.1584), vec2(0.199, -0.2052));
+        sdf = min(sdf, logoSegmentDistance(shape, vec2(0.199, -0.2052), vec2(0.1579, -0.2452));
+        sdf = min(sdf, logoSegmentDistance(shape, vec2(0.1579, -0.2452), vec2(0.0949, -0.2721));
+        sdf = min(sdf, logoSegmentDistance(shape, vec2(0.0949, -0.2721), vec2(0.0184, -0.2831));
+        sdf = min(sdf, logoSegmentDistance(shape, vec2(0.0184, -0.2831), vec2(-0.0747, -0.2786));
+        sdf = min(sdf, logoSegmentDistance(shape, vec2(-0.0747, -0.2786), vec2(-0.1507, -0.2579));
+        sdf = min(sdf, logoSegmentDistance(shape, vec2(-0.1507, -0.2579), vec2(-0.199, -0.2215));
+        sdf = min(sdf, logoSegmentDistance(shape, vec2(-0.199, -0.2215), vec2(-0.2158, -0.1735));
+        return max(sdf - 0.0659, abs(p.z) - 0.0256);
 }
 
 vec3 logo_norm(vec3 p) {

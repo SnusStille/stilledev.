@@ -2,15 +2,23 @@
 #include ../includes/about-ambient.glsl;
 
 uniform sampler2D uHeadTexture;
-uniform vec2 uHeadTextureSize;
 
 varying vec2 vUv;
+varying vec3 vLocal;
 
 void main() {
     vec4 tex = texture2D(uHeadTexture, vUv);
 
-    float hairMask = 1.0 - smoothstep(0.37, 0.61, dot(tex.rgb, vec3(0.299, 0.587, 0.114)));
-    tex.rgb *= mix(vec3(1.0), vec3(0.82, 0.73, 0.66), hairMask);
+    // Hair follows the hairline: high at the brow, lower towards the nape.
+    float height = -vLocal.z;
+    float back = smoothstep(0.05, 1.05, vLocal.y);
+    float line = mix(3.02, 2.70, back);
+    float hairMask = smoothstep(line - 0.05, line + 0.09, height);
+
+    float shading = dot(tex.rgb, vec3(0.299, 0.587, 0.114));
+    vec3 hair = tex.rgb * vec3(0.15, 0.12, 0.10) * (0.82 + 0.55 * shading);
+    tex.rgb = mix(tex.rgb, hair, hairMask);
+
     float progress = getProgress();
 
     gl_FragColor = vec4(applyAmbient(tex.rgb), progress);
