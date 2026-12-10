@@ -9,10 +9,39 @@
         { title: "Alan Walker - Top 5 Best Songs 2023", src: "/assets/music/Alan Walker - Top 5 Best Songs 2023.mp3" },
     ];
 
+    const TARGET_VOLUME = 0.25;
     const singleSrc = oliverProfile ? "/assets/music/oliver-luci.mp3" : SONGS[0].src;
     const audio = new Audio();
     audio.preload = "none";
-    audio.volume = 0.25;
+    audio.volume = 0;
+
+    // Every page load is a fresh audio element, so "smooth" between documents
+    // means: fade the volume down before navigating away and back up on arrival.
+    let fadeToken = 0;
+    let arriving = false;
+    try {
+        arriving = sessionStorage.getItem("stilledev.music-handoff") === "1";
+        sessionStorage.removeItem("stilledev.music-handoff");
+    } catch {}
+
+    function fadeVolume(to, duration = 600, done) {
+        const token = ++fadeToken;
+        const from = audio.volume;
+        if (!duration) {
+            audio.volume = to;
+            done?.();
+            return;
+        }
+        const start = performance.now();
+        const step = now => {
+            if (token !== fadeToken) return;
+            const t = Math.min(1, (now - start) / duration);
+            audio.volume = from + (to - from) * (t * t * (3 - 2 * t));
+            if (t < 1) requestAnimationFrame(step);
+            else done?.();
+        };
+        requestAnimationFrame(step);
+    }
 
     const preferences = window.StilledevPreferences;
     const basePositionKey = oliverProfile ? "stilledev.oliver-music-position" : "stilledev.music-position";
@@ -128,8 +157,19 @@
             }
         }
         if (context && context.state !== "running") void context.resume().catch(() => {});
+        if (arriving && filter) {
+            // Opening up the low-pass gives the new page its own little reveal.
+            arriving = false;
+            const now = context.currentTime;
+            const parameter = filter.frequency;
+            parameter.cancelScheduledValues(now);
+            parameter.setValueAtTime(900, now);
+            parameter.exponentialRampToValueAtTime(cutoff(), now + 1.2);
+        }
+        audio.volume = 0;
         try {
             await audio.play();
+            fadeVolume(TARGET_VOLUME, 900);
         } catch {
             // A newer track may already be playing (e.g. after skipping a
             // missing file). Only report stopped if nothing is playing.
@@ -142,7 +182,7 @@
 
         store(muteKey, "1");
         preferences?.setMuted(true);
-        audio.pause();
+        fadeVolume(0, 220, () => audio.pause());
     }
 
     function rememberPosition() {
@@ -221,6 +261,45 @@
         if (suspendedForNavigation && saved(muteKey) !== "1" && preferences?.readMuted() !== true) void play();
         suspendedForNavigation = false;
     });
+    // Fade the music out, then let the browser navigate: the next page picks
+    // the handoff up and fades back in.
+    let navigating = false;
+    function handoff(url) {
+        if (navigating) return;
+        navigating = true;
+        rememberPosition();
+        try {
+            sessionStorage.setItem("stilledev.music-handoff", "1");
+        } catch {}
+        fadeVolume(0, 260, () => location.assign(url));
+        setTimeout(() => {
+            if (navigating) location.assign(url);
+        }, 420);
+    }
+
+    document.addEventListener("click", event => {
+        if (event.defaultPrevented || event.button !== 0 ||
+            event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        const link = event.target.closest?.("a[href]");
+        if (!link || link.hasAttribute("download") || (link.target && link.target !== "_self")) return;
+        let url;
+        try {
+            url = new URL(link.href, location.href);
+        } catch {
+            return;
+        }
+        if (url.origin !== location.origin) return;
+        if (url.pathname === location.pathname && url.search === location.search) return;
+        // Only true document navigations. In-scene routes such as /?contact=1
+        // and the policy overlay must keep their own handlers.
+        const pages = ["/", "/oliver-stille", "/oliver-stille/basic", "/privacy/read", "/work", "/contact-info"];
+        if (url.search || !pages.includes(url.pathname.replace(/\.html$/, ""))) return;
+        if (audio.paused) return;
+        event.preventDefault();
+        event.stopPropagation();
+        handoff(url.href);
+    }, true);
+
     document.addEventListener("click", event => {
         if (event.isTrusted && !event.target.closest("[data-document-music]") &&
             audio.paused && saved(muteKey) !== "1" && preferences?.readMuted() !== true) void play();

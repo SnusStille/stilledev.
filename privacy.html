@@ -7,14 +7,14 @@
     <meta name="description" content="How Stilledev EF handles personal data and browser preferences on stilledev.se.">
     <link rel="canonical" href="https://stilledev.se/privacy">
     <link rel="icon" type="image/svg+xml" href="/assets/meta/stilledev.svg?v=6">
-    <link rel="stylesheet" href="/assets/css/stilledev-pages.css">
+    <link rel="stylesheet" href="/assets/css/stilledev-pages.css?v=2">
     <link rel="stylesheet" href="/assets/css/stilledev-transitions.css">
     <link rel="stylesheet" href="/assets/css/stilledev-preferences.css">
     <script src="/assets/js/stilledev-preferences.js"></script>
     <meta name="robots" content="noindex">
     <link rel="stylesheet" href="/assets/css/stilledev-scene-nav.css">
-    <link rel="stylesheet" href="/assets/css/stilledev-policy-scene.css">
-    <script defer src="/assets/js/stilledev-music.js"></script>
+    <link rel="stylesheet" href="/assets/css/stilledev-policy-scene.css?v=2">
+    <script defer src="/assets/js/stilledev-music.js?v=2"></script>
     <link rel="stylesheet" href="/assets/css/stilledev-cursor.css">
     <script defer src="/assets/js/stilledev-cursor.js"></script>
 </head>
@@ -29,19 +29,33 @@
                 <a href="/?contact=1">Close ×</a>
             </nav>
         </header>
-        <h1 class="privacy-title">Privacy Notice</h1>
-        <p class="privacy-date">Updated <time datetime="2026-12-10">10 December 2026</time></p>
+
+        <div class="privacy-progress" aria-hidden="true"><span></span></div>
+
+        <div class="privacy-hero">
+            <p class="privacy-eyebrow"><span aria-hidden="true">§</span> Legal · Stilledev EF</p>
+            <h1 class="privacy-title">Privacy Notice</h1>
+            <p class="privacy-date">Updated <time datetime="2026-12-10">10 December 2026</time></p>
+            <ul class="privacy-glance">
+                <li><strong>No analytics</strong><span>No tracking or ad tags</span></li>
+                <li><strong>Sound is optional</strong><span>You choose per device</span></li>
+                <li><strong>180 days</strong><span>Then the choice expires</span></li>
+            </ul>
+        </div>
 
         <div class="privacy-layout">
             <nav aria-label="On this page">
-                <a href="#controller">Who is responsible</a>
-                <a href="#website">When you visit</a>
-                <a href="#browser-storage">Cookies and browser storage</a>
-                <a href="#email">When you email us</a>
-                <a href="#budai">Messages and BudAI</a>
-                <a href="#providers">Service providers</a>
-                <a href="#gdpr">GDPR and international transfers</a>
-                <a href="#rights">Your rights</a>
+                <p class="privacy-nav-label">Contents</p>
+                <ol>
+                    <li><a href="#controller"><span aria-hidden="true">01</span>Who is responsible</a></li>
+                    <li><a href="#website"><span aria-hidden="true">02</span>When you visit</a></li>
+                    <li><a href="#browser-storage"><span aria-hidden="true">03</span>Cookies and browser storage</a></li>
+                    <li><a href="#email"><span aria-hidden="true">04</span>When you email us</a></li>
+                    <li><a href="#budai"><span aria-hidden="true">05</span>Messages and BudAI</a></li>
+                    <li><a href="#providers"><span aria-hidden="true">06</span>Service providers</a></li>
+                    <li><a href="#gdpr"><span aria-hidden="true">07</span>GDPR and transfers</a></li>
+                    <li><a href="#rights"><span aria-hidden="true">08</span>Your rights</a></li>
+                </ol>
             </nav>
 
             <article id="privacy-document" tabindex="-1">
@@ -60,10 +74,14 @@
                     <h2><span aria-hidden="true" class="document-number">03</span>Cookies and browser storage</h2>
                     <p>The panel saves your choice in local storage so it can be respected on return visits. You can play and mute sound whichever option you choose. If sound is enabled, playback can start after your first interaction. You can also use the music control. An explicit mute applies within the current tab.</p>
                     <dl class="storage-options">
-                        <dt>Reject cookies · Essential only</dt>
-                        <dd>Saves your choice. The site does not keep a sound preference for future visits.</dd>
-                        <dt>Accept cookies · Remember sound setting</dt>
-                        <dd>With your consent, the site also saves whether you muted the sound and can keep your playback position in the current tab. Choosing Reject cookies again removes the saved sound preference.</dd>
+                        <div class="storage-option">
+                            <dt>Reject cookies · Essential only</dt>
+                            <dd>Saves your choice. The site does not keep a sound preference for future visits.</dd>
+                        </div>
+                        <div class="storage-option">
+                            <dt>Accept cookies · Remember sound setting</dt>
+                            <dd>With your consent, the site also saves whether you muted the sound and can keep your playback position in the current tab. Choosing Reject cookies again removes the saved sound preference.</dd>
+                        </div>
                     </dl>
                     <p>The choice and any saved sound setting are valid for 180 days from your last confirmation. They are cleared when you next visit after that period. You can change your choice below at any time or clear site data through your browser.</p>
                     <button class="settings-button" type="button" data-cookie-settings hidden>Open cookie settings</button>

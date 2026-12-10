@@ -4,7 +4,11 @@
     const choices = dialog.querySelector("[data-conversation-choices]");
     const forms = [...dialog.querySelectorAll("form[data-mode]")];
     const title = dialog.querySelector("#conversation-title");
+    const kicker = dialog.querySelector("[data-conversation-kicker]");
+    const back = dialog.querySelector("[data-conversation-back]");
+    const counter = dialog.querySelector("[data-conversation-count]");
     const titles = { private: "Message Oliver", ai: "Ask BudAI" };
+    const kickers = { "": "Ask me anything", private: "Private channel", ai: "Studio assistant" };
     const triggerSelector = "[data-open-conversation]";
     let opener;
     let sceneLock;
@@ -14,8 +18,21 @@
         choices.hidden = Boolean(mode);
         for (const form of forms) form.hidden = form.dataset.mode !== mode;
         title.textContent = titles[mode] || "Get in touch";
+        if (kicker) kicker.textContent = kickers[mode] || kickers[""];
+        if (back) back.hidden = !mode;
+        dialog.dataset.mode = mode || "menu";
+        dialog.scrollTop = 0;
         const chosen = forms.find(form => !form.hidden);
+        // Restart the panel animation so switching modes feels like a page turn.
+        const panel = chosen || choices;
+        panel.style.animation = "none";
+        void panel.offsetWidth;
+        panel.style.animation = "";
         (chosen?.querySelector("input, textarea") || choices.querySelector("button")).focus();
+    }
+
+    function isTyping(target) {
+        return Boolean(target?.closest?.("input, textarea, select, [contenteditable='true']"));
     }
 
     function open(trigger = document.activeElement) {
@@ -33,7 +50,14 @@
             stage.inert = true;
         }
         select("");
+        dialog.dataset.mode = "menu";
     }
+
+    dialog.addEventListener("cancel", event => {
+        if (!dialog.dataset.mode || dialog.dataset.mode === "menu") return;
+        event.preventDefault();
+        select("");
+    });
 
     dialog.addEventListener("close", () => {
         if (dialog.open) return;
@@ -121,6 +145,25 @@
     dialog.querySelectorAll("[data-select-mode]").forEach(button => {
         button.addEventListener("click", () => select(button.dataset.selectMode));
     });
+    dialog.addEventListener("keydown", event => {
+        if (event.key === "Escape" || isTyping(event.target)) return;
+        if (dialog.dataset.mode !== "menu") return;
+        const index = Number(event.key) - 1;
+        const options = [...choices.querySelectorAll("[data-select-mode]")];
+        if (index >= 0 && index < options.length) {
+            event.preventDefault();
+            select(options[index].dataset.selectMode);
+        }
+    });
+    const aiTextarea = dialog.querySelector('form[data-mode="ai"] textarea[name="message"]');
+    const updateCount = () => {
+        if (!counter || !aiTextarea) return;
+        counter.textContent = aiTextarea.value.length + " / " + aiTextarea.maxLength;
+    };
+    if (aiTextarea) {
+        aiTextarea.addEventListener("input", updateCount);
+        updateCount();
+    }
     dialog.querySelectorAll("[data-prompt-chip]").forEach(chip => {
         chip.addEventListener("click", () => {
             const textarea = dialog.querySelector('form[data-mode="ai"] textarea[name="message"]');
@@ -143,6 +186,7 @@
             event.preventDefault();
             if (submit.disabled) return;
             submit.disabled = true;
+            dialog.dataset.busy = "true";
             if (email) email.hidden = true;
             status.textContent = form.dataset.mode === "ai" ? "BudAI is thinking…" : "Sending…";
 
@@ -164,11 +208,13 @@
                 if (response.ok && form.dataset.mode === "private") {
                     requestId = "";
                     form.reset();
+                    updateCount();
                 }
             } catch {
                 showFallback(form, payload, status);
             } finally {
                 submit.disabled = false;
+                delete dialog.dataset.busy;
             }
         });
     }

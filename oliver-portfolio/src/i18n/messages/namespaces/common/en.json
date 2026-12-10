@@ -28,5 +28,10 @@
   "version": "Version",
   "view-project": "View project",
   "location-value": "Gothenburg, Sweden",
-  "stilledev-home": "Stilledev home"
+  "stilledev-home": "Stilledev home",
+  "profile-since": "Studio since 2019",
+  "profile-cta": "Start a project",
+  "skill-development": "Creative development",
+  "skill-webgl": "WebGL & 3D",
+  "skill-motion": "Motion design"
 }
