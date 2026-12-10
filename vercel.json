@@ -66,7 +66,7 @@
       "dest": "/oliver-stille.html"
     },
     {
-      "src": "/oliver-stille(?:/project/(?:stilledev|budai))?/?",
+      "src": "/oliver-stille(?:/project/(?:stilledev|budai|stillemaklarna))?/?",
       "dest": "/oliver-profile/index.html"
     },
     {

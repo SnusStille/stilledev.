@@ -7,8 +7,6 @@ import { onMounted, onUnmounted, ref } from "vue";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import ButtonRound from "../../../components/ButtonRound.vue";
 import { t } from "../../../i18n/utils/translate";
-import { social } from "../../../content/social";
-import Plus from "../../../components/icons/Plus.vue";
 
 import type { ProjectPreview } from "../../../content/types";
 
@@ -79,23 +77,23 @@ onUnmounted(() => {
     </div>
   </Link>
 
-  <Link
+  <a
     v-else
     class="preview-card children-unclickable"
-    data-cursor="arrow-external"
+    href="/?contact=1"
+    data-cursor="arrow"
     data-hoversound="hover"
-    external
-    :href="social[0].url"
+    data-sound="click"
   >
     <div class="preview-card-top preview-card-top-empty">
-      <Plus class="preview-card-top-empty-icon" />
+      <ArrowRightLong class="preview-card-top-empty-icon" aria-hidden="true" />
     </div>
     <div class="preview-card-content">
       <div class="preview-card-copys">
-        <h3 class="preview-card-title">{{ t("start-a-new-project") }}</h3>
+        <h3 class="preview-card-title">{{ t("work-together") }}</h3>
       </div>
     </div>
-  </Link>
+  </a>
 </template>
 
 <style scoped lang="scss">
@@ -205,7 +203,7 @@ onUnmounted(() => {
     aspect-ratio: 16/9;
 
     &-empty {
-      border: 4px dashed var(--color-grayscale-500);
+      border: 1px solid var(--color-grayscale-500);
       border-radius: var(--radius-lg);
       background-color: var(--color-grayscale-400);
       display: flex;
@@ -216,7 +214,8 @@ onUnmounted(() => {
         width: var(--icon-size-lg);
         color: var(--color-text-300);
         --icon-color: var(--color-text-300);
-        --stroke-width: 4px;
+        transition: transform 0.2s ease-out;
+        transform: translateX(calc(var(--hover) * 6px));
       }
     }
   }

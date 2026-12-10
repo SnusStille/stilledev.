@@ -1,28 +1,24 @@
 <script setup lang="ts">
-import { computed, ref, onMounted, watchEffect } from "vue";
+import { ref, watchEffect } from "vue";
 import gsap from "gsap";
 import Notch from "../../../components/Notch.vue";
 
 const wrapperRef = ref<HTMLDivElement | null>(null);
 const mediaRef = ref<HTMLVideoElement | HTMLImageElement | null>(null);
 const mediaContentRef = ref<HTMLDivElement | null>(null);
-const isMounted = ref(false);
 
 export interface Props {
   type: "image" | "video";
   src: string;
   alt?: string;
   caption?: string;
+  controls?: boolean;
+  portrait?: boolean;
+  poster?: string;
   index: number;
 }
 
 const props = defineProps<Props>();
-
-const wrapperClasses = computed(() => {
-  return {
-    "project-media": true,
-  };
-});
 
 watchEffect(async (onInvalidate) => {
   if (!wrapperRef.value) {
@@ -38,7 +34,9 @@ watchEffect(async (onInvalidate) => {
     },
   });
   tl.fromTo(mediaContentRef.value, { scale: 0.8 }, { scale: 1, duration: 0.4, ease: "power1.out" }, 0);
-  tl.fromTo(mediaRef.value, { scale: 1.2 }, { scale: 1, duration: 0.4, ease: "power1.out" }, 0);
+  if (!props.controls) {
+    tl.fromTo(mediaRef.value, { scale: 1.2 }, { scale: 1, duration: 0.4, ease: "power1.out" }, 0);
+  }
 
   onInvalidate(() => {
     tl.kill();
@@ -46,14 +44,10 @@ watchEffect(async (onInvalidate) => {
     gsap.set(mediaRef.value, { scale: 1 });
   });
 });
-
-onMounted(async () => {
-  isMounted.value = true;
-});
 </script>
 
 <template>
-  <div :class="wrapperClasses" ref="wrapperRef">
+  <div class="project-media" :class="{ 'project-media-portrait': props.portrait }" ref="wrapperRef">
     <div class="project-media-content" ref="mediaContentRef">
       <img
         v-if="props.type === 'image'"
@@ -67,16 +61,17 @@ onMounted(async () => {
       <video
         v-else
         :src="props.src"
-        autoplay
-        muted
-        loop
+        :aria-label="props.alt"
+        :poster="props.poster"
+        :controls="props.controls"
+        :autoplay="!props.controls"
+        :muted="!props.controls"
+        :loop="!props.controls"
         playsinline
-        preload="metadata"
+        :preload="props.controls ? 'none' : 'metadata'"
         class="project-media-video"
         ref="mediaRef"
-      >
-        <source :src="props.src" type="video/mp4" />
-      </video>
+      />
     </div>
     <div class="project-media-caption" v-if="props.caption">
       <Notch class="project-media-caption-notch project-media-caption-notch-left" />
@@ -102,6 +97,40 @@ onMounted(async () => {
 
   @include mixins.mq("lg") {
     grid-column: 3 / 11;
+  }
+
+  &-portrait {
+    max-width: min(390px, 42svh);
+    height: auto;
+    aspect-ratio: auto;
+
+    .project-media-content {
+      aspect-ratio: 9 / 16;
+      height: auto;
+      border: 1px solid var(--color-grayscale-500);
+      box-shadow: 0 16px 40px rgb(0 0 0 / 28%);
+    }
+
+    .project-media-video {
+      display: block;
+      object-fit: contain;
+    }
+
+    .project-media-caption {
+      position: static;
+      margin-top: var(--space-md);
+      padding: 0;
+      color: var(--color-text-300);
+      text-align: center;
+    }
+
+    .project-media-caption-copy {
+      font-weight: 500;
+    }
+
+    .project-media-caption-notch {
+      display: none;
+    }
   }
 
   &-caption {

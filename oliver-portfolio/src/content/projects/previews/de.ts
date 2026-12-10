@@ -10,4 +10,9 @@ export default [{
   slug: "budai",
   thumbnail: "/assets/meta/stilledev-budai.svg",
   description: "Assistent für das Studio",
+}, {
+  title: "StilleMäklarna",
+  slug: "stillemaklarna",
+  thumbnail: "/assets/meta/stillemaklarna.webp",
+  description: "Website-Konzept für Immobilien",
 }] as const satisfies ProjectPreview[];

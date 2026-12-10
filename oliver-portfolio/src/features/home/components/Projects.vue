@@ -11,6 +11,7 @@ import { isFeatureEnabled } from "../../../utils/features";
 import type { ProjectPreview } from "../../../content/types";
 
 const loadedPreviews = ref<ProjectPreview[] | null>(null);
+const portrait = "/assets/meta/oliver-stille.jpg";
 
 const emit = defineEmits<{
   (e: "loaded", previews: ProjectPreview[]): void;
@@ -34,6 +35,22 @@ onMounted(loadPreviews);
   <div class="projects">
     <NotchSection class="projects-notch-start" />
     <NotchSection class="projects-notch-end" />
+    <div class="grid">
+      <section class="projects-profile" aria-labelledby="profile-title">
+        <img
+          :src="portrait"
+          alt="Oliver Stille"
+          width="1170"
+          height="2026"
+          loading="lazy"
+          decoding="async"
+        />
+        <div class="projects-profile-copy">
+          <h2 id="profile-title">Oliver Stille</h2>
+          <p>{{ t("profile-bio") }}</p>
+        </div>
+      </section>
+    </div>
     <div class="grid">
       <div class="projects-title">
         <Banner class="projects-title-banner" :copy="t('selected')" size="sm" animated />
@@ -73,6 +90,58 @@ onMounted(loadPreviews);
 
   @include mixins.mq("lg") {
     gap: var(--space-xxxl);
+  }
+
+  &-profile {
+    grid-column: 1 / -1;
+    display: grid;
+    overflow: hidden;
+    border: 1px solid var(--color-beige-700);
+    border-radius: var(--radius-xl);
+    background: radial-gradient(ellipse at top left, #193039, transparent 70%), var(--color-beige-500);
+
+    @include mixins.mq("md") {
+      grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+      align-items: center;
+    }
+
+    @include mixins.mq("lg") {
+      grid-column: 3 / 11;
+    }
+
+    img {
+      display: block;
+      width: 100%;
+      height: auto;
+      aspect-ratio: 4 / 3;
+      object-fit: cover;
+      object-position: center 4%;
+
+      @include mixins.mq("md") {
+        aspect-ratio: 5 / 6;
+        align-self: stretch;
+        height: 100%;
+        border-right: 1px solid var(--color-beige-700);
+      }
+    }
+  }
+
+  &-profile-copy {
+    display: grid;
+    gap: var(--space-sm);
+    padding: clamp(24px, 4vw, 56px);
+
+    h2 {
+      font-size: var(--font-size-title-md);
+      line-height: var(--line-height-title);
+    }
+
+    p {
+      max-width: 39ch;
+      color: var(--color-text-300);
+      font-size: var(--font-size-md);
+      line-height: var(--line-height-copy);
+    }
   }
 
   &-title {
@@ -140,7 +209,7 @@ onMounted(loadPreviews);
     grid-column: 1 / span 12;
     display: grid;
     gap: var(--space-lg);
-    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
 
     @include mixins.mq("md") {
       grid-column: 1 / span 12;

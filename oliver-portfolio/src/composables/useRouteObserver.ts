@@ -1,5 +1,6 @@
 import { ref, computed, onMounted, onUnmounted } from "vue";
 import { isTransitioning } from "./useProjectTransition";
+import { projectIds } from "../content/projects";
 
 // -----------------------------------------------------------------------------
 // GLOBAL REACTIVE PATH
@@ -11,12 +12,10 @@ export const path = ref(typeof window !== "undefined" ? window.location.pathname
 // COMPUTED HELPERS
 // -----------------------------------------------------------------------------
 
-export const isProjectRoute = (path: string) => {
-  return path.match(/^\/oliver-stille\/project\/(stilledev|budai)\/?$/);
-};
+const projectRoute = new RegExp(`^/oliver-stille/project/(${projectIds.join("|")})/?$`);
 
 export const projectId = computed(() => {
-  const match = isProjectRoute(path.value);
+  const match = path.value.match(projectRoute);
   return match ? match[1] : null;
 });
 
