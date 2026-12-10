@@ -5,7 +5,6 @@
     const forms = [...dialog.querySelectorAll("form[data-mode]")];
     const title = dialog.querySelector("#conversation-title");
     const kicker = dialog.querySelector("[data-conversation-kicker]");
-    const back = dialog.querySelector("[data-conversation-back]");
     const counter = dialog.querySelector("[data-conversation-count]");
     const titles = { private: "Message Oliver", ai: "Ask BudAI" };
     const kickers = { "": "Ask me anything", private: "Private channel", ai: "Studio assistant" };
@@ -19,7 +18,6 @@
         for (const form of forms) form.hidden = form.dataset.mode !== mode;
         title.textContent = titles[mode] || "Get in touch";
         if (kicker) kicker.textContent = kickers[mode] || kickers[""];
-        if (back) back.hidden = !mode;
         dialog.dataset.mode = mode || "menu";
         dialog.scrollTop = 0;
         const chosen = forms.find(form => !form.hidden);

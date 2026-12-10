@@ -1,5 +1,5 @@
 import { resources } from "../../../utils/resources";
-import { Mesh, Vector3, Euler, Group, ShaderMaterial, LinearSRGBColorSpace } from "three";
+import { Mesh, Vector3, Euler, Group, ShaderMaterial, LinearSRGBColorSpace, Quaternion } from "three";
 import { scene } from "../../core/scene";
 import { animations } from "./animations";
 import { sceneWeights, sceneWeightsInOut } from "../../../animations/scenes";
@@ -18,6 +18,22 @@ import type { Material, Bone, Texture } from "three";
 
 let mesh: Mesh | null = null;
 let rightHandBone: Bone | null = null;
+
+/**
+ * Red Bull sip. The arm pose was solved against the idle clip so that the wrist
+ * lands where the can is carried; `drink.value` runs 0 -> 1 -> 0 and the
+ * rotations below are layered on top of whatever the mixer wrote that frame.
+ */
+const drink = { value: 0 };
+const drinkBones: { arm: Bone | null; forearm: Bone | null; head: Bone | null } = {
+  arm: null,
+  forearm: null,
+  head: null,
+};
+const DRINK_ARM = new Quaternion(0.0276, -0.0512, -0.6926, 0.719);
+const DRINK_FOREARM = new Quaternion(0.1992, 0.4219, -0.713, 0.5234);
+const DRINK_HEAD = new Quaternion().setFromAxisAngle(new Vector3(1, 0, 0), -0.14);
+const drinkOffset = new Quaternion();
 
 const tIdleIntensity = { value: 0 };
 
@@ -128,11 +144,36 @@ const setupMesh = () => {
 
   rightHandBone = mesh.getObjectByName("bone-right-hand") as Bone;
 
+  drinkBones.arm = (mesh.getObjectByName("rightarmBone") as Bone) ?? null;
+  drinkBones.forearm = (mesh.getObjectByName("rightForearmBone") as Bone) ?? null;
+  drinkBones.head = (mesh.getObjectByName("headBone") as Bone) ?? null;
+
   scene.instance.add(transform);
+};
+
+const applyDrink = () => {
+  const amount = drink.value;
+  if (amount < 0.0005) return;
+
+  const { arm, forearm, head } = drinkBones;
+
+  if (arm) {
+    drinkOffset.identity().slerp(DRINK_ARM, amount);
+    arm.quaternion.multiply(drinkOffset);
+  }
+  if (forearm) {
+    drinkOffset.identity().slerp(DRINK_FOREARM, amount);
+    forearm.quaternion.multiply(drinkOffset);
+  }
+  if (head) {
+    drinkOffset.identity().slerp(DRINK_HEAD, amount);
+    head.quaternion.multiply(drinkOffset);
+  }
 };
 
 const tick = () => {
   animations.update();
+  applyDrink();
 
   const isContact = sceneWeights.contact > 0.001;
 
@@ -172,6 +213,7 @@ export const avatar = {
   destroy,
   getMesh: () => mesh,
   getRightHandBone: () => rightHandBone,
+  drink,
   tIdleIntensity,
   waypointsPosition,
   waypointsRotation,
