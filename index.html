@@ -38,6 +38,13 @@
             location.replace("/privacy/read" + location.hash);
         }
     </script>
+    <script>
+        (function () {
+            var root = document.documentElement;
+            root.classList.add("stilledev-chrome-pending");
+            window.setTimeout(function () { root.classList.remove("stilledev-chrome-pending"); }, 14000);
+        })();
+    </script>
     <link rel="stylesheet" href="/assets/css/stilledev-preferences.css">
     <link rel="stylesheet" href="/assets/css/stilledev-labs-notice.css">
     <link rel="stylesheet" href="/assets/css/stilledev-contact-links.css">
@@ -52,6 +59,19 @@
         color: #a9afb8;
     }
     .stilledev-signature { right: max(20px, env(safe-area-inset-right)); }
+    .stilledev-signature, .stilledev-footer-links {
+        transition: color .3s ease, opacity 1.2s ease, transform 1.2s ease;
+    }
+    html.stilledev-chrome-pending .stilledev-signature,
+    html.stilledev-chrome-pending .stilledev-footer-links {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+    @media (prefers-reduced-motion: reduce) {
+        .stilledev-signature, .stilledev-footer-links { transition: color .3s ease, opacity .6s ease; }
+        html.stilledev-chrome-pending .stilledev-signature,
+        html.stilledev-chrome-pending .stilledev-footer-links { opacity: 0; transform: none; }
+    }
     .stilledev-footer-links {
         position: fixed;
         bottom: max(15px, env(safe-area-inset-bottom));
@@ -150,6 +170,7 @@
 	}
 	</script>
     <script defer src="/assets/js/stilledev-home-intro.js?v=1"></script>
+    <script defer src="/assets/js/stilledev-chrome-reveal.js?v=1"></script>
 </head>
 <body data-cookie-notice>
     <noscript><p style="background: black; color: white; font-size: 20px; display: inline; font-family: Helvetica, Arial, sans-serif; padding: 10px;">JavaScript is required for the interactive site. <a href="/contact-info">Contact Stilledev</a></p></noscript>

@@ -2,7 +2,7 @@
 #include ../includes/avatar-progress/vertex.glsl;
 
 varying vec2 vUv;
-varying float vHeadHeight;
+varying vec3 vLocal;
 
 void main() {
     #include <skinbase_vertex>
@@ -13,6 +13,6 @@ void main() {
 
     vModelProgress = getModelProgress(transformed);
     vUv = uv;
-    // Skinned height in avatar space: stable whatever scene the avatar stands in.
-    vHeadHeight = transformed.y;
+    // Avatar space: the model is rotated, so up is -z and the face looks down -y.
+    vLocal = transformed;
 }
