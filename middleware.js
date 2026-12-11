@@ -3,52 +3,166 @@
 // The pre-launch gate.
 //
 // This is the security boundary. Everything the client does — the scroll
-// boundary, the 404 on a restricted route, the hidden links — is presentation.
-// The actual decision about what a visitor may receive is made here, on the
-// server, before the bytes leave it.
+// boundary, the countdown, the hidden links — is presentation. The decision
+// about what a visitor may receive is made here, before the bytes leave the
+// server.
+//
+// ONE FILE, NO IMPORTS. That is not a style preference, it is a requirement.
+// Vercel compiles this file to CommonJS and require()s its dependencies. A
+// relative import of an .mjs file fails at runtime, on every request, with:
+//
+//   Error [ERR_REQUIRE_ESM]: require() of ES Module /var/task/lib/release.mjs
+//   Application exited with code 1.
+//   500 MIDDLEWARE_INVOCATION_FAILED
+//
+// None of that is visible at build time. So the two things this file needs —
+// the release decision and session verification — are inlined below. Their
+// canonical versions live in lib/release.mjs and lib/session-edge.mjs, used by
+// the API routes and the tests. scripts/test-prelaunch-gate.mjs asserts that
+// this copy and those files agree, so the duplication cannot drift silently.
 //
 // What it protects:
 //
 //   /oliver-profile/**        the WebGL scene bundle: the 3D environment, the
-//                             avatar, Prometheus-era assets, every shader
+//                             avatar, every shader
 //   /oliver-stille*           the profile page and its project routes
-//   /_next, /chunks, GLB,     anything the scene needs to run
-//     textures, audio
+//   /work                     the studio page's projects section
+//   /chunks, models, audio,   anything only the profile app needs to run
+//     textures
 //
 // What it must never touch:
 //
 //   /legal/**                 public, required
-//   /, /assets/css, fonts,     the teaser itself
-//     favicon, meta images
-//   /api/auth/**              the login endpoint
-//   /api/release              the countdown's clock
+//   /, /assets/**             the teaser itself, including the scene's own
+//                             shaders, geometry, data, music and video. Gating
+//                             those would not restrict the projects, it would
+//                             black out the page.
+//   /api/**                   excluded by the matcher
 //
 // Failing closed: if the release config or the session secret is broken, a
-// protected request is refused rather than served.
+// protected request is refused rather than served. Failing safe: if this whole
+// function throws, the landing page still loads.
 
-// No @vercel/edge import and no root package.json: middleware that returns
-// nothing lets the request through untouched, which is all next() ever did.
-// Removing the dependency is the difference between this file running on the
-// edge and failing to build there.
-import { isPreLaunch, COOKIE } from "./lib/release.mjs";
-// Not lib/session.mjs: that file imports node:crypto, which does not exist in
-// the Edge runtime. Importing it here made every request fail with
-// MIDDLEWARE_INVOCATION_FAILED. The edge verifier uses Web Crypto and is
-// checked against the authority on every build.
-import { verifySessionEdge } from "./lib/session-edge.mjs";
+/* ------------------------------------------------------------------ *
+ * Release clock — inlined from lib/release.mjs
+ * ------------------------------------------------------------------ */
 
-export const config = {
-    // Everything except the API (which does its own checking) and the static
-    // files that are unmistakably public. The matcher runs first, so this list
-    // should be generous: the checks below are the real gate.
-    matcher: "/((?!api/).*)",
-};
+var DEFAULT_RELEASE_AT = "2027-01-01T00:00:00+01:00";
+var MODES = ["auto", "locked", "live"];
 
-// The studio page is the teaser, and it is a WebGL scene. It needs its own
-// shaders, geometry, data, music and video to run at all: gating those would
-// not restrict the projects, it would black out the page. The restricted sets
-// below are the ones that belong to the profile app and the project scenes.
-const PUBLIC_PREFIXES = [
+function releaseAt() {
+    var raw = process.env.STILLEDEV_RELEASE_AT || DEFAULT_RELEASE_AT;
+    var parsed = new Date(raw);
+    if (isNaN(parsed.getTime())) return new Date(DEFAULT_RELEASE_AT);
+    return parsed;
+}
+
+function mode() {
+    var raw = String(process.env.STILLEDEV_PRELAUNCH_MODE || "auto").trim().toLowerCase();
+    return MODES.indexOf(raw) === -1 ? "auto" : raw;
+}
+
+function isPreLaunch(now) {
+    var current = mode();
+    if (current === "live") return false;
+    if (current === "locked") return true;
+    return (now === undefined ? Date.now() : now) < releaseAt().getTime();
+}
+
+var COOKIE = { session: "stilledev_dev", preview: "stilledev_preview" };
+
+/* ------------------------------------------------------------------ *
+ * Session verification — inlined from lib/session-edge.mjs
+ *
+ * Web Crypto, because node:crypto does not exist on the edge. Async, because
+ * crypto.subtle is; the caller awaits it.
+ * ------------------------------------------------------------------ */
+
+var SESSION_MS = 30 * 24 * 60 * 60 * 1000;
+var CLOCK_SKEW_MS = 5 * 60 * 1000;
+
+function secretBytes() {
+    var value = process.env.STILLEDEV_SESSION_SECRET;
+    if (!value || value.length < 32) {
+        throw new Error("STILLEDEV_SESSION_SECRET is missing or too short (min 32 chars)");
+    }
+    return new TextEncoder().encode(value);
+}
+
+function base64url(bytes) {
+    var binary = "";
+    for (var i = 0; i < bytes.length; i++) binary += String.fromCharCode(bytes[i]);
+    return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+
+function fromBase64url(text) {
+    var padded = text.replace(/-/g, "+").replace(/_/g, "/");
+    var pad = padded.length % 4 === 0 ? "" : "=".repeat(4 - (padded.length % 4));
+    var binary = atob(padded + pad);
+    var bytes = new Uint8Array(binary.length);
+    for (var i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+    return bytes;
+}
+
+function constantTimeEqual(a, b) {
+    if (a.length !== b.length) return false;
+    var diff = 0;
+    for (var i = 0; i < a.length; i++) diff |= a[i] ^ b[i];
+    return diff === 0;
+}
+
+/**
+ * Returns the issue time in ms, or null if the token is absent, forged or
+ * stale. Never throws: a broken secret, a malformed cookie and a missing Web
+ * Crypto all resolve to "not a developer", which is the safe answer here.
+ */
+async function verifySession(token, now) {
+    if (typeof token !== "string" || token.length === 0) return null;
+
+    var parts = token.split(".");
+    if (parts.length !== 3) return null;
+
+    var issuedAt = parts[0];
+    var nonce = parts[1];
+    var mac = parts[2];
+    if (!issuedAt || !nonce || !mac) return null;
+
+    var expected;
+    try {
+        var key = await crypto.subtle.importKey(
+            "raw",
+            secretBytes(),
+            { name: "HMAC", hash: "SHA-256" },
+            false,
+            ["sign"],
+        );
+        var signature = await crypto.subtle.sign(
+            "HMAC",
+            key,
+            new TextEncoder().encode(issuedAt + "." + nonce),
+        );
+        expected = base64url(new Uint8Array(signature));
+    } catch (error) {
+        return null;
+    }
+
+    if (!constantTimeEqual(fromBase64url(expected), fromBase64url(mac))) return null;
+
+    var issued = Number(issuedAt);
+    if (!isFinite(issued)) return null;
+
+    var reference = now === undefined ? Date.now() : now;
+    if (issued - CLOCK_SKEW_MS > reference) return null;
+    if (reference - issued > SESSION_MS) return null;
+
+    return issued;
+}
+
+/* ------------------------------------------------------------------ *
+ * Route tables
+ * ------------------------------------------------------------------ */
+
+var PUBLIC_PREFIXES = [
     "/assets/css/",
     "/assets/js/",
     "/assets/images/",
@@ -64,22 +178,11 @@ const PUBLIC_PREFIXES = [
     "/_legal/",
 ];
 
-const PUBLIC_FILES = new Set([
-    "/",
-    "/index.html",
-    "/robots.txt",
-    "/favicon.ico",
-    "/sitemap.xml",
-    "/manifest.json",
-]);
+var PUBLIC_FILES = ["/", "/index.html", "/robots.txt", "/favicon.ico", "/sitemap.xml", "/manifest.json"];
 
-// The scene and everything that only exists to run it.
-const RESTRICTED_PREFIXES = [
+var RESTRICTED_PREFIXES = [
     "/oliver-profile",
     "/oliver-stille",
-    // The studio page names its projects section "work"; the engine navigates
-    // there as the section becomes current. A direct visit is a direct request
-    // for the projects, so it is answered by the teaser at the top.
     "/work",
     "/chunks/",
     "/assets/models/",
@@ -90,51 +193,128 @@ const RESTRICTED_PREFIXES = [
 ];
 
 function pathOf(request) {
-    const { pathname } = new URL(request.url);
-    // Trailing slashes must not create a bypass: /oliver-stille/ is the same
+    var pathname = new URL(request.url).pathname;
+    // A trailing slash must not create a bypass: /oliver-stille/ is the same
     // resource as /oliver-stille.
-    return pathname.length > 1 && pathname.endsWith("/") ? pathname.slice(0, -1) : pathname;
+    return pathname.length > 1 && pathname.slice(-1) === "/" ? pathname.slice(0, -1) : pathname;
 }
 
 function isRestricted(pathname) {
-    return RESTRICTED_PREFIXES.some(prefix => pathname === prefix || pathname.startsWith(prefix + "/") || pathname.startsWith(prefix));
+    for (var i = 0; i < RESTRICTED_PREFIXES.length; i++) {
+        var prefix = RESTRICTED_PREFIXES[i];
+        if (pathname === prefix || pathname.indexOf(prefix + "/") === 0 || pathname.indexOf(prefix) === 0) return true;
+    }
+    return false;
 }
 
 function isPublic(pathname) {
-    if (PUBLIC_FILES.has(pathname)) return true;
-    return PUBLIC_PREFIXES.some(prefix => pathname.startsWith(prefix));
+    if (PUBLIC_FILES.indexOf(pathname) !== -1) return true;
+    for (var i = 0; i < PUBLIC_PREFIXES.length; i++) {
+        if (pathname.indexOf(PUBLIC_PREFIXES[i]) === 0) return true;
+    }
+    return false;
 }
 
 async function hasDeveloperSession(request) {
     try {
-        const token = request.cookies.get(COOKIE.session);
+        var token = request.cookies.get(COOKIE.session);
         if (!token) return false;
-        // A signed session that is also in public-preview mode is treated as a
-        // visitor: the owner asked for a way to see exactly what the public
-        // sees, and that must include not receiving the restricted bytes.
+        // A signed session in public-preview mode is treated as a visitor: the
+        // owner asked to see exactly what the public sees, and that must
+        // include not receiving the restricted bytes.
         if (request.cookies.get(COOKIE.preview) === "1") return false;
-        return (await verifySessionEdge(token)) !== null;
-    } catch {
-        // Missing secret or malformed cookie: refuse rather than guess.
+        return (await verifySession(token)) !== null;
+    } catch (error) {
         return false;
     }
+}
+
+/* ------------------------------------------------------------------ *
+ * The gate
+ * ------------------------------------------------------------------ */
+
+export var config = {
+    // Everything except the API, which does its own checking. The checks below
+    // are the real gate; this only decides what reaches them.
+    matcher: "/((?!api/).*)",
+};
+
+async function handle(request) {
+    var pathname = pathOf(request);
+
+    var preLaunch;
+    try {
+        preLaunch = isPreLaunch();
+    } catch (error) {
+        // If we cannot tell what mode we are in, protected content stays closed.
+        preLaunch = true;
+    }
+
+    // Released, or a developer with the full site: hand the request to Vercel
+    // untouched. Returning nothing is how middleware does that.
+    if (!preLaunch) return;
+    if (await hasDeveloperSession(request)) return;
+    if (isPublic(pathname)) return;
+
+    if (isRestricted(pathname)) {
+        // A restricted document is not merely hidden, it is absent: the visitor
+        // gets the teaser, which then plays the short moment. Assets get a
+        // plain 404 so a direct URL cannot be mined.
+        var wantsDocument = String(request.headers.get("accept") || "").indexOf("text/html") !== -1;
+        if (wantsDocument) {
+            var url = new URL(request.url);
+            url.pathname = "/index.html";
+            url.search = "";
+            var response = await fetch(url);
+
+            // Copy the type, not the framing. content-length and
+            // content-encoding describe the bytes the fetch received, not the
+            // bytes this Response sends: keeping them truncates or
+            // double-decodes the body.
+            var headers = new Headers();
+            var carried = ["content-type", "content-language", "vary"];
+            for (var i = 0; i < carried.length; i++) {
+                var value = response.headers.get(carried[i]);
+                if (value) headers.set(carried[i], value);
+            }
+            headers.set("Cache-Control", "private, no-store, max-age=0");
+            headers.set("X-Robots-Tag", "noindex, nofollow");
+            headers.set("X-Stilledev-Gate", "prelaunch");
+            return new Response(response.body, { status: 200, headers });
+        }
+
+        return new Response("Not found", {
+            status: 404,
+            headers: { "Cache-Control": "no-store", "X-Robots-Tag": "noindex, nofollow" },
+        });
+    }
+
+    // Everything else is part of the teaser.
+    return;
 }
 
 export default async function middleware(request) {
     try {
         return await handle(request);
     } catch (error) {
-        // Nothing here may take the whole site down. If the gate itself breaks,
-        // the landing page must still load; restricted paths must still refuse.
-        // The message is surfaced so a runtime failure is readable instead of
-        // an opaque 500 MIDDLEWARE_INVOCATION_FAILED with no detail.
-        let pathname = "/";
-        try { pathname = pathOf(request); } catch { /* unparseable url */ }
-        const message = `${error && error.name}: ${error && error.message}`;
+        // A broken gate must never take the site down. The landing page still
+        // loads, and the failure is named instead of arriving as an opaque
+        // 500 with no explanation.
+        var pathname = "/";
+        try {
+            pathname = pathOf(request);
+        } catch (parseError) {
+            pathname = "/";
+        }
+
         try {
             if (isPublic(pathname)) return;
-        } catch { /* fall through to the refusal below */ }
-        return new Response(`Stilledev gate error\n${message}\n\n${(error && error.stack) || ""}`, {
+        } catch (publicError) {
+            // fall through to the refusal
+        }
+
+        var message = error && error.name ? error.name + ": " + error.message : String(error);
+        return new Response("Stilledev gate error\n" + message, {
             status: 503,
             headers: {
                 "Content-Type": "text/plain; charset=utf-8",
@@ -143,60 +323,4 @@ export default async function middleware(request) {
             },
         });
     }
-}
-
-async function handle(request) {
-    const pathname = pathOf(request);
-
-    let preLaunch;
-    try {
-        preLaunch = isPreLaunch();
-    } catch {
-        // If we cannot tell what mode we are in, protected content stays closed.
-        preLaunch = true;
-    }
-
-    if (!preLaunch) return;
-
-    // Developers get the real site, byte for byte.
-    if (await hasDeveloperSession(request)) return;
-
-    if (isPublic(pathname)) return;
-
-    if (isRestricted(pathname)) {
-        // A restricted document is not merely hidden, it is absent: the visitor
-        // gets the teaser shell, which then plays the short "you're early"
-        // moment. Assets get a plain 404 so a direct URL cannot be mined.
-        const wantsDocument = request.headers.get("accept")?.includes("text/html");
-        if (wantsDocument) {
-            const url = new URL(request.url);
-            url.pathname = "/index.html";
-            url.search = "";
-            const response = await fetch(url);
-            // Copy the type, not the framing. content-length and
-            // content-encoding describe the bytes the fetch received, which are
-            // not the bytes this Response will send: keeping them truncates or
-            // double-decodes the body. Everything else is passed through.
-            const headers = new Headers();
-            for (const name of ["content-type", "content-language", "vary"]) {
-                const value = response.headers.get(name);
-                if (value) headers.set(name, value);
-            }
-            // Never let a restricted response be cached and handed to someone
-            // else, and never let it be indexed.
-            headers.set("Cache-Control", "private, no-store, max-age=0");
-            headers.set("X-Robots-Tag", "noindex, nofollow");
-            headers.set("X-Stilledev-Gate", "prelaunch");
-            return new Response(response.body, { status: 200, headers });
-        }
-        return new Response("Not found", {
-            status: 404,
-            headers: { "Cache-Control": "no-store", "X-Robots-Tag": "noindex, nofollow" },
-        });
-    }
-
-    // Everything else in pre-launch is part of the teaser (the SPA routes all
-    // resolve to index.html). Let it through, uncached, so the client gate can
-    // do its work without a stale copy surviving the release.
-    return;
 }
