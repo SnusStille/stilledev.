@@ -171,19 +171,26 @@ that can be settled by writing. They need a decision from the owner.
 - The Swedish and English texts are written independently; the build enforces
   that their section structure matches, not that every sentence is a translation
   of its counterpart.
-- Verification is static. No browser or print engine is available in this
-  environment, so PDF and DOCX correctness is checked structurally (page counts,
-  text runs, ZIP parts, list styles) rather than by rendering.
+- PDF and DOCX correctness is checked structurally (page counts, text runs, ZIP
+  parts, list styles) rather than by rendering, because no print engine is
+  available here.
+- The page layout *is* checked by rendering: `scripts/test-legal-layout.mjs`
+  drives a headless Chromium over the built pages and asserts the columns. On a
+  machine without Chromium it reports that it was skipped and the build
+  continues, which is what happens in Vercel. Pass `--required` to make a skip
+  fail, which is what a CI runner with a browser should do. Until this existed
+  the suite could not see a layout fault at all, and one shipped.
 
 ## 8. Preview deployment
 
 The branch is deployed to Vercel as a preview, built from git rather than from
 uploaded files:
 
-    https://stilledevnew-5rg5kvmmf-stilledev.vercel.app
+    https://stilledevnew-mld0uy8x4-stilledev.vercel.app
 
-That address is pinned to commit `a3dd184`. The branch alias follows later
-commits on the same branch and is the one to use after another push:
+That address is pinned to commit `7b6cf6e`, which includes the column fix. The
+branch alias follows later commits on the same branch and is the one to use
+after another push:
 
     https://stilledevnew-git-arena-37fc000c-stilledev-stilledev.vercel.app
 
