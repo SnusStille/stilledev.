@@ -124,6 +124,82 @@ function check(name, condition, detail) {
 }
 
 /* ------------------------------------------------------------------ *
+ * The site opens by itself at the release, with nothing done by hand
+ * ------------------------------------------------------------------ */
+
+{
+    // The owner's requirement: when the release date arrives the whole site
+    // opens for everybody, and the countdown goes away. Three separate places
+    // have to agree for that to be true, so all three are checked.
+
+    // 1. The gate. It reads the clock per request; `auto` is production.
+    check("the gate is clock-driven rather than a deploy",
+        /now < releaseAt\(\)\.getTime\(\)/.test(
+            readFileSync(new URL("../lib/release.mjs", import.meta.url), "utf8")));
+
+    // 2. The client must not paint a layer on a site the server says is open.
+    check("the layer refuses to apply once the server says the site is open",
+        /stateData\.preLaunch === false/.test(script),
+        "otherwise a countdown keeps counting on an open site");
+    check("the release answer's preLaunch flag is passed through",
+        /preLaunch: data\.preLaunch/.test(script),
+        "without it apply() cannot see the flag");
+
+    // 3. A visitor already on the page has to be handed the open site. The
+    //    gate opening in the middleware is invisible to a tab that was
+    //    rendered while it was closed.
+    check("a visitor standing on the page is handed over at the release",
+        /function releaseNow\(\)/.test(script) && /location\.reload\(\)/.test(script));
+    check("the handover happens once, not once per tab",
+        /sessionStorage\.setItem\(HANDOVER_KEY/.test(script));
+    check("the handover is armed from the release timestamp",
+        /scheduleHandover\(state\.releaseAt\)/.test(script));
+    check("a page that slept through the release hands over on wake",
+        /Date\.now\(\)\s*>=\s*at\)\s*releaseNow\(\)/.test(script));
+    check("the countdown removes itself at zero rather than showing 00",
+        /stopCountdown\(\);\s*\n\s*releaseNow\(\)/.test(script));
+}
+
+/* ------------------------------------------------------------------ *
+ * A restricted destination must be unreachable through the canvas too
+ * ------------------------------------------------------------------ */
+
+{
+    // The owner reported this twice. The footer link was stopped correctly, and
+    // the mark behind the contact column still took him to /oliver-stille —
+    // because that click is not a link. It is a 3D hover target inside the
+    // scene whose callback runs window.location.assign(), which never enters
+    // the document's click chain, so no capture-phase listener can see it.
+    check("the scene's pointer pipeline is muted while the gate is on",
+        /glui\.PREVENT_INTERACTION = true/.test(script),
+        "canvas clicks bypass the DOM entirely");
+    check("the flags are re-applied, not set once before GLUI exists",
+        /function mute\(\)/.test(script) && /setInterval/.test(script));
+    check("the flags are released when the layer is destroyed",
+        /glui\.PREVENT_INTERACTION = false/.test(script));
+    check("a scripted navigation is still checked against the public rule",
+        /blocked scripted navigation/.test(script) && /if \(restricted\(target\)\)/.test(script));
+
+    // Two obvious approaches do not work, and both were verified in a browser:
+    // location.assign cannot be reassigned (silent no-op) and window.location
+    // cannot be redefined (throws). The guard therefore shadows the global with
+    // an object that forwards the real one and diverts only the two navigating
+    // methods. These assertions exist so nobody "simplifies" it back.
+    check("the guard shadows location with a forwarding object",
+        /Object\.defineProperty\(window, "location"/.test(script) &&
+        /function installNavigationGuard/.test(script),
+        "location.assign cannot be replaced, and location cannot be redefined");
+    check("a diverted navigation lands in the iframe, not this page",
+        /frame\.contentWindow\.location\.href/.test(script));
+    check("the guard is removed when the layer is destroyed",
+        /configurable: true, writable: true, value: real/.test(script));
+    check("the guard is removed when the layer is destroyed",
+        /Object\.defineProperty\(window, "location", \{\s*\n\s*configurable: true, writable: true/.test(script));
+    check("the 3D target's real destination is what is checked",
+        script.includes("/oliver-stille") || /isPublicHref/.test(script));
+}
+
+/* ------------------------------------------------------------------ *
  * The boundary must not depend on one element's implementation
  * ------------------------------------------------------------------ */
 

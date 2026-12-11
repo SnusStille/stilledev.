@@ -13,6 +13,7 @@
 //
 // Run: node scripts/test-prelaunch-gate.mjs
 
+import { readFileSync } from "node:fs";
 import { createSession } from "../lib/session.mjs";
 import { verifySessionEdge } from "../lib/session-edge.mjs";
 
@@ -170,6 +171,37 @@ async function run(pathname, options = {}) {
 }
 
 /* ------------------------------------------------------------------ *
+ * A failed teaser fetch must still be the teaser
+ * ------------------------------------------------------------------ */
+
+{
+    // The restricted branch fetches the landing page from our own origin and
+    // returns it. That call is a network call, and it failed once in testing:
+    // the visitor got a 503 that said "gate error" instead of the landing page.
+    // Worse, the middleware's outer catch only re-serves paths in the public
+    // list, so a restricted document that threw produced that 503 rather than
+    // the teaser. The branch now has its own fallback, and it is checked here
+    // by making fetch fail.
+    const realFetch = globalThis.fetch;
+    globalThis.fetch = async () => { throw new TypeError("fetch failed"); };
+    const res = await run("/oliver-stille", { headers: HTML });
+    globalThis.fetch = realFetch;
+
+    check("a restricted document still gets a teaser when the fetch fails",
+        res instanceof Response && res.status === 200,
+        res instanceof Response ? `status ${res.status}` : "passed through");
+    if (res instanceof Response) {
+        const body = await res.text();
+        check("  …and the fallback names the release rather than an error",
+            /Opening 01-01-27/.test(body) && !/gate error/i.test(body));
+        check("  …and is still never cached",
+            (res.headers.get("cache-control") || "").includes("no-store"));
+        check("  …and is still never indexed",
+            (res.headers.get("x-robots-tag") || "").includes("noindex"));
+    }
+}
+
+/* ------------------------------------------------------------------ *
  * The legal centre is public in full
  * ------------------------------------------------------------------ */
 
@@ -177,6 +209,49 @@ for (const pathname of ["/legal", "/legal/privacy", "/legal/terms", "/legal/cook
     const res = await run(pathname, { headers: HTML });
     check(`legal is open: ${pathname}`, res === undefined || res === null,
         res ? `status ${res.status}` : "");
+}
+
+/* ------------------------------------------------------------------ *
+ * The site opens itself, and the countdown leaves with the gate
+ * ------------------------------------------------------------------ */
+
+{
+    // The owner's requirement, in his words: when the release date arrives the
+    // whole site opens for everybody, with nothing done by hand. That is the
+    // `auto` mode, and it is what production runs, so it is asserted against
+    // the real clock rather than trusted to be configured correctly.
+    const { isPreLaunch, releaseInfo, RELEASE_AT_ISO } = await import("../lib/release.mjs");
+    const at = Date.parse(RELEASE_AT_ISO);
+
+    const savedMode = process.env.STILLEDEV_PRELAUNCH_MODE;
+    const savedAt = process.env.STILLEDEV_RELEASE_AT;
+    process.env.STILLEDEV_PRELAUNCH_MODE = "auto";
+    delete process.env.STILLEDEV_RELEASE_AT;
+
+    check("auto mode is locked one second before the release",
+        isPreLaunch(at - 1000) === true);
+    check("auto mode is open at the release instant",
+        isPreLaunch(at) === false, "the gate must not need a deploy to open");
+    check("auto mode stays open afterwards",
+        isPreLaunch(at + 86400000) === false);
+    check("the client is told the site is open after the release",
+        releaseInfo().preLaunch === false || Date.now() < at,
+        "releaseInfo must agree with the gate");
+
+    // And the countdown must not outlive the gate. A countdown still ticking on
+    // an open site is the exact half-open state the release module exists to
+    // prevent — so the client layer must stop at the release instant rather
+    // than counting into negatives.
+    const client = readFileSync(new URL("../assets/js/stilledev-prelaunch.js", import.meta.url), "utf8");
+    check("the countdown stops at zero rather than counting negatives",
+        /remaining\s*<=\s*0/.test(client));
+    check("the countdown is removed, not just hidden, when it stops",
+        /stopCountdown/.test(client) && /removeChild\(countdown\)/.test(client));
+
+    if (savedMode === undefined) delete process.env.STILLEDEV_PRELAUNCH_MODE;
+    else process.env.STILLEDEV_PRELAUNCH_MODE = savedMode;
+    if (savedAt === undefined) delete process.env.STILLEDEV_RELEASE_AT;
+    else process.env.STILLEDEV_RELEASE_AT = savedAt;
 }
 
 /* ------------------------------------------------------------------ *

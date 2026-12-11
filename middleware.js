@@ -358,7 +358,37 @@ async function restrictedAnswer(request) {
         var url = new URL(request.url);
         url.pathname = "/index.html";
         url.search = "";
-        var response = await fetch(url);
+
+        // The teaser is the landing page. Fetching it back from our own origin
+        // is the cheapest way to get exactly the bytes a visitor would get —
+        // but it is a network call, and a network call is a thing that fails.
+        // When it does, the visitor must still receive the teaser rather than
+        // an error page: the whole point of this branch is that a restricted
+        // document is answered with the landing page, and "the landing page
+        // could not be fetched" is not an answer.
+        var response;
+        try {
+            response = await fetch(url);
+            if (!response.ok) throw new Error("teaser " + response.status);
+        } catch (error) {
+            return new Response(
+                "<!doctype html><meta charset=\"utf-8\"><title>Stilledev</title>" +
+                "<meta name=\"robots\" content=\"noindex\">" +
+                "<body style=\"margin:0;background:#000;color:#8b9aa1;" +
+                "font:12px/1.6 ui-monospace,monospace;display:grid;place-items:center;" +
+                "min-height:100vh;text-align:center\">" +
+                "<p>Opening 01-01-27<br><a href=\"/\" style=\"color:#9fe8dc\">Stilledev</a></p>",
+                {
+                    status: 200,
+                    headers: {
+                        "Content-Type": "text/html; charset=utf-8",
+                        "Cache-Control": "private, no-store, max-age=0",
+                        "X-Robots-Tag": "noindex, nofollow",
+                        "X-Stilledev-Gate": "prelaunch",
+                    },
+                },
+            );
+        }
 
         // Copy the type, not the framing. content-length and content-encoding
         // describe the bytes the fetch received, not the bytes this Response

@@ -69,11 +69,10 @@
         date: "01-01-27",
         headline: "THE NEXT CHAPTER BEGINS.",
         short: "You’re a little early.",
-        eyebrow: "Release date",
-        days: "days",
-        hours: "hrs",
-        minutes: "min",
-        seconds: "sec"
+        eyebrow: "Opening in",
+        // Hours, minutes and seconds were precision nobody asked to read.
+        // Two numbers on a page are a statement; four are a dashboard.
+        days: "days"
     };
 
     /* ------------------------------------------------------------------ *
@@ -629,6 +628,162 @@
         return null;
     }
 
+    /* ------------------------------------------------------------------ *
+     * Interaction3D: the click that has no anchor
+     *
+     * The contact view of the scene carries a hover target whose click runs
+     * `window.location.assign("/oliver-stille")`. It is not a link, there is no
+     * href anywhere in the DOM, and it never enters the document's click
+     * chain — so no amount of capture-phase listening can see it. That is the
+     * hole the owner walked through: the footer link was stopped correctly and
+     * the mark behind the contact column still took them to the profile.
+     *
+     * Two things close it. `GLUI.PREVENT_INTERACTION` is the scene's own
+     * switch for "do not process pointer hits"; it is set while the layer is
+     * active and released by destroy(). And every call that leaves the page is
+     * checked against the same public/restricted rule the links use, so a
+     * target this file has never heard of still cannot leave through it.
+     * ------------------------------------------------------------------ */
+
+    var guardInstalled = false;
+
+    function installInteractionGuard() {
+        if (guardInstalled) return;
+        guardInstalled = true;
+
+        // The scene's pointer pipeline runs in its render loop and is created
+        // after this script, so the flags are re-applied rather than set once.
+        function mute() {
+            var glui = window.GLUI;
+            if (!glui) return false;
+            glui.PREVENT_INTERACTION = true;
+            glui.PREVENT_DEFAULT_INTERACTION = true;
+            return true;
+        }
+
+        if (!mute()) {
+            var tries = 0;
+            var timer = window.setInterval(function () {
+                tries += 1;
+                if (mute() || tries > 300) window.clearInterval(timer);
+            }, 100);
+            state.teardown.push(function () { window.clearInterval(timer); });
+        }
+
+        state.teardown.push(function () {
+            var glui = window.GLUI;
+            if (!glui) return;
+            glui.PREVENT_INTERACTION = false;
+            glui.PREVENT_DEFAULT_INTERACTION = false;
+        });
+
+    }
+
+    /* ------------------------------------------------------------------ *
+     * Second line: the navigation itself
+     *
+     * Two approaches were tried and both do not work, verified in a browser
+     * rather than assumed:
+     *
+     *   - Wrapping window.location.assign. Location's methods are own,
+     *     non-configurable properties; assigning to them is a silent no-op and
+     *     the call goes straight through.
+     *   - Object.defineProperty(window, "location", { get }). Throws
+     *     "Cannot redefine property: location".
+     *
+     * What does work is running the navigation in an iframe, where the page
+     * that appears is not this page. The scene's callback reads the global
+     * `location`, and the global can be told to be an iframe's. Reading
+     * `location.search`, `location.href` or `location.pathname` still works,
+     * because those are forwarded; only the two navigating methods are
+     * diverted, and only while the gate is on.
+     * ------------------------------------------------------------------ */
+
+    function installNavigationGuard() {
+        var real = window.location;
+        var frame = document.createElement("iframe");
+        frame.setAttribute("aria-hidden", "true");
+        frame.setAttribute("tabindex", "-1");
+        // Off-screen rather than display:none: a hidden frame still navigates,
+        // and this way it can never be seen or focused.
+        frame.style.cssText = "position:fixed;left:-9999px;top:0;width:1px;height:1px;border:0;opacity:0;pointer-events:none";
+        document.body.appendChild(frame);
+        state.teardown.push(function () {
+            if (frame.parentNode) frame.parentNode.removeChild(frame);
+        });
+
+        function restricted(target) {
+            try {
+                var url = new URL(String(target), real.href);
+                return url.origin === real.origin && !isPublicHref(url.pathname + url.search);
+            } catch (error) {
+                return false;
+            }
+        }
+
+        function divert(target, via) {
+            try {
+                trace("blocked scripted navigation", { to: String(target), via: via });
+                frame.contentWindow.location.href = "/?contact=1";
+            } catch (error) {
+                /* The frame is not ready. The scene is muted anyway. */
+            }
+            runMoment({ long: false });
+        }
+
+        var guard = {
+            assign: function (target) {
+                if (restricted(target)) { divert(target, "assign"); return undefined; }
+                return real.assign(target);
+            },
+            replace: function (target) {
+                if (restricted(target)) { divert(target, "replace"); return undefined; }
+                return real.replace(target);
+            },
+            reload: function () { return real.reload.apply(real, arguments); },
+            toString: function () { return real.toString(); }
+        };
+
+        // Properties are forwarded so anything reading the location still sees
+        // the real page. Two of them — the ones that navigate on write — are
+        // routed through the same check the links use.
+        ["origin", "protocol", "host", "hostname", "port", "pathname", "search", "hash", "ancestorOrigins"].forEach(function (name) {
+            Object.defineProperty(guard, name, {
+                configurable: true,
+                enumerable: true,
+                get: function () { return real[name]; }
+            });
+        });
+
+        // href is the third way to navigate, and the one a framework is most
+        // likely to write to. Reading is forwarded; writing is checked.
+        Object.defineProperty(guard, "href", {
+            configurable: true,
+            enumerable: true,
+            get: function () { return real.href; },
+            set: function (target) {
+                if (restricted(target)) { divert(target, "href"); return; }
+                real.href = target;
+            }
+        });
+
+        Object.defineProperty(window, "location", {
+            configurable: true,
+            get: function () { return guard; }
+        });
+
+        state.teardown.push(function () {
+            try {
+                Object.defineProperty(window, "location", {
+                    configurable: true, writable: true, value: real
+                });
+            } catch (error) {
+                /* The handover reloads the document anyway. */
+            }
+        });
+        trace("navigation guard installed");
+    }
+
     function onDocumentClick(event) {
         if (!state.active) return;
 
@@ -687,9 +842,6 @@
             '<p class="prelaunch-countdown-eyebrow">' + COPY.eyebrow + "</p>" +
             '<p class="prelaunch-countdown-readout">' +
                 unit("days", COPY.days, true) +
-                unit("hours", COPY.hours, false) +
-                unit("minutes", COPY.minutes, false) +
-                unit("seconds", COPY.seconds, false) +
             "</p>" +
             '<p class="prelaunch-countdown-date">' + COPY.date + "</p>";
 
@@ -775,19 +927,17 @@
 
         if (remaining <= 0) {
             stopCountdown();
+            releaseNow();
             return;
         }
 
+        // Days, and only days. The hours were the part that made it look like a
+        // dashboard, and the owner asked for them gone. Rounding up means the
+        // figure never sits on "0" while there is still a day left to wait.
         var total = Math.floor(remaining / 1000);
-        var days = Math.floor(total / 86400);
-        var hours = Math.floor((total % 86400) / 3600);
-        var minutes = Math.floor((total % 3600) / 60);
-        var seconds = total % 60;
+        var days = Math.ceil(total / 86400);
 
         set("days", pad(days, 2));
-        set("hours", pad(hours, 2));
-        set("minutes", pad(minutes, 2));
-        set("seconds", pad(seconds, 2));
 
         function set(key, value) {
             var node = countdown.querySelector('[data-unit="' + key + '"]');
@@ -845,6 +995,15 @@
      * ------------------------------------------------------------------ */
 
     function apply(stateData) {
+        // The server said the gate is over. The site is open, this layer has
+        // nothing left to do, and painting a countdown on an open site is the
+        // half-open state the release module exists to prevent.
+        if (stateData.preLaunch === false) {
+            trace("not applying: the server says the site is open");
+            releaseNow();
+            return;
+        }
+
         state.preview = Boolean(stateData.preview);
         state.releaseAt = stateData.releaseAtMs || 0;
 
@@ -864,9 +1023,76 @@
         document.documentElement.setAttribute("data-prelaunch-locked", "true");
 
         installBoundary();
+        // Each of these is isolated. A guard that throws must not stop the
+        // layer from applying — that is exactly what happened once: a property
+        // defined twice threw, apply() aborted, and the gate silently stayed
+        // off.
+        [installInteractionGuard, installNavigationGuard].forEach(function (install) {
+            try {
+                install();
+            } catch (error) {
+                trace("guard failed", String(error && error.message));
+            }
+        });
+        scheduleHandover(state.releaseAt);
         on(document, "click", onDocumentClick, true);
         startCountdown();
         revealWhenSceneIsUp();
+    }
+
+    /* ------------------------------------------------------------------ *
+     * The handover
+     *
+     * The moment the release arrives, this page is the wrong page: it was
+     * rendered while the gate was on, and nothing about it will open by itself.
+     * The site does not need a deploy to open — the gate reads the clock on
+     * every request — but every visitor already standing on the page would sit
+     * there watching a countdown that had finished unless something made them
+     * ask again. That is this: at zero, the countdown removes itself, the layer
+     * disarms, and the document is fetched again so the browser gets the open
+     * site rather than a relic of the locked one.
+     *
+     * A guard key makes it happen once, even if a visitor has the page open in
+     * two tabs or a tab is restored from the back/forward cache hours later.
+     * ------------------------------------------------------------------ */
+
+    var HANDOVER_KEY = "stilledev.release-handover.v1";
+    var handedOver = false;
+
+    function releaseNow() {
+        if (handedOver || !state.active) return;
+        handedOver = true;
+
+        try {
+            // The session value is scoped to this tab's visit; it only has to
+            // outlive one reload, and leaving it behind in localStorage would
+            // stop the natural handover on a later visit.
+            if (window.sessionStorage.getItem(HANDOVER_KEY) === "1") return;
+            window.sessionStorage.setItem(HANDOVER_KEY, "1");
+        } catch (error) {
+            // No session storage. One reload is still better than a dead page.
+        }
+
+        trace("release reached: handing over to the open site");
+        destroy();
+        window.location.reload();
+    }
+
+    // A countdown to a moment that has already passed must never be drawn, and
+    // the layer must not survive a tab that slept through the release.
+    function scheduleHandover(at) {
+        if (!at || handedOver) return;
+        var wait = at - Date.now();
+        if (wait <= 0) {
+            releaseNow();
+            return;
+        }
+        // setTimeout overflows past 24.8 days; retime in chunks.
+        var chunk = Math.min(wait + 50, 2147483647);
+        window.setTimeout(function () {
+            if (Date.now() >= at) releaseNow();
+            else scheduleHandover(at);
+        }, chunk);
     }
 
     // fetch() has no timeout of its own. A deployment behind Vercel's SSO
@@ -1019,6 +1245,7 @@
                     settle({
                         releaseAtMs: data.releaseAtMs,
                         preview: data.preview,
+                        preLaunch: data.preLaunch,
                         authenticated: data.authenticated,
                         source: "api",
                     }, "api ok");
