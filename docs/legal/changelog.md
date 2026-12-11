@@ -70,6 +70,42 @@ What the verifier now enforces, in addition to what it checked before:
 - the reading scripts avoid storage, listen for the scene's content-swap event,
   and mount into the hooks the stylesheet defines.
 
+### 2026-12-11 — Layout fault, and how it was found
+
+The page shipped with the document navigation and the document in each other's
+place: the nav filled the wide column, and the document was a narrow strip
+wrapped underneath it.
+
+The cause was the reading progress bar. It was appended to `.legal-layout`,
+which is a two-column grid, so it became the first grid item and took the first
+cell. The sidebar moved into the article's column and the article, with nowhere
+left on the row, wrapped to a second row at a quarter of the width. Every
+stylesheet and every page was individually correct; only the rendered result
+was wrong, which is why the whole suite passed.
+
+The bar is now attached to the document column, and stays a child of the scene
+reader when the overlay is the scrolling container.
+
+Two things came out of it:
+
+- **A rendered-layout test.** `scripts/test-legal-layout.mjs` drives a headless
+  Chromium over the built pages and asserts the geometry a person would check:
+  the sidebar is left of the article, both start on the same row, the article is
+  the wider column, `.legal-layout` contains exactly those two items, prose stays
+  within a readable measure, and on a phone the sidebar is gone and the mobile
+  navigation appears. It also covers a reading page. It skips cleanly where no
+  Chromium is available, and is wired into `build-site.sh`.
+- **A source-level guard.** The checker now fails if either runtime script
+  reaches for `.parentElement` or names `.legal-layout`, because that is the
+  mistake that caused this.
+
+Two clarification changes went in with the fix, because two columns of links
+with no labels was the deeper problem:
+
+- The document list is labelled **Documents** / **Dokument**.
+- The contents list gained a tinted plane so it reads as a component belonging
+  to the document rather than a second navigation column.
+
 ### 2026-12-11 — Reproducible exports
 
 Rebuilding an unchanged document produced a different file every time. PDFKit

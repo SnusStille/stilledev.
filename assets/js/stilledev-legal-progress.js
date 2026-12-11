@@ -37,8 +37,18 @@
         fill.style.transform = "scaleX(0)";
         bar.append(fill);
 
-        const shell = inScene ? reader : article.parentElement || document.body;
+        // The bar must not be appended to .legal-layout: that element is the
+        // page grid (sidebar + article), so a new child becomes a grid item and
+        // takes the first cell. That pushed the nav into the article column and
+        // wrapped the article onto a second row, which read as the sidebar and
+        // the document being in each other's place.
+        //
+        // In the scene the reader is the scroll container, so the bar is a
+        // child of it and sticks to its top. On a reading page the page
+        // scrolls, so the bar is positioned against the article instead.
+        const shell = inScene ? reader : article;
         shell.prepend(bar);
+        if (!inScene) bar.classList.add("legal-progress--page");
 
         // ---- active section ----------------------------------------------
         const tocLinks = new Map();

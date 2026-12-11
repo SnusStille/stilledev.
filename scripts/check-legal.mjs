@@ -547,6 +547,25 @@ if (existsSync(vendorRoot)) {
         `legal/vendor holds only ${onDisk.length} files; the vendored dependencies look incomplete`);
 }
 
+// 6k. Runtime scripts must not reparent into the layout ----------------------
+// `.legal-layout` is a two-column grid. Anything a script inserts as a direct
+// child of it becomes a grid item and takes a cell, which pushes the sidebar
+// and the article out of their columns. That is exactly what happened with the
+// reading progress bar: every file was correct and the page was wrong.
+// The rendered test in scripts/test-legal-layout.mjs catches the result; this
+// catches the cause in the source, where the fix is cheap.
+
+const gridParents = ["legal-layout"];
+for (const [name, source] of [["reading", readingScript], ["progress", progressScript]]) {
+    const code = stripComments(source);
+    check(!/\.parentElement\b/.test(code),
+        `${name} script inserts relative to .parentElement, which is the page grid; append to a known element instead`);
+    for (const parent of gridParents) {
+        check(!new RegExp(`\.${parent}[^a-zA-Z-]`).test(code),
+            `${name} script references .${parent}, the two-column grid; adding a child there breaks the columns`);
+    }
+}
+
 // 7a. Export integrity -------------------------------------------------------
 // A layout regression in the PDF renderer is invisible to the HTML checks: the
 // file is still a valid PDF, it just runs to hundreds of near-empty pages. Each

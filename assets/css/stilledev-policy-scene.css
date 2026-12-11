@@ -249,6 +249,23 @@
     overflow-y: auto;
     scrollbar-width: none;
 }
+/* Name the list. Without a label the sidebar and the "on this page" contents
+   are two columns of links that look like the same kind of thing, and a reader
+   arriving mid-document cannot tell which document they are in and which
+   sections it has. The label is small and quiet, but it settles the question. */
+.legal-sidebar::before {
+    content: "Documents";
+    display: block;
+    padding-bottom: .7rem;
+    margin-bottom: .55rem;
+    border-bottom: 1px solid var(--legal-rule);
+    color: var(--legal-muted);
+    font: 400 .68rem/1 var(--legal-mono);
+    letter-spacing: .14em;
+    text-transform: uppercase;
+}
+.legal-sidebar[lang="sv"]::before,
+.legal-main[lang="sv"] .legal-sidebar::before { content: "Dokument"; }
 .legal-sidebar::-webkit-scrollbar { display: none; }
 .legal-mobile-nav { display: none; }
 
@@ -445,6 +462,12 @@
     margin: 1.4rem 0 0;
     border-bottom: 1px solid var(--legal-rule);
     color: var(--legal-body);
+    /* Tinted plane rather than another bare list, so it reads as a component
+       belonging to the document rather than a second navigation column. */
+    border-top: 1px solid var(--legal-rule);
+    background: linear-gradient(var(--legal-hairline), transparent 60%);
+    padding-inline: clamp(.9rem, 2vw, 1.3rem);
+    margin-inline: calc(clamp(.9rem, 2vw, 1.3rem) * -1);
 }
 .legal-toc summary {
     display: flex;
@@ -1114,6 +1137,9 @@ body.legal-page[data-legal-theme="light"] { background: #fbfdfd; color: #0b1518;
     overflow: hidden;
     background: var(--legal-hairline);
 }
+/* On a reading page the page itself scrolls and the bar is a child of the
+   article, so it spans the measure rather than the viewport. That is the
+   honest reading of "how far through this document am I". */
 .legal-progress > span {
     display: block;
     height: 100%;

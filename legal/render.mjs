@@ -258,7 +258,7 @@ ${printable ? `<style>${styles}</style>` : `
 <script defer src="/assets/js/stilledev-clipboard.js"></script>
 <script defer src="/assets/js/stilledev-policy-doc.js?v=6"></script>
 <script defer src="/assets/js/stilledev-legal-reading.js?v=2"></script>
-<script defer src="/assets/js/stilledev-legal-progress.js?v=2"></script>`}
+<script defer src="/assets/js/stilledev-legal-progress.js?v=3"></script>`}
 </head>
 <body class="privacy-page legal-page"${lang === "sv" ? ' data-legal-language="sv"' : ""}>
 ${printable ? "" : `<header class="legal-read-nav"><nav class="stilledev-scene-nav" aria-label="Stilledev">

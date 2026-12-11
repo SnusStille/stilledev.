@@ -29,4 +29,10 @@ cp -R oliver-portfolio/dist/. dist/oliver-profile/
 
 node scripts/check-legal.mjs
 
+# Drive a real browser over the built pages. This is the only check that can
+# see the rendered result: the grid, the columns, and whether the controls
+# ended up inside the layout instead of beside it. It skips cleanly when no
+# Chromium is available, so a machine without a browser still builds.
+node scripts/test-legal-layout.mjs
+
 echo "Build complete: dist/ ($(du -sh dist | cut -f1))"
