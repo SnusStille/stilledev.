@@ -125,6 +125,36 @@ function check(name, condition, detail) {
 }
 
 /* ------------------------------------------------------------------ *
+ * The scene is built late, and the boundary must wait for it
+ * ------------------------------------------------------------------ */
+
+{
+    // Measured in a real browser: /api/release resolved at 108ms, .FXScroll did
+    // not exist until 1183ms, and it did not reach full height until later
+    // still. Attaching the boundary at 108ms meant attaching to nothing; the
+    // listener was never installed and the boundary never fired. Attaching at
+    // 1183ms read an offset of zero and fired at the top of the page.
+    check("the boundary waits for the scene rather than assuming it",
+        /function whenSceneReady/.test(script) && /whenSceneReady\(/.test(script));
+    check("the readiness test requires a plausible boundary, not just an element",
+        /at > floor/.test(script) && /innerHeight \* 1\.5/.test(script));
+    check("readiness requires two agreeing measurements",
+        /readyAt/.test(script) && /Math\.abs\(at - state\.readyAt\)/.test(script));
+    check("a boundary of zero can never fire",
+        /at < window\.innerHeight\) return/.test(script));
+    check("readiness gives up rather than polling forever",
+        /attempt > 300/.test(script));
+
+    check("the scroll lock remembers what it overwrote",
+        /previousOverflow/.test(script));
+    check("unlocking restores the engine's own overflow",
+        /root\.style\.overflow = state\.previousOverflow/.test(script),
+        'writing "" removes the stylesheet rule the scene scrolls with');
+    check("there is a cooldown between reveals",
+        /state\.cooldown = false/.test(script));
+}
+
+/* ------------------------------------------------------------------ *
  * It must run at all
  * ------------------------------------------------------------------ */
 

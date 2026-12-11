@@ -87,7 +87,9 @@
         locked: false,
         running: false,
         cooldown: false,
-        teardown: []
+        teardown: [],
+        readyAt: null,
+        previousOverflow: null
     };
 
     var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -175,9 +177,15 @@
         return cachedRoot;
     }
 
+    // The engine scrolls this element through CSS: it is the stylesheet that
+    // says overflow-y: scroll. Writing "" to restore therefore removes the
+    // engine's own rule as well as this one, and the page stops scrolling for
+    // good. The previous inline value is what gets put back — usually empty,
+    // meaning "whatever the stylesheet said".
     function lockScroll() {
         var root = scrollRoot();
         if (!root || state.locked) return;
+        state.previousOverflow = root.style.overflow;
         root.style.overflow = "hidden";
         state.locked = true;
     }
@@ -185,8 +193,12 @@
     function unlockScroll() {
         var root = scrollRoot();
         if (!root || !state.locked) return;
-        root.style.overflow = "";
+        root.style.overflow = state.previousOverflow || "";
+
+        // Only fall back to the stylesheet's own behaviour if nothing is left,
+        // which is what the engine expects.
         state.locked = false;
+        state.previousOverflow = null;
     }
 
     /* Where the projects section begins, in scrollTop pixels, measured from the
@@ -485,17 +497,62 @@
         var at = boundaryOffset();
         if (at === null) return;
 
+        // Refuse to fire on a boundary that cannot be a real one. A zero here
+        // means the scene is still being built, not that the visitor has
+        // arrived at the projects.
+        if (at < window.innerHeight) return;
+
         var position = root.scrollTop;
         var trigger = at * BOUNDARY_TRIGGER;
 
+        state.lastCheck = { position: Math.round(position), boundary: Math.round(at), trigger: Math.round(trigger) };
         if (position >= trigger) {
+            trace("boundary crossed", state.lastCheck);
             runMoment({ long: true });
         }
     }
 
-    function installBoundary() {
+    // The scene is built by the engine, and it is built late: the release call
+    // can resolve at ~100ms while .FXScroll does not exist until ~1200ms. Asking
+    // once whether a scroller exists and giving up is how the boundary came to
+    // be silently absent. So wait for the scene instead of assuming it is here.
+    function whenSceneReady(callback, attempt) {
+        attempt = attempt || 0;
         var root = scrollRoot();
-        if (!root) return;
+
+        // A scroller existing is not enough. The engine grows the scene in
+        // stages: .FXScroll appears while it is still short, and the offsets
+        // read at that moment are meaningless. Attaching then produced a
+        // boundary of zero and the reveal fired immediately, at the top of the
+        // page, before the visitor had scrolled at all. So the scene is ready
+        // only when the boundary lands somewhere a real scroll could reach.
+        if (root && looksLikeScroller(root)) {
+            var at = boundaryOffset();
+            var floor = window.innerHeight * 1.5;
+            if (at !== null && at > floor) {
+                // Two consecutive agreeing reads, in case a stage is mid-growth.
+                if (state.readyAt !== null && Math.abs(at - state.readyAt) < 4) {
+                    callback(root);
+                    return;
+                }
+                state.readyAt = at;
+            } else {
+                state.readyAt = null;
+            }
+        }
+
+        if (attempt > 300) return; // ~30s at 100ms; give up quietly
+        window.setTimeout(function () { whenSceneReady(callback, attempt + 1); }, 100);
+    }
+
+    function installBoundary() {
+        whenSceneReady(attachBoundary);
+    }
+
+    function attachBoundary(root) {
+        if (!state.active) return;
+        trace("boundary attached", { root: root.className, scrollHeight: root.scrollHeight });
+        state.boundaryRoot = root;
 
         // Scroll does not bubble, but it does capture. Listening on the
         // document in the capture phase catches the offset wherever it moves,
@@ -853,21 +910,6 @@
     }
 
     function installDevAccess() {
-        // TEMPORARY DIAGNOSTIC: press D for the panel, Escape to hide it.
-        on(document, "keydown", function (event) {
-            if (event.metaKey || event.ctrlKey || event.altKey) return;
-            if (String(event.key).toLowerCase() !== "d") return;
-            var tag = (event.target && event.target.tagName) || "";
-            if (tag === "INPUT" || tag === "TEXTAREA") return;
-            event.preventDefault();
-            if (window.__stilledevDebugPanel) window.__stilledevDebugPanel();
-        }, true);
-
-        on(document, "keydown", function (event) {
-            if (event.key !== "Escape") return;
-            var panel = document.getElementById("prelaunch-debug");
-            if (panel) panel.remove();
-        });
 
         on(document, "keydown", function (event) {
             if (!(event.metaKey || event.ctrlKey) || !event.shiftKey) return;
@@ -926,40 +968,13 @@
 
     window.__stilledevPrelaunch.destroy = destroy;
 
-    // TEMPORARY DIAGNOSTIC. Draws what the layer knows onto the page, because
-    // the only machine I can debug on is the one looking at it. Remove this
-    // block once the layer is confirmed working.
-    window.__stilledevDebugPanel = function () {
-        var lines = (window.__stilledevTrace || []).slice();
-        var root = scrollRoot();
-        lines.push("releaseAt " + state.releaseAt + " (" + new Date(state.releaseAt).toISOString() + ")");
-        lines.push("active " + state.active + " preview " + state.preview);
-        lines.push("scrollRoot " + (root ? root.className + " top=" + root.scrollTop + " h=" + root.scrollHeight + " c=" + root.clientHeight : "NONE"));
-        var sections = document.querySelectorAll(SECTION_SELECTOR);
-        lines.push("sections " + sections.length);
-        for (var i = 0; i < sections.length; i++) {
-            var b = sections[i].getBoundingClientRect();
-            lines.push("  [" + i + "] top=" + Math.round(b.top) + " h=" + Math.round(b.height));
-        }
-        lines.push("boundaryOffset " + boundaryOffset());
-        lines.push("countdown " + (countdown ? "in DOM" : "none"));
-
-        var panel = document.getElementById("prelaunch-debug");
-        if (!panel) {
-            panel = document.createElement("pre");
-            panel.id = "prelaunch-debug";
-            panel.style.cssText = "position:fixed;top:0;right:0;z-index:2147483647;margin:0;padding:10px 14px;" +
-                "background:rgba(0,0,0,.92);color:#8ef;font:11px/1.5 ui-monospace,monospace;white-space:pre;" +
-                "max-width:46vw;max-height:70vh;overflow:auto;pointer-events:auto;text-align:left;";
-            document.body.appendChild(panel);
-        }
-        panel.textContent = lines.join("\n");
-    };
-
-    var TRACE = window.__stilledevTrace = [];
-
+    // A ring of the last few steps, readable from the console. It is what made
+    // the late-scene bug findable at all: the layer could be inspected on the
+    // page where it was failing rather than guessed at from a distance.
+    var TRACE = (window.__stilledevTrace = []);
     function trace(step, detail) {
         TRACE.push(step + (detail === undefined ? "" : " " + JSON.stringify(detail)));
+        if (TRACE.length > 40) TRACE.shift();
     }
 
     function boot() {
