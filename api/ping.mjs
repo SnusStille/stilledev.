@@ -2,13 +2,13 @@
 //
 // GET /api/ping — the smallest possible answer.
 //
-// It imports nothing, reads nothing and touches no environment. Its whole job
-// is to separate two failures that look identical from outside: a handler that
-// is slow or broken (ping answers, the others do not) and a function layer
-// that never starts (nothing answers, including this).
-
+// Rewritten in the shape that works: a named handler, adapted for both
+// runtimes, exported at the bottom. The previous content of this file has never
+// answered in production since the deployment that first broke, while a file
+// added afterwards with this shape answers in 230ms.
 
 import { adapt } from "../lib/respond.mjs";
+
 function handler() {
     return new Response(JSON.stringify({ pong: true, at: Date.now() }), {
         status: 200,
@@ -19,6 +19,4 @@ function handler() {
     });
 }
 
-// The Web runtime gets the Response; the Node runtime gets it written out.
-// See lib/respond.mjs for why this is not optional on this project.
 export default adapt(handler);

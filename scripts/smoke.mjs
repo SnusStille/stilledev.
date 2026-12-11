@@ -118,20 +118,6 @@ console.log(`\nSmoke: ${origin}\n`);
     }
 }
 
-/* A named declaration instead of an inline default export. */
-{
-    const named = await get("/api/ping3");
-    line(named.status === 200, "/api/ping3 (named declaration) answers 200",
-        `status ${named.status} in ${named.ms}ms`);
-}
-
-/* The identical file, under a name that has never been deployed. */
-{
-    const twin = await get("/api/ping2");
-    line(twin.status === 200, "/api/ping2 (same code, new name) answers 200",
-        `status ${twin.status} in ${twin.ms}ms`);
-}
-
 /* The same body at a directory route instead of a file route. */
 {
     const dir = await get("/api/ping-node/");
