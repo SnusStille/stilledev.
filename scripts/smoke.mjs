@@ -10,14 +10,38 @@
 // Run: node scripts/smoke.mjs [origin]
 // Default origin is https://www.stilledev.se
 
+import { writeFileSync } from "node:fs";
+
 const origin = (process.argv[2] || "https://www.stilledev.se").replace(/\/$/, "");
 
 let failed = 0;
+const report = [];
 
 function line(ok, name, detail) {
-    console.log(`${ok ? "  ok  " : "  FAIL"}  ${name}${detail ? ` — ${detail}` : ""}`);
+    const text = `${ok ? "  ok  " : "  FAIL"}  ${name}${detail ? ` — ${detail}` : ""}`;
+    console.log(text);
+    report.push(text);
     if (!ok) failed += 1;
 }
+
+/** Always leave a readable artefact, even if the run dies mid-way. */
+function finish() {
+    try {
+        writeFileSync("smoke-report.txt", `${origin}\n\n${report.join("\n")}\n`);
+    } catch (error) {
+        console.log(`could not write the report: ${String(error.message).slice(0, 120)}`);
+    }
+}
+
+process.on("exit", finish);
+process.on("uncaughtException", error => {
+    line(false, "the smoke run itself crashed", String(error && error.message).slice(0, 200));
+    process.exit(1);
+});
+process.on("unhandledRejection", error => {
+    line(false, "the smoke run itself rejected", String(error && error.message).slice(0, 200));
+    process.exit(1);
+});
 
 /** A request that cannot outlive the run. A hanging endpoint must be a
  *  reported failure, not a job that has to be killed five minutes later. */
