@@ -1,9 +1,9 @@
 {
   "terms": {
     "id": "STD-LEGAL-001",
-    "version": "0.1",
-    "status": "draft",
-    "effectiveDate": null,
+    "version": "1.0",
+    "status": "published",
+    "effectiveDate": "2026-12-11",
     "reviewDate": "2026-12-11",
     "contentHash": "521858b82d3e",
     "languages": {
@@ -15,11 +15,11 @@
         "read": "/legal/read/terms",
         "pdf": "/legal/releases/terms/521858b82d3e/en.pdf",
         "docx": "/legal/releases/terms/521858b82d3e/en.docx",
-        "pdfBytes": 46695,
-        "docxBytes": 9119,
+        "pdfBytes": 46580,
+        "docxBytes": 9108,
         "sha256": {
-          "pdf": "9e041a04197a0e87bf2f433d27e2921cf14a13be523675be78ac396efec304ca",
-          "docx": "34666ed93031c9b801bc2573667b7e7fc8f2f9cafc1ba841630553dbdac804f1"
+          "pdf": "bca41f63d704a39200b87c0679398275fdcc004ea675faafafd7389f9ce6675e",
+          "docx": "3f9164f28fbf624496242de29328739894ecd72bec49a82ca1de169fa96770d0"
         }
       },
       "sv": {
@@ -30,22 +30,22 @@
         "read": "/legal/read/sv/terms",
         "pdf": "/legal/releases/terms/521858b82d3e/sv.pdf",
         "docx": "/legal/releases/terms/521858b82d3e/sv.docx",
-        "pdfBytes": 48232,
-        "docxBytes": 9304,
+        "pdfBytes": 48120,
+        "docxBytes": 9287,
         "sha256": {
-          "pdf": "8732535de2ce9e2f854b17c208d93993dae4cb561b2a1206be8d9277b8af5494",
-          "docx": "79294b706a85a9258c6367284be212442db031222a6c23b4dc5be49673b98913"
+          "pdf": "7573418575e5e22397f7aac3f02b14e1861fc1af8328cd54a9971302fad0ef11",
+          "docx": "c14be1ffc93fac9142d50ae1b95bd8209f55f5122d5069d82e32f0e932c5a465"
         }
       }
     }
   },
   "purchase": {
     "id": "STD-LEGAL-002",
-    "version": "0.1",
-    "status": "draft",
-    "effectiveDate": null,
+    "version": "1.0",
+    "status": "published",
+    "effectiveDate": "2026-12-11",
     "reviewDate": "2026-12-11",
-    "contentHash": "e5c0763cac75",
+    "contentHash": "31ed5695427b",
     "languages": {
       "en": {
         "words": 1823,
@@ -53,13 +53,13 @@
         "sections": 16,
         "page": "/legal/purchase",
         "read": "/legal/read/purchase",
-        "pdf": "/legal/releases/purchase/e5c0763cac75/en.pdf",
-        "docx": "/legal/releases/purchase/e5c0763cac75/en.docx",
-        "pdfBytes": 39592,
-        "docxBytes": 8333,
+        "pdf": "/legal/releases/purchase/31ed5695427b/en.pdf",
+        "docx": "/legal/releases/purchase/31ed5695427b/en.docx",
+        "pdfBytes": 39423,
+        "docxBytes": 8374,
         "sha256": {
-          "pdf": "35117d4f8685ea29fa406fd88800d8ca713ba46d1cfe5728debf5a6cb985e7a5",
-          "docx": "3b26f22f5bb54f360ee7c69b166643672be28fe435be6fd51cd3301c423db2d5"
+          "pdf": "81835df1a5b09a966525cc73e79b4593c1f95ca0aa6d83b1518b85dac17cfe20",
+          "docx": "2cdbae894ab0acf4124639ab620382d50a2ad44f8973d20700299311d8080169"
         }
       },
       "sv": {
@@ -68,62 +68,62 @@
         "sections": 16,
         "page": "/legal/sv/purchase",
         "read": "/legal/read/sv/purchase",
-        "pdf": "/legal/releases/purchase/e5c0763cac75/sv.pdf",
-        "docx": "/legal/releases/purchase/e5c0763cac75/sv.docx",
-        "pdfBytes": 40511,
-        "docxBytes": 8528,
+        "pdf": "/legal/releases/purchase/31ed5695427b/sv.pdf",
+        "docx": "/legal/releases/purchase/31ed5695427b/sv.docx",
+        "pdfBytes": 40674,
+        "docxBytes": 8554,
         "sha256": {
-          "pdf": "0472ec6b79066de02de21565082d68bed9a7d6fae6565ccb5c5f2da661d2ba35",
-          "docx": "7fab2157d56bb5fa46fa4a88b252abcbc62dd1cf8398e1e52df456f6c27dfc93"
+          "pdf": "98398c3093e7e353c0bcc164ab5b0e7a41ba76704bb97292d5ff43fbb2a4fde4",
+          "docx": "669bc11a2db2696c803aba59f2941b9263460c85bf639e3ba4696b12a4028532"
         }
       }
     }
   },
   "privacy": {
     "id": "STD-LEGAL-003",
-    "version": "0.1",
-    "status": "draft",
-    "effectiveDate": null,
+    "version": "1.0",
+    "status": "published",
+    "effectiveDate": "2026-12-11",
     "reviewDate": "2026-12-11",
-    "contentHash": "871122886e55",
+    "contentHash": "cf3777b4a10f",
     "languages": {
       "en": {
-        "words": 1867,
+        "words": 1874,
         "pages": 8,
         "sections": 18,
         "page": "/legal/privacy",
         "read": "/legal/read/privacy",
-        "pdf": "/legal/releases/privacy/871122886e55/en.pdf",
-        "docx": "/legal/releases/privacy/871122886e55/en.docx",
-        "pdfBytes": 64850,
-        "docxBytes": 10494,
+        "pdf": "/legal/releases/privacy/cf3777b4a10f/en.pdf",
+        "docx": "/legal/releases/privacy/cf3777b4a10f/en.docx",
+        "pdfBytes": 64869,
+        "docxBytes": 10519,
         "sha256": {
-          "pdf": "be46dd1bb3bca598b8f09f3da2b8e15fa59dc939ec6837d7328ed20ef69824cd",
-          "docx": "04cd5a4b62bc9aa911f8df560535748d57c60d617715b78a6579cc841e8a6a6d"
+          "pdf": "4f832165457e6f25be79539961b70b1db9f08da5407fcf3fc0dcae8cfafe371e",
+          "docx": "21e2742a0057378ee847dbae08a9c2e9e3218afd1caef81d0ede9f31d20a1488"
         }
       },
       "sv": {
-        "words": 1627,
+        "words": 1631,
         "pages": 8,
         "sections": 18,
         "page": "/legal/sv/privacy",
         "read": "/legal/read/sv/privacy",
-        "pdf": "/legal/releases/privacy/871122886e55/sv.pdf",
-        "docx": "/legal/releases/privacy/871122886e55/sv.docx",
-        "pdfBytes": 66240,
-        "docxBytes": 10710,
+        "pdf": "/legal/releases/privacy/cf3777b4a10f/sv.pdf",
+        "docx": "/legal/releases/privacy/cf3777b4a10f/sv.docx",
+        "pdfBytes": 66237,
+        "docxBytes": 10733,
         "sha256": {
-          "pdf": "acf4b37e17763f646edece2581c9f878cb2be994c1ff43e27f67d006a202470f",
-          "docx": "9a2a305ea8e0005633ff6632a826b3e0edf0449d8829916b88752e7980b4cfd8"
+          "pdf": "a2ce1e615b40bf20a57c82e05c3bab043bdbf52a298430e4c18431b540f53ecf",
+          "docx": "73960f4aa887af884ae3bbea9cd3c4df45046584f634c24b770290897444677d"
         }
       }
     }
   },
   "cookies": {
     "id": "STD-LEGAL-004",
-    "version": "0.1",
-    "status": "draft",
-    "effectiveDate": null,
+    "version": "1.0",
+    "status": "published",
+    "effectiveDate": "2026-12-11",
     "reviewDate": "2026-12-11",
     "contentHash": "6ed7e8b3efe6",
     "languages": {
@@ -135,11 +135,11 @@
         "read": "/legal/read/cookies",
         "pdf": "/legal/releases/cookies/6ed7e8b3efe6/en.pdf",
         "docx": "/legal/releases/cookies/6ed7e8b3efe6/en.docx",
-        "pdfBytes": 39355,
-        "docxBytes": 7060,
+        "pdfBytes": 39290,
+        "docxBytes": 7041,
         "sha256": {
-          "pdf": "f1099242304fd64e4566111c2a569e6163697403e05a0c37fc358406ed61c8a7",
-          "docx": "c8f26cca2f3113c545091688ac0c96f23be6b90ff2d8d0bbab2b2c37241a14c3"
+          "pdf": "95cf4f8695916ab9c41e9004abfce74812d6cc0ace8dd2be8070a33dfe36f96b",
+          "docx": "383692b5afca3d30ec6db5df5c63a7bceaaab25d279d116ce1490cc386dccd46"
         }
       },
       "sv": {
@@ -150,20 +150,20 @@
         "read": "/legal/read/sv/cookies",
         "pdf": "/legal/releases/cookies/6ed7e8b3efe6/sv.pdf",
         "docx": "/legal/releases/cookies/6ed7e8b3efe6/sv.docx",
-        "pdfBytes": 40685,
-        "docxBytes": 7252,
+        "pdfBytes": 40593,
+        "docxBytes": 7236,
         "sha256": {
-          "pdf": "c2171d982bcd8f1fcd62a324e55d27ee0303c08c72480b5071efe918184eca29",
-          "docx": "7ea3ab0cdf20ba4ee5860272c5f05e251313933ce85833b5c8beb89d0178c4bf"
+          "pdf": "06cdacc4cee553e85b38d885b255c693ae12277b24a5c18e49d18cb8eadcf965",
+          "docx": "3207babe7599e996ca142053e7dbfa0509314dda1ddda3751fe4e6af5943bb01"
         }
       }
     }
   },
   "refunds": {
     "id": "STD-LEGAL-005",
-    "version": "0.1",
-    "status": "draft",
-    "effectiveDate": null,
+    "version": "1.0",
+    "status": "published",
+    "effectiveDate": "2026-12-11",
     "reviewDate": "2026-12-11",
     "contentHash": "2cb47c528f5a",
     "languages": {
@@ -175,11 +175,11 @@
         "read": "/legal/read/refunds",
         "pdf": "/legal/releases/refunds/2cb47c528f5a/en.pdf",
         "docx": "/legal/releases/refunds/2cb47c528f5a/en.docx",
-        "pdfBytes": 44077,
-        "docxBytes": 7792,
+        "pdfBytes": 43992,
+        "docxBytes": 7780,
         "sha256": {
-          "pdf": "f22e1a5e3f3ac6ec8ee6c0d950ef671594ead06f8a61c1f62b9ba685c5257608",
-          "docx": "d88e57797c14f2496d07fbde51d2ab669fd7279c6f8b6c005c7dc1cfbd333f0d"
+          "pdf": "8c1f4acab72ef2d39a8e5dec6ab73bf30737fa384028867d3a2277e2dccefdaf",
+          "docx": "a48ed34446ca988d879a9f9883062cf6fdb9d44d93cae01e53dec9fca5e6dad1"
         }
       },
       "sv": {
@@ -190,20 +190,20 @@
         "read": "/legal/read/sv/refunds",
         "pdf": "/legal/releases/refunds/2cb47c528f5a/sv.pdf",
         "docx": "/legal/releases/refunds/2cb47c528f5a/sv.docx",
-        "pdfBytes": 44900,
-        "docxBytes": 7881,
+        "pdfBytes": 44802,
+        "docxBytes": 7866,
         "sha256": {
-          "pdf": "82db912bde849b490d10325cdab5ced4cdc48c80aaf306bf1426294344f3505d",
-          "docx": "82d3eb1279621db1609e62a21b769db7b33045e6112176352e8b2fc46d91fb03"
+          "pdf": "67375b93957184638467b33329f2d7c213cba2ea2991709be5d9301d0851970e",
+          "docx": "0a33a0323ba82ba2ed6526c12256fe5395c9f58cadbea3012b9e621a6c0d1eaa"
         }
       }
     }
   },
   "ai": {
     "id": "STD-LEGAL-006",
-    "version": "0.1",
-    "status": "draft",
-    "effectiveDate": null,
+    "version": "1.0",
+    "status": "published",
+    "effectiveDate": "2026-12-11",
     "reviewDate": "2026-12-11",
     "contentHash": "5d5d08529da2",
     "languages": {
@@ -215,11 +215,11 @@
         "read": "/legal/read/ai",
         "pdf": "/legal/releases/ai/5d5d08529da2/en.pdf",
         "docx": "/legal/releases/ai/5d5d08529da2/en.docx",
-        "pdfBytes": 43043,
-        "docxBytes": 7381,
+        "pdfBytes": 42971,
+        "docxBytes": 7367,
         "sha256": {
-          "pdf": "4832380ae30b7e9e792f8ba5f50a1b108180618b4f97bc30489bf740a91dbb71",
-          "docx": "d4986755f1d358226062820cefbb39a2c7b8c43b3cc3795e82f278a45189e097"
+          "pdf": "cb3a73cc222debf504c34dca13b6a044d524a33c5d031d5791ee4370ee455b72",
+          "docx": "b475d04fb032eda6b920b745428d6aef3cd3d624ced49545a42bf467fa9aab67"
         }
       },
       "sv": {
@@ -230,20 +230,20 @@
         "read": "/legal/read/sv/ai",
         "pdf": "/legal/releases/ai/5d5d08529da2/sv.pdf",
         "docx": "/legal/releases/ai/5d5d08529da2/sv.docx",
-        "pdfBytes": 44597,
-        "docxBytes": 7610,
+        "pdfBytes": 44520,
+        "docxBytes": 7598,
         "sha256": {
-          "pdf": "eac84d3390cba55d91c8d94a99e8f7b67d67c4baed6776d59c6a8890b573ffed",
-          "docx": "3135e302d6ca144a0e5c093e431f06b08527a798b07cfaec576d39ab293673b0"
+          "pdf": "10d0bd6701ba40d3612c4301f90b5f034e1d803186c59ae2277052f2c89c4dbb",
+          "docx": "1142ce0ae0433a4f3bc5a850533ea9efcc19c73202653a25f372c178c7b677ea"
         }
       }
     }
   },
   "licensing": {
     "id": "STD-LEGAL-007",
-    "version": "0.1",
-    "status": "draft",
-    "effectiveDate": null,
+    "version": "1.0",
+    "status": "published",
+    "effectiveDate": "2026-12-11",
     "reviewDate": "2026-12-11",
     "contentHash": "3925502091cf",
     "languages": {
@@ -255,11 +255,11 @@
         "read": "/legal/read/licensing",
         "pdf": "/legal/releases/licensing/3925502091cf/en.pdf",
         "docx": "/legal/releases/licensing/3925502091cf/en.docx",
-        "pdfBytes": 38988,
-        "docxBytes": 7164,
+        "pdfBytes": 38906,
+        "docxBytes": 7149,
         "sha256": {
-          "pdf": "5c9e5eacccd0fcdd0ff6969cdde949443e3cf5d2470d82eba4971d1fb5092a87",
-          "docx": "d7562ae664948022cad3a495920299ee6a3bdcc769b05d9f3be8357af1242b4b"
+          "pdf": "a511f02aa557d40e7d2ad12febb6f994a603dfd5118f7598710a858e816cea7c",
+          "docx": "ce185b0816ce5f6e4f3e6e5cee923fb4389813c059fdda39b68e6f433ff60299"
         }
       },
       "sv": {
@@ -270,11 +270,11 @@
         "read": "/legal/read/sv/licensing",
         "pdf": "/legal/releases/licensing/3925502091cf/sv.pdf",
         "docx": "/legal/releases/licensing/3925502091cf/sv.docx",
-        "pdfBytes": 40143,
-        "docxBytes": 7370,
+        "pdfBytes": 40052,
+        "docxBytes": 7350,
         "sha256": {
-          "pdf": "c498bed959251bc5bc684cf52cb9e0ecb5f8fd55188a28f582c34c23ca0fe39c",
-          "docx": "920278add133dac1323c7bda0b6fa1ef99e337847f32ef61d5daa269133cad2a"
+          "pdf": "524e7e3252dd92f516e67ae18cb8ee4a8eb5be87fc9ac274dba4a94db2b3ed46",
+          "docx": "22982be48dfa2759bb1398293ea9f1da2b0594f82b779b0224866e3a1c9a247f"
         }
       }
     }

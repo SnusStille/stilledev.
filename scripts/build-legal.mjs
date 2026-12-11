@@ -24,7 +24,7 @@ import { createHash } from "node:crypto";
 import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { documents, contentDocuments, metadata, STATUS_LABELS } from "../legal/manifest.mjs";
-import { COPYRIGHT, BRAND } from "../legal/brand.mjs";
+import { COPYRIGHT, BRAND, PLACEHOLDERS } from "../legal/brand.mjs";
 import { copy } from "../legal/labels.mjs";
 import { loadLegalDocument } from "../legal/content.mjs";
 import { releasePath, docxPath, renderMain, renderRead, renderScene, setReviewMode, version, legalPath } from "../legal/render.mjs";
@@ -85,8 +85,7 @@ function validateStructure() {
     }
     for (const doc of contentDocuments) {
         const source = readFileSync(new URL(`docs/legal/en/${doc.file}.md`, root), "utf8");
-        if (source.includes(BRAND.pending.organisationNumber) || source.includes(BRAND.pending.vatNumber) ||
-            source.includes(BRAND.pending.postalAddress)) {
+        if (PLACEHOLDERS.some(token => source.includes(token))) {
             const meta = metadata(doc.slug);
             const message = `${doc.slug}: source still contains an unresolved [placeholder]`;
             if (meta.status === "published") fail(message + " — published documents may not contain placeholders");

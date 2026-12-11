@@ -840,6 +840,16 @@
     white-space: nowrap;
 }
 
+/* The registered identity of the operator, stated once per document so a
+   reader can identify who they are dealing with without leaving the page. */
+.legal-identity {
+    margin: 1.2rem 0 0;
+    color: var(--legal-muted);
+    font: 400 .8rem/1.5 var(--legal-mono);
+    letter-spacing: .01em;
+    max-width: 46ch;
+}
+
 .legal-copyright {
     margin: 1.5rem 0 0;
     color: var(--legal-muted);

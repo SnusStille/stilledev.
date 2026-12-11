@@ -7,7 +7,7 @@ Den här policyn förklarar hur Stilledev behandlar personuppgifter. Den omfatta
 
 Personuppgiftsansvarig för den behandling som beskrivs här är:
 
-Stilledev — Oliver Stille, enskild firma i Göteborg.
+Stilledev — Oliver Stille, enskild firma i Göteborg. Organisationsnummer 021206-5254. Ej momsregistrerad.
 Kontakt i integritetsfrågor: info@stilledev.se, med "Integritet" i ämnesraden.
 
 Något särskilt dataskyddsombud har inte utsetts. Integritetsfrågor går till adressen ovan och besvaras av den som ansvarar för behandlingen.

@@ -34,7 +34,7 @@ Om du beställer som konsument och avtalet är ett distansavtal får du en bekr�
 <!-- id: prices -->
 ## 4. Priser, skatter och betalning
 
-Priser anges i den valuta som visas i erbjudandet. När kunden är konsument visas totalpriset inklusive moms och eventuella andra avgifter innan beställningen bekräftas. När kunden är företagskund och priserna anges exklusive moms framgår detta tydligt av erbjudandet.
+Priser anges i den valuta som visas i erbjudandet. Stilledev är inte momsregistrerad, så ingen moms tillkommer på priset. Totalpriset, inklusive eventuella andra avgifter, visas innan beställningen bekräftas.
 
 Vad priset omfattar beskrivs i erbjudandet. Arbete utanför omfattningen debiteras separat först efter att du godkänt det skriftligt.
 
@@ -132,6 +132,6 @@ Uppstår en tvist, skriv först till info@stilledev.se och ge oss en möjlighet 
 <!-- id: contact -->
 ## 16. Kontakt
 
-Stilledev, Göteborg, Sverige. Webbplats: stilledev.se. E-post: info@stilledev.se.
+Stilledev — Oliver Stille, enskild firma, Göteborg. Organisationsnummer 021206-5254. Webbplats: stilledev.se. E-post: info@stilledev.se. Stilledev är inte momsregistrerad.
 
 Skriv med "Köp" i ämnesraden vid frågor om en beställning, en faktura eller dessa villkor. Vi svarar på svenska eller engelska.
