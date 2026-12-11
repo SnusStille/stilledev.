@@ -21,6 +21,22 @@ process.env.STILLEDEV_PRELAUNCH_MODE = "locked";
 
 const { default: middleware } = await import("../middleware.js");
 
+// Flipping the last character of a base64url string is not a reliable tamper:
+// 43 characters carry 258 bits for 256 bits of data, so the final character's
+// low bits are padding and several different characters decode to the same
+// bytes. This flips a character in the middle of the mac instead, where every
+// bit is significant.
+function tamperMac(token) {
+    const parts = token.split(".");
+    const mac = parts[2];
+    const at = Math.floor(mac.length / 2);
+    const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";
+    const current = alphabet.indexOf(mac[at]);
+    const next = alphabet[(current + 1) % alphabet.length];
+    parts[2] = mac.slice(0, at) + next + mac.slice(at + 1);
+    return parts.join(".");
+}
+
 let pass = 0;
 const failures = [];
 
@@ -54,9 +70,16 @@ const HTML = { accept: "text/html,application/xhtml+xml" };
 const fetched = [];
 globalThis.fetch = async url => {
     fetched.push(String(url));
+    // Deliberately carries framing headers a real HTTP response would have.
+    // They describe the fetched bytes, not the bytes middleware will send, so
+    // copying them would truncate or double-decode the teaser.
     return new Response("<!doctype html><title>teaser</title>", {
         status: 200,
-        headers: { "content-type": "text/html" },
+        headers: {
+            "content-type": "text/html",
+            "content-encoding": "gzip",
+            "content-length": "12",
+        },
     });
 };
 
@@ -79,7 +102,7 @@ async function run(pathname, options = {}) {
         (await verifySessionEdge(token)) !== null);
 
     check("the edge verifier rejects a tampered mac",
-        (await verifySessionEdge(token.replace(/.$/, c => (c === "a" ? "b" : "a")))) === null);
+        (await verifySessionEdge(tamperMac(token))) === null);
 
     check("the edge verifier rejects a wrong-shaped token",
         (await verifySessionEdge("not-a-token")) === null);
@@ -184,6 +207,21 @@ for (const pathname of ["/legal", "/legal/privacy", "/legal/terms", "/legal/cook
         check(`restricted binary is a bare 404: ${pathname}`, res instanceof Response && res.status === 404);
     }
 
+    // Framing headers belong to the fetched response, not to this one.
+    const teaser = await run("/oliver-stille", { headers: HTML });
+    if (teaser instanceof Response) {
+        check("the teaser does not inherit content-length",
+            teaser.headers.get("content-length") === null,
+            String(teaser.headers.get("content-length")));
+        check("the teaser does not inherit content-encoding",
+            teaser.headers.get("content-encoding") === null,
+            String(teaser.headers.get("content-encoding")));
+        check("the teaser keeps its content-type",
+            (teaser.headers.get("content-type") || "").includes("text/html"));
+        check("the teaser is marked as gated",
+            teaser.headers.get("x-stilledev-gate") === "prelaunch");
+    }
+
     // A trailing slash must not be a bypass.
     const slash = await run("/oliver-stille/", { headers: HTML });
     check("a trailing slash is not a bypass", !(fetched.length === 0 && slash === undefined));
@@ -238,7 +276,7 @@ for (const pathname of ["/legal", "/legal/privacy", "/legal/terms", "/legal/cook
     });
     check("a forged session is refused", forged instanceof Response && forged.status === 200);
 
-    const tampered = createSession().replace(/.$/, c => (c === "a" ? "b" : "a"));
+    const tampered = tamperMac(createSession());
     const res = await run("/oliver-stille", { headers: HTML, cookies: { stilledev_dev: tampered } });
     check("a tampered session is refused", res instanceof Response && res.status === 200);
 

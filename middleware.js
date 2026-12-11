@@ -148,17 +148,21 @@ export default async function middleware(request) {
             url.pathname = "/index.html";
             url.search = "";
             const response = await fetch(url);
-            return new Response(response.body, {
-                status: 200,
-                headers: {
-                    ...Object.fromEntries(response.headers),
-                    // Never let a restricted response be cached and handed to
-                    // someone else, and never let it be indexed.
-                    "Cache-Control": "private, no-store, max-age=0",
-                    "X-Robots-Tag": "noindex, nofollow",
-                    "X-Stilledev-Gate": "prelaunch",
-                },
-            });
+            // Copy the type, not the framing. content-length and
+            // content-encoding describe the bytes the fetch received, which are
+            // not the bytes this Response will send: keeping them truncates or
+            // double-decodes the body. Everything else is passed through.
+            const headers = new Headers();
+            for (const name of ["content-type", "content-language", "vary"]) {
+                const value = response.headers.get(name);
+                if (value) headers.set(name, value);
+            }
+            // Never let a restricted response be cached and handed to someone
+            // else, and never let it be indexed.
+            headers.set("Cache-Control", "private, no-store, max-age=0");
+            headers.set("X-Robots-Tag", "noindex, nofollow");
+            headers.set("X-Stilledev-Gate", "prelaunch");
+            return new Response(response.body, { status: 200, headers });
         }
         return new Response("Not found", {
             status: 404,
