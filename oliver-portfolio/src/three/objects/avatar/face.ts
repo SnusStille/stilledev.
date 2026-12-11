@@ -127,4 +127,13 @@ const destroy = () => {
   gsap.ticker.remove(tick);
 };
 
-export const face = { init, destroy, getMaterial, FRAME_INDEXES, wakeUp, wave };
+// Back to the sleeping face without tearing anything down. The scene is rebuilt
+// on every route change, and the frame it inherits from the previous visit was
+// "proud" — awake and smiling while the body was asleep again.
+const reset = () => {
+  sceneFrames.intro = "default-0";
+  sceneFrames.contact = "sleeping";
+  blinkFrame.value = 0;
+};
+
+export const face = { init, destroy, reset, getMaterial, FRAME_INDEXES, wakeUp, wave };

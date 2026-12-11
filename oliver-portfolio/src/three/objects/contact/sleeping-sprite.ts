@@ -78,6 +78,15 @@ const hide = () => {
   opacityTarget = 0;
 };
 
+// hide() is a one-way door: it drives the opacity target to zero and the tick
+// loop then takes the mesh out of the scene. Nothing put the target back, so
+// after the avatar had woken once — and especially after a teardown and
+// rebuild — the sprite stayed invisible while the rig still believed it was
+// asleep. That is the "sometimes he is not there at all" report.
+const show = () => {
+  opacityTarget = 1;
+};
+
 const tick = () => {
   if (!mesh) return;
 
@@ -105,4 +114,4 @@ const destroy = () => {
   gsap.ticker.remove(tick);
 };
 
-export const sleepingSprite = { init, destroy, hide };
+export const sleepingSprite = { init, destroy, hide, show };

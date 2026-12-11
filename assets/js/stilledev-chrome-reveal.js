@@ -10,7 +10,12 @@
 (() => {
     const root = document.documentElement;
     const intro = document.querySelector("[data-home-intro]");
-    const targets = document.querySelectorAll(".stilledev-signature, .stilledev-footer-links");
+    // The one footer replaced the old separate credit and Legal-link blocks.
+    // Both selectors are kept so this keeps working on any page that still
+    // renders the older markup for a moment during a transition.
+    const targets = document.querySelectorAll(
+        ".stilledev-site-footer, .stilledev-signature, .stilledev-footer-links",
+    );
 
     root.classList.add("stilledev-chrome-pending");
 
@@ -32,6 +37,10 @@
         revealed = true;
         window.clearTimeout(armTimer);
         observer?.disconnect();
+        // Marked on the element as well as the root: the footer's own rule
+        // keys off either, so a page whose root class is reset by a route
+        // change still ends up with the bar showing.
+        targets.forEach(el => el.setAttribute("data-revealed", ""));
         root.classList.remove("stilledev-chrome-pending");
     };
 
