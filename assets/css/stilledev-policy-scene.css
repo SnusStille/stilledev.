@@ -814,11 +814,43 @@
 }
 .legal-contact > h2 { margin-bottom: .8rem; }
 .legal-contact > a { display: inline-block; margin-top: .3rem; }
+/* The signature closes the document. It sits above the copyright because it is
+   part of the document's voice, while the copyright is boilerplate. The name is
+   present as text for screen readers and for anyone whose images do not load. */
+.legal-signature {
+    display: flex;
+    flex-direction: column;
+    gap: .35rem;
+    margin: 1.6rem 0 0;
+}
+.legal-signature img {
+    display: block;
+    width: 232px;
+    height: auto;
+    /* Light ink on a dark page reads too strongly at full strength; the
+       signature is quieter than the text above it. */
+    opacity: .82;
+}
+.legal-signature-name {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
 .legal-copyright {
     margin: 1.5rem 0 0;
     color: var(--legal-muted);
     font: 400 .76rem/1.4 var(--legal-mono);
     letter-spacing: .02em;
+}
+
+/* On paper the page is white, so the signature has to invert. */
+@media print {
+    .legal-signature img { filter: invert(1) brightness(.25); opacity: 1; width: 200px; }
+    .legal-signature { margin-top: 14pt; page-break-inside: avoid; }
 }
 
 /* The privacy-request call to action. */

@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="260" height="52" viewBox="0 0 260 52" role="img" aria-labelledby="sig-title">
+  <title id="sig-title">Oliver Stille</title>
+  <!-- A signature, not a logotype: one continuous stroke that rises from the O,
+       loops through the S and settles on a long exit line. Drawn in the site's
+       ink so it sits quietly above the copyright line rather than competing
+       with the document heading. Kept as paths with round caps: it should read
+       as a hand, not as a typeface. -->
+  <g fill="none" stroke="#e7efef" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+    <!-- O -->
+    <path d="M14 34c-3-9 2-17 9-17s10 8 7 17-8 15-13 12-3-12 3-19"/>
+    <!-- l -->
+    <path d="M40 20c1 8 0 17 1 24"/>
+    <!-- i + dot -->
+    <path d="M50 30c0 6 1 12 1 15"/>
+    <path d="M51 22.5c.1.1.1.1 0 0"/>
+    <!-- v -->
+    <path d="M57 31c2 8 4 12 6 14 1 1 3-6 5-14"/>
+    <!-- e -->
+    <path d="M71 39c4 3 8 1 8-4s-7-5-7 1 4 9 9 8"/>
+    <!-- r -->
+    <path d="M84 44c0-8 1-12 2-13 1-2 3-2 5-1"/>
+    <!-- space, then S -->
+    <path d="M110 24c-6-2-11 2-9 7s11 3 11 10-9 7-13 4"/>
+    <!-- t -->
+    <path d="M120 18c1 9 0 19 2 25 1 2 3 2 5 1"/>
+    <path d="M116 29c4 1 8 1 11 0"/>
+    <!-- i -->
+    <path d="M132 31c0 6 0 11 1 14"/>
+    <path d="M132.5 23.5c.1.1.1.1 0 0"/>
+    <!-- l -->
+    <path d="M141 19c1 10 0 20 1 26"/>
+    <!-- l -->
+    <path d="M150 19c1 10 0 20 1 26"/>
+    <!-- e -->
+    <path d="M158 39c5 3 9 0 9-5s-8-4-8 2 5 9 10 7"/>
+    <!-- exit stroke, the flourish that makes it a hand and not a word -->
+    <path d="M170 42c8 2 20-1 32-6" stroke-width="1.6" opacity=".8"/>
+  </g>
+</svg>

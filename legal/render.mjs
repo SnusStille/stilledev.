@@ -115,9 +115,17 @@ function legalSections(doc, lang, allSections, printable) {
 
 function contact(lang) {
     const t = copy[lang];
+    // The documents are signed by the operator of the business, so a reader
+    // can see who stands behind them. The signature is decorative: the name is
+    // in the image's <title>, and the formal identity is in the section above,
+    // so nothing depends on seeing it.
     return `<footer class="legal-contact">
         <h2>${t.contactHead}</h2>
         <p>${t.contact} ${email}.</p>
+        <p class="legal-signature">
+            <img src="/assets/meta/stilledev-signature.svg" width="260" height="52" alt="" loading="lazy">
+            <span class="legal-signature-name">${escape(BRAND.operator)}</span>
+        </p>
         <p class="legal-copyright">${escape(COPYRIGHT)}</p>
     </footer>`;
 }
