@@ -5,6 +5,7 @@ uniform sampler2D uHeadTexture;
 
 varying vec2 vUv;
 varying vec3 vLocal;
+varying float vHairLock;
 
 void main() {
     vec4 tex = texture2D(uHeadTexture, vUv);
@@ -22,13 +23,14 @@ void main() {
     vec3 earCenter = side < 0.0 ? vec3(-0.122, 5.46, 0.89) : vec3(1.115, 5.48, 0.73);
     vec3 earDistance = (vLocal - earCenter) / vec3(0.107, 0.137, 0.157);
     float ear = 1.0 - smoothstep(0.70, 1.12, length(earDistance));
-    hairMask *= 1.0 - ear;
+    // The exported mask covers the sculpted fringe, including its underside.
+    hairMask = max(hairMask * (1.0 - ear), vHairLock);
 
     float shading = dot(tex.rgb, vec3(0.299, 0.587, 0.114));
     float flow = 0.5 + 0.5 * sin((vLocal.z + side * 0.31 + vLocal.y * 0.34 + 0.045 * sin(side * 4.0)) * 49.0);
     float sheen = pow(flow, 3.0) * smoothstep(5.83, 6.21, vLocal.y);
-    vec3 hair = vec3(0.19, 0.108, 0.073) * (0.64 + 0.78 * shading)
-        + vec3(0.046, 0.028, 0.017) * sheen;
+    vec3 hair = vec3(0.166, 0.104, 0.077) * (0.68 + 0.64 * shading)
+        + vec3(0.034, 0.021, 0.014) * sheen;
     vec3 skin = tex.rgb * vec3(1.0, 0.97, 0.94);
     tex.rgb = mix(skin, hair, hairMask);
 

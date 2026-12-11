@@ -45,6 +45,7 @@ const setupGeometry = () => {
   resource.scene.children[0].traverse((child: Object3D) => {
     if (child instanceof Mesh && GEOMETRY_NAMES.includes(child.name)) {
       const geometry = child.geometry.clone();
+      geometry.deleteAttribute("_hairlock");
       geometries.push(geometry);
     }
   });
