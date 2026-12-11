@@ -1,20 +1,22 @@
 
 Smoke: https://www.stilledev.se
 
-  ok    the home page answers 200 — status 200 in 453ms
+  ok    the home page answers 200 — status 200 in 393ms
   ok    the home page is reachable — ok
   FAIL  /api/ping answers 200 — status 0 in 15002ms
   FAIL  the function layer is reachable at all — no answer in 15002ms — the functions are not starting
   FAIL  /api/release answers 200 — status 0 in 15001ms
-  FAIL  /api/ping-node answers 200 — status 404 in 203ms
-  FAIL  /api/health answers 200 — status 0 in 15000ms
-  FAIL  /api/health answered at all — no answer in 15000ms
+  ok    /api/ping-node answers 200 — status 200 in 178ms
+  ok    /api/ping-node returns its body — {"pong":"node","at":1797023795168}
+  ok    /api/ping-node/ answers 200 — status 200 in 68ms
+  FAIL  /api/health answers 200 — status 0 in 15001ms
+  FAIL  /api/health answered at all — no answer in 15001ms
   FAIL  /api/auth/session answers 200 — status 0 in 15000ms
   FAIL  /api/auth/session answered at all — no answer in 15000ms
-  ok    /admin answers 200 — status 200 in 272ms
+  ok    /admin answers 200 — status 200 in 169ms
   ok    /admin serves the sign-in gate
   FAIL  a wrong key is refused with 401 — status 0
   FAIL  the login endpoint answered at all — no answer within the ceiling
 
-10 check(s) failed.
+9 check(s) failed.
 
