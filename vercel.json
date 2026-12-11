@@ -2,6 +2,12 @@
   "version": 2,
   "buildCommand": "sh scripts/build-site.sh",
   "outputDirectory": "dist",
+  "functions": {
+    "api/**/*.mjs": {
+      "memory": 512,
+      "maxDuration": 60
+    }
+  },
   "headers": [
     {
       "source": "/(.*)",
