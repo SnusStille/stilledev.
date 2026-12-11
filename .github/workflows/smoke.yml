@@ -37,16 +37,21 @@ jobs:
         with:
           node-version: "22"
       - name: Ask production
-        run: node scripts/smoke.mjs https://www.stilledev.se
+        run: node scripts/smoke.mjs https://www.stilledev.se 2>&1 | tee smoke-console.txt
       # The report is committed back, not only uploaded: an artefact has to be
       # downloaded through the API, which is not always reachable, while a file
       # in the repository can be read anywhere the repository can.
       - name: Publish the report
         if: always()
+        continue-on-error: true
         run: |
-          set -x
-          pwd; git status --porcelain | head; git rev-parse --abbrev-ref HEAD
-          if [ ! -f smoke-report.txt ]; then echo "no report was written"; exit 0; fi
+          {
+            echo "branch: $(git rev-parse --abbrev-ref HEAD)"
+            echo "remote: $(git remote -v | head -1)"
+            echo "files:"; ls -la smoke-report.txt smoke-console.txt 2>&1
+            echo "porcelain:"; git status --porcelain | head
+          } > publish-debug.txt
+          if [ ! -f smoke-console.txt ]; then echo "no console output" >> publish-debug.txt; fi
           git config user.name "smoke-bot"
           git config user.email "smoke-bot@users.noreply.github.com"
           cp smoke-report.txt docs/smoke-report.txt
