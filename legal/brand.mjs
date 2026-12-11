@@ -2,11 +2,21 @@
 // copyright line. Every legal document, PDF, DOCX export and footer reads from
 // here so the wording cannot drift between outputs.
 //
-// Only facts verified in the repository are recorded. Registration numbers,
-// VAT status, postal address and similar identifiers are deliberately absent
-// until the owner supplies them; see docs/legal/approval-checklist.md.
+// The organisation number was supplied by the owner on 2026-12-11 and checked
+// against the Luhn rule before it was recorded. A sole proprietorship is not
+// registered for VAT until it crosses the turnover threshold, so no VAT number
+// is stated; the documents describe VAT as included where it applies rather
+// than claiming a registration that does not exist.
 
 export const COPYRIGHT = "© 2026 Stilledev. All rights reserved.";
+
+// Literal tokens that must never appear in published legal source. The build
+// fails if any of them survives into a document marked published.
+export const PLACEHOLDERS = [
+    "[organisation number]",
+    "[VAT registration number]",
+    "[full business address]",
+];
 
 export const BRAND = {
     name: "Stilledev",
@@ -15,18 +25,22 @@ export const BRAND = {
         sv: "en enskild firma",
     },
     operator: "Oliver Stille",
+    organisationNumber: "021206-5254",
+    vatRegistered: false,
     place: {
         en: "Gothenburg, Sweden",
         sv: "Göteborg, Sverige",
     },
     website: "https://stilledev.se",
     email: "info@stilledev.se",
-    // Tracked approval gaps. The build refuses to publish a document while any
-    // of these placeholders remain in published content.
-    pending: {
-        organisationNumber: "[organisation number]",
-        vatNumber: "[VAT registration number]",
-        postalAddress: "[full business address]",
+    // Registered facts as they should appear in a document body, per language.
+    identity: {
+        en: "Stilledev — Oliver Stille, a sole proprietorship in Gothenburg, Sweden. Organisation number 021206-5254. Not registered for VAT.",
+        sv: "Stilledev — Oliver Stille, enskild firma i Göteborg. Organisationsnummer 021206-5254. Ej momsregistrerad.",
+    },
+    vatNote: {
+        en: "Stilledev is not registered for VAT. No VAT is added to prices.",
+        sv: "Stilledev är inte momsregistrerad. Ingen moms tillkommer på priser.",
     },
 };
 

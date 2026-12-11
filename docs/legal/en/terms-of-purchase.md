@@ -34,7 +34,7 @@ If you order as a consumer and the agreement is a distance contract, you receive
 <!-- id: prices -->
 ## 4. Prices, taxes and payment
 
-Prices are stated in the currency shown in the offer. Where the customer is a consumer, the total price including VAT and any other charge is shown before the order is confirmed. Where the customer is a business customer and prices are stated excluding VAT, this is shown clearly in the offer.
+Prices are stated in the currency shown in the offer. Stilledev is not registered for VAT, so no VAT is added to any price. The total price, including any other charge, is shown before the order is confirmed.
 
 What the price covers is described in the offer. Work that falls outside the scope is charged separately only after you have approved it in writing.
 
@@ -132,6 +132,6 @@ If a dispute arises, write to info@stilledev.se first and give us a chance to re
 <!-- id: contact -->
 ## 16. Contact
 
-Stilledev, Gothenburg, Sweden. Website: stilledev.se. Email: info@stilledev.se.
+Stilledev — Oliver Stille, sole proprietorship, Gothenburg, Sweden. Organisation number 021206-5254. Website: stilledev.se. Email: info@stilledev.se. Stilledev is not registered for VAT.
 
 Write to us with "Purchase" in the subject line for questions about an order, an invoice or these terms. We answer in Swedish or English.

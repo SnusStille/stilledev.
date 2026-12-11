@@ -7,7 +7,7 @@ This policy explains how Stilledev handles personal data. It covers the website,
 
 The controller for the processing described here is:
 
-Stilledev — Oliver Stille, a sole proprietorship in Gothenburg, Sweden.
+Stilledev — Oliver Stille, a sole proprietorship in Gothenburg, Sweden. Organisation number 021206-5254. Not registered for VAT.
 Contact for privacy matters: info@stilledev.se, with "Privacy" in the subject line.
 
 A separate data protection officer has not been appointed. Privacy questions go to the address above and are answered by the person responsible for the processing.

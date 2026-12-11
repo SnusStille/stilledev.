@@ -122,6 +122,7 @@ function contact(lang) {
     return `<footer class="legal-contact">
         <h2>${t.contactHead}</h2>
         <p>${t.contact} ${email}.</p>
+        <p class="legal-identity">${escape(BRAND.identity[lang])}</p>
         <p class="legal-signature">
             <img src="/assets/meta/stilledev-signature.svg" width="260" height="52" alt="" loading="lazy">
             <span class="legal-signature-name">${escape(BRAND.operator)}</span>

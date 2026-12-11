@@ -320,6 +320,7 @@ check(unstyled.length === 0, `classes emitted but never styled: ${unstyled.join(
 const STATE_ONLY = new Map([
     ["legal-note", "block type `note`, available to any document but not yet used"],
     ["legal-status--published", "rendered when a registry entry is \"published\""],
+    ["legal-status--draft", "rendered when a registry entry is not yet in force"],
     ["legal-reading-controls--floating", "fallback when a page has no .legal-chrome"],
 ]);
 const JS_ONLY = new Set([
