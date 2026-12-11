@@ -1,16 +1,19 @@
 
 Smoke: https://www.stilledev.se
 
-  ok    the home page answers 200 — status 200 in 826ms
+  ok    the home page answers 200 — status 200 in 468ms
   ok    the home page is reachable — ok
-  FAIL  /api/health answers 200 — status 0 in 15002ms
-  ok    /api/health answers JSON, not the site — ok
-  FAIL  /api/auth/session answers 200 — status 0 in 15001ms
-  ok    /api/auth/session answers JSON, not the site — ok
-  ok    /admin answers 200 — status 200 in 142ms
+  FAIL  /api/ping answers 200 — status 404 in 76ms
+  FAIL  /api/ping answers the expected JSON
+  FAIL  /api/ping-node answers 200 — status 404 in 143ms
+  FAIL  /api/health answers 200 — status 0 in 15001ms
+  FAIL  /api/health answered at all — no answer in 15001ms
+  FAIL  /api/auth/session answers 200 — status 0 in 14999ms
+  FAIL  /api/auth/session answered at all — no answer in 14999ms
+  ok    /admin answers 200 — status 200 in 138ms
   ok    /admin serves the sign-in gate
   FAIL  a wrong key is refused with 401 — status 0
-  ok    the login endpoint answers JSON, not the site
+  FAIL  the login endpoint answered at all — no answer within the ceiling
 
-3 check(s) failed.
+9 check(s) failed.
 
