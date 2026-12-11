@@ -82,55 +82,77 @@
     .prelaunch-reveal-date { will-change: auto; }
 }
 
-/* ---------- The countdown ---------- */
+/* ---------- The countdown ----------
 
+   This is the scene's backdrop, not a widget. It sits behind the S — the mark
+   is a WebGL canvas at z-index 2, this is at z-index 1 — in the same column,
+   sized to the mark rather than to the viewport. The S occludes the middle of
+   it, so the figures read as depth. Nothing here is a card, a panel or a box:
+   only type, and the type is the site's own.                                            */
+
+/* Absolute, not fixed: this element lives inside .FXScroll, which is the
+   scroll container. `fixed` inside a scrolling ancestor is positioned against
+   that ancestor's padding box rather than the viewport on some browsers, and
+   it also means the countdown would not move with the scene it belongs to —
+   it should scroll away as the visitor descends, not follow them down. */
 .prelaunch-countdown {
-    position: fixed;
-    left: max(22px, env(safe-area-inset-left));
-    /* Sits above the shared footer, aligned with the identity line so the two
-       read as one column rather than two floating things. */
-    bottom: calc(max(16px, env(safe-area-inset-bottom)) + 34px);
-    /* Above the shared footer (999997) so the two share one column instead of
-       the footer painting over the label, and below the cookie panel
-       (1000000) so a modal still wins. */
-    z-index: 999999;
+    position: absolute;
+    left: 50%;
+    top: 50vh;
+    z-index: 1;
     display: grid;
-    gap: 0.34rem;
-    font: 400 10px / 1.45 nbarchitekt, ui-monospace, monospace;
-    letter-spacing: 0.19em;
-    color: #7e8c93;
+    justify-items: center;
+    gap: clamp(0.5rem, 1.4vh, 0.9rem);
+    transform: translate(-50%, -50%) translateY(8px);
+    width: min(92vw, 46rem);
+    text-align: center;
     pointer-events: none;
+    font: 400 12px / 1.4 nbarchitekt, ui-monospace, monospace;
+    color: #7e8c93;
+
+    /* Hidden until the scene is actually up. The transition is long on
+       purpose: the figures resolve out of the same dimness the scene does. */
     opacity: 0;
-    transform: translateY(6px);
-    transition: opacity 1s ease, transform 1s cubic-bezier(0.22, 0.61, 0.36, 1);
+    transition:
+        opacity 2.4s cubic-bezier(0.22, 0.61, 0.36, 1),
+        transform 2.4s cubic-bezier(0.22, 0.61, 0.36, 1),
+        filter 2.4s cubic-bezier(0.22, 0.61, 0.36, 1);
+    filter: blur(6px);
 }
 
-html:not(.stilledev-chrome-pending) .prelaunch-countdown,
 .prelaunch-countdown[data-visible="true"] {
     opacity: 1;
-    transform: none;
+    transform: translate(-50%, -50%);
+    filter: blur(0);
 }
 
 .prelaunch-countdown[hidden] { display: none; }
 
-.prelaunch-countdown-label {
+/* The label. It names the thing rather than announcing a slogan: a visitor
+   looking at a large number needs to know what it is counting to. */
+.prelaunch-countdown-eyebrow {
     margin: 0;
+    font-size: clamp(0.58rem, 1.05vw, 0.72rem);
+    letter-spacing: 0.46em;
+    text-indent: 0.46em;
     text-transform: uppercase;
-    color: #5d676d;
-    letter-spacing: 0.24em;
+    color: #7c8f97;
+    opacity: 0.85;
 }
 
 .prelaunch-countdown-readout {
     margin: 0;
     display: flex;
     align-items: baseline;
-    gap: 0.5em;
-    color: #c6d0d4;
-    /* Tabular figures: the digits occupy the same width every second, so the
-       line cannot shift once a tick. */
+    justify-content: center;
+    gap: clamp(0.7rem, 2.6vw, 2.1rem);
+    color: #dbe4e7;
     font-variant-numeric: tabular-nums;
     font-feature-settings: "tnum" 1;
-    letter-spacing: 0.1em;
+    /* The mark is the subject of the page, not this. The figures sit behind it
+       at a lower value so the eye lands on the S first and the number second —
+       which is the whole reason for putting them here. */
+    opacity: 0.62;
 }
 
 .prelaunch-countdown-unit {
@@ -140,41 +162,78 @@ html:not(.stilledev-chrome-pending) .prelaunch-countdown,
 }
 
 .prelaunch-countdown-value {
-    font-size: 12px;
-    letter-spacing: 0.06em;
-    color: #dfe7ea;
+    font-size: clamp(1.5rem, 4.6vw, 3.1rem);
+    line-height: 0.9;
+    letter-spacing: 0.02em;
+    color: #eef4f5;
+}
+
+/* Days carry the message; the other three are precision. The lead figure is
+   large but deliberately not as wide as the mark's glass ring: at 11.5vw the
+   number overlapped it and read as a collision rather than as depth. Just
+   inside the ring, it reads as a backdrop. */
+.prelaunch-countdown-unit.is-lead .prelaunch-countdown-value {
+    font-size: clamp(2.6rem, 8.4vw, 5.6rem);
+    color: #f5fafb;
+}
+
+.prelaunch-countdown-unit.is-lead .prelaunch-countdown-name {
+    font-size: clamp(0.62rem, 1.15vw, 0.8rem);
+    color: #9fb2b9;
 }
 
 .prelaunch-countdown-name {
-    font-size: 8.5px;
-    letter-spacing: 0.18em;
-    color: #5d676d;
+    font-size: clamp(0.5rem, 0.92vw, 0.62rem);
+    letter-spacing: 0.26em;
     text-transform: uppercase;
+    color: #6d7b82;
 }
 
-/* On narrow screens the countdown moves to the centre above the footer stack,
-   where the footer itself has already centred. */
+.prelaunch-countdown-date {
+    margin: 0;
+    font-size: clamp(0.6rem, 1.1vw, 0.76rem);
+    letter-spacing: 0.34em;
+    text-indent: 0.34em;
+    color: #7e8c93;
+}
+
+/* The separator between units, drawn rather than typed: a hairline that does
+   not sit in the text layer and cannot be read out by a screen reader. */
+.prelaunch-countdown-unit + .prelaunch-countdown-unit { position: relative; }
+
+/* ---------- Narrow and short viewports ---------- */
+
 @media (max-width: 780px) {
     .prelaunch-countdown {
-        left: 0;
-        right: 0;
-        justify-items: center;
-        text-align: center;
-        bottom: calc(max(18px, env(safe-area-inset-bottom)) + 96px);
+        width: min(96vw, 26rem);
+        gap: 0.36rem;
     }
-    .prelaunch-countdown-readout { gap: 0.42em; }
-    .prelaunch-countdown-value { font-size: 11px; }
+    .prelaunch-countdown-readout { gap: 0.34rem; opacity: 0.6; }
+    .prelaunch-countdown-value { font-size: clamp(1.15rem, 5vw, 1.7rem); }
+    .prelaunch-countdown-unit.is-lead .prelaunch-countdown-value {
+        font-size: clamp(2.1rem, 10vw, 3rem);
+    }
+    .prelaunch-countdown-name { font-size: 0.46rem; letter-spacing: 0.16em; }
 }
 
-/* A short viewport has no room for both the countdown and the footer; the
-   date is the thing worth keeping visible. */
-@media (max-height: 480px) {
-    .prelaunch-countdown-label { display: none; }
-    .prelaunch-countdown { bottom: calc(max(9px, env(safe-area-inset-bottom)) + 28px); }
+/* A short viewport has no room for a backdrop, and the scene needs the height
+   more than the type does. It steps back rather than crowding the mark. */
+@media (max-height: 560px) {
+    .prelaunch-countdown { gap: 0.3rem; }
+    .prelaunch-countdown-value { font-size: clamp(1.1rem, 3.4vh, 1.7rem); }
+    .prelaunch-countdown-unit.is-lead .prelaunch-countdown-value {
+        font-size: clamp(1.7rem, 7vh, 2.8rem);
+    }
+    .prelaunch-countdown-eyebrow { font-size: 0.52rem; letter-spacing: 0.32em; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .prelaunch-countdown { transition: opacity 0.4s ease; transform: none; }
+    .prelaunch-countdown {
+        transition: opacity 0.8s ease;
+        transform: translate(-50%, -50%);
+        filter: none;
+    }
+    .prelaunch-countdown[data-visible="true"] { filter: none; }
 }
 
 /* The Legal Center is public. Its scene pages carry this layer's markup but
@@ -311,4 +370,198 @@ html[data-prelaunch-locked="true"] [data-prelaunch-restricted] {
     .prelaunch-dev-input,
     .prelaunch-dev-submit,
     .prelaunch-dev-item { transition: none; }
+}
+
+/* ---------- The release notice ----------
+
+   The one thing on the site that asks for something. It is built from the same
+   restraint as everything else: a single column of type, a rule above the
+   field, no card, no illustration, no icon. If it were louder it would be
+   harder to close, and a reminder that is hard to close is a nuisance rather
+   than an invitation.                                                    */
+
+.release-notice {
+    position: fixed;
+    inset: 0;
+    z-index: 1000000;
+    display: grid;
+    place-items: center;
+    padding: clamp(1rem, 4vw, 2rem);
+}
+
+.release-notice[hidden] { display: none; }
+
+.release-notice-scrim {
+    position: absolute;
+    inset: 0;
+    background:
+        radial-gradient(ellipse at 50% 45%, rgb(8 20 26 / 82%), rgb(4 10 14 / 94%) 68%),
+        #04090c;
+    opacity: 0;
+    transition: opacity 0.6s ease;
+}
+
+.release-notice:not([hidden]) .release-notice-scrim { opacity: 1; }
+
+.release-notice-panel {
+    position: relative;
+    width: min(100%, 27rem);
+    display: grid;
+    gap: 0.9rem;
+    padding: clamp(1.4rem, 3.4vw, 2rem) 0 0;
+    text-align: left;
+    font: 400 12px / 1.6 nbarchitekt, ui-monospace, monospace;
+    color: #c6d0d4;
+
+    opacity: 0;
+    transform: translateY(14px);
+    transition: opacity 0.7s cubic-bezier(0.22, 0.61, 0.36, 1),
+                transform 0.7s cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+.release-notice-panel[data-open="true"] {
+    opacity: 1;
+    transform: none;
+}
+
+.release-notice-eyebrow {
+    margin: 0;
+    font-size: 9.5px;
+    letter-spacing: 0.34em;
+    text-transform: uppercase;
+    color: #5d676d;
+}
+
+.release-notice-title {
+    margin: 0;
+    font-size: clamp(1.05rem, 3.2vw, 1.42rem);
+    font-weight: 400;
+    line-height: 1.35;
+    letter-spacing: 0.06em;
+    color: #eef4f5;
+    text-transform: uppercase;
+}
+
+.release-notice-title span {
+    display: block;
+    margin-top: 0.35rem;
+    color: #9fe8dc;
+    letter-spacing: 0.18em;
+    font-variant-numeric: tabular-nums;
+}
+
+.release-notice-copy {
+    margin: 0;
+    max-width: 34ch;
+    font-size: 11.5px;
+    line-height: 1.75;
+    letter-spacing: 0.02em;
+    color: #7e8c93;
+}
+
+/* The field and its button sit on one rule, the way a form on paper does. */
+.release-notice-form { display: grid; gap: 0.6rem; }
+
+.release-notice-label {
+    font-size: 9.5px;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+    color: #5d676d;
+}
+
+.release-notice-row {
+    display: flex;
+    align-items: stretch;
+    gap: 0;
+    border-bottom: 1px solid rgb(159 232 220 / 34%);
+    transition: border-color 0.25s ease;
+}
+
+.release-notice-row:focus-within { border-color: #9fe8dc; }
+
+.release-notice-input {
+    flex: 1;
+    min-width: 0;
+    padding: 0.62rem 0 0.62rem 0;
+    background: transparent;
+    border: none;
+    color: #eef4f5;
+    font: inherit;
+    font-size: 12.5px;
+    letter-spacing: 0.08em;
+    outline: none;
+}
+
+.release-notice-input::placeholder { color: #45525a; }
+.release-notice-input[readonly] { color: #9fe8dc; }
+
+.release-notice-submit {
+    flex: 0 0 auto;
+    padding: 0.5rem 0 0.5rem 1.2rem;
+    background: transparent;
+    border: none;
+    color: #9fe8dc;
+    font: inherit;
+    font-size: 10px;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: color 0.25s ease, opacity 0.25s ease;
+}
+
+.release-notice-submit:hover,
+.release-notice-submit:focus-visible { color: #eef4f5; }
+.release-notice-submit:disabled { opacity: 0.5; cursor: default; }
+
+/* A field only a machine fills. Never visible, never focusable, never read. */
+.release-notice-honeypot {
+    position: absolute;
+    left: -9999px;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.release-notice-message {
+    margin: 0;
+    min-height: 1.2em;
+    font-size: 10.5px;
+    letter-spacing: 0.06em;
+    color: #5d676d;
+}
+
+.release-notice-message[data-tone="ok"] { color: #9fe8dc; }
+.release-notice-message[data-tone="warn"] { color: #d9a26a; }
+
+.release-notice-close {
+    justify-self: start;
+    margin-top: 0.3rem;
+    padding: 0;
+    background: none;
+    border: none;
+    color: #5d676d;
+    font: inherit;
+    font-size: 9.5px;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+    cursor: pointer;
+    text-decoration: underline;
+    text-underline-offset: 0.32em;
+    text-decoration-color: rgb(93 103 109 / 50%);
+    transition: color 0.25s ease;
+}
+
+.release-notice-close:hover,
+.release-notice-close:focus-visible { color: #c6d0d4; }
+
+@media (max-width: 480px) {
+    .release-notice-panel { text-align: left; }
+    .release-notice-submit { padding-left: 0.8rem; letter-spacing: 0.18em; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .release-notice-scrim,
+    .release-notice-panel { transition: opacity 0.3s ease; }
+    .release-notice-panel { transform: none; }
 }

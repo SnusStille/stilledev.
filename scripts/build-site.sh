@@ -22,6 +22,9 @@ cp -R assets dist/
 # the site. See docs/legal/third-party-licenses.md §7 before changing this.
 cp -R cdn dist/
 cp index.html oliver-stille.html qrious.min.js.map dist/
+# The admin panel. Static HTML + one script; all of its authority is in api/.
+mkdir -p dist/admin
+cp -R admin/. dist/admin/
 node scripts/build-conversation.mjs
 node scripts/build-legal.mjs
 mkdir -p dist/oliver-profile
@@ -44,6 +47,9 @@ node scripts/test-prelaunch-edge.mjs
 # assumes. A countdown that is built but never told to show is invisible and
 # silent; no other check would notice.
 node scripts/test-prelaunch-client.mjs
+
+# The admin panel is owner-only, and Devmode is not owner access.
+node scripts/test-admin.mjs
 
 # Drive a real browser over the built pages. This is the only check that can
 # see the rendered result: the grid, the columns, and whether the controls

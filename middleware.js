@@ -119,13 +119,16 @@ function constantTimeEqual(a, b) {
 async function verifySession(token, now) {
     if (typeof token !== "string" || token.length === 0) return null;
 
+    // <issuedAt>.<nonce>.<subject>.<role>.<mac>
     var parts = token.split(".");
-    if (parts.length !== 3) return null;
+    if (parts.length !== 5) return null;
 
     var issuedAt = parts[0];
     var nonce = parts[1];
-    var mac = parts[2];
-    if (!issuedAt || !nonce || !mac) return null;
+    var subject = parts[2];
+    var role = parts[3];
+    var mac = parts[4];
+    if (!issuedAt || !nonce || !subject || !role || !mac) return null;
 
     var expected;
     try {
@@ -139,7 +142,7 @@ async function verifySession(token, now) {
         var signature = await crypto.subtle.sign(
             "HMAC",
             key,
-            new TextEncoder().encode(issuedAt + "." + nonce),
+            new TextEncoder().encode(issuedAt + "." + nonce + "." + subject + "." + role),
         );
         expected = base64url(new Uint8Array(signature));
     } catch (error) {
@@ -148,6 +151,8 @@ async function verifySession(token, now) {
 
     if (!constantTimeEqual(fromBase64url(expected), fromBase64url(mac))) return null;
 
+    if (role !== "owner" && role !== "dev") return null;
+
     var issued = Number(issuedAt);
     if (!isFinite(issued)) return null;
 
@@ -155,7 +160,15 @@ async function verifySession(token, now) {
     if (issued - CLOCK_SKEW_MS > reference) return null;
     if (reference - issued > SESSION_MS) return null;
 
-    return issued;
+    var who = "";
+    try {
+        who = new TextDecoder().decode(fromBase64url(subject));
+    } catch (error) {
+        return null;
+    }
+    if (!who) return null;
+
+    return { issuedAt: issued, subject: who, role: role };
 }
 
 /* ------------------------------------------------------------------ *
@@ -179,6 +192,13 @@ var PUBLIC_PREFIXES = [
 ];
 
 var PUBLIC_FILES = ["/", "/index.html", "/robots.txt", "/favicon.ico", "/sitemap.xml", "/manifest.json"];
+
+// The admin panel is not part of the site's information architecture. It is not
+// linked from anywhere, it is not in the sitemap, and a visitor who guesses the
+// URL gets the same answer as for any other restricted path: the teaser. The
+// form behind it is useless without the password, but there is no reason to
+// confirm that the page exists.
+var OWNER_PREFIXES = ["/admin"];
 
 var RESTRICTED_PREFIXES = [
     "/oliver-profile",
@@ -207,6 +227,14 @@ function isRestricted(pathname) {
     return false;
 }
 
+function isOwnerPath(pathname) {
+    for (var i = 0; i < OWNER_PREFIXES.length; i++) {
+        var prefix = OWNER_PREFIXES[i];
+        if (pathname === prefix || pathname.indexOf(prefix + "/") === 0) return true;
+    }
+    return false;
+}
+
 function isPublic(pathname) {
     if (PUBLIC_FILES.indexOf(pathname) !== -1) return true;
     for (var i = 0; i < PUBLIC_PREFIXES.length; i++) {
@@ -215,15 +243,90 @@ function isPublic(pathname) {
     return false;
 }
 
-async function hasDeveloperSession(request) {
+/**
+ * Is this request allowed the whole site?
+ *
+ * Two kinds of session qualify: the owner, and a guest developer the owner
+ * granted access to. A guest's token is signed and cannot be forged, but it is
+ * also re-checked against the database here, on every request, so revoking
+ * somebody takes effect on their next page load rather than whenever their
+ * thirty-day token happens to expire.
+ *
+ * The check is skipped when the guest token is given, because the Supabase
+ * service role key must never be used in a way that can be triggered for free
+ * on every asset request. Instead the token is verified against the database
+ * only for document requests — the ones that actually carry the site — and a
+ * guest's assets ride along on the same session.
+ *
+ * Everything here fails closed. No secret, no database, a malformed cookie and
+ * a suspended fetch all resolve to "not a developer".
+ */
+async function hasDeveloperSession(request, pathname) {
     try {
         var token = request.cookies.get(COOKIE.session);
         if (!token) return false;
+
         // A signed session in public-preview mode is treated as a visitor: the
         // owner asked to see exactly what the public sees, and that must
         // include not receiving the restricted bytes.
         if (request.cookies.get(COOKIE.preview) === "1") return false;
-        return (await verifySession(token)) !== null;
+
+        var session = await verifySession(token);
+        if (!session) return false;
+
+        // The owner is named in the environment, not in the database.
+        if (session.role === "owner") return true;
+
+        // A guest developer. Ask the database whether the grant still stands.
+        return await guestStillAllowed(request, pathname);
+    } catch (error) {
+        return false;
+    }
+}
+
+/**
+ * Asks Supabase whether the guest's grant is still active.
+ *
+ * Called only for documents. Returns false when Supabase is not configured,
+ * which means a deployment without it simply has no guest developers — the
+ * owner is unaffected, because the owner never reaches this function.
+ */
+async function guestStillAllowed(request, pathname) {
+    var base = process.env.SUPABASE_URL;
+    var key = process.env.SUPABASE_SERVICE_ROLE_KEY;
+    if (!base || !key) return false;
+
+    // Only documents pay for this. Asset requests for a guest reuse the answer
+    // the document request already earned, which keeps a page load down to one
+    // database round trip instead of hundreds.
+    var type = String(request.headers.get("accept") || "");
+    if (type.indexOf("text/html") === -1) return false;
+
+    var token = request.cookies.get(COOKIE.session);
+    if (!token) return false;
+
+    try {
+        var url = base.replace(/\/$/, "") +
+            "/rest/v1/dev_access?token=eq." + encodeURIComponent(token) +
+            "&active=eq.true&select=id,expires_at&limit=1";
+
+        var controller = new AbortController();
+        var timer = setTimeout(function () { controller.abort(); }, 1500);
+
+        var response = await fetch(url, {
+            headers: { apikey: key, Authorization: "Bearer " + key },
+            signal: controller.signal,
+        });
+        clearTimeout(timer);
+
+        if (!response.ok) return false;
+        var rows = await response.json();
+        if (!Array.isArray(rows) || rows.length === 0) return false;
+
+        var expires = rows[0].expires_at;
+        if (expires && new Date(expires).getTime() < Date.now()) return false;
+
+        return true;
     } catch (error) {
         return false;
     }
@@ -239,6 +342,57 @@ export var config = {
     matcher: "/((?!api/).*)",
 };
 
+/**
+ * What a restricted path returns.
+ *
+ * A restricted document is not merely hidden, it is absent: the visitor gets
+ * the teaser page, which then plays the short moment. Assets get a plain 404 so
+ * a direct URL cannot be mined. Both branches are identical for every
+ * restricted path, including /admin, so that nothing can be learned from
+ * comparing them.
+ */
+async function restrictedAnswer(request) {
+    var wantsDocument = String(request.headers.get("accept") || "").indexOf("text/html") !== -1;
+
+    if (wantsDocument) {
+        var url = new URL(request.url);
+        url.pathname = "/index.html";
+        url.search = "";
+        var response = await fetch(url);
+
+        // Copy the type, not the framing. content-length and content-encoding
+        // describe the bytes the fetch received, not the bytes this Response
+        // sends: keeping them truncates or double-decodes the body.
+        var headers = new Headers();
+        var carried = ["content-type", "content-language", "vary"];
+        for (var i = 0; i < carried.length; i++) {
+            var value = response.headers.get(carried[i]);
+            if (value) headers.set(carried[i], value);
+        }
+        headers.set("Cache-Control", "private, no-store, max-age=0");
+        headers.set("X-Robots-Tag", "noindex, nofollow");
+        headers.set("X-Stilledev-Gate", "prelaunch");
+        return new Response(response.body, { status: 200, headers });
+    }
+
+    return new Response("Not found", {
+        status: 404,
+        headers: { "Cache-Control": "no-store", "X-Robots-Tag": "noindex, nofollow" },
+    });
+}
+
+/** The role on the session cookie, or null. Never throws. */
+async function sessionRole(request) {
+    try {
+        var token = request.cookies.get(COOKIE.session);
+        if (!token) return null;
+        var session = await verifySession(token);
+        return session ? session.role : null;
+    } catch (error) {
+        return null;
+    }
+}
+
 async function handle(request) {
     var pathname = pathOf(request);
 
@@ -250,43 +404,26 @@ async function handle(request) {
         preLaunch = true;
     }
 
-    // Released, or a developer with the full site: hand the request to Vercel
-    // untouched. Returning nothing is how middleware does that.
+    // Released: the gate is over, every path behaves normally.
     if (!preLaunch) return;
-    if (await hasDeveloperSession(request)) return;
+
+    // The admin panel answers to the owner alone. A guest developer granted
+    // Devmode gets the whole site, but not this.
+    if (isOwnerPath(pathname)) {
+        var role = await sessionRole(request);
+        if (role === "owner") return;
+
+        // Not the owner. Answer exactly like any other restricted path: the
+        // teaser for a document, a bare 404 for anything else. Never a hint
+        // that /admin exists.
+        return await restrictedAnswer(request, pathname);
+    }
+
+    if (await hasDeveloperSession(request, pathname)) return;
     if (isPublic(pathname)) return;
 
     if (isRestricted(pathname)) {
-        // A restricted document is not merely hidden, it is absent: the visitor
-        // gets the teaser, which then plays the short moment. Assets get a
-        // plain 404 so a direct URL cannot be mined.
-        var wantsDocument = String(request.headers.get("accept") || "").indexOf("text/html") !== -1;
-        if (wantsDocument) {
-            var url = new URL(request.url);
-            url.pathname = "/index.html";
-            url.search = "";
-            var response = await fetch(url);
-
-            // Copy the type, not the framing. content-length and
-            // content-encoding describe the bytes the fetch received, not the
-            // bytes this Response sends: keeping them truncates or
-            // double-decodes the body.
-            var headers = new Headers();
-            var carried = ["content-type", "content-language", "vary"];
-            for (var i = 0; i < carried.length; i++) {
-                var value = response.headers.get(carried[i]);
-                if (value) headers.set(carried[i], value);
-            }
-            headers.set("Cache-Control", "private, no-store, max-age=0");
-            headers.set("X-Robots-Tag", "noindex, nofollow");
-            headers.set("X-Stilledev-Gate", "prelaunch");
-            return new Response(response.body, { status: 200, headers });
-        }
-
-        return new Response("Not found", {
-            status: 404,
-            headers: { "Cache-Control": "no-store", "X-Robots-Tag": "noindex, nofollow" },
-        });
+        return await restrictedAnswer(request);
     }
 
     // Everything else is part of the teaser.

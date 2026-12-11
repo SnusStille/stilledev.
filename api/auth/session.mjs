@@ -46,16 +46,21 @@ export default async function handler(request) {
     const url = new URL(request.url);
     const action = url.pathname.split("/").pop();
     const cookies = readCookies(request);
-    const issuedAt = verifySession(cookies[COOKIE.session]);
-    const authenticated = issuedAt !== null;
+    const session = verifySession(cookies[COOKIE.session]);
+    const authenticated = session !== null;
+    const issuedAt = session ? session.issuedAt : 0;
     const options = cookieOptions();
 
     if (action === "session") {
         if (request.method !== "GET") return json(405, { error: "method_not_allowed" });
         return json(200, {
             authenticated,
-            // "preview" means the owner is signed in but looking at the site as
-            // a visitor would.
+            // The role decides what the client is allowed to show. It is
+            // advisory — every privileged endpoint checks the token again.
+            role: session ? session.role : null,
+            subject: session ? session.subject : null,
+            // "preview" means a signed-in developer is looking at the site as a
+            // visitor would.
             preview: authenticated && cookies[COOKIE.preview] === "1",
             daysLeft: authenticated ? Math.max(0, 30 - Math.floor((Date.now() - issuedAt) / 86400000)) : 0,
         });
@@ -80,7 +85,10 @@ export default async function handler(request) {
         if (!authenticated) return json(401, { error: "not_authenticated" });
         let enabled = false;
         try {
-            enabled = (await request.json()).enabled === true;
+            const body = await request.json();
+            // Accept either shape: { preview: bool } is what the admin panel
+            // sends, { enabled: bool } is what the older client sent.
+            enabled = body.preview === true || body.enabled === true;
         } catch {
             enabled = false;
         }

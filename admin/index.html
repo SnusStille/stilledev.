@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<!-- © 2026 Stilledev. All rights reserved. -->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<title>Stilledev · Admin</title>
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/meta/favicon-32x32.png?v=6">
+<link rel="stylesheet" href="/assets/css/stilledev-prelaunch.css?v=4">
+<link rel="stylesheet" href="/assets/css/stilledev-admin.css?v=1">
+</head>
+<body class="admin" data-admin>
+<div class="admin-shell">
+
+  <header class="admin-head">
+    <p class="admin-mark">Stilledev <span>/</span> Admin</p>
+    <p class="admin-status" data-status>·</p>
+    <button class="admin-btn admin-btn--quiet" type="button" data-signout hidden>Sign out</button>
+  </header>
+
+  <!-- Sign in ------------------------------------------------------------ -->
+  <section class="admin-gate" data-gate>
+    <form class="admin-form" data-login autocomplete="off">
+      <label class="admin-label" for="admin-pw">Access key</label>
+      <input class="admin-input" id="admin-pw" name="password" type="password"
+             autocomplete="current-password" required spellcheck="false">
+      <p class="admin-error" data-login-error role="alert"></p>
+      <button class="admin-btn" type="submit">Authenticate</button>
+    </form>
+  </section>
+
+  <!-- The panel ----------------------------------------------------------- -->
+  <div class="admin-body" data-panel hidden>
+
+    <section class="admin-cards" data-cards></section>
+
+    <!-- Devmode --------------------------------------------------------- -->
+    <section class="admin-section">
+      <h2 class="admin-h">Devmode</h2>
+      <p class="admin-note">
+        Open the site with everything unlocked, exactly as it will be at release.
+        Grant it to somebody else and they receive a link; revoking takes effect
+        on their next page load.
+      </p>
+
+      <div class="admin-row">
+        <button class="admin-btn" type="button" data-devmode>Enter Devmode</button>
+        <span class="admin-hint" data-devmode-hint></span>
+      </div>
+
+      <form class="admin-form admin-form--inline" data-grant autocomplete="off">
+        <label class="admin-label" for="grant-email">Grant Devmode to</label>
+        <div class="admin-row">
+          <input class="admin-input" id="grant-email" name="email" type="email"
+                 placeholder="name@example.com" required spellcheck="false">
+          <input class="admin-input admin-input--short" name="days" type="number"
+                 value="30" min="1" max="365" aria-label="Days">
+          <button class="admin-btn" type="submit">Grant</button>
+        </div>
+        <p class="admin-error" data-grant-error role="alert"></p>
+      </form>
+
+      <div class="admin-reveal" data-grant-result hidden>
+        <p class="admin-note">Send this link to them. It signs that browser in once.</p>
+        <output class="admin-output" data-grant-link></output>
+        <button class="admin-btn admin-btn--quiet" type="button" data-copy>Copy link</button>
+      </div>
+
+      <div class="admin-table-wrap">
+        <table class="admin-table" data-devs>
+          <thead>
+            <tr><th>Email</th><th>Till</th><th>Used</th><th>Status</th><th></th></tr>
+          </thead>
+          <tbody><tr><td colspan="5" class="admin-empty">Loading…</td></tr></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Release list ---------------------------------------------------- -->
+    <section class="admin-section">
+      <h2 class="admin-h">Release list</h2>
+      <p class="admin-note">
+        Addresses captured by the release notice. They are stored in Supabase and
+        shown here only; nothing is sent automatically.
+      </p>
+
+      <div class="admin-row">
+        <button class="admin-btn admin-btn--quiet" type="button" data-export>Export CSV</button>
+        <button class="admin-btn admin-btn--quiet" type="button" data-mark-all>Mark all as notified</button>
+        <span class="admin-hint" data-signup-hint></span>
+      </div>
+
+      <div class="admin-table-wrap">
+        <table class="admin-table" data-signups>
+          <thead>
+            <tr><th>Email</th><th>Signed up</th><th>Notified</th><th></th></tr>
+          </thead>
+          <tbody><tr><td colspan="4" class="admin-empty">Loading…</td></tr></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Activity -------------------------------------------------------- -->
+    <section class="admin-section">
+      <h2 class="admin-h">Activity</h2>
+      <div class="admin-table-wrap">
+        <table class="admin-table" data-events>
+          <thead><tr><th>When</th><th>What</th></tr></thead>
+          <tbody><tr><td colspan="2" class="admin-empty">Loading…</td></tr></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="admin-section">
+      <h2 class="admin-h">Release</h2>
+      <div class="admin-table-wrap">
+        <table class="admin-table" data-release>
+          <tbody><tr><td class="admin-empty">Loading…</td></tr></tbody>
+        </table>
+      </div>
+    </section>
+
+  </div>
+</div>
+
+<script src="/assets/js/stilledev-admin.js?v=1" defer></script>
+</body>
+</html>

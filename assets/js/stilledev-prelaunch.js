@@ -69,7 +69,7 @@
         date: "01-01-27",
         headline: "THE NEXT CHAPTER BEGINS.",
         short: "You’re a little early.",
-        countdown: "The next chapter begins",
+        eyebrow: "Release date",
         days: "days",
         hours: "hrs",
         minutes: "min",
@@ -631,16 +631,26 @@
 
     function onDocumentClick(event) {
         if (!state.active) return;
-        // A modifier-click is a request for a new tab. The server answers that
-        // tab with the teaser, which is the honest answer.
-        if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-        if (event.button !== 0) return;
 
         var anchor = findRestrictedAnchor(event.target);
         if (!anchor) return;
 
+        // The page transition layer navigates on the same click, and it was
+        // winning the race: the browser left for /oliver-stille and the server
+        // answered that navigation with a teaser page of its own, which is why
+        // clicking the footer link showed a different screen with a large S
+        // instead of the short moment here. The event is stopped in the capture
+        // phase, which is where this listener sits, so nothing downstream —
+        // including that transition layer — ever sees it.
         event.preventDefault();
+        event.stopImmediatePropagation();
         event.stopPropagation();
+
+        // A modifier-click asks for a new tab. Leaving it alone is right, but
+        // the answer there is still the teaser, so it is not offered.
+        if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        if (event.button !== 0) return;
+
         runMoment({ long: false });
     }
 
@@ -661,28 +671,87 @@
         return text;
     }
 
+    // The countdown is the scene's backdrop, not a widget in a corner.
+    //
+    // It sits behind the S: the mark is a WebGL canvas at z-index 2, so this
+    // lives at z-index 1, in the same column, sized to the mark rather than to
+    // the viewport. Because it is behind, the S occludes the middle of it and
+    // the figures read as depth rather than as an overlay — which is the whole
+    // idea. It is pointer-events: none and aria-hidden is not set, so a screen
+    // reader still gets the release date read out once.
     function buildCountdown() {
         var root = document.createElement("div");
         root.className = "prelaunch-countdown";
-        root.setAttribute("aria-label", "Time until the Stilledev release");
+        root.setAttribute("aria-label", "Days until the Stilledev release");
         root.innerHTML =
-            '<p class="prelaunch-countdown-label">' + COPY.countdown + "</p>" +
+            '<p class="prelaunch-countdown-eyebrow">' + COPY.eyebrow + "</p>" +
             '<p class="prelaunch-countdown-readout">' +
-                unit("days", COPY.days) +
-                unit("hours", COPY.hours) +
-                unit("minutes", COPY.minutes) +
-                unit("seconds", COPY.seconds) +
-            "</p>";
+                unit("days", COPY.days, true) +
+                unit("hours", COPY.hours, false) +
+                unit("minutes", COPY.minutes, false) +
+                unit("seconds", COPY.seconds, false) +
+            "</p>" +
+            '<p class="prelaunch-countdown-date">' + COPY.date + "</p>";
 
-        function unit(key, name) {
-            return '<span class="prelaunch-countdown-unit">' +
+        // `lead` marks the figure that carries the message: the number of days
+        // is what a visitor actually reads, the rest is precision.
+        function unit(key, name, lead) {
+            return '<span class="prelaunch-countdown-unit' + (lead ? " is-lead" : "") + '">' +
                 '<span class="prelaunch-countdown-value" data-unit="' + key + '">--</span>' +
                 '<span class="prelaunch-countdown-name">' + name + "</span>" +
                 "</span>";
         }
 
-        document.body.appendChild(root);
+        // The scene lives inside .FXScroll, which carries z-index: 2. A layer on
+        // <body> at any z-index below that is painted underneath the canvas and
+        // never seen — which is what happened. Putting the countdown inside the
+        // scroll container, before the first section, makes it part of the
+        // same stacking context as the mark, so z-index 1 puts it behind the S
+        // rather than behind the whole scene.
+        var host = document.querySelector(".FXScroll") || document.body;
+        if (host === document.body) {
+            // The scene has not been built yet. Append to the body for now; the
+            // move below will put it in place once .FXScroll exists.
+            root.setAttribute("data-pending-host", "true");
+        }
+        host.appendChild(root);
         return root;
+    }
+
+    // If the countdown was created before the scene existed, move it in.
+    function seatCountdown() {
+        if (!countdown) return;
+        if (!countdown.hasAttribute("data-pending-host")) return;
+        var host = document.querySelector(".FXScroll");
+        if (!host) return;
+        host.appendChild(countdown);
+        countdown.removeAttribute("data-pending-host");
+    }
+
+    // The countdown must not appear during the loading screen. Everything else
+    // on the page waits for the scene's first frame; this waits for the same
+    // signal rather than for a timer, so it cannot appear early on a fast
+    // machine or late on a slow one.
+    function revealWhenSceneIsUp() {
+        var attempts = 0;
+
+        function ready() {
+            seatCountdown();
+
+            // The chrome layer adds stilledev-chrome-pending while the intro
+            // runs and removes it when the site is actually visible. That is
+            // the honest signal, and it is the one the footer already uses.
+            var pending = document.documentElement.classList.contains("stilledev-chrome-pending");
+            if (!pending && countdown) {
+                countdown.setAttribute("data-visible", "true");
+                return;
+            }
+            attempts += 1;
+            if (attempts > 400) return; // ~40s; give up quietly rather than leak a timer
+            window.setTimeout(ready, 100);
+        }
+
+        ready();
     }
 
     function tickCountdown() {
@@ -755,170 +824,13 @@
     }
 
     /* ------------------------------------------------------------------ *
-     * Private access
+     * Developer access
      *
-     * Cmd/Ctrl+Shift+L. No visible control, no badge, nothing announced.
+     * There is no longer a keyboard shortcut. Owner access and Devmode live at
+     * /admin, which is a page with a form and a session behind it rather than a
+     * chord that any visitor could stumble onto. The shortcut was removed
+     * deliberately: one door, in one place, visible to the person who owns it.
      * ------------------------------------------------------------------ */
-
-    var dev = null;
-
-    function buildDevPanel() {
-        var root = document.createElement("div");
-        root.className = "prelaunch-dev";
-        root.setAttribute("hidden", "");
-        root.setAttribute("role", "dialog");
-        root.setAttribute("aria-modal", "true");
-        root.setAttribute("aria-label", "Stilledev private access");
-        root.innerHTML =
-            '<div class="prelaunch-dev-scrim" data-close></div>' +
-            '<div class="prelaunch-dev-panel">' +
-                '<p class="prelaunch-dev-eyebrow">STILLEDEV / PRIVATE ACCESS</p>' +
-                '<form class="prelaunch-dev-form" data-form>' +
-                    '<label class="prelaunch-dev-label" for="prelaunch-dev-key">Access key</label>' +
-                    '<input class="prelaunch-dev-input" id="prelaunch-dev-key" type="password" autocomplete="off" spellcheck="false">' +
-                    '<p class="prelaunch-dev-error" data-error role="alert"></p>' +
-                    '<button class="prelaunch-dev-submit" type="submit" data-submit>Authenticate</button>' +
-                "</form>" +
-                '<div class="prelaunch-dev-menu" data-menu hidden>' +
-                    '<p class="prelaunch-dev-who" data-who></p>' +
-                    '<button class="prelaunch-dev-item" type="button" data-action="full">Developer mode</button>' +
-                    '<button class="prelaunch-dev-item" type="button" data-action="preview">Public preview</button>' +
-                    '<button class="prelaunch-dev-item" type="button" data-action="signout">Sign out</button>' +
-                "</div>" +
-            "</div>";
-        document.body.appendChild(root);
-        return root;
-    }
-
-    function openDev() {
-        if (!dev) {
-            dev = buildDevPanel();
-            dev.querySelector("[data-close]").addEventListener("click", closeDev);
-            dev.querySelector("[data-form]").addEventListener("submit", submitDev);
-            dev.querySelector("[data-menu]").addEventListener("click", menuDev);
-            on(document, "keydown", function (event) {
-                if (event.key === "Escape" && !dev.hasAttribute("hidden")) closeDev();
-            });
-        }
-
-        var form = dev.querySelector("[data-form]");
-        var menu = dev.querySelector("[data-menu]");
-        var who = dev.querySelector("[data-who]");
-
-        fetch("/api/auth/session", { credentials: "same-origin" })
-            .then(function (response) { return response.ok ? response.json() : null; })
-            .then(function (data) {
-                if (data && data.authenticated) {
-                    form.hidden = true;
-                    menu.hidden = false;
-                    who.textContent = data.preview
-                        ? "Public preview — you are seeing the site as a visitor does."
-                        : "Developer mode — the full site.";
-                    var preview = menu.querySelector('[data-action="preview"]');
-                    var full = menu.querySelector('[data-action="full"]');
-                    if (preview) preview.hidden = Boolean(data.preview);
-                    if (full) full.hidden = !data.preview;
-                } else {
-                    form.hidden = false;
-                    menu.hidden = true;
-                }
-            })
-            .catch(function () {
-                form.hidden = false;
-                menu.hidden = true;
-            });
-
-        dev.removeAttribute("hidden");
-        document.documentElement.style.overflow = "hidden";
-        window.setTimeout(function () {
-            var input = dev.querySelector("#prelaunch-dev-key");
-            if (input && !form.hidden) input.focus();
-        }, 40);
-    }
-
-    function closeDev() {
-        if (!dev) return;
-        dev.setAttribute("hidden", "");
-        document.documentElement.style.overflow = "";
-    }
-
-    function submitDev(event) {
-        event.preventDefault();
-        var input = dev.querySelector("#prelaunch-dev-key");
-        var error = dev.querySelector("[data-error]");
-        var submit = dev.querySelector("[data-submit]");
-        if (!input || !submit) return;
-
-        var value = input.value;
-        if (!value) {
-            if (error) error.textContent = "Enter the access key.";
-            return;
-        }
-
-        submit.disabled = true;
-        submit.textContent = "Checking…";
-        if (error) error.textContent = "";
-
-        fetch("/api/auth/login", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            credentials: "same-origin",
-            body: JSON.stringify({ password: value })
-        })
-            .then(function (response) {
-                if (response.ok) {
-                    input.value = "";
-                    window.location.reload();
-                    return;
-                }
-                return response.json().catch(function () { return {}; }).then(function (data) {
-                    if (error) {
-                        error.textContent = data.error === "too_many_attempts"
-                            ? "Too many attempts. Try again in a few minutes."
-                            : "That key is not right.";
-                    }
-                });
-            })
-            .catch(function () {
-                if (error) error.textContent = "Could not reach the server.";
-            })
-            .finally(function () {
-                submit.disabled = false;
-                submit.textContent = "Authenticate";
-            });
-    }
-
-    function menuDev(event) {
-        var button = event.target.closest("[data-action]");
-        if (!button) return;
-        var action = button.getAttribute("data-action");
-
-        if (action === "signout") {
-            fetch("/api/auth/logout", { method: "POST", credentials: "same-origin" })
-                .then(function () { window.location.reload(); });
-            return;
-        }
-
-        var enabled = action === "preview";
-        fetch("/api/auth/preview", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            credentials: "same-origin",
-            body: JSON.stringify({ enabled: enabled })
-        })
-            .then(function () { window.location.reload(); });
-    }
-
-    function installDevAccess() {
-
-        on(document, "keydown", function (event) {
-            if (!(event.metaKey || event.ctrlKey) || !event.shiftKey) return;
-            if (event.key.toLowerCase() !== "l") return;
-            event.preventDefault();
-            if (dev && !dev.hasAttribute("hidden")) closeDev();
-            else openDev();
-        });
-    }
 
     /* ------------------------------------------------------------------ *
      * Boot
@@ -944,9 +856,9 @@
         document.documentElement.setAttribute("data-prelaunch-locked", "true");
 
         installBoundary();
-        installDevAccess();
         on(document, "click", onDocumentClick, true);
         startCountdown();
+        revealWhenSceneIsUp();
     }
 
     // fetch() has no timeout of its own. A deployment behind Vercel's SSO
@@ -997,8 +909,6 @@
 
         unlockScroll();
         restoreAudio();
-        if (dev && dev.parentNode) dev.parentNode.removeChild(dev);
-        dev = null;
         document.documentElement.removeAttribute("data-prelaunch-locked");
         state.active = false;
     }
@@ -1013,7 +923,7 @@
         var sections = document.querySelectorAll(SECTION_SELECTOR);
         var countdownNode = document.querySelector(".prelaunch-countdown");
         return {
-            version: "2026-12-11d",
+            version: "2026-12-11e",
             trace: (window.__stilledevTrace || []).slice(),
             active: state.active,
             preview: state.preview,

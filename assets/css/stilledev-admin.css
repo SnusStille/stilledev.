@@ -1,0 +1,330 @@
+/* © 2026 Stilledev. All rights reserved.
+   The admin panel.
+
+   Same restraint as everything else: no cards with shadows, no rounded
+   containers, no icon set. One typeface, one accent, ruled lines. It should
+   look like a page of the site that happens to be a form. */
+
+.admin {
+    margin: 0;
+    min-height: 100%;
+    background: #060e13;
+    color: #c6d0d4;
+    font: 400 12px / 1.6 nbarchitekt, ui-monospace, monospace;
+    -webkit-font-smoothing: antialiased;
+}
+
+.admin-shell {
+    width: min(100%, 62rem);
+    margin: 0 auto;
+    padding: clamp(1.2rem, 4vw, 3rem) clamp(1rem, 4vw, 2.4rem) 6rem;
+}
+
+/* ---------- Head ---------- */
+
+.admin-head {
+    display: flex;
+    align-items: baseline;
+    gap: 1rem;
+    padding-bottom: 0.9rem;
+    border-bottom: 1px solid rgb(147 164 171 / 16%);
+    margin-bottom: clamp(1.4rem, 3vw, 2.4rem);
+}
+
+.admin-mark {
+    margin: 0;
+    flex: 1;
+    font-size: 11px;
+    letter-spacing: 0.28em;
+    text-transform: uppercase;
+    color: #eef4f5;
+}
+
+.admin-mark span { color: #5d676d; }
+
+.admin-status {
+    margin: 0;
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: #5d676d;
+}
+
+/* ---------- Sign in ---------- */
+
+.admin-gate {
+    display: grid;
+    place-items: center;
+    min-height: 52vh;
+}
+
+.admin-gate[hidden] { display: none; }
+
+.admin-gate .admin-form {
+    width: min(100%, 21rem);
+}
+
+/* ---------- Shared form parts ---------- */
+
+.admin-form { display: grid; gap: 0.7rem; }
+
+.admin-form--inline { margin-top: 1.4rem; }
+
+.admin-label {
+    font-size: 10px;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: #5d676d;
+}
+
+.admin-input {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 0.6rem 0.7rem;
+    background: rgb(255 255 255 / 4%);
+    border: 1px solid rgb(147 164 171 / 26%);
+    color: #eef4f5;
+    font: inherit;
+    letter-spacing: 0.12em;
+    outline: none;
+    transition: border-color 0.2s ease, background 0.2s ease;
+}
+
+.admin-input:focus {
+    border-color: #9fe8dc;
+    background: rgb(255 255 255 / 7%);
+}
+
+.admin-input--short { width: 6rem; }
+
+.admin-btn {
+    justify-self: start;
+    padding: 0.55rem 1rem;
+    background: transparent;
+    border: 1px solid rgb(159 232 220 / 42%);
+    color: #9fe8dc;
+    font: inherit;
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+.admin-btn:hover,
+.admin-btn:focus-visible {
+    background: #9fe8dc;
+    color: #06202a;
+    border-color: #9fe8dc;
+}
+
+.admin-btn:disabled { opacity: 0.5; cursor: default; }
+
+.admin-btn--quiet {
+    border-color: rgb(147 164 171 / 30%);
+    color: #93a4ab;
+}
+
+.admin-btn--quiet:hover,
+.admin-btn--quiet:focus-visible {
+    background: transparent;
+    color: #eef4f5;
+    border-color: rgb(147 164 171 / 60%);
+}
+
+.admin-error {
+    margin: 0;
+    min-height: 1.1em;
+    font-size: 10px;
+    letter-spacing: 0.06em;
+    color: #d9a26a;
+}
+
+.admin-hint {
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    color: #5d676d;
+}
+
+/* ---------- Panel ---------- */
+
+.admin-body { display: grid; gap: clamp(2rem, 4vw, 3.2rem); }
+.admin-body[hidden] { display: none; }
+
+.admin-section { display: grid; gap: 0.8rem; }
+
+.admin-h {
+    margin: 0;
+    font-size: 11px;
+    font-weight: 400;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: #eef4f5;
+    padding-bottom: 0.55rem;
+    border-bottom: 1px solid rgb(147 164 171 / 16%);
+}
+
+.admin-note {
+    margin: 0;
+    max-width: 46rem;
+    font-size: 11px;
+    line-height: 1.7;
+    letter-spacing: 0.03em;
+    color: #7e8c93;
+}
+
+.admin-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.7rem;
+}
+
+.admin-row .admin-input { flex: 1 1 16rem; }
+.admin-row .admin-input--short { flex: 0 0 6rem; }
+
+/* ---------- The figures ---------- */
+
+.admin-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr));
+    gap: 1px;
+    background: rgb(147 164 171 / 16%);
+    border: 1px solid rgb(147 164 171 / 16%);
+}
+
+.admin-card {
+    display: grid;
+    gap: 0.3rem;
+    padding: 1rem 1.1rem;
+    background: #060e13;
+}
+
+.admin-card-value {
+    font-size: clamp(1.5rem, 4vw, 2.1rem);
+    line-height: 1;
+    color: #eef4f5;
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: "tnum" 1;
+}
+
+.admin-card-label {
+    font-size: 9px;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: #5d676d;
+}
+
+/* ---------- Tables ---------- */
+
+.admin-table-wrap {
+    overflow-x: auto;
+    border: 1px solid rgb(147 164 171 / 16%);
+}
+
+.admin-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 11px;
+    letter-spacing: 0.03em;
+}
+
+.admin-table th {
+    text-align: left;
+    padding: 0.6rem 0.8rem;
+    font-weight: 400;
+    font-size: 9px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: #5d676d;
+    border-bottom: 1px solid rgb(147 164 171 / 16%);
+    white-space: nowrap;
+}
+
+.admin-table td {
+    padding: 0.55rem 0.8rem;
+    border-bottom: 1px solid rgb(147 164 171 / 9%);
+    vertical-align: middle;
+    white-space: nowrap;
+}
+
+.admin-table tbody tr:last-child td { border-bottom: none; }
+.admin-table tbody tr:hover td { background: rgb(255 255 255 / 2%); }
+
+.admin-empty {
+    color: #5d676d;
+    font-style: normal;
+    padding: 1rem 0.8rem;
+    white-space: normal;
+}
+
+.admin-tag {
+    display: inline-block;
+    padding: 0.1rem 0.45rem;
+    font-size: 9px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    border: 1px solid rgb(147 164 171 / 26%);
+    color: #7e8c93;
+}
+
+.admin-tag--on { border-color: rgb(159 232 220 / 46%); color: #9fe8dc; }
+.admin-tag--off { border-color: rgb(217 162 106 / 40%); color: #d9a26a; }
+
+.admin-link {
+    background: none;
+    border: none;
+    padding: 0;
+    font: inherit;
+    font-size: 10px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: #7e8c93;
+    cursor: pointer;
+    text-decoration: underline;
+    text-underline-offset: 0.28em;
+    text-decoration-color: rgb(147 164 171 / 40%);
+}
+
+.admin-link:hover,
+.admin-link:focus-visible { color: #eef4f5; text-decoration-color: currentColor; }
+
+/* ---------- Grant result ---------- */
+
+.admin-reveal { display: grid; gap: 0.5rem; }
+.admin-reveal[hidden] { display: none; }
+
+.admin-output {
+    display: block;
+    padding: 0.7rem 0.8rem;
+    background: #0b1216;
+    border: 1px solid rgb(159 232 220 / 26%);
+    color: #9fe8dc;
+    font-size: 11px;
+    letter-spacing: 0.02em;
+    word-break: break-all;
+}
+
+.admin-toast {
+    position: fixed;
+    left: 50%;
+    bottom: 1.4rem;
+    transform: translate(-50%, 0.6rem);
+    padding: 0.6rem 1.1rem;
+    background: #0b1216;
+    border: 1px solid rgb(159 232 220 / 36%);
+    color: #9fe8dc;
+    font-size: 10px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s ease, transform 0.3s ease;
+    z-index: 10;
+}
+
+.admin-toast[data-shown="true"] { opacity: 1; transform: translate(-50%, 0); }
+
+@media (prefers-reduced-motion: reduce) {
+    .admin-input, .admin-btn, .admin-toast, .admin-link { transition: none; }
+}
