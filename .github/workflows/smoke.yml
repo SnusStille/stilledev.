@@ -43,19 +43,19 @@ jobs:
       # in the repository can be read anywhere the repository can.
       - name: Publish the report
         if: always()
-        continue-on-error: true
         run: |
           {
             echo "branch: $(git rev-parse --abbrev-ref HEAD)"
-            echo "remote: $(git remote -v | head -1)"
-            echo "files:"; ls -la smoke-report.txt smoke-console.txt 2>&1
-            echo "porcelain:"; git status --porcelain | head
+            ls -la smoke-report.txt smoke-console.txt 2>&1
           } > publish-debug.txt
-          if [ ! -f smoke-console.txt ]; then echo "no console output" >> publish-debug.txt; fi
+          if [ -f smoke-report.txt ]; then cp smoke-report.txt docs/smoke-report.txt; fi
+          if [ -f smoke-console.txt ]; then cp smoke-console.txt docs/smoke-console.txt; fi
           git config user.name "smoke-bot"
           git config user.email "smoke-bot@users.noreply.github.com"
-          cp smoke-report.txt docs/smoke-report.txt
-          git add docs/smoke-report.txt
-          git diff --staged --quiet && exit 0
-          git commit -m "Record what production answered [skip ci]"
-          git push
+          git add -A docs smoke-report.txt smoke-console.txt publish-debug.txt 2>/dev/null || true
+          if git diff --staged --quiet; then
+            echo "nothing to record"
+          else
+            git commit -m "Record what production answered [skip ci]"
+            git push
+          fi
