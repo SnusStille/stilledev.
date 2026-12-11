@@ -78,8 +78,13 @@ const config = JSON.parse(readFileSync(new URL("../vercel.json", import.meta.url
     // The catch-all is the rule that lands on /index.html, not merely the first
     // rule containing a wildcard — /assets/(.*) is also one, and picking it
     // first made this check pass on the wrong rule.
-    const catchAll = (config.rewrites || []).find(r => r.destination === "/index.html" && r.source.includes("(.*)"));
+    const catchAll = (config.rewrites || []).find(r =>
+        r.destination === "/index.html" && /\.\*|\(.*\)/.test(r.source));
     check("a catch-all rewrite still exists for deep links", Boolean(catchAll));
+    check("rewrite sources avoid regex groups Vercel rejects",
+        (config.rewrites || []).every(r =>
+            !/\?\)|\|/.test(r.source) && !/\?\//.test(r.source)),
+        "trailing-slash '?' and alternation are route-regex, not path-to-regexp");
     if (catchAll) {
         const re = new RegExp(`^${catchAll.source}$`);
         check("the catch-all catches a deep link", re.test("/work/stilledev"));

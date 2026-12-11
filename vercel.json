@@ -122,59 +122,103 @@
       "destination": "/cdn/us-central1-at-services.cloudfunctions.net/geo"
     },
     {
-      "source": "/assets/(.*)",
-      "destination": "/assets/$1"
+      "source": "/assets/:path*",
+      "destination": "/assets/:path*"
     },
     {
-      "source": "/cdn/(.*)",
-      "destination": "/cdn/$1"
+      "source": "/cdn/:path*",
+      "destination": "/cdn/:path*"
     },
     {
-      "source": "/oliver-stille/basic/?",
+      "source": "/oliver-stille/basic",
       "destination": "/oliver-stille.html"
     },
     {
-      "source": "/oliver-stille(?:/project/(?:stilledev|budai|stillemaklarna))?/?",
+      "source": "/oliver-stille/basic/",
+      "destination": "/oliver-stille.html"
+    },
+    {
+      "source": "/oliver-stille",
       "destination": "/oliver-profile/index.html"
     },
     {
-      "source": "/legal/read/sv/?",
+      "source": "/oliver-stille/",
+      "destination": "/oliver-profile/index.html"
+    },
+    {
+      "source": "/oliver-stille/project/stilledev",
+      "destination": "/oliver-profile/index.html"
+    },
+    {
+      "source": "/oliver-stille/project/budai",
+      "destination": "/oliver-profile/index.html"
+    },
+    {
+      "source": "/oliver-stille/project/stillemaklarna",
+      "destination": "/oliver-profile/index.html"
+    },
+    {
+      "source": "/legal/read/sv",
       "destination": "/_legal/read/sv/overview.html"
     },
     {
-      "source": "/legal/read/sv/([a-z][a-z0-9-]*)/?",
-      "destination": "/_legal/read/sv/$1.html"
+      "source": "/legal/read/sv/",
+      "destination": "/_legal/read/sv/overview.html"
     },
     {
-      "source": "/legal/read/?",
+      "source": "/legal/read/sv/:doc",
+      "destination": "/_legal/read/sv/:doc.html"
+    },
+    {
+      "source": "/legal/read",
       "destination": "/_legal/read/en/overview.html"
     },
     {
-      "source": "/legal/read/([a-z][a-z0-9-]*)/?",
-      "destination": "/_legal/read/en/$1.html"
+      "source": "/legal/read/",
+      "destination": "/_legal/read/en/overview.html"
     },
     {
-      "source": "/legal/sv/?",
+      "source": "/legal/read/:doc",
+      "destination": "/_legal/read/en/:doc.html"
+    },
+    {
+      "source": "/legal/sv",
       "destination": "/_legal/scene/sv/overview.html"
     },
     {
-      "source": "/legal/sv/([a-z][a-z0-9-]*)/?",
-      "destination": "/_legal/scene/sv/$1.html"
+      "source": "/legal/sv/",
+      "destination": "/_legal/scene/sv/overview.html"
     },
     {
-      "source": "/legal/?",
+      "source": "/legal/sv/:doc",
+      "destination": "/_legal/scene/sv/:doc.html"
+    },
+    {
+      "source": "/legal",
       "destination": "/_legal/scene/en/overview.html"
     },
     {
-      "source": "/legal/([a-z][a-z0-9-]*)/?",
-      "destination": "/_legal/scene/en/$1.html"
+      "source": "/legal/",
+      "destination": "/_legal/scene/en/overview.html"
     },
     {
-      "source": "/(contact-info/?|unsupported\\.html)",
+      "source": "/legal/:doc",
+      "destination": "/_legal/scene/en/:doc.html"
+    },
+    {
+      "source": "/contact-info",
       "destination": "/index.html"
     },
     {
-      "source": "/(?!api/)(.*)",
+      "source": "/contact-info/",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/unsupported.html",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/((?!api/).*)",
       "destination": "/index.html"
     }
   ]
