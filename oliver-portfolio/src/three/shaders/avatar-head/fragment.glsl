@@ -10,17 +10,25 @@ void main() {
     vec4 tex = texture2D(uHeadTexture, vUv);
 
     float side = clamp((vLocal.x - 0.507) / 0.7, -1.0, 1.0);
-    float brow = 1.0 - smoothstep(0.7, 1.29, vLocal.z);
-    float temple = smoothstep(0.48, 0.88, abs(side));
-    float sweep = 0.065 * sin(side * 3.4 + 0.35);
-    float hairline = mix(5.43, 5.96 + sweep - temple * 0.17, brow);
-    float hairMask = smoothstep(hairline - 0.025, hairline + 0.038, vLocal.y);
+    float temple = smoothstep(0.45, 0.87, abs(side));
+    float face = 1.0 - smoothstep(0.50, 1.22, vLocal.z);
+    float aboveEar = 1.0 - smoothstep(0.02, 0.28, abs(vLocal.z - (0.887 - 0.08 * side)));
+    // Wrap the taper around the nape, but keep the skin and the ears clear.
+    float nape = 5.14 + 0.055 * abs(side) + 0.13 * temple * aboveEar;
+    float fringe = 5.97 + 0.06 * sin(side * 3.4 + 0.35) - 0.10 * temple;
+    float hairline = mix(nape, fringe, face);
+    float hairMask = smoothstep(hairline - 0.065, hairline + 0.046, vLocal.y);
+
+    vec3 earCenter = side < 0.0 ? vec3(-0.122, 5.46, 0.89) : vec3(1.115, 5.48, 0.73);
+    vec3 earDistance = (vLocal - earCenter) / vec3(0.107, 0.137, 0.157);
+    float ear = 1.0 - smoothstep(0.70, 1.12, length(earDistance));
+    hairMask *= 1.0 - ear;
 
     float shading = dot(tex.rgb, vec3(0.299, 0.587, 0.114));
     float flow = 0.5 + 0.5 * sin((vLocal.z + side * 0.31 + vLocal.y * 0.34 + 0.045 * sin(side * 4.0)) * 49.0);
-    float sheen = pow(flow, 3.0) * smoothstep(5.79, 6.21, vLocal.y);
-    vec3 hair = vec3(0.22, 0.123, 0.078) * (0.56 + 0.94 * shading)
-        + vec3(0.083, 0.049, 0.028) * sheen;
+    float sheen = pow(flow, 3.0) * smoothstep(5.83, 6.21, vLocal.y);
+    vec3 hair = vec3(0.19, 0.108, 0.073) * (0.64 + 0.78 * shading)
+        + vec3(0.046, 0.028, 0.017) * sheen;
     vec3 skin = tex.rgb * vec3(1.0, 0.97, 0.94);
     tex.rgb = mix(skin, hair, hairMask);
 
