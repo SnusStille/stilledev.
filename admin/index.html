@@ -8,26 +8,45 @@
 <title>Stilledev · Admin</title>
 <link rel="icon" type="image/png" sizes="32x32" href="/assets/meta/favicon-32x32.png?v=6">
 <link rel="stylesheet" href="/assets/css/stilledev-prelaunch.css?v=4">
-<link rel="stylesheet" href="/assets/css/stilledev-admin.css?v=1">
+<link rel="stylesheet" href="/assets/css/stilledev-admin.css?v=2">
 </head>
 <body class="admin" data-admin>
 <div class="admin-shell">
 
   <header class="admin-head">
     <p class="admin-mark">Stilledev <span>/</span> Admin</p>
-    <p class="admin-status" data-status>·</p>
-    <button class="admin-btn admin-btn--quiet" type="button" data-signout hidden>Sign out</button>
+    <nav class="admin-head-nav">
+      <a class="admin-quiet-link" href="/" target="_blank" rel="noopener">View site ↗</a>
+      <span class="admin-status" data-status><span class="admin-dot" aria-hidden="true"></span><span data-status-text>locked</span></span>
+      <button class="admin-btn admin-btn--quiet" type="button" data-signout hidden>Sign out</button>
+    </nav>
   </header>
 
   <!-- Sign in ------------------------------------------------------------ -->
   <section class="admin-gate" data-gate>
-    <form class="admin-form" data-login autocomplete="off">
-      <label class="admin-label" for="admin-pw">Access key</label>
-      <input class="admin-input" id="admin-pw" name="password" type="password"
-             autocomplete="current-password" required spellcheck="false">
-      <p class="admin-error" data-login-error role="alert"></p>
-      <button class="admin-btn" type="submit">Authenticate</button>
-    </form>
+    <div class="admin-gate-inner">
+      <p class="admin-gate-eyebrow">Owner access</p>
+      <h1 class="admin-gate-title">Sign in</h1>
+      <p class="admin-gate-copy">
+        One key. It is held in the deploy's environment, never in this page,
+        and it expires with the session after thirty days.
+      </p>
+
+      <form class="admin-form" data-login autocomplete="off">
+        <label class="admin-label" for="admin-pw">Access key</label>
+        <div class="admin-field">
+          <input class="admin-input" id="admin-pw" name="password" type="password"
+                 autocomplete="current-password" required spellcheck="false"
+                 aria-describedby="admin-login-error">
+          <button class="admin-field-toggle" type="button" data-reveal
+                  aria-label="Show the key" aria-pressed="false">Show</button>
+        </div>
+        <p class="admin-error" id="admin-login-error" data-login-error role="alert" aria-live="polite"></p>
+        <button class="admin-btn admin-btn--wide" type="submit">
+          <span data-login-label>Authenticate</span>
+        </button>
+      </form>
+    </div>
   </section>
 
   <!-- The panel ----------------------------------------------------------- -->
@@ -35,9 +54,15 @@
 
     <section class="admin-cards" data-cards></section>
 
+    <section class="admin-release-banner">
+      <p class="admin-release-label">Site opens</p>
+      <p class="admin-release-value" data-release-value>—</p>
+      <p class="admin-release-note" data-release-note></p>
+    </section>
+
     <!-- Devmode --------------------------------------------------------- -->
     <section class="admin-section">
-      <h2 class="admin-h">Devmode</h2>
+      <h2 class="admin-h"><span class="admin-h-num">01</span>Devmode</h2>
       <p class="admin-note">
         Open the site with everything unlocked, exactly as it will be at release.
         Grant it to somebody else and they receive a link; revoking takes effect
@@ -79,7 +104,7 @@
 
     <!-- Release list ---------------------------------------------------- -->
     <section class="admin-section">
-      <h2 class="admin-h">Release list</h2>
+      <h2 class="admin-h"><span class="admin-h-num">02</span>Release list</h2>
       <p class="admin-note">
         Addresses captured by the release notice. They are stored in Supabase and
         shown here only; nothing is sent automatically.
@@ -103,7 +128,7 @@
 
     <!-- Activity -------------------------------------------------------- -->
     <section class="admin-section">
-      <h2 class="admin-h">Activity</h2>
+      <h2 class="admin-h"><span class="admin-h-num">03</span>Activity</h2>
       <div class="admin-table-wrap">
         <table class="admin-table" data-events>
           <thead><tr><th>When</th><th>What</th></tr></thead>
@@ -113,7 +138,7 @@
     </section>
 
     <section class="admin-section">
-      <h2 class="admin-h">Release</h2>
+      <h2 class="admin-h"><span class="admin-h-num">04</span>Release</h2>
       <div class="admin-table-wrap">
         <table class="admin-table" data-release>
           <tbody><tr><td class="admin-empty">Loading…</td></tr></tbody>
@@ -122,8 +147,13 @@
     </section>
 
   </div>
+
+  <footer class="admin-foot">
+    <p class="admin-foot-line">Stilledev EF · Gothenburg</p>
+    <p class="admin-foot-line admin-foot-dim">This page holds no data of its own. Everything on it arrives from <code>/api/admin/*</code>, which answers the owner alone.</p>
+  </footer>
 </div>
 
-<script src="/assets/js/stilledev-admin.js?v=1" defer></script>
+<script src="/assets/js/stilledev-admin.js?v=3" defer></script>
 </body>
 </html>

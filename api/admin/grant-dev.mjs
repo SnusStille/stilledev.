@@ -15,6 +15,8 @@
 import { createSession, verifySession, devToken, ROLE, cookieOptions, serializeCookie } from "../../lib/session.mjs";
 import { db, isConfigured } from "../../lib/supabase.mjs";
 import { COOKIE } from "../../lib/release.mjs";
+import readJsonBody from "../../lib/body.mjs";
+import { cookie as readCookie } from "../../lib/request.mjs";
 
 function json(status, body) {
     return new Response(JSON.stringify(body), {
@@ -27,35 +29,9 @@ function json(status, body) {
     });
 }
 
-function readBody(request) {
-    return new Promise((resolve, reject) => {
-        let raw = "";
-        let size = 0;
-        request.on("data", chunk => {
-            size += chunk.length;
-            if (size > 4096) {
-                reject(new Error("too large"));
-                request.destroy();
-                return;
-            }
-            raw += chunk;
-        });
-        request.on("end", () => {
-            try {
-                resolve(raw ? JSON.parse(raw) : {});
-            } catch {
-                reject(new Error("bad json"));
-            }
-        });
-        request.on("error", reject);
-    });
-}
+const readBody = readJsonBody;
 
-function cookie(request, name) {
-    const raw = request.headers.cookie || "";
-    const hit = raw.split(";").map(part => part.trim()).find(part => part.startsWith(name + "="));
-    return hit ? decodeURIComponent(hit.slice(name.length + 1)) : null;
-}
+const cookie = readCookie;
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i;
 

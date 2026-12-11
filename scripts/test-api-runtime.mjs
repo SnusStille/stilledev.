@@ -1,0 +1,178 @@
+// © 2026 Stilledev. All rights reserved.
+//
+// The API's runtime contract.
+//
+// Vercel has moved its Node functions onto the Web-standard Request. Two habits
+// from the older Node-style request survive in this codebase and both broke
+// sign-in in production:
+//
+//   request.headers.cookie          // undefined on a Headers instance
+//   request.on("data", …)           // no such method on a Request
+//
+// Neither throws. The first makes a valid session cookie look absent, so the
+// owner signs in successfully and every request afterwards says "unauthorized".
+// The second 400s the request body, so a correct key looks wrong. Together they
+// produced a panel that reported "Could not reach the server" and then, once
+// that was fixed, "Wrong access key" — about a key that was correct.
+//
+// This file makes both shapes a build failure, and exercises the shims that
+// replaced them against both request shapes.
+//
+// Run: node scripts/test-api-runtime.mjs
+
+import { readFileSync, readdirSync, statSync } from "node:fs";
+import { join } from "node:path";
+import { header, cookie, clientIp } from "../lib/request.mjs";
+import readJsonBody from "../lib/body.mjs";
+
+let passed = 0;
+let failed = 0;
+
+function check(name, condition, note) {
+    if (condition) { passed += 1; console.log(`  ok    ${name}`); }
+    else { failed += 1; console.log(`  FAIL  ${name}${note ? ` — ${note}` : ""}`); }
+}
+
+/* ------------------------------------------------------------------ *
+ * No handler may assume the Node request shape
+ * ------------------------------------------------------------------ */
+
+function walk(dir) {
+    const out = [];
+    for (const name of readdirSync(dir)) {
+        const full = join(dir, name);
+        if (statSync(full).isDirectory()) out.push(...walk(full));
+        else if (name.endsWith(".mjs")) out.push(full);
+    }
+    return out;
+}
+
+{
+    // lib/body.mjs and lib/request.mjs are the shims. Reading both shapes is
+    // the entire reason they exist, so they are the two files allowed to.
+    const shims = ["lib/body.mjs", "lib/request.mjs"];
+    const files = [...walk("api"), ...walk("lib")].filter(f => !shims.includes(f.replace(/\\/g, "/")));
+    const offenders = [];
+    for (const file of files) {
+        const body = readFileSync(file, "utf8");
+        // Property access on headers, which only Works on a plain object.
+        const propertyReads = body.match(/request\.headers\[[^\]]+\]/g) || [];
+        const dotReads = body.match(/request\.headers\.(?!get\b)[a-z-]+/gi) || [];
+        // Node stream reads on the request.
+        const streamReads = body.match(/request\.on\(\s*["'](data|end|error)["']/g) || [];
+        for (const hit of [...propertyReads, ...dotReads, ...streamReads]) {
+            offenders.push(`${file}: ${hit.trim()}`);
+        }
+    }
+    check("no handler reads the request as a Node object",
+        offenders.length === 0,
+        offenders.join("; "));
+}
+
+/* ------------------------------------------------------------------ *
+ * The shims, both ways round
+ * ------------------------------------------------------------------ */
+
+{
+    const web = new Request("https://stilledev.se/api/x", {
+        headers: { cookie: "stilledev_dev=abc.def.ghi", "x-forwarded-for": "1.2.3.4" },
+    });
+    const node = {
+        headers: { cookie: "stilledev_dev=abc.def.ghi", "x-forwarded-for": "1.2.3.4" },
+    };
+
+    check("header() reads a Web Request", header(web, "cookie") === "stilledev_dev=abc.def.ghi");
+    check("header() reads a Node request", header(node, "cookie") === "stilledev_dev=abc.def.ghi");
+    check("cookie() reads a Web Request", cookie(web, "stilledev_dev") === "abc.def.ghi");
+    check("cookie() reads a Node request", cookie(node, "stilledev_dev") === "abc.def.ghi");
+    check("a missing cookie is null, not the string 'undefined'",
+        cookie(web, "nope") === null && cookie(node, "nope") === null);
+    check("clientIp() reads both", clientIp(web) === "1.2.3.4" && clientIp(node) === "1.2.3.4");
+
+    const empty = new Request("https://stilledev.se/x");
+    check("an absent header is null", header(empty, "cookie") === null);
+    check("clientIp() falls back rather than returning null", clientIp(empty) === "unknown");
+}
+
+/* ------------------------------------------------------------------ *
+ * The body reader
+ * ------------------------------------------------------------------ */
+
+{
+    const web = new Request("https://stilledev.se/api/x", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ password: "test-key" }),
+    });
+    const body = await readJsonBody(web);
+    check("readJsonBody() reads a Web Request body", body && body.password === "test-key");
+
+    // The Node stream shape, built by hand.
+    const listeners = {};
+    const nodeRequest = {
+        on(event, fn) { (listeners[event] = listeners[event] || []).push(fn); return nodeRequest; },
+        destroy() {},
+    };
+    const read = readJsonBody(nodeRequest);
+    (listeners.data || []).forEach(fn => fn(Buffer.from('{"password":"test-key"}')));
+    (listeners.end || []).forEach(fn => fn());
+    const nodeBody = await read;
+    check("readJsonBody() reads a Node stream body", nodeBody && nodeBody.password === "test-key");
+
+    let threw = false;
+    try {
+        await readJsonBody(new Request("https://stilledev.se/x", { method: "POST", body: "not json" }));
+    } catch (error) { threw = true; }
+    check("a malformed body rejects rather than passing an empty object", threw);
+}
+
+/* ------------------------------------------------------------------ *
+ * A sign-in actually authenticates, end to end
+ * ------------------------------------------------------------------ */
+
+{
+    // The real thing, not a mock: hash a password, post it through the real
+    // handler, and then use the cookie it sets on the real data handler's
+    // owner check. This is the path the owner walks.
+    process.env.STILLEDEV_SESSION_SECRET = "test-secret-that-is-at-least-32-chars-long";
+    const session = await import("../lib/session.mjs");
+    process.env.STILLEDEV_DEV_PASSWORD_HASH = await session.hashPassword("correct-horse");
+
+    const { default: login } = await import("../api/admin/login.mjs");
+    const res = await login(new Request("https://stilledev.se/api/admin/login", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ password: "correct-horse" }),
+    }));
+
+    check("the real login handler accepts the right key",
+        res.status === 200, `status ${res.status}`);
+
+    const cookies = res.headers.getSetCookie ? res.headers.getSetCookie() : [];
+    const issued = cookies.find(c => c.startsWith("stilledev_dev="));
+    check("it sets the session cookie", Boolean(issued),
+        "a 200 without a cookie is a sign-in that forgets you");
+
+    if (issued) {
+        const token = decodeURIComponent(issued.split(";")[0].slice("stilledev_dev=".length));
+        const verified = session.verifySession(token);
+        check("the cookie it set verifies as an owner", verified && verified.role === "owner");
+
+        // And the token is readable the way every handler now reads it.
+        const request = new Request("https://stilledev.se/api/admin/data", {
+            headers: { cookie: `stilledev_dev=${encodeURIComponent(token)}` },
+        });
+        check("the cookie reads back through the shared reader",
+            cookie(request, "stilledev_dev") === token);
+    }
+
+    const wrong = await login(new Request("https://stilledev.se/api/admin/login", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ password: "wrong" }),
+    }));
+    check("the wrong key is refused", wrong.status === 401);
+}
+
+console.log(`\n${passed} passed, ${failed} failed\n`);
+process.exit(failed === 0 ? 0 : 1);

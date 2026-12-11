@@ -11,6 +11,8 @@
 // cannot be used by a script to fill it with junk.
 
 import { db, isConfigured } from "../lib/supabase.mjs";
+import readJsonBody from "../lib/body.mjs";
+import { clientIp } from "../lib/request.mjs";
 
 const attempts = new Map();
 const WINDOW_MS = 10 * 60 * 1000;
@@ -35,9 +37,7 @@ function clientKey(request) {
     // Vercel sets the first hop. A spoofed header only misattributes the limit,
     // it does not bypass the table's own constraints.
     return String(
-        request.headers["x-vercel-forwarded-for"] ||
-        request.headers["x-forwarded-for"] ||
-        request.headers["x-real-ip"] ||
+        clientIp(request) ||
         "unknown",
     ).split(",")[0].trim();
 }
@@ -57,29 +57,7 @@ function withinLimit(key) {
     return true;
 }
 
-function readBody(request) {
-    return new Promise((resolve, reject) => {
-        let raw = "";
-        let size = 0;
-        request.on("data", chunk => {
-            size += chunk.length;
-            if (size > 8192) {
-                reject(new Error("too large"));
-                request.destroy();
-                return;
-            }
-            raw += chunk;
-        });
-        request.on("end", () => {
-            try {
-                resolve(raw ? JSON.parse(raw) : {});
-            } catch {
-                reject(new Error("bad json"));
-            }
-        });
-        request.on("error", reject);
-    });
-}
+const readBody = readJsonBody;
 
 export default async function handler(request) {
     if (request.method !== "POST") {

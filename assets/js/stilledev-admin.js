@@ -81,15 +81,42 @@
             cache: "no-store",
             headers: { "Content-Type": "application/json" },
         }, options || {})).then(function (response) {
-            return response.json().catch(function () { return {}; }).then(function (body) {
-                if (!response.ok) {
-                    var error = new Error(body.error || ("HTTP " + response.status));
+            // A response that is not JSON is not an answer from this API. The
+            // most likely cause is a rewrite: the deploy once sent every
+            // /api/* request to index.html, so the panel received a full HTML
+            // page, failed to parse it, and reported "Could not reach the
+            // server" — which was true but told nobody anything. Naming the
+            // shape is what makes that failure diagnosable from the page.
+            var type = response.headers.get("content-type") || "";
+            return response.text().then(function (raw) {
+                var body = {};
+                if (type.indexOf("json") !== -1) {
+                    try { body = JSON.parse(raw) || {}; } catch (error) { body = {}; }
+                } else if (raw) {
+                    var error = new Error("not-json");
                     error.status = response.status;
+                    error.notJson = true;
                     throw error;
+                }
+                if (!response.ok) {
+                    var failed = new Error(body.error || ("HTTP " + response.status));
+                    failed.status = response.status;
+                    throw failed;
                 }
                 return body;
             });
         });
+    }
+
+    function describeFailure(error) {
+        if (error && error.notJson) {
+            return "The API answered with a page instead of data — the deploy's routing is sending /api/* to the site. Deploy from main.";
+        }
+        if (error && error.status === 429) return "Too many attempts. Wait fifteen minutes.";
+        if (error && error.status === 500) return "The server is not configured. Check the environment variables.";
+        if (error && error.status === 401) return "Wrong access key.";
+        if (error && error.status) return "The server answered " + error.status + ".";
+        return "Could not reach the server.";
     }
 
     /* ---------------------------------------------------------------- *
@@ -100,7 +127,7 @@
         els.gate.hidden = false;
         els.panel.hidden = true;
         els.signout.hidden = true;
-        els.status.textContent = "locked";
+        setStatus("locked");
         if (message) els.loginError.textContent = message;
     }
 
@@ -108,8 +135,28 @@
         els.gate.hidden = true;
         els.panel.hidden = false;
         els.signout.hidden = false;
-        els.status.textContent = "owner";
+        setStatus("owner");
         els.loginError.textContent = "";
+    }
+
+    function setStatus(word) {
+        if (els.statusText) els.statusText.textContent = word;
+        else if (els.status) els.status.textContent = word;
+        if (els.status) els.status.setAttribute("data-state", word === "owner" ? "open" : "closed");
+    }
+
+    // The key is a secret the owner typed and is likely to mistype. Letting them
+    // read it back is a courtesy, not a weakening: the field still submits the
+    // same bytes, and nothing is stored.
+    function toggleReveal() {
+        var input = $("#admin-pw");
+        if (!input || !els.reveal) return;
+        var showing = input.getAttribute("type") === "text";
+        input.setAttribute("type", showing ? "password" : "text");
+        els.reveal.textContent = showing ? "Show" : "Hide";
+        els.reveal.setAttribute("aria-pressed", showing ? "false" : "true");
+        els.reveal.setAttribute("aria-label", showing ? "Show the key" : "Hide the key");
+        input.focus();
     }
 
     function check() {
@@ -122,10 +169,11 @@
                 showGate("");
                 return null;
             })
-            .catch(function () {
+            .catch(function (error) {
                 // If the session endpoint cannot be reached there is nothing to
-                // show, and guessing would be worse than saying so.
-                showGate("Could not reach the server.");
+                // show, and guessing would be worse than saying so — so the
+                // failure says what it saw rather than that it saw nothing.
+                showGate(describeFailure(error));
             });
     }
 
@@ -138,6 +186,7 @@
         els.loginError.textContent = "";
         var button = els.loginForm.querySelector("button");
         button.disabled = true;
+        if (els.loginLabel) els.loginLabel.textContent = "Checking";
 
         request("/api/admin/login", {
             method: "POST",
@@ -149,13 +198,11 @@
                 return load();
             })
             .catch(function (error) {
-                els.loginError.textContent =
-                    error.status === 429 ? "Too many attempts. Wait fifteen minutes."
-                        : error.status === 500 ? "The server is not configured."
-                            : "Wrong access key.";
+                els.loginError.textContent = describeFailure(error);
             })
             .then(function () {
                 button.disabled = false;
+                if (els.loginLabel) els.loginLabel.textContent = "Authenticate";
             });
     }
 
@@ -283,7 +330,7 @@
     }
 
     function load() {
-        els.status.textContent = "loading";
+        setStatus("loading");
         return request("/api/admin/data")
             .then(function (data) {
                 if (!data || !data.ok) throw Object.assign(new Error("failed"), { status: 401 });
@@ -293,7 +340,8 @@
                 signups(data.signups);
                 events(data.events);
                 release(data.release);
-                els.status.textContent = "owner";
+                setStatus("owner");
+                renderReleaseBanner(data.release);
                 return request("/api/release").catch(function () { return null; });
             })
             .catch(function (error) {
@@ -301,7 +349,7 @@
                     showGate("Your session has expired. Sign in again.");
                     return;
                 }
-                els.status.textContent = "error";
+                setStatus("error");
                 toast("Could not load: " + error.message);
             });
     }
@@ -376,6 +424,7 @@
             })
             .then(function () {
                 button.disabled = false;
+                if (els.loginLabel) els.loginLabel.textContent = "Authenticate";
             });
     }
 
@@ -428,11 +477,47 @@
      * Boot
      * ---------------------------------------------------------------- */
 
+    // The one number an owner wants at a glance: how long until the site opens
+    // itself. Written from the same timestamp the gate reads, so it cannot drift.
+    function renderReleaseBanner(release) {
+        if (!els.releaseValue) return;
+        if (!release || !release.releaseAt) {
+            els.releaseValue.textContent = "—";
+            if (els.releaseNote) els.releaseNote.textContent = "";
+            return;
+        }
+        var at = new Date(release.releaseAt);
+        els.releaseValue.textContent = at.toLocaleString("en-GB", {
+            day: "2-digit", month: "short", year: "numeric",
+            hour: "2-digit", minute: "2-digit", timeZone: "Europe/Stockholm",
+        }) + " · Europe/Stockholm";
+
+        var note = "";
+        if (release.preLaunch === false) {
+            note = "The site is open. The gate is over and the countdown is gone.";
+        } else if (release.mode === "locked") {
+            note = "Held closed by hand: STILLEDEV_PRELAUNCH_MODE is \"locked\", so the date below is ignored.";
+        } else {
+            var left = new Date(release.releaseAt).getTime() - Date.now();
+            if (left > 0) {
+                var days = Math.floor(left / 86400000);
+                var hours = Math.floor((left % 86400000) / 3600000);
+                note = "Opens by itself in " + days + " d " + hours + " h. Nothing has to be done.";
+            }
+        }
+        if (els.releaseNote) els.releaseNote.textContent = note;
+    }
+
     function boot() {
         els.gate = $("[data-gate]");
         els.panel = $("[data-panel]");
         els.signout = $("[data-signout]");
         els.status = $("[data-status]");
+        els.statusText = $("[data-status-text]");
+        els.reveal = $("[data-reveal]");
+        els.loginLabel = $("[data-login-label]");
+        els.releaseValue = $("[data-release-value]");
+        els.releaseNote = $("[data-release-note]");
         els.loginForm = $("[data-login]");
         els.loginError = $("[data-login-error]");
         els.cards = $("[data-cards]");
@@ -456,6 +541,7 @@
         $("[data-copy]").addEventListener("click", copyLink);
         $("[data-export]").addEventListener("click", exportCsv);
         $("[data-mark-all]").addEventListener("click", markAll);
+        if (els.reveal) els.reveal.addEventListener("click", toggleReveal);
 
         check();
     }

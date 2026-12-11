@@ -12,14 +12,15 @@ import { createHash } from "node:crypto";
 import { verifyPassword, createSession, cookieOptions, serializeCookie, ROLE } from "../../lib/session.mjs";
 import { db, isConfigured } from "../../lib/supabase.mjs";
 import { COOKIE } from "../../lib/release.mjs";
+import readJsonBody from "../../lib/body.mjs";
+import { clientIp } from "../../lib/request.mjs";
 
 const attempts = new Map();
 const WINDOW_MS = 15 * 60 * 1000;
 const MAX_ATTEMPTS = 6;
 
 function clientKey(request) {
-    const ip = request.headers["x-vercel-forwarded-for"] || request.headers["x-forwarded-for"] || "unknown";
-    return createHash("sha256").update(String(ip)).digest("hex");
+    return createHash("sha256").update(String(clientIp(request))).digest("hex");
 }
 
 function throttle(key) {
@@ -37,29 +38,16 @@ function throttle(key) {
     return true;
 }
 
-function readBody(request) {
-    return new Promise((resolve, reject) => {
-        let raw = "";
-        let size = 0;
-        request.on("data", chunk => {
-            size += chunk.length;
-            if (size > 4096) {
-                reject(new Error("too large"));
-                request.destroy();
-                return;
-            }
-            raw += chunk;
-        });
-        request.on("end", () => {
-            try {
-                resolve(raw ? JSON.parse(raw) : {});
-            } catch {
-                reject(new Error("bad json"));
-            }
-        });
-        request.on("error", reject);
-    });
-}
+/**
+ * The request body, from either kind of request.
+ *
+ * Vercel has moved its Node functions onto the Web-standard Request, which has
+ * a json() method and no events. The old Node-style stream has events and no
+ * json(). This handler reads whichever it is given, because a panel that works
+ * on one runtime and 400s on the other is a panel that is broken and looks
+ * configured.
+ */
+const readBody = readJsonBody;
 
 function json(status, body, extraHeaders = {}) {
     return new Response(JSON.stringify(body), {

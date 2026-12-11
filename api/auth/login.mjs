@@ -16,13 +16,15 @@
 import { createHash } from "node:crypto";
 import { verifyPassword, createSession, cookieOptions } from "../../lib/session.mjs";
 import { COOKIE } from "../../lib/release.mjs";
+import readJsonBody from "../../lib/body.mjs";
+import { clientIp } from "../../lib/request.mjs";
 
 const attempts = new Map();
 const WINDOW_MS = 15 * 60 * 1000;
 const MAX_ATTEMPTS = 6;
 
 function clientKey(request) {
-    const ip = request.headers["x-vercel-forwarded-for"] || request.headers["x-forwarded-for"] || "unknown";
+    const ip = clientIp(request);
     return createHash("sha256").update(String(ip)).digest("hex");
 }
 
@@ -42,30 +44,7 @@ function throttle(key) {
     return true;
 }
 
-function readBody(request) {
-    return new Promise((resolve, reject) => {
-        let raw = "";
-        let size = 0;
-        request.on("data", chunk => {
-            size += chunk.length;
-            // A password is short. Anything larger is not a login attempt.
-            if (size > 4096) {
-                reject(new Error("too large"));
-                request.destroy();
-                return;
-            }
-            raw += chunk;
-        });
-        request.on("end", () => {
-            try {
-                resolve(raw ? JSON.parse(raw) : {});
-            } catch {
-                reject(new Error("bad json"));
-            }
-        });
-        request.on("error", reject);
-    });
-}
+const readBody = readJsonBody;
 
 function json(status, body, extraHeaders = {}) {
     return new Response(JSON.stringify(body), {

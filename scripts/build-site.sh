@@ -51,6 +51,16 @@ node scripts/test-prelaunch-client.mjs
 # The admin panel is owner-only, and Devmode is not owner access.
 node scripts/test-admin.mjs
 
+# The deploy's routing contract. This failed once and made the admin panel
+# unreachable with "Could not reach the server": a catch-all rewrite answered
+# every /api/ call with the landing page.
+node scripts/test-routing.mjs
+
+# The API's runtime contract: which request shape the handlers may assume.
+# Two habits from the older Node request each broke sign-in silently — a
+# property read that returns undefined, and a stream read that 400s.
+node scripts/test-api-runtime.mjs
+
 # Drive a real browser over the built pages. This is the only check that can
 # see the rendered result: the grid, the columns, and whether the controls
 # ended up inside the layout instead of beside it. It skips cleanly when no
