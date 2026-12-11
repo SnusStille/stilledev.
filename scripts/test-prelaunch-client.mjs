@@ -155,6 +155,26 @@ function check(name, condition, detail) {
 }
 
 /* ------------------------------------------------------------------ *
+ * The layer must not depend on the API to exist
+ * ------------------------------------------------------------------ */
+
+{
+    // Both the countdown and the boundary lived behind a single fetch. When
+    // that fetch failed — a preview behind SSO, a blocked request, a slow edge
+    // — the visitor got neither, and nothing on the page said why. The
+    // countdown knows its own date; the boundary is a scroll listener.
+    check("a failed release call still applies the layer",
+        /\.catch\(function \(error\) \{[\s\S]{0,900}?settle\(/.test(script),
+        "the catch must call settle, not return");
+    check("there is a compiled-in release date to fall back to",
+        /RELEASE_FALLBACK/.test(script) && /Date\.parse\(RELEASE_FALLBACK\)/.test(script));
+    check("the fallback date is the configured release",
+        script.includes("2027-01-01T00:00:00+01:00"));
+    check("the source of the release time is distinguishable",
+        /source: "api"/.test(script) && /source: "fallback"/.test(script));
+}
+
+/* ------------------------------------------------------------------ *
  * It must run at all
  * ------------------------------------------------------------------ */
 

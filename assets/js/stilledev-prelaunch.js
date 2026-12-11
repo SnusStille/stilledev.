@@ -987,22 +987,41 @@
                 return;
             }
 
+            // The endpoint is the authority for whether the site is locked, and
+            // it is the only part that cannot fail silently. But making the
+            // countdown and the boundary depend on it was a mistake: a preview
+            // behind SSO, a blocked request or a slow edge call all meant the
+            // visitor got nothing at all, with no visible reason why. The
+            // countdown knows its own date; the boundary is a scroll listener.
+            // Neither needs permission to exist.
+            var settle = function (data, why) {
+                trace(why, data);
+                apply(data);
+                trace("applied", {
+                    active: state.active,
+                    releaseAt: state.releaseAt,
+                    countdown: !!countdown,
+                    scrollRoot: !!scrollRoot(),
+                    source: data.source,
+                });
+            };
+
             fetchState()
                 .then(function (data) {
-                    trace("api ok", data);
-                    apply(data);
-                    trace("applied", {
-                        active: state.active,
-                        releaseAt: state.releaseAt,
-                        countdown: !!countdown,
-                        scrollRoot: !!scrollRoot(),
-                        rootTag: scrollRoot() ? scrollRoot().className : null,
-                    });
+                    settle({ releaseAtMs: data.releaseAtMs, preview: data.preview, source: "api" }, "api ok");
                 })
                 .catch(function (error) {
-                    // The endpoint is the authority. If it cannot be reached
-                    // there is no synchronised clock to reveal against.
-                    trace("api failed", String(error && error.message));
+                    // Count to the date written into this file. If the real
+                    // release has been moved by configuration, the server-side
+                    // gate is still the thing that decides access, so a
+                    // countdown that ends on the wrong day only looks wrong;
+                    // it cannot let anybody in early.
+                    var fallback = Date.parse(RELEASE_FALLBACK);
+                    settle({
+                        releaseAtMs: fallback,
+                        preview: false,
+                        source: "fallback",
+                    }, "api failed: " + String(error && error.message));
                 });
         } catch (error) {
             trace("boot threw", String(error && error.message));
