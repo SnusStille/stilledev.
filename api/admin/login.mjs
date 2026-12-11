@@ -14,7 +14,7 @@ import { db, isConfigured } from "../../lib/supabase.mjs";
 import { COOKIE } from "../../lib/release.mjs";
 import readJsonBody from "../../lib/body.mjs";
 import { clientIp } from "../../lib/request.mjs";
-import { adapt } from "../../lib/respond.mjs";
+import { writeTo, isNodeResponse } from "../../lib/respond.mjs";
 
 const attempts = new Map();
 const WINDOW_MS = 15 * 60 * 1000;
@@ -120,6 +120,19 @@ async function handler(request) {
     return new Response(JSON.stringify({ ok: true, role: "owner", days: 30 }), { status: 200, headers });
 }
 
-// The Web runtime gets the Response; the Node runtime gets it written out.
+// The shape Vercel's Node runtime accepts: a plain function taking
+// (request, response) that writes for itself. A Response is still returned
+// untouched on a Web runtime, where there is no response to write to.
 // See lib/respond.mjs for why this is not optional on this project.
-export default adapt(handler);
+export default function exported(request, response) {
+    const result = handler(request, response);
+    if (!isNodeResponse(response)) return result;
+    Promise.resolve(result).then(function (answer) {
+        if (answer instanceof Response) writeTo(response, answer);
+    }).catch(function (error) {
+        if (response.writableEnded || response.headersSent) return;
+        response.statusCode = 500;
+        response.setHeader("Content-Type", "application/json; charset=utf-8");
+        response.end(JSON.stringify({ error: "handler_failed", detail: String(error && error.message).slice(0, 160) }));
+    });
+}

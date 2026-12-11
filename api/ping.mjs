@@ -7,7 +7,7 @@
 // answered in production since the deployment that first broke, while a file
 // added afterwards with this shape answers in 230ms.
 
-import { adapt } from "../lib/respond.mjs";
+import { writeTo, isNodeResponse } from "../lib/respond.mjs";
 
 function handler() {
     return new Response(JSON.stringify({ pong: true, at: Date.now() }), {
@@ -19,4 +19,18 @@ function handler() {
     });
 }
 
-export default adapt(handler);
+// The shape Vercel's Node runtime accepts: a plain function taking
+// (request, response) that writes for itself. A Response is still returned
+// untouched on a Web runtime, where there is no response to write to.
+export default function exported(request, response) {
+    const result = handler(request, response);
+    if (!isNodeResponse(response)) return result;
+    Promise.resolve(result).then(function (answer) {
+        if (answer instanceof Response) writeTo(response, answer);
+    }).catch(function (error) {
+        if (response.writableEnded || response.headersSent) return;
+        response.statusCode = 500;
+        response.setHeader("Content-Type", "application/json; charset=utf-8");
+        response.end(JSON.stringify({ error: "handler_failed" }));
+    });
+}

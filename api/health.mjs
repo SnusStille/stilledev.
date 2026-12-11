@@ -13,7 +13,7 @@
 import { verifySession, cookieOptions } from "../lib/session.mjs";
 import { cookie as readCookie } from "../lib/request.mjs";
 import { COOKIE } from "../lib/release.mjs";
-import { adapt } from "../lib/respond.mjs";
+import { writeTo, isNodeResponse } from "../lib/respond.mjs";
 
 /**
  * Which handler API is this process running on? Vercel's Node runtime hands
@@ -90,6 +90,19 @@ async function handler(request) {
     return json(report.ok ? 200 : 503, report);
 }
 
-// The Web runtime gets the Response; the Node runtime gets it written out.
+// The shape Vercel's Node runtime accepts: a plain function taking
+// (request, response) that writes for itself. A Response is still returned
+// untouched on a Web runtime, where there is no response to write to.
 // See lib/respond.mjs for why this is not optional on this project.
-export default adapt(handler);
+export default function exported(request, response) {
+    const result = handler(request, response);
+    if (!isNodeResponse(response)) return result;
+    Promise.resolve(result).then(function (answer) {
+        if (answer instanceof Response) writeTo(response, answer);
+    }).catch(function (error) {
+        if (response.writableEnded || response.headersSent) return;
+        response.statusCode = 500;
+        response.setHeader("Content-Type", "application/json; charset=utf-8");
+        response.end(JSON.stringify({ error: "handler_failed", detail: String(error && error.message).slice(0, 160) }));
+    });
+}

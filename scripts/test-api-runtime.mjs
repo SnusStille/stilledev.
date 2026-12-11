@@ -24,7 +24,7 @@ import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { header, cookie, clientIp, origin, query } from "../lib/request.mjs";
 import readJsonBody from "../lib/body.mjs";
-import { adapt } from "../lib/respond.mjs";
+import { writeTo, isNodeResponse } from "../lib/respond.mjs";
 
 let passed = 0;
 let failed = 0;
@@ -215,13 +215,14 @@ function walk(dir) {
         };
     }
 
-    const handler = adapt(async () => new Response(JSON.stringify({ ok: true }), {
+    const handler = async () => new Response(JSON.stringify({ ok: true }), {
         status: 201,
-        headers: { "Content-Type": "application/json", "Set-Cookie": undefined },
-    }));
+        headers: { "Content-Type": "application/json" },
+    });
 
     const res = fakeResponse();
-    await handler({ url: "/api/x", method: "GET", headers: {} }, res);
+    writeTo(res, await handler({ url: "/api/x", method: "GET", headers: {} }));
+    await new Promise(r => setTimeout(r, 10));
 
     check("a returned Response is written to the Node response",
         res.written.ended === true, "the handler returned and nothing was written");
@@ -232,14 +233,15 @@ function walk(dir) {
         String(res.written.headers["content-type"]));
 
     // Every cookie must survive. A Headers object collapses them unless asked.
-    const withCookies = adapt(async () => {
+    const withCookies = async () => {
         const headers = new Headers({ "Content-Type": "application/json" });
         headers.append("Set-Cookie", "a=1; Path=/");
         headers.append("Set-Cookie", "b=2; Path=/");
         return new Response("{}", { status: 200, headers });
-    });
+    };
     const cookieRes = fakeResponse();
-    await withCookies({ url: "/api/x", method: "GET", headers: {} }, cookieRes);
+    writeTo(cookieRes, await withCookies({ url: "/api/x", method: "GET", headers: {} }));
+    await new Promise(r => setTimeout(r, 10));
     const setCookie = cookieRes.written.headers["set-cookie"];
     check("both cookies reach the Node response",
         Array.isArray(setCookie) && setCookie.length === 2,
@@ -251,9 +253,10 @@ function walk(dir) {
     check("the Web path keeps its status", web.status === 201);
 
     // A 204 must not become the body "null".
-    const noContent = adapt(async () => new Response(null, { status: 204 }));
+    const noContent = async () => new Response(null, { status: 204 });
     const emptyRes = fakeResponse();
-    await noContent({ url: "/api/x", method: "DELETE", headers: {} }, emptyRes);
+    writeTo(emptyRes, await noContent({ url: "/api/x", method: "DELETE", headers: {} }));
+    await new Promise(r => setTimeout(r, 10));
     check("a 204 writes no body", emptyRes.written.body === null, String(emptyRes.written.body));
 }
 
