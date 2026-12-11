@@ -118,6 +118,12 @@ console.log(`\nSmoke: ${origin}\n`);
     }
 }
 
+/* The same body at a directory route instead of a file route. */
+{
+    const dir = await get("/api/ping-node/");
+    line(dir.status === 200, "/api/ping-node/ answers 200", `status ${dir.status} in ${dir.ms}ms`);
+}
+
 /* The API layer: a JSON answer, not a page and not a crash. */
 {
     const health = await get("/api/health");
