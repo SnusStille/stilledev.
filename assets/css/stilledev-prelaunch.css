@@ -132,12 +132,15 @@
    looking at a large number needs to know what it is counting to. */
 .prelaunch-countdown-eyebrow {
     margin: 0;
-    font-size: clamp(0.58rem, 1.05vw, 0.72rem);
-    letter-spacing: 0.46em;
-    text-indent: 0.46em;
+    font: 400 clamp(0.55rem, 0.95vw, 0.66rem) / 1 nbarchitekt, ui-monospace, monospace;
+    letter-spacing: 0.52em;
+    /* The trailing letter-space after the last glyph makes the line look
+       off-centre by half its width; shifting the text back by the same amount
+       is what makes an all-caps tracked line sit true. */
+    text-indent: 0.52em;
     text-transform: uppercase;
     color: #7c8f97;
-    opacity: 0.85;
+    opacity: 0.9;
 }
 
 .prelaunch-countdown-readout {
@@ -149,10 +152,12 @@
     color: #dbe4e7;
     font-variant-numeric: tabular-nums;
     font-feature-settings: "tnum" 1;
+    letter-spacing: -0.01em;
     /* The mark is the subject of the page, not this. The figures sit behind it
        at a lower value so the eye lands on the S first and the number second —
        which is the whole reason for putting them here. */
-    opacity: 0.62;
+    opacity: 0.58;
+    text-shadow: 0 0 clamp(18px, 4vw, 46px) rgb(159 232 220 / 14%);
 }
 
 .prelaunch-countdown-unit {
@@ -191,15 +196,30 @@
 
 .prelaunch-countdown-date {
     margin: 0;
-    font-size: clamp(0.6rem, 1.1vw, 0.76rem);
-    letter-spacing: 0.34em;
-    text-indent: 0.34em;
-    color: #7e8c93;
+    margin-top: 0.1em;
+    font: 400 clamp(0.6rem, 1.05vw, 0.72rem) / 1 nbarchitekt, ui-monospace, monospace;
+    letter-spacing: 0.4em;
+    text-indent: 0.4em;
+    color: #8b9aa1;
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: "tnum" 1;
 }
 
 /* The separator between units, drawn rather than typed: a hairline that does
    not sit in the text layer and cannot be read out by a screen reader. */
 .prelaunch-countdown-unit + .prelaunch-countdown-unit { position: relative; }
+
+/* Air between the figures and the date, held by a rule rather than by a gap:
+   at this size a gap reads as an accident, a rule reads as a decision. */
+.prelaunch-countdown-date::before {
+    content: "";
+    display: block;
+    width: 2.4rem;
+    height: 1px;
+    margin: 0 auto 0.6rem;
+    background: currentColor;
+    opacity: 0.36;
+}
 
 /* ---------- Narrow and short viewports ---------- */
 

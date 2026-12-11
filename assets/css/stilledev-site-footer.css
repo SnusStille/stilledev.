@@ -66,7 +66,12 @@ html.stilledev-chrome-pending .stilledev-site-footer {
 }
 
 .stilledev-site-footer-identity { justify-self: start; }
-.stilledev-site-footer-credit { justify-self: end; justify-content: flex-end; }
+.stilledev-site-footer-credit {
+    justify-self: end;
+    justify-content: flex-end;
+    /* Leave the copyright its own space in the same cell. */
+    padding-right: 0;
+}
 
 .stilledev-site-footer-nav {
     justify-self: center;
@@ -129,13 +134,25 @@ html.stilledev-chrome-pending .stilledev-site-footer {
     outline-offset: 3px;
 }
 
-/* The © half is quieter than the credit link it follows, and never bold. */
+/* The © half is quieter than the credit link it follows, and never bold. It is
+   its own element rather than being nested inside the credit line, so a phone
+   can keep it while dropping the credit. On a wide screen both share the third
+   column and sit on one baseline. */
 .stilledev-site-footer-copyright {
     color: #5d676d;
     font-size: 9.5px;
     letter-spacing: .06em;
     white-space: nowrap;
 }
+
+.stilledev-site-footer-credit,
+.stilledev-site-footer-copyright {
+    grid-column: 3;
+    grid-row: 1;
+}
+
+.stilledev-site-footer-credit { justify-self: end; }
+.stilledev-site-footer-copyright { justify-self: end; margin-left: .55em; }
 
 /* The identity line is a statement of fact, not a link: keep it the quietest
    thing in the bar so the eye goes to the navigation. */
@@ -151,23 +168,52 @@ html.stilledev-chrome-pending .stilledev-site-footer {
     .stilledev-site-footer a::after { transition: none; }
 }
 
-/* Below the width where three columns fit, the bar stacks and centres. It
-   keeps the same order: identity, navigation, credit. */
+/* On a phone the bar is two lines, not four.
+ *
+ * It used to stack: nav, then the identity line, then the credit, then the
+ * copyright — about ninety pixels of type sitting on top of a scene that runs
+ * to the bottom of the screen. It covered the conversation button and the
+ * lower part of the mark. A footer is not worth that.
+ *
+ * What a phone gets now: the three links on one line, and the copyright under
+ * them. The address line and "developed by" are dropped, because they are the
+ * two things nobody needs twice and they are the two things that were pushing
+ * the stack up into the scene. Both are still there on a wider screen. */
 @media (max-width: 780px) {
     .stilledev-site-footer {
         grid-template-columns: minmax(0, 1fr);
         justify-items: center;
-        gap: 5px;
+        gap: 4px;
         text-align: center;
-        padding-bottom: max(18px, env(safe-area-inset-bottom));
+        padding-bottom: max(14px, env(safe-area-inset-bottom));
         font-size: 10px;
     }
+
     .stilledev-site-footer-identity,
-    .stilledev-site-footer-credit { justify-self: center; justify-content: center; }
-    /* The stack would otherwise collide with a scene that reaches the bottom. */
-    .stilledev-site-footer-identity { order: 2; }
-    .stilledev-site-footer-nav { order: 1; }
-    .stilledev-site-footer-credit { order: 3; }
+    .stilledev-site-footer-credit { display: none; }
+
+    .stilledev-site-footer-copyright {
+        grid-column: 1;
+        grid-row: 2;
+        justify-self: center;
+        margin-left: 0;
+    }
+    .stilledev-site-footer-nav { grid-column: 1; grid-row: 1; }
+
+    .stilledev-site-footer-nav {
+        justify-self: center;
+        gap: 0 1.15em;
+    }
+
+    /* The copyright is the only thing the credit block carried that is worth
+       keeping on a phone, so it is lifted out and shown on its own line. */
+    .stilledev-site-footer-copyright {
+        display: block;
+        justify-self: center;
+        font-size: 9px;
+        letter-spacing: .08em;
+        opacity: .78;
+    }
 }
 
 /* On short viewports the bar tightens rather than disappearing: it is meant to

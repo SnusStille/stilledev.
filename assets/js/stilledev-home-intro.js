@@ -71,9 +71,24 @@
     };
     poll();
 
-    // Fade out on the first sign of exploration. Passive listeners only, so
-    // scroll behaviour and the scene's own input handling stay untouched.
-    for (const type of ["wheel", "touchstart"]) {
+    // Fade out on the first sign of exploration.
+    //
+    // This used to listen for `touchstart`, which is the wrong event on a
+    // phone: the statement stayed on screen through the whole swipe and only
+    // went away if the finger happened to land somewhere it was listening. The
+    // scene scrolls a real element — .FXScroll carries overflow-y: scroll — so
+    // a scroll event is the honest signal, and it fires on every device the
+    // moment movement begins. `touchstart` is kept only as an early hint.
+    const onScroll = () => dismiss();
+    for (const type of ["wheel", "touchmove"]) {
+        window.addEventListener(type, dismiss, { passive: true, once: true });
+    }
+    // Capture, because scroll does not bubble out of the scene's container.
+    document.addEventListener("scroll", onScroll, { passive: true, capture: true });
+
+    // Anything that can move the scene counts as exploring, including the
+    // keyboard and a drag on the canvas.
+    for (const type of ["pointerdown", "touchstart"]) {
         window.addEventListener(type, dismiss, { passive: true, once: true });
     }
     window.addEventListener("keydown", event => {
