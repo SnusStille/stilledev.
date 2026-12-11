@@ -161,6 +161,7 @@ function walk(dir) {
         "../api/signup.mjs",
         "../api/admin/login.mjs",
         "../api/auth/login.mjs",
+        "../api/health.mjs",
     ];
 
     for (const file of files) {
