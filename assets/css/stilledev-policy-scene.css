@@ -119,11 +119,14 @@
 .stilledev-signature a { color: #b7efe8; text-underline-offset: .25em; }
 .stilledev-signature a:focus-visible { outline: 1px solid currentColor; outline-offset: 3px; }
 
+/* While a policy is open the scene chrome steps aside. The shared site footer
+   stays — it is required on every page — so the reader gains a bottom inset
+   wide enough to clear it rather than the bar being hidden. */
 .stilledev-policy-open :is(.contact-directory, .stilledev-footer-links, .stilledev-home-intro) { visibility: hidden; }
 
 .stilledev-policy-reader {
     position: fixed;
-    inset: clamp(96px, 15vh, 150px) 0 max(32px, calc(env(safe-area-inset-bottom) + 20px));
+    inset: clamp(96px, 15vh, 150px) 0 max(56px, calc(env(safe-area-inset-bottom) + 44px));
     z-index: 999997;
     overflow: auto;
     overscroll-behavior: contain;

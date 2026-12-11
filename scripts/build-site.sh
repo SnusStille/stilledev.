@@ -21,7 +21,7 @@ cp -R assets dist/
 # The scene fetches its CMS data from /cdn at runtime, so the mirror ships with
 # the site. See docs/legal/third-party-licenses.md §7 before changing this.
 cp -R cdn dist/
-cp index.html contact-info.html oliver-stille.html qrious.min.js.map dist/
+cp index.html oliver-stille.html qrious.min.js.map dist/
 node scripts/build-conversation.mjs
 node scripts/build-legal.mjs
 mkdir -p dist/oliver-profile

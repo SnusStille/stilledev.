@@ -304,7 +304,7 @@
         if (url.pathname === location.pathname && url.search === location.search) return;
         // Only true document navigations. In-scene routes such as /?contact=1
         // and the policy overlay must keep their own handlers.
-        const pages = ["/", "/oliver-stille", "/oliver-stille/basic", "/privacy/read", "/work", "/contact-info"];
+        const pages = ["/", "/oliver-stille", "/oliver-stille/basic", "/privacy/read", "/work"];
         if (url.search || !pages.includes(url.pathname.replace(/\.html$/, ""))) return;
         if (audio.paused) return;
         event.preventDefault();

@@ -56,7 +56,8 @@ const RULES = [
     [/^\/legal\/?$/, () => "/_legal/scene/en/overview.html"],
     [/^\/legal\/([a-z][a-z0-9-]*)\/?$/, m => `/_legal/scene/en/${m[1]}.html`],
     [/^\/privacy\/?$/, () => "/_legal/scene/en/privacy.html"],
-    [/^\/(?:contact-info\/?|unsupported\.html)$/, () => "/contact-info.html"],
+    // contact-info.html was retired: the scene at / has the contact view.
+    [/^\/(?:contact-info\/?|unsupported\.html)$/, () => "/index.html"],
     [/^\/oliver-stille\/basic\/?$/, () => "/oliver-stille.html"],
     [/^\/oliver-stille(?:\/project\/(?:stilledev|budai|stillemaklarna))?\/?$/, () => "/oliver-profile/index.html"],
 ];
