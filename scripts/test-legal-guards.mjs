@@ -9,7 +9,9 @@
 // Run: node scripts/test-legal-guards.mjs
 
 import { execFileSync } from "node:child_process";
-import { copyFileSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { copyFileSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = new URL("../", import.meta.url);
@@ -94,6 +96,42 @@ try {
 } finally {
     writeFileSync(registry, original);
     rmSync(backup, { force: true });
+}
+
+// The exports must be reproducible. A wall-clock timestamp inside the PDF or
+// the DOCX means two builds of identical content differ byte for byte, which
+// defeats the content hash the release directory is named after: the same
+// content gets a new artefact, and the binaries churn in git on every build.
+{
+    const files = [];
+    const walk = directory => {
+        for (const entry of readdirSync(directory, { withFileTypes: true })) {
+            const full = join(directory, entry.name);
+            if (entry.isDirectory()) walk(full);
+            else if (/\.(pdf|docx)$/.test(entry.name)) files.push(full);
+        }
+    };
+    walk(fileURLToPath(new URL("legal/releases", root)));
+    const digest = file => createHash("sha256").update(readFileSync(file)).digest("hex");
+
+    if (!files.length) {
+        failed++;
+        console.log("  \u2717 reproducible exports (no exports found to compare)");
+    } else {
+        const before = new Map(files.map(file => [file, digest(file)]));
+        execFileSync("node", [fileURLToPath(new URL("scripts/build-legal.mjs", root))], {
+            encoding: "utf8", stdio: "pipe", cwd: fileURLToPath(root),
+        });
+        const changed = files.filter(file => digest(file) !== before.get(file));
+        if (changed.length) {
+            failed++;
+            console.log(`  \u2717 rebuilding changed ${changed.length} of ${files.length} exports`);
+            console.log("    " + changed.slice(0, 3).map(file => file.split("/").slice(-3).join("/")).join(", "));
+        } else {
+            passed++;
+            console.log(`  \u2713 rebuilding produces byte-identical exports (${files.length} files)`);
+        }
+    }
 }
 
 console.log(`\n${passed} passed, ${failed} failed`);

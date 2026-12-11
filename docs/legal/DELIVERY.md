@@ -174,3 +174,53 @@ that can be settled by writing. They need a decision from the owner.
 - Verification is static. No browser or print engine is available in this
   environment, so PDF and DOCX correctness is checked structurally (page counts,
   text runs, ZIP parts, list styles) rather than by rendering.
+
+## 8. Preview deployment
+
+The branch is deployed to Vercel as a preview, built from git rather than from
+uploaded files:
+
+    https://stilledevnew-jhf73ys1m-stilledev.vercel.app
+
+The branch alias, which follows later commits on the same branch, is:
+
+    https://stilledevnew-git-arena-37fc000c-stilledev-stilledev.vercel.app
+
+The project has SSO protection set to *all except custom domains*, so both
+addresses ask the Vercel account for a session before serving anything. That is
+a property of the project, not of this build. A visitor without access to the
+account sees a login, including anyone you send the link to. To open the preview
+yourself, sign in; to share it, either turn SSO protection off for the project
+(Project → Settings → Deployment Protection) or promote the branch to a custom
+domain, which the rule grants public access.
+
+The preview build runs the same script as production, with `VERCEL_ENV=preview`,
+so the drafts are badged and `noindex, nofollow` is emitted. The build log shows
+the verifier passing inside Vercel:
+
+    Legal Center verification passed.
+      documents 7 · languages 2 · generatedPages 48 · linksChecked 59
+      43 legal classes emitted, all styled, no dead rules
+
+## 9. A deployment fault worth recording
+
+The first preview failed, and the reason matters beyond this one deploy.
+
+`legal/pdf.mjs` vendors its dependencies under `legal/vendor/` so the documents
+can be rebuilt without an npm install. But `.gitignore` carried the rule
+`**/dist/` for build output, and that pattern also matches
+`legal/vendor/fontkit/dist/` and `legal/vendor/dfa/dist/`. Both are the compiled
+code of vendored libraries, not build output. So git tracked fontkit's licence,
+readme and manifest and none of its source, and the build died the moment PDFKit
+imported it:
+
+    Cannot find package 'fontkit' imported from legal/vendor/pdfkit/js/pdfkit.node.mjs
+
+Nothing local caught it, because the files were still on disk while git ignored
+them. The failure only existed in a fresh clone, which is exactly what CI does.
+
+The rule is now scoped to the directories that really are build output, the
+vendored tree is explicitly re-included, and `legal/vendor/node_modules` — the
+symlinks PDFKit needs to resolve its own bare imports — is committed. Verified
+by cloning the branch into an empty directory and running `sh scripts/build-site.sh`
+there; it builds and the verifier passes.

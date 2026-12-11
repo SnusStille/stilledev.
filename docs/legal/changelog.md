@@ -70,6 +70,22 @@ What the verifier now enforces, in addition to what it checked before:
 - the reading scripts avoid storage, listen for the scene's content-swap event,
   and mount into the hooks the stylesheet defines.
 
+### 2026-12-11 — Reproducible exports
+
+Rebuilding an unchanged document produced a different file every time. PDFKit
+and the ZIP writer both stamp the current time into what they write, so the PDF
+carried a fresh `/CreationDate` and every DOCX entry carried a fresh modified
+time. The visual result was identical and the bytes were not.
+
+That defeated the point of naming the release directory after a content hash:
+the same content kept producing new artefacts, all 28 export files showed as
+modified after every build, and no one could tell a real document change from
+the clock moving.
+
+Both writers now take their timestamp from the document's own review date, via
+one `editionDate()` helper. A rebuild is byte-identical, and a guard test
+rebuilds and compares all 28 files to prove it.
+
 ### 2026-12-11 — Publication fixes
 
 Changes made while preparing the framework for owner review. None of them change

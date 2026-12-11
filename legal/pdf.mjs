@@ -31,6 +31,10 @@ const MUTED = "#5f777c";
 const ACCENT = "#0a6b5e";
 const RULE = "#c4c4c4";
 
+// The date an edition was prepared, used for every timestamp the export writes
+// so the same content always produces the same bytes.
+export const editionDate = meta => meta.reviewDate ?? meta.effectiveDate ?? "1970-01-01";
+
 export function renderPdf({ doc, lang, meta, status, copyright, sections, labels, title, description, contact }) {
     const width = 595.28 - PAGE.margins.left - PAGE.margins.right;
 
@@ -45,6 +49,10 @@ export function renderPdf({ doc, lang, meta, status, copyright, sections, labels
                 Keywords: `${doc.id}, Stilledev, legal, ${meta.version}`,
                 Creator: "Stilledev legal build",
                 Producer: "Stilledev legal build",
+                // Without this PDFKit stamps the current time, so two builds
+                // of the same content differ byte for byte.
+                CreationDate: new Date(`${editionDate(meta)}T00:00:00Z`),
+                ModDate: new Date(`${editionDate(meta)}T00:00:00Z`),
             },
             lang: lang === "sv" ? "sv-SE" : "en-GB",
             pdfVersion: "1.7",
@@ -439,7 +447,13 @@ export async function renderDocx({ doc, lang, meta, status, copyright, sections,
 <Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/numbering" Target="numbering.xml"/>
 </Relationships>`;
 
-    const now = new Date().toISOString().replace(/\.\d{3}Z$/, "Z");
+    // Date the export from the document, not from the clock. A wall-clock
+    // stamp made every rebuild produce different bytes for identical content,
+    // so the release directory churned in git on every build and the same
+    // content never had a stable artefact. The review date is the honest
+    // answer to "when was this edition prepared" and it is reproducible.
+    const stamp = editionDate(meta);
+    const now = `${stamp}T00:00:00Z`;
     const core = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
 <dc:title>${escapeXml(title)}</dc:title>
@@ -466,7 +480,11 @@ export async function renderDocx({ doc, lang, meta, status, copyright, sections,
         "word/_rels/document.xml.rels": strToU8(docRels),
         "[Content_Types].xml": strToU8(contentTypes),
     };
-    return Buffer.from(zipSync(files, { level: 6 }));
+    // Pin every entry to the document's own date. fflate defaults to the
+    // current time, which made two builds of identical content differ byte for
+    // byte and left the release directory churning in git.
+    const entryDate = new Date(`${stamp}T00:00:00Z`);
+    return Buffer.from(zipSync(files, { level: 6, mtime: entryDate }));
 }
 
 export { readFileSync as _readFileSync };

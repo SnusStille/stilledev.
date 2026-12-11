@@ -20,6 +20,7 @@
 import { createHash } from "node:crypto";
 import { inflateSync } from "node:zlib";
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
+import { spawnSync } from "node:child_process";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { documents, contentDocuments, metadata } from "../legal/manifest.mjs";
@@ -513,6 +514,37 @@ for (const doc of contentDocuments) {
     const found = readdirSync(dir).filter(name => !name.startsWith("."));
     check(found.length === 1 && found[0] === expected,
         `legal/releases/${doc.slug}: expected only ${expected}, found ${found.join(", ") || "nothing"}`);
+}
+
+// 6j. Vendored code is actually committed ------------------------------------
+// The legal build deliberately vendors its dependencies so it runs from a bare
+// clone with no npm install. That only works if git tracks every file the
+// renderers import — and it does not have to, because .gitignore once matched
+// legal/vendor/*/dist and shipped fontkit as package metadata with no code in
+// it. The local build passed and the deploy did not. Ask git directly.
+
+const vendorRoot = join(root, "..", "legal/vendor");
+if (existsSync(vendorRoot)) {
+    const onDisk = [];
+    const walk = directory => {
+        for (const entry of readdirSync(directory, { withFileTypes: true })) {
+            const full = join(directory, entry.name);
+            if (entry.isSymbolicLink()) continue;
+            if (entry.isDirectory()) walk(full);
+            else onDisk.push(full);
+        }
+    };
+    walk(vendorRoot);
+    const ignored = [];
+    for (const file of onDisk) {
+        const result = spawnSync("git", ["check-ignore", "--quiet", file], { cwd: join(root, "..") });
+        if (result.status === 0) ignored.push(file.replace(join(root, "..") + "/", ""));
+    }
+    check(ignored.length === 0,
+        `vendored source is git-ignored and will be missing from a clean clone: ${ignored.slice(0, 3).join(", ")}`
+        + (ignored.length > 3 ? ` (+${ignored.length - 3} more)` : ""));
+    check(onDisk.length > 100,
+        `legal/vendor holds only ${onDisk.length} files; the vendored dependencies look incomplete`);
 }
 
 // 7a. Export integrity -------------------------------------------------------
