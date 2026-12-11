@@ -1,4 +1,14 @@
 #!/bin/sh
+# Full site build.
+#
+# Order matters: the site is assembled first, then the Legal Center is generated
+# from docs/legal, then the generated pages are verified. A verification failure
+# stops the build, so a broken Legal Center cannot be deployed.
+#
+# Environment:
+#   VERCEL_ENV=production   every legal document must be published (build stops otherwise)
+#   VERCEL_ENV=preview      drafts allowed, legal pages noindexed
+#   (unset)                 local build, drafts allowed and badged
 set -eu
 cd "$(dirname "$0")/.."
 
@@ -7,9 +17,16 @@ npm run --prefix oliver-portfolio build
 
 rm -rf dist
 mkdir -p dist
-cp -R assets cdn dist/
+cp -R assets dist/
+# The scene fetches its CMS data from /cdn at runtime, so the mirror ships with
+# the site. See docs/legal/third-party-licenses.md §7 before changing this.
+cp -R cdn dist/
 cp index.html contact-info.html oliver-stille.html qrious.min.js.map dist/
 node scripts/build-conversation.mjs
 node scripts/build-legal.mjs
 mkdir -p dist/oliver-profile
 cp -R oliver-portfolio/dist/. dist/oliver-profile/
+
+node scripts/check-legal.mjs
+
+echo "Build complete: dist/ ($(du -sh dist | cut -f1))"

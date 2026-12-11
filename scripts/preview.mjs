@@ -1,0 +1,104 @@
+#!/usr/bin/env node
+// © 2026 Stilledev. All rights reserved.
+// Local preview server that mirrors the Vercel rewrites in vercel.json.
+//
+// The site in production is served by Vercel, which resolves /legal/... to the
+// generated files under dist/_legal/... and falls back to index.html for the
+// scene routes. A plain static file server cannot do that, so this script
+// implements the same routing for local review and for the automated checks.
+//
+// Usage: node scripts/preview.mjs [port]   (default 8080)
+
+import { createServer } from "node:http";
+import { createReadStream, existsSync, statSync } from "node:fs";
+import { extname, join, normalize, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const root = resolve(fileURLToPath(new URL("../dist/", import.meta.url)));
+const port = Number(process.argv[2] ?? process.env.PORT ?? 8080);
+
+const TYPES = {
+    ".html": "text/html; charset=utf-8",
+    ".css": "text/css; charset=utf-8",
+    ".js": "text/javascript; charset=utf-8",
+    ".mjs": "text/javascript; charset=utf-8",
+    ".json": "application/json; charset=utf-8",
+    ".svg": "image/svg+xml",
+    ".png": "image/png",
+    ".jpg": "image/jpeg",
+    ".jpeg": "image/jpeg",
+    ".webp": "image/webp",
+    ".avif": "image/avif",
+    ".gif": "image/gif",
+    ".ico": "image/x-icon",
+    ".woff": "font/woff",
+    ".woff2": "font/woff2",
+    ".ttf": "font/ttf",
+    ".otf": "font/otf",
+    ".pdf": "application/pdf",
+    ".docx": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    ".wasm": "application/wasm",
+    ".mp3": "audio/mpeg",
+    ".glb": "model/gltf-binary",
+    ".ktx2": "image/ktx2",
+    ".txt": "text/plain; charset=utf-8",
+    ".xml": "application/xml; charset=utf-8",
+};
+
+// Order matters: the first matching rule wins, exactly as in vercel.json.
+const RULES = [
+    [/^\/legal\/read\/sv\/?$/, () => "/_legal/read/sv/overview.html"],
+    [/^\/legal\/read\/sv\/([a-z][a-z0-9-]*)\/?$/, m => `/_legal/read/sv/${m[1]}.html`],
+    [/^\/legal\/read\/?$/, () => "/_legal/read/en/overview.html"],
+    [/^\/legal\/read\/([a-z][a-z0-9-]*)\/?$/, m => `/_legal/read/en/${m[1]}.html`],
+    [/^\/legal\/sv\/?$/, () => "/_legal/scene/sv/overview.html"],
+    [/^\/legal\/sv\/([a-z][a-z0-9-]*)\/?$/, m => `/_legal/scene/sv/${m[1]}.html`],
+    [/^\/legal\/?$/, () => "/_legal/scene/en/overview.html"],
+    [/^\/legal\/([a-z][a-z0-9-]*)\/?$/, m => `/_legal/scene/en/${m[1]}.html`],
+    [/^\/privacy\/?$/, () => "/_legal/scene/en/privacy.html"],
+    [/^\/(?:contact-info\/?|unsupported\.html)$/, () => "/contact-info.html"],
+    [/^\/oliver-stille\/basic\/?$/, () => "/oliver-stille.html"],
+    [/^\/oliver-stille(?:\/project\/(?:stilledev|budai|stillemaklarna))?\/?$/, () => "/oliver-profile/index.html"],
+];
+
+function lookup(pathname) {
+    for (const [pattern, to] of RULES) {
+        const match = pattern.exec(pathname);
+        if (match) return to(match);
+    }
+    return null;
+}
+
+const server = createServer((request, response) => {
+    const url = new URL(request.url, `http://${request.headers.host ?? "localhost"}`);
+    let pathname = decodeURIComponent(url.pathname);
+
+    const rewritten = lookup(pathname);
+    if (rewritten) pathname = rewritten;
+
+    let file = join(root, normalize(pathname));
+    if (!file.startsWith(root)) {
+        response.writeHead(403).end("Forbidden");
+        return;
+    }
+    if (existsSync(file) && statSync(file).isDirectory()) file = join(file, "index.html");
+    if (!existsSync(file)) {
+        // Single-page fallback, as configured in vercel.json.
+        const fallback = join(root, "index.html");
+        if (existsSync(fallback) && extname(pathname) === "") {
+            response.writeHead(200, { "Content-Type": TYPES[".html"], "Cache-Control": "no-store" });
+            createReadStream(fallback).pipe(response);
+            return;
+        }
+        response.writeHead(404, { "Content-Type": "text/plain; charset=utf-8" }).end("Not found");
+        return;
+    }
+    const type = TYPES[extname(file).toLowerCase()] ?? "application/octet-stream";
+    response.writeHead(200, { "Content-Type": type, "Cache-Control": "no-store" });
+    if (request.method === "HEAD") return response.end();
+    createReadStream(file).pipe(response);
+});
+
+server.listen(port, "0.0.0.0", () => {
+    console.log(`Preview on http://localhost:${port}  (root ${root})`);
+});

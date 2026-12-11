@@ -19,4 +19,4 @@ Legal content and the release process are documented in [docs/legal-center.md](d
 
 ---
 
-Developed by **Stilledev** · © 2026 Oliver Stille · [stilledev.se](https://stilledev.se)
+Developed by **Stilledev** · © 2026 Stilledev. All rights reserved. · [stilledev.se](https://stilledev.se)

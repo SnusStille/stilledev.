@@ -1,0 +1,44 @@
+{
+  "terms": {
+    "status": "draft",
+    "version": "0.1",
+    "effectiveDate": null,
+    "reviewDate": "2026-12-11"
+  },
+  "purchase": {
+    "status": "draft",
+    "version": "0.1",
+    "effectiveDate": null,
+    "reviewDate": "2026-12-11"
+  },
+  "privacy": {
+    "status": "draft",
+    "version": "0.1",
+    "effectiveDate": null,
+    "reviewDate": "2026-12-11"
+  },
+  "cookies": {
+    "status": "draft",
+    "version": "0.1",
+    "effectiveDate": null,
+    "reviewDate": "2026-12-11"
+  },
+  "refunds": {
+    "status": "draft",
+    "version": "0.1",
+    "effectiveDate": null,
+    "reviewDate": "2026-12-11"
+  },
+  "ai": {
+    "status": "draft",
+    "version": "0.1",
+    "effectiveDate": null,
+    "reviewDate": "2026-12-11"
+  },
+  "licensing": {
+    "status": "draft",
+    "version": "0.1",
+    "effectiveDate": null,
+    "reviewDate": "2026-12-11"
+  }
+}

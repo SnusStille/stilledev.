@@ -1,0 +1,15 @@
+{
+  "name": "stilledev-legal-vendor",
+  "private": true,
+  "type": "module",
+  "description": "Vendored build-time dependencies for the legal document exports (PDF and DOCX). Not part of the deployed site.",
+  "dependencies": {
+    "@noble/ciphers": "2.4.0",
+    "@noble/hashes": "2.4.0",
+    "fflate": "0.8.3",
+    "fontkit": "3.0.0",
+    "linebreak": "2.0.0",
+    "pdfkit": "0.21.0",
+    "png-js": "3.0.0"
+  }
+}

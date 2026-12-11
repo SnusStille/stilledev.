@@ -1,0 +1,100 @@
+# Cookie Policy
+
+This policy describes the cookies and browser storage technologies the Stilledev website uses, why they exist and how you control them. It reflects the site as it is built today.
+
+<!-- id: what-are-cookies -->
+## 1. What cookies and browser storage are
+
+A cookie is a small text file a website asks the browser to store. Browser storage — localStorage and sessionStorage — works in a similar way but is not sent to the server with every request. Related technologies include pixels and scripts that read or write these stores.
+
+Some of these are strictly necessary to deliver a service you asked for. Others are used for statistics, preferences or marketing. The rules differ: strictly necessary storage may be used without consent, most other storage may not.
+
+<!-- id: summary -->
+## 2. What this site uses, in short
+
+The website does not use cookies. It does not use analytics, advertising, social plug-ins or third-party tracking scripts.
+
+It uses browser storage for one purpose: to remember whether you asked us to remember your sound setting, and what that setting is. That storage is described in section 4.
+
+There is no cookie banner on the site because there is nothing non-essential to consent to. The control in the footer opens the cookie settings, where you can review, change or withdraw your choice.
+
+<!-- id: legal-basis -->
+## 3. Legal basis
+
+Storage of information in, and access to information from, your terminal equipment is regulated in Sweden by chapter 9, section 28 of the Electronic Communications Act (2022:482). The Swedish Post and Telecom Authority (PTS) supervises those rules.
+
+Storage that is strictly necessary to provide a service you have expressly requested is exempt from the consent requirement. Storage used to remember a user's own preference for how a service should behave falls within that exemption when the preference is set by the user and is not used for anything else.
+
+The personal data involved — a sound preference, and technical request data in server logs — is processed under the GDPR on the bases described in the Privacy Policy. The Swedish Authority for Privacy Protection (IMY) supervises that processing.
+
+<!-- id: storage -->
+## 4. Storage the site writes
+
+| Storage | Type | Name | Purpose | Set when | Lifetime |
+| --- | --- | --- | --- | --- | --- |
+| Preference | localStorage | `stilledev.preferences` | Remembers that you asked us to remember your sound setting and whether it is muted | Only after you choose "Accept cookies" in the cookie settings | 180 days, then deleted automatically |
+| Session state | sessionStorage | `stilledev.session-muted` | Keeps the sound muted while you browse the site in the same tab | When you mute the sound | Until the tab is closed |
+| Session state | sessionStorage | `stilledev.music-position:*` | Lets background music resume where it stopped within the session | During playback | Until the tab is closed |
+| Session state | sessionStorage | `stilledev.music-handoff` | Carries music state from one page to the next | When you navigate | Until the tab is closed |
+
+If you choose "Reject cookies", the preference record is removed and nothing else is written except the session-only entries above, which exist only for the duration of the tab and hold no identifier. The site remains fully usable.
+
+None of these values contains a name, an email address, an IP address or an advertising identifier. They are not shared with third parties and are not used to build a profile.
+
+<!-- id: no-cookies -->
+## 5. What is deliberately not used
+
+To be precise about what the site does not do today:
+
+- no analytics or statistics service;
+- no advertising or remarketing tags;
+- no social media pixels or embedded players;
+- no A/B testing service;
+- no session recording or heatmaps;
+- no fonts loaded from a third-party font service — the typeface is served from this domain.
+
+If any of these is added later, this policy is updated and, where consent is required, the change is not switched on until consent is collected.
+
+<!-- id: third-party -->
+## 6. Third-party requests
+
+The site itself does not load third-party scripts. When you use the private message form or BudAI, your browser sends a request to our own endpoint, and our server communicates with our email and AI providers. Those server-to-server calls do not involve cookies in your browser.
+
+If you follow a link to an external site — a social profile, a portfolio project or a client site — that site may set cookies under its own policy. We have no control over them. Read the policy of the site you visit.
+
+<!-- id: your-choice -->
+## 7. Your choice and how to change it
+
+You control the preference storage. There are three ways to change it:
+
+- use the cookie settings control in the footer of any page;
+- clear this site's data in your browser settings, which removes the preference immediately;
+- use a private browsing window, where storage is cleared when the window closes.
+
+Rejecting cookies does not reduce access to any content on the site. It only means the site will not remember your sound setting between visits.
+
+Blocking all storage in your browser may affect the sound controls and the soundtrack, but not the text, navigation, legal documents or contact form.
+
+<!-- id: browser -->
+## 8. Managing cookies in your browser
+
+Every major browser lets you view, block and delete stored data. The settings are usually found under privacy or site data:
+
+- Chrome: Settings → Privacy and security → Third-party cookies, and Site settings.
+- Safari: Settings → Privacy, and Manage Website Data.
+- Firefox: Settings → Privacy & Security → Cookies and Site Data.
+- Edge: Settings → Cookies and site permissions.
+
+Blocking storage for all sites can break features on other websites, including login sessions.
+
+<!-- id: changes -->
+## 9. Changes to this policy
+
+The table in section 4 is reviewed whenever the site's storage changes. A new or changed entry is published here before the change is deployed. The version and dates at the top of the document show which version is current.
+
+<!-- id: contact -->
+## 10. Contact
+
+Stilledev, Gothenburg, Sweden. Website: stilledev.se. Email: info@stilledev.se.
+
+Questions about cookies and browser storage: write with "Cookies" in the subject line. The Swedish Post and Telecom Authority (PTS, pts.se) supervises the cookie rules; the Swedish Authority for Privacy Protection (IMY, imy.se) supervises the processing of personal data.

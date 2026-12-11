@@ -429,3 +429,11 @@ p { margin: 0 0 1rem; }
     font: 300 12.5px/1.65 nbarchitekt, monospace;
     letter-spacing: .01em;
 }
+
+/* Copyright notice in the profile page footer. */
+.page-copyright {
+    flex-basis: 100%;
+    margin-top: .35rem;
+    font-size: .85em;
+    opacity: .72;
+}
