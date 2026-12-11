@@ -19,6 +19,10 @@ function line(ok, name, detail) {
     if (!ok) failed += 1;
 }
 
+/** A request that cannot outlive the run. A hanging endpoint must be a
+ *  reported failure, not a job that has to be killed five minutes later. */
+const TIMEOUT_MS = 15_000;
+
 async function get(path) {
     const url = `${origin}${path}`;
     const started = Date.now();
@@ -26,11 +30,15 @@ async function get(path) {
         const response = await fetch(url, {
             headers: { Accept: "application/json" },
             redirect: "follow",
+            signal: AbortSignal.timeout(TIMEOUT_MS),
         });
         const text = await response.text();
         return { url, status: response.status, text, ms: Date.now() - started, error: null };
     } catch (error) {
-        return { url, status: 0, text: "", ms: Date.now() - started, error: String(error.message) };
+        return {
+            url, status: 0, text: "", ms: Date.now() - started,
+            error: `${String(error.name)}: ${String(error.message).slice(0, 100)}`,
+        };
     }
 }
 
@@ -108,6 +116,7 @@ console.log(`\nSmoke: ${origin}\n`);
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ password: "definitely-not-the-key" }),
+            signal: AbortSignal.timeout(TIMEOUT_MS),
         });
         const text = await response.text();
         result = { status: response.status, text };
