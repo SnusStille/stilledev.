@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-labelledby="title">
+  <title id="title">BudAI - an assistant that answers for you</title>
+  <rect width="1200" height="630" fill="#0b171d"/>
+  <g fill="none" stroke="#264953">
+    <circle cx="910" cy="315" r="205"/>
+    <circle cx="910" cy="315" r="142"/>
+    <circle cx="910" cy="315" r="75"/>
+    <path d="M705 315h410M910 110v410"/>
+  </g>
+  <!-- A conversation, held centred in the rings: the visitor's question as a
+       pale bubble, the assistant's answer as a bright one. The accent dot marks
+       the agent, sitting between the two rather than behind them. -->
+  <g stroke-linecap="round" stroke-linejoin="round">
+    <path d="M812 250h84a11 11 0 0 1 11 11v28a11 11 0 0 1-11 11h-58l-26 20v-20a11 11 0 0 1-11-11v-28a11 11 0 0 1 11-11z"
+          fill="none" stroke="#8fb6b3" stroke-width="2.5" opacity=".7"/>
+    <path d="M924 292h84a11 11 0 0 1 11 11v28a11 11 0 0 1-11 11h-52l-24 19v-19h-8a11 11 0 0 1-11-11v-28a11 11 0 0 1 11-11z"
+          fill="none" stroke="#b7efe8" stroke-width="2.5"/>
+  </g>
+  <circle cx="967" cy="370" r="9" fill="#b7efe8"/>
+  <text x="110" y="338" fill="#e7efef" font-family="system-ui, sans-serif" font-size="118" font-weight="650">BudAI</text>
+  <text x="112" y="406" fill="#7fa8a8" font-family="system-ui, sans-serif" font-size="30" font-weight="500">Answers before you ask.</text>
+</svg>

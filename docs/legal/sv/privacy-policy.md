@@ -54,7 +54,7 @@ Webbplatsen sparar en liten mängd information i din webbläsare för att komma 
 | sessionStorage | `stilledev.music-position:*` | Återupptar bakgrundsmusiken på samma punkt inom en session | Tills fliken stängs |
 | sessionStorage | `stilledev.music-handoff` | För musiktillståndet mellan webbplatsens sidor | Tills fliken stängs |
 
-Inställningen skrivs först när du gör ett val i cookiepanelen. Avvisar du kakor fungerar webbplatsen fortfarande; det är bara bekvämligheten med en ihågkommen ljudinställning som försvinner. Du kan när som helst ändra eller återkalla ditt val via cookieinställningarna i sidfoten på varje sida, eller via knappen i avsnitt 7 i cookiepolicyn.
+Inställningen skrivs först när du gör ett val i cookiepanelen. Avvisar du kakor fungerar webbplatsen fortfarande; det är bara bekvämligheten med en ihågkommen ljudinställning som försvinner. Du kan när som helst ändra eller återkalla ditt val via knappen "Öppna cookieinställningar" i avsnitt 7 i cookiepolicyn, som också erbjuder "Ångra mitt val".
 
 Ljudinställningen är en funktionell preferens, inte en spårningsidentifierare. Den kombineras inte med andra uppgifter för att profilera dig.
 

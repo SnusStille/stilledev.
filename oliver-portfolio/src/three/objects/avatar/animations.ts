@@ -9,6 +9,7 @@ import { sleepingSprite } from "../contact/sleeping-sprite";
 import { playSound } from "../../../features/sounds/utils/sounds";
 import { isFeatureEnabled } from "../../../utils/features";
 import { stopSnoreRepetition } from "../../../features/sounds/core/contact";
+import { camera } from "../../core/camera";
 
 import type { AnimationClip, Object3D } from "three";
 
@@ -27,9 +28,10 @@ const init = () => {
   setupActions();
   setupHologramActions();
 
-  play("desktop-idle");
+  // Let the camera follow the avatar as it wakes out of the sleeping framing.
+  camera.setContactLift(contactFocusOffset);
 
-  wave();
+  play("desktop-idle");
 };
 
 const getActionFromMesh = (name: string) => {
@@ -142,13 +144,21 @@ const setWeight = (key: string, weight: number) => {
 };
 
 const updateIntro = () => {
-  setWeight("desktop-idle", (1 - avatar.tIdleIntensity.value) * (1 - wavingStrength.value));
-  setWeight("left-desktop", (1 - avatar.tIdleIntensity.value) * (1 - wavingStrength.value));
-  setWeight("t-idle", avatar.tIdleIntensity.value);
-  setWeight("sleeping", 0);
+  // Only the contact camera uses this, so leaving it idle here is correct. It
+  // is snapped back by `sleep()` when the scene is left for good.
+  if (contactState === "asleep") contactFocusOffset.value = 0;
+  // Away from the contact scene the sleeping clip must keep its weight, or the
+  // avatar would stand up and open its eyes the moment the scene scrolls out of
+  // view, and the next visit would find it already awake.
+  const asleep = contactState === "asleep";
+  const idle = asleep ? 0 : 1;
+  setWeight("desktop-idle", (1 - avatar.tIdleIntensity.value) * (1 - wavingStrength.value) * idle);
+  setWeight("left-desktop", (1 - avatar.tIdleIntensity.value) * (1 - wavingStrength.value) * idle);
+  setWeight("t-idle", avatar.tIdleIntensity.value * idle);
+  setWeight("sleeping", asleep ? 1 : 0);
   setWeight("contact-idle", 0);
   setWeight("wake-up", 0);
-  setWeight("wave", wavingStrength.value * (1 - avatar.tIdleIntensity.value));
+  setWeight("wave", wavingStrength.value * (1 - avatar.tIdleIntensity.value) * idle);
 };
 
 const wave = () => {
@@ -168,41 +178,181 @@ const wave = () => {
   return tl;
 };
 
+/**
+ * Which state the contact scene should be showing:
+ *  - "asleep"   the sleeping clip is in charge
+ *  - "waking"   wake-up plays once, then hands over to contact-idle
+ *  - "waving"   the wave plays once on top of contact-idle
+ *  - "awake"    contact-idle loops, nothing else
+ *
+ * `updateContact` derives the clip weights from this every frame. That is the
+ * only reason the states exist: the contact scene used to force "wave" to
+ * weight 0 on every frame, which would have swallowed the wave entirely.
+ */
+type ContactState = "asleep" | "waving" | "awake";
+let contactState: ContactState = "asleep";
+let wakeTimer: ReturnType<typeof setTimeout> | null = null;
+let waveTimer: ReturnType<typeof setTimeout> | null = null;
+
+const clearTimers = () => {
+  if (wakeTimer) {
+    clearTimeout(wakeTimer);
+    wakeTimer = null;
+  }
+  if (waveTimer) {
+    clearTimeout(waveTimer);
+    waveTimer = null;
+  }
+};
+
+/**
+ * Wakes the avatar, then waves once.
+ *
+ * This runs when the contact scene is actually looked at, not on load, so the
+ * first thing a visitor sees is someone asleep. It is written to be repeatable:
+ * scrolling away and back should not find a permanently awake avatar, and
+ * should never leave a wave half-played. `sleep()` is the way back.
+ */
 const wakeUp = () => {
   if (isAwake) return;
-  isAwake = true;
   const sleepingAction = actions.get("sleeping");
   const wakeUpAction = actions.get("wake-up");
-  const contactIdleAction = actions.get("contact-idle");
-  if (!sleepingAction || !wakeUpAction || !contactIdleAction) return;
+  if (!sleepingAction || !wakeUpAction) return;
+  if (!actions.get("contact-idle")) return;
+
+  isAwake = true;
+  clearTimers();
 
   stopSnoreRepetition();
   playSound("gasp");
 
-  //crossfade to wake-up
-  sleepingAction.crossFadeTo(wakeUpAction, 0.2);
-  wakeUpAction.play();
+  // The eyes open at the start of the motion, which is what makes it read as
+  // "this person just woke up" rather than "this person was already awake".
+  face.wakeUp();
+  sleepingSprite.hide();
+
+  // `wake-up` carries the whole gesture: the head lifts and the right arm rises
+  // about 83 degrees at the shoulder and 80 at the elbow, which is the wave. The
+  // clip named `wave` belongs to the intro scene and stands the hips up by half
+  // a metre, so playing it here threw the avatar out of the contact camera. One
+  // clip, one gesture.
+  contactState = "waving";
+  wakeUpAction.reset().play();
 
   const wakeUpDuration = wakeUpAction.getClip().duration;
 
-  setTimeout(() => {
-    //crossfade to contact-idle
-    wakeUpAction.crossFadeTo(contactIdleAction, 0.5);
-    contactIdleAction.play();
+  // Hand the body back to idle once the gesture is done, so the avatar does not
+  // stay frozen with its hand in the air.
+  waveTimer = setTimeout(() => {
+    waveTimer = null;
+    contactState = "awake";
+    wakeUpAction.stop();
   }, wakeUpDuration * 1000);
+};
 
-  face.wakeUp();
-  sleepingSprite.hide();
+/**
+ * Puts the avatar back to sleep so the next visit to the scene wakes it again.
+ * Safe to call when the avatar is already asleep.
+ */
+const sleep = () => {
+  if (!isAwake && contactState === "asleep") return;
+  isAwake = false;
+  clearTimers();
+
+  actions.get("wake-up")?.stop();
+  actions.get("wave")?.stop();
+  hologramActions.get("wake-up")?.stop();
+  hologramActions.get("wave")?.stop();
+
+  contactState = "asleep";
+  contactLift = 0;
+  contactFocusOffset.value = 0;
+  face.sleep();
+  sleepingSprite.show();
+};
+
+/**
+ * Observes the contact scene and sleeps or wakes the avatar as it enters and
+ * leaves view. `intersectionRatio` is used rather than a bare boolean so that a
+ * sliver of the scene at the edge of the screen does not count as "seen".
+ */
+/**
+ * Where the contact camera is pointed, in the avatar's own space.
+ *
+ * `avatar/index.ts` moves the whole avatar to (0, -13, 0) for this scene, while
+ * the camera aims at a fixed (0, -10.5, 0). That framing suits the sleeping
+ * pose. Waking lifts the body by roughly three units, so the head leaves the
+ * top of the screen. Rather than re-aim the camera permanently, which would
+ * break the sleeping shot, the focus point travels with the avatar's own state.
+ */
+let contactLift = 0;
+const contactFocusOffset = { value: 0 };
+
+const WAKING_RATIO = 0.45;
+const WAKING_DELAY = 1000;
+let wakeDelay: ReturnType<typeof setTimeout> | null = null;
+
+const observe = (target: Element | null) => {
+  if (!target || typeof IntersectionObserver === "undefined") {
+    // No observer support: behave as before and simply wake on arrival.
+    wakeUp();
+    return;
+  }
+
+  const observer = new IntersectionObserver(
+    (entries) => {
+      for (const entry of entries) {
+        const seen = entry.isIntersecting && entry.intersectionRatio >= WAKING_RATIO;
+        if (seen) {
+          // Roughly a second asleep after being noticed, then wake.
+          if (isAwake || wakeDelay) return;
+          wakeDelay = setTimeout(() => {
+            wakeDelay = null;
+            wakeUp();
+          }, WAKING_DELAY);
+        } else {
+          if (wakeDelay) {
+            clearTimeout(wakeDelay);
+            wakeDelay = null;
+          }
+          sleep();
+        }
+      }
+    },
+    { threshold: [0, WAKING_RATIO, 0.75, 1] }
+  );
+
+  observer.observe(target);
+  return observer;
+};
+
+const disconnect = (observer?: IntersectionObserver) => {
+  observer?.disconnect();
+  if (wakeDelay) {
+    clearTimeout(wakeDelay);
+    wakeDelay = null;
+  }
+  if (wakeTimer) {
+    clearTimeout(wakeTimer);
+    wakeTimer = null;
+  }
+  if (waveTimer) {
+    clearTimeout(waveTimer);
+    waveTimer = null;
+  }
 };
 
 const updateContact = () => {
+  const targetLift = contactState === "asleep" ? 0 : 1;
+  contactLift += (targetLift - contactLift) * 0.08;
+  contactFocusOffset.value = contactLift * 4.4;
   setWeight("desktop-idle", 0);
   setWeight("left-desktop", 0);
   setWeight("t-idle", 0);
-  setWeight("sleeping", 1);
-  setWeight("contact-idle", 1);
-  setWeight("wake-up", 1);
+  setWeight("wake-up", 0);
   setWeight("wave", 0);
+  setWeight("sleeping", contactState === "asleep" ? 1 : 0);
+  setWeight("contact-idle", contactState === "asleep" ? 0 : 1);
 };
 
 const update = () => {
@@ -218,4 +368,16 @@ const update = () => {
   hologramMixer.update(delta / 60);
 };
 
-export const animations = { init, play, actions, update, wakeUp, getIsAwake: () => isAwake, wave };
+export const animations = {
+  init,
+  play,
+  actions,
+  update,
+  wakeUp,
+  sleep,
+  observe,
+  disconnect,
+  getIsAwake: () => isAwake,
+  contactFocusOffset,
+  wave,
+};

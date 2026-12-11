@@ -41,6 +41,18 @@
     cursor: pointer;
 }
 .cookie-panel .cookie-panel-allow { background: rgb(156 165 255 / 28%); }
+/* Undo is the quietest of the three: it is a way back, not a decision to
+   make. Pushed onto its own line so the two real choices stay a pair and it
+   cannot be hit by accident while reaching for Reject. */
+.cookie-panel .cookie-panel-undo {
+    flex-basis: 100%;
+    margin-top: .15rem;
+    border-color: rgb(255 255 255 / 22%);
+    background: none;
+    color: #b9bcc9;
+    font-size: 11px;
+}
+.cookie-panel .cookie-panel-undo:hover { color: #fff; border-color: rgb(255 255 255 / 45%); }
 .cookie-panel button:hover { border-color: #e3e5ff; }
 .cookie-panel :focus-visible { outline: 2px solid #ccd1ff; outline-offset: 3px; }
 

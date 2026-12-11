@@ -165,18 +165,37 @@
    3. Chrome: skip link, home link, language switch
    -------------------------------------------------------------------------- */
 
+/* The skip link stays in the accessibility tree and in tab order, but it is
+   painted nowhere until focused. An offset alone is not enough: the link sits
+   below the top of its own box, so a negative translate leaves an empty
+   coloured sliver visible at the page's top-left corner. `clip-path` removes
+   it from paint entirely while keeping it focusable. */
 .legal-skip {
     position: absolute;
     z-index: 2;
-    translate: 0 -180%;
+    top: .5rem;
+    left: .5rem;
     padding: .55rem .85rem;
     border-radius: 2px;
-    background: var(--legal-accent);
-    color: var(--legal-accent-ink);
-    font: 500 .82rem/1 var(--legal-text-face);
+    /* Fallbacks, because on read pages the link is hoisted to <body> — ahead of
+       the header — and therefore sits outside `.legal-main`, where the palette
+       custom properties are declared. */
+    background: var(--legal-accent, #9fe8dc);
+    color: var(--legal-accent-ink, #0b2b27);
+    font: 500 .82rem/1 var(--legal-text-face, "Inter", system-ui, sans-serif);
     text-decoration: none;
+    clip-path: inset(50%);
+    opacity: 0;
+    pointer-events: none;
 }
-.legal-skip:focus { translate: 0 0; }
+.legal-skip:focus,
+.legal-skip:focus-visible {
+    clip-path: none;
+    opacity: 1;
+    pointer-events: auto;
+    outline: 2px solid var(--legal-accent, #9fe8dc);
+    outline-offset: 3px;
+}
 
 .legal-chrome {
     display: flex;

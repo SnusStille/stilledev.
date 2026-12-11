@@ -78,6 +78,12 @@ const hide = () => {
   opacityTarget = 0;
 };
 
+// Used when the avatar falls asleep again after the viewer has scrolled away.
+// Without this the "Zzz" sprite stayed hidden for the rest of the visit.
+const show = () => {
+  opacityTarget = 1;
+};
+
 const tick = () => {
   if (!mesh) return;
 
@@ -105,4 +111,4 @@ const destroy = () => {
   gsap.ticker.remove(tick);
 };
 
-export const sleepingSprite = { init, destroy, hide };
+export const sleepingSprite = { init, destroy, hide, show };

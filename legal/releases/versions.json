@@ -85,21 +85,21 @@
     "status": "draft",
     "effectiveDate": null,
     "reviewDate": "2026-12-11",
-    "contentHash": "33cec29f0d3f",
+    "contentHash": "871122886e55",
     "languages": {
       "en": {
-        "words": 1869,
+        "words": 1867,
         "pages": 8,
         "sections": 18,
         "page": "/legal/privacy",
         "read": "/legal/read/privacy",
-        "pdf": "/legal/releases/privacy/33cec29f0d3f/en.pdf",
-        "docx": "/legal/releases/privacy/33cec29f0d3f/en.docx",
-        "pdfBytes": 64840,
-        "docxBytes": 10491,
+        "pdf": "/legal/releases/privacy/871122886e55/en.pdf",
+        "docx": "/legal/releases/privacy/871122886e55/en.docx",
+        "pdfBytes": 64850,
+        "docxBytes": 10494,
         "sha256": {
-          "pdf": "a51d1243629df2e5e0c602cca8cd9159b5bdb96dacbe325d7abb34ad0ffe9e1c",
-          "docx": "6cd0b8092271091563510f1b671f990f6ab6baec5d5c9cbb03eeef91ba22aa24"
+          "pdf": "be46dd1bb3bca598b8f09f3da2b8e15fa59dc939ec6837d7328ed20ef69824cd",
+          "docx": "04cd5a4b62bc9aa911f8df560535748d57c60d617715b78a6579cc841e8a6a6d"
         }
       },
       "sv": {
@@ -108,13 +108,13 @@
         "sections": 18,
         "page": "/legal/sv/privacy",
         "read": "/legal/read/sv/privacy",
-        "pdf": "/legal/releases/privacy/33cec29f0d3f/sv.pdf",
-        "docx": "/legal/releases/privacy/33cec29f0d3f/sv.docx",
-        "pdfBytes": 66214,
-        "docxBytes": 10703,
+        "pdf": "/legal/releases/privacy/871122886e55/sv.pdf",
+        "docx": "/legal/releases/privacy/871122886e55/sv.docx",
+        "pdfBytes": 66240,
+        "docxBytes": 10710,
         "sha256": {
-          "pdf": "404a60822cf6c7ab2262ed5ea5e705eb6887d5bf6127a1fcbd25f2c515c87ed6",
-          "docx": "0cbea58e949a44897db1857470164545612160f31703f78c08df6182bdb9756d"
+          "pdf": "acf4b37e17763f646edece2581c9f878cb2be994c1ff43e27f67d006a202470f",
+          "docx": "9a2a305ea8e0005633ff6632a826b3e0edf0449d8829916b88752e7980b4cfd8"
         }
       }
     }
@@ -125,36 +125,36 @@
     "status": "draft",
     "effectiveDate": null,
     "reviewDate": "2026-12-11",
-    "contentHash": "483ef81fe547",
+    "contentHash": "6ed7e8b3efe6",
     "languages": {
       "en": {
-        "words": 806,
+        "words": 940,
         "pages": 4,
         "sections": 10,
         "page": "/legal/cookies",
         "read": "/legal/read/cookies",
-        "pdf": "/legal/releases/cookies/483ef81fe547/en.pdf",
-        "docx": "/legal/releases/cookies/483ef81fe547/en.docx",
-        "pdfBytes": 38077,
-        "docxBytes": 6716,
+        "pdf": "/legal/releases/cookies/6ed7e8b3efe6/en.pdf",
+        "docx": "/legal/releases/cookies/6ed7e8b3efe6/en.docx",
+        "pdfBytes": 39355,
+        "docxBytes": 7060,
         "sha256": {
-          "pdf": "9781a4fa4d8cd6acc6be609a85ea598e81c841b088d4f9bc64a638773f2f23f6",
-          "docx": "6a5cb17f14d38277d12de00ad7edb33baa564721b33cbca2297b0f195faf6e1c"
+          "pdf": "f1099242304fd64e4566111c2a569e6163697403e05a0c37fc358406ed61c8a7",
+          "docx": "c8f26cca2f3113c545091688ac0c96f23be6b90ff2d8d0bbab2b2c37241a14c3"
         }
       },
       "sv": {
-        "words": 733,
-        "pages": 5,
+        "words": 862,
+        "pages": 4,
         "sections": 10,
         "page": "/legal/sv/cookies",
         "read": "/legal/read/sv/cookies",
-        "pdf": "/legal/releases/cookies/483ef81fe547/sv.pdf",
-        "docx": "/legal/releases/cookies/483ef81fe547/sv.docx",
-        "pdfBytes": 40201,
-        "docxBytes": 6926,
+        "pdf": "/legal/releases/cookies/6ed7e8b3efe6/sv.pdf",
+        "docx": "/legal/releases/cookies/6ed7e8b3efe6/sv.docx",
+        "pdfBytes": 40685,
+        "docxBytes": 7252,
         "sha256": {
-          "pdf": "e690094e8fd32efdd73db42b66cdb1a213920e0aab923b2b32961f9d9009ff31",
-          "docx": "b8aa4ba6212216340b5fa356e7772c2b5b7cbbdaabcb41c3bdb9e3fbf4b577ec"
+          "pdf": "c2171d982bcd8f1fcd62a324e55d27ee0303c08c72480b5071efe918184eca29",
+          "docx": "7ea3ab0cdf20ba4ee5860272c5f05e251313933ce85833b5c8beb89d0178c4bf"
         }
       }
     }

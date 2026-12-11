@@ -63,7 +63,11 @@
         color: #a9afb8;
     }
     .stilledev-signature { right: max(20px, env(safe-area-inset-right)); }
-    .stilledev-copyright { display: block; margin-top: 2px; font-size: 10px; opacity: .72; }
+    /* The credit and the copyright form a single line. They read as one
+       sentence, so they must not break apart, and the © half stays quieter
+       than the credit link it follows. */
+    .stilledev-signature { white-space: nowrap; }
+    .stilledev-copyright { font-size: 10px; opacity: .72; margin-inline-start: .35em; }
     .stilledev-signature, .stilledev-footer-links {
         transition: color .3s ease, opacity 1.2s ease, transform 1.2s ease;
     }
@@ -97,7 +101,7 @@
         border: 0;
         cursor: pointer;
     }
-    .stilledev-footer-links a:hover, .stilledev-footer-links a:focus-visible, .stilledev-cookie-settings:hover, .stilledev-cookie-settings:focus-visible { color: #fff; }
+    .stilledev-footer-links a:hover, .stilledev-footer-links a:focus-visible { color: #fff; }
 
     .stilledev-home-intro {
         position: fixed;
@@ -182,7 +186,6 @@
     <noscript><p style="background: black; color: white; font-size: 20px; display: inline; font-family: Helvetica, Arial, sans-serif; padding: 10px;">JavaScript is required for the interactive site. <a href="/contact-info">Contact Stilledev</a></p></noscript>
     <div class="stilledev-footer-links">
         <a href="/legal">Legal</a>
-        <button class="stilledev-cookie-settings" type="button" data-cookie-settings hidden>Cookie settings</button>
     </div>
     <nav class="contact-directory contact-directory--scene" aria-label="Contact links" id="stilledev-contact-directory" hidden>
         <div class="contact-socials">
@@ -192,7 +195,6 @@
         </div>
         <a href="/legal">Legal</a>
         <a href="/oliver-stille">Oliver Stille</a>
-        <button type="button" class="contact-brief-link" data-open-conversation="brief" hidden>Start a project <span aria-hidden="true">↗</span></button>
         <div class="contact-copy">
             <button type="button" data-copy-text="info@stilledev.se" data-copy-done="Email copied" hidden>Copy email address</button>
             <span data-copy-feedback role="status"></span>
@@ -202,7 +204,7 @@
         <span class="stilledev-home-intro-lead">We build websites, software and AI solutions.</span>
         <span class="stilledev-home-intro-sub">Designed around your business. Built for your future.</span>
     </p>
-    <small class="stilledev-signature">developed by <a href="/?contact=1" data-stilledev-credit>stilledev</a><span class="stilledev-copyright">© 2026 Stilledev. All rights reserved.</span></small>
+    <small class="stilledev-signature">developed by <a href="/?contact=1" data-stilledev-credit>stilledev</a> <span class="stilledev-copyright">© 2026 Stilledev. All rights reserved.</span></small>
     <section class="stilledev-policy-reader" id="stilledev-policy-reader" aria-labelledby="stilledev-policy-title" hidden></section>
     <dialog id="stilledev-labs-notice" class="labs-notice" aria-labelledby="labs-notice-title">
         <h2 id="labs-notice-title">Labs</h2>

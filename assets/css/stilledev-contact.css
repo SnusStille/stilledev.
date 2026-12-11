@@ -249,6 +249,24 @@
     font: 400 .8rem/1.6 var(--mono);
 }
 
+/* A short lead-in for cards whose body is a list or a table of facts. It gives
+   the card a sentence of voice before the structure starts, so the three cards
+   read as written rather than assembled. */
+.contact-card-lede {
+    margin: 0 0 .85rem;
+    color: var(--muted);
+    font: 400 .88rem/1.6 var(--mono);
+    max-width: 40ch;
+}
+
+/* The second note in a card carries the softer, more personal remark. A rule
+   separates it from the practical one above so the two do not read as a single
+   paragraph that lost its punctuation. */
+.contact-note--aside {
+    padding-top: .85rem;
+    border-top: 1px solid rgb(43 68 76 / 70%);
+}
+
 /* ---------- Channels ---------- */
 
 .contact-channels {
@@ -287,11 +305,12 @@
 
 .contact-hours {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
-    gap: .9rem 1.4rem;
+    grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr));
+    gap: .9rem clamp(1rem, 2.4vw, 2rem);
 }
 
-.contact-hours div { display: grid; gap: .22rem; }
+.contact-hours div { display: grid; gap: .22rem; min-width: 0; }
+.contact-hours span { overflow-wrap: anywhere; }
 .contact-hours strong {
     color: #6f9a97;
     font: .72rem/1.2 var(--mono);
@@ -348,11 +367,7 @@
     .contact-primary, .contact-secondary, .contact-channels a { transition: none; }
 }
 
-/* Copyright line, added alongside the footer signature. It sits on its own
-   line in the footer flex row so it never crowds the links. */
-.contact-copyright {
-    flex-basis: 100%;
-    margin-top: .35rem;
-    font-size: .82em;
-    opacity: .72;
-}
+/* Credit and copyright form one line, mirroring the scene footer: the credit
+   leads, the © notice trails it more quietly. They are never split. */
+.contact-credit { white-space: nowrap; }
+.contact-copyright { font-size: .82em; opacity: .72; margin-inline-start: .3em; }
