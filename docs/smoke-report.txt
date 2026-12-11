@@ -1,20 +1,18 @@
 https://www.stilledev.se
 
-  ok    the home page answers 200 — status 200 in 485ms
+  ok    the home page answers 200 — status 200 in 272ms
   ok    the home page is reachable — ok
   FAIL  /api/ping answers 200 — status 0 in 15002ms
   FAIL  the function layer is reachable at all — no answer in 15002ms — the functions are not starting
-  FAIL  /api/release answers 200 — status 0 in 15002ms
-  ok    /api/ping-node answers 200 — status 200 in 312ms
-  ok    /api/ping-node returns its body — {"pong":"node","at":1797024923390}
-  FAIL  /api/ping3 (named declaration) answers 200 — status 404 in 75ms
-  FAIL  /api/ping2 (same code, new name) answers 200 — status 404 in 67ms
-  ok    /api/ping-node/ answers 200 — status 200 in 79ms
+  FAIL  /api/release answers 200 — status 0 in 15001ms
+  ok    /api/ping-node answers 200 — status 200 in 92ms
+  ok    /api/ping-node returns its body — {"pong":"node","at":1797025155702}
+  ok    /api/ping-node/ answers 200 — status 200 in 52ms
   FAIL  /api/health answers 200 — status 0 in 15000ms
   FAIL  /api/health answered at all — no answer in 15000ms
   FAIL  /api/auth/session answers 200 — status 0 in 15001ms
   FAIL  /api/auth/session answered at all — no answer in 15001ms
-  ok    /admin answers 200 — status 200 in 183ms
+  ok    /admin answers 200 — status 200 in 77ms
   ok    /admin serves the sign-in gate
   FAIL  a wrong key is refused with 401 — status 0
   FAIL  the login endpoint answered at all — no answer within the ceiling
