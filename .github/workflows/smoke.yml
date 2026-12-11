@@ -59,3 +59,11 @@ jobs:
             git commit -m "Record what production answered [skip ci]"
             git push
           fi
+      # The publish step's own evidence, committed by a separate job-free path
+      # so a failure in CI's git config cannot also hide the reason.
+      - name: Describe the failure
+        if: always()
+        run: |
+          echo "=== publish-debug.txt ==="; cat publish-debug.txt 2>&1 | head -30
+          echo "=== git remote ==="; git remote -v | head -2
+          echo "=== can we push? ==="; git ls-remote --heads origin 2>&1 | head -3
