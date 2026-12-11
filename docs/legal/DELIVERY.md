@@ -180,9 +180,10 @@ that can be settled by writing. They need a decision from the owner.
 The branch is deployed to Vercel as a preview, built from git rather than from
 uploaded files:
 
-    https://stilledevnew-jhf73ys1m-stilledev.vercel.app
+    https://stilledevnew-5rg5kvmmf-stilledev.vercel.app
 
-The branch alias, which follows later commits on the same branch, is:
+That address is pinned to commit `a3dd184`. The branch alias follows later
+commits on the same branch and is the one to use after another push:
 
     https://stilledevnew-git-arena-37fc000c-stilledev-stilledev.vercel.app
 
