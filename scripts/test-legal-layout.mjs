@@ -27,7 +27,7 @@
 // make a skip a failure, which is what CI should do.
 
 import { spawn } from "node:child_process";
-import { execFileSync } from "node:child_process";
+import { existsSync } from "node:fs";
 import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
 
@@ -36,40 +36,56 @@ const PORT = Number(process.env.LEGAL_TEST_PORT ?? 8099);
 const BASE = `http://127.0.0.1:${PORT}`;
 const required = process.argv.includes("--required");
 
+// A browser that cannot be found or cannot start is a missing tool, not a
+// defect in the pages. Report it and leave the build alone. Pass --required to
+// turn that into a failure, which is what a CI runner with a browser should do.
+const skip = message => {
+    if (required) {
+        console.log(`\u2717 rendered-layout: ${message}`);
+        process.exit(1);
+    }
+    console.log(`\u2013 rendered-layout: skipped, ${message}`);
+    process.exit(0);
+};
+
 // ---- load a browser ---------------------------------------------------------
 
-function loadBrowser() {
+async function loadBrowser() {
     const candidates = [
-        // The installed project layout, then whatever NODE_PATH offers.
+        // The installed project layout, then whatever NODE_PATH offers. No
+        // hard-coded absolute paths: they work on the machine that wrote them
+        // and nowhere else.
         `${ROOT}node_modules`,
         ...(process.env.NODE_PATH ?? "").split(":").filter(Boolean),
-        "/tmp/render/node_modules",
     ];
     for (const base of candidates) {
         const require = createRequire(`${base}/`);
         for (const flavour of ["puppeteer-core", "puppeteer"]) {
-            try {
-                const puppeteer = require(flavour);
-                let executablePath = process.env.CHROME_PATH;
-                if (!executablePath) {
-                    try { executablePath = require("@sparticuz/chromium").executablePath(); }
-                    catch { /* fall back to puppeteer's own download */ }
-                }
-                return { puppeteer, executablePath };
-            } catch { /* try the next */ }
+            let puppeteer;
+            try { puppeteer = require(flavour); } catch { continue; }
+
+            let executablePath = process.env.CHROME_PATH;
+            if (!executablePath) {
+                try {
+                    // @sparticuz/chromium resolves its bundled binary through an
+                    // async function, so this has to be awaited; treating the
+                    // promise as a path made the loader give up on a browser
+                    // that was actually there.
+                    executablePath = await require("@sparticuz/chromium").executablePath();
+                } catch { /* fall back to whatever puppeteer ships with */ }
+            }
+            if (executablePath && !existsSync(executablePath)) {
+                // A path was given but the binary is gone. Keep looking.
+                continue;
+            }
+            return { puppeteer, executablePath };
         }
     }
     return null;
 }
 
-const browser = loadBrowser();
-if (!browser) {
-    const message = "rendered-layout: skipped, no headless Chromium available "
-        + "(set CHROME_PATH or install puppeteer-core)";
-    if (required) { console.error(`\u2717 ${message}`); process.exit(1); }
-    console.log(`\u2013 ${message}`);
-    process.exit(0);
-}
+const browser = await loadBrowser();
+if (!browser) skip("no headless Chromium available (set CHROME_PATH or install puppeteer-core)");
 
 // ---- start the preview server ----------------------------------------------
 
@@ -95,11 +111,17 @@ async function waitForServer() {
 const problems = [];
 const check = (condition, message) => { if (!condition) problems.push(message); };
 
+// Launch failures mean "this machine has no usable browser", which is not a
+// defect in the pages. They are reported as a skip. A page that loads but lays
+// out wrongly is the failure this script exists to catch, and that cannot be
+// mistaken for a launch problem.
 const launch = async () => browser.puppeteer.launch({
     args: ["--no-sandbox", "--disable-setuid-sandbox", "--disable-dev-shm-usage"],
-    executablePath: await browser.executablePath,
+    executablePath: browser.executablePath,
     headless: true,
 });
+
+
 
 // Measure the page at one viewport. Returns the boxes we care about.
 const measure = async (page, width) => {
@@ -137,7 +159,14 @@ const measure = async (page, width) => {
 
 try {
     await waitForServer();
-    const instance = await launch();
+    let instance;
+    try {
+        instance = await launch();
+    } catch (error) {
+        // Could not start the browser at all. That is the machine, not the page.
+        stopServer();
+        skip(`the browser would not start (${String(error.message).split("\n")[0]})`);
+    }
     const page = await instance.newPage();
 
     // ---- desktop: two columns, one row --------------------------------------
