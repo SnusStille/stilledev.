@@ -255,6 +255,7 @@
             seekTime = undefined;
         }
     });
+    let navigating = false;
     window.addEventListener("pagehide", () => {
         rememberPosition();
         suspendedForNavigation = !audio.paused;
@@ -262,13 +263,13 @@
     });
     window.addEventListener("pageshow", ({ persisted }) => {
         if (!persisted) return;
+        navigating = false;
         restorePosition(currentSrc);
         if (suspendedForNavigation && saved(muteKey) !== "1" && preferences?.readMuted() !== true) void play();
         suspendedForNavigation = false;
     });
     // Fade the music out, then let the browser navigate: the next page picks
     // the handoff up and fades back in.
-    let navigating = false;
     function handoff(url) {
         if (navigating) return;
         navigating = true;
@@ -276,10 +277,16 @@
         try {
             sessionStorage.setItem("stilledev.music-handoff", "1");
         } catch {}
-        fadeVolume(0, 260, () => location.assign(url));
-        setTimeout(() => {
-            if (navigating) location.assign(url);
-        }, 420);
+        let sent = false;
+        const navigate = () => {
+            if (sent) return;
+            sent = true;
+            clearTimeout(deadline);
+            location.assign(url);
+        };
+        // The deadline covers a stalled animation without starting a second navigation.
+        const deadline = setTimeout(navigate, 420);
+        fadeVolume(0, 260, navigate);
     }
 
     document.addEventListener("click", event => {
