@@ -98,6 +98,24 @@ function check(name, condition, detail) {
     check("the countdown is created", /buildCountdown\(\)/.test(script));
     check("the countdown is told to become visible",
         /setAttribute\(\s*["']data-visible["']\s*,\s*["']true["']\s*\)/.test(script));
+
+    // One writer, and it is the one that knows the scene is up. tickCountdown
+    // used to set the attribute on its first tick, which runs when the layer is
+    // built — so the countdown was on screen for the entire loading screen.
+    // That is exactly what the owner saw and reported. Only revealWhenSceneIsUp
+    // may turn it on now.
+    const tick = script.slice(script.indexOf("function tickCountdown"), script.indexOf("function startCountdown"));
+    check("the tick does not turn the layer on",
+        !/setAttribute\(\s*["']data-visible["']/.test(tick),
+        "only revealWhenSceneIsUp may reveal it");
+    check("the reveal waits for the scene's own ready event",
+        /stilledev-scene-ready/.test(script),
+        "polling a class owned by another script is not a readiness signal");
+    check("a visitor with no scene still learns the date",
+        /COUNTDOWN_FALLBACK_MS/.test(script) && /announced && !pending/.test(script));
+    check("the countdown does not sit over the mark",
+        /\.prelaunch-countdown\s*\{[^}]*top:\s*clamp/.test(css),
+        "the owner asked for it above the S, on its own band");
     check("the countdown stops at zero rather than counting negatives",
         /remaining\s*<=\s*0/.test(script));
     check("the countdown does not repaint faster than once a second",

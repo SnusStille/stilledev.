@@ -49,9 +49,9 @@
             window.setTimeout(function () { root.classList.remove("stilledev-chrome-pending"); }, 14000);
         })();
     </script>
-    <link rel="stylesheet" href="/assets/css/stilledev-preferences.css">
+    <link rel="stylesheet" href="/assets/css/stilledev-preferences.css?v=2">
     <link rel="stylesheet" href="/assets/css/stilledev-labs-notice.css">
-    <link rel="stylesheet" href="/assets/css/stilledev-contact-links.css?v=3">
+    <link rel="stylesheet" href="/assets/css/stilledev-contact-links.css?v=4">
     <script src="/assets/js/stilledev-preferences.js?v=2"></script>
     <script>!function(){window._ENV_='production';window._CMS_="%CMS%";window._UNSUPPORTED_PAGE_=window.StilledevPolicyEntry?window.StilledevLegalFallback+location.hash:"/unsupported.html";try{eval("let obj = {}; obj?.prop")}catch(e){window.location.replace(window._UNSUPPORTED_PAGE_);return}window._CACHE_="1780406240914",window.UIL_STATIC_PATH="assets/data/uil.1780406240914.json";var p,s="assets/js/app."+window._CACHE_+".js?v=contact-2",h=document.head,e=document.createElement("link");e.href=s,e.rel="preload",e.as="script",h.appendChild(e),(e=document.createElement("script")).src=s,e.async=!0,h.appendChild(e)}();</script>
     <style>
@@ -110,7 +110,7 @@
            links plus a copyright on a phone, which is about 46px including its
            padding, so 92px leaves the statement its own band with air on both
            sides. The old value was 52px and the two overlapped by eight. */
-        bottom: clamp(92px, 12vh, 118px);
+        bottom: clamp(96px, 13vh, 124px);
         z-index: 999998;
         display: grid;
         gap: 5px;
@@ -137,7 +137,7 @@
     body.stilledev-policy-open .stilledev-home-intro { opacity: 0 !important; }
     @media (max-width: 640px) {
         .stilledev-home-intro {
-            bottom: calc(max(14px, env(safe-area-inset-bottom)) + 62px);
+            bottom: calc(max(14px, env(safe-area-inset-bottom)) + 84px);
             gap: 4px;
         }
     }
@@ -147,8 +147,8 @@
     </style>
     <link rel="stylesheet" href="/assets/css/stilledev-conversation.css?v=5">
     <link rel="stylesheet" href="/assets/css/stilledev-transitions.css?v=3">
-    <link rel="stylesheet" href="/assets/css/stilledev-site-footer.css?v=3">
-    <link rel="stylesheet" href="/assets/css/stilledev-prelaunch.css?v=6">
+    <link rel="stylesheet" href="/assets/css/stilledev-site-footer.css?v=4">
+    <link rel="stylesheet" href="/assets/css/stilledev-prelaunch.css?v=8">
     <script defer src="/assets/js/stilledev-page-transition.js?v=3"></script>
     <link rel="stylesheet" href="/assets/css/stilledev-policy-scene.css?v=8">
     <script type="application/ld+json">
@@ -188,7 +188,7 @@
 	  ]
 	}
 	</script>
-    <script defer src="/assets/js/stilledev-home-intro.js?v=2"></script>
+    <script defer src="/assets/js/stilledev-home-intro.js?v=3"></script>
     <script defer src="/assets/js/stilledev-chrome-reveal.js?v=1"></script>
 </head>
 <body data-cookie-notice>
@@ -200,7 +200,8 @@
             <a href="/oliver-stille">Oliver Stille</a>
             <a href="/legal">Legal</a>
         </nav>
-        <span class="stilledev-site-footer-credit">developed by <a href="/?contact=1">stilledev</a></span><span class="stilledev-site-footer-copyright">© 2026 Stilledev. All rights reserved.</span>
+        <span class="stilledev-site-footer-credit">developed by <a href="/?contact=1">Stille</a></span>
+        <span class="stilledev-site-footer-copyright">© 2026 Stilledev. All rights reserved.</span>
     </div>
     <nav class="contact-directory contact-directory--scene" aria-label="Contact links" id="stilledev-contact-directory" hidden>
         <div class="contact-socials">
@@ -210,6 +211,18 @@
         </div>
         <a href="/legal">Legal</a>
         <a href="/oliver-stille">Oliver Stille</a>
+        <form class="contact-notify" id="notify" action="/api/signup" method="post" novalidate>
+            <label class="contact-notify-label" for="contact-notify-email">Leave your email</label>
+            <div class="contact-notify-row">
+                <input class="contact-notify-input" id="contact-notify-email" name="email"
+                    type="email" inputmode="email" autocomplete="email" spellcheck="false"
+                    placeholder="name@example.com" required>
+                <button class="contact-notify-submit" type="submit">Notify me</button>
+            </div>
+            <input class="contact-notify-honeypot" name="company" type="text" tabindex="-1" autocomplete="off" aria-hidden="true">
+            <p class="contact-notify-note">Ten percent off your first project. One email, the day it opens.</p>
+            <p class="contact-notify-message" role="status" aria-live="polite"></p>
+        </form>
         <div class="contact-copy">
             <button type="button" data-copy-text="info@stilledev.se" data-copy-done="Email copied" hidden>Copy email address</button>
             <span data-copy-feedback role="status"></span>
@@ -240,7 +253,8 @@
     <script defer src="/assets/js/stilledev-policy-scene.js?v=3"></script>
     <script defer src="/assets/js/stilledev-legal-reading.js?v=2"></script>
     <script defer src="/assets/js/stilledev-legal-progress.js?v=3"></script>
-    <script defer src="/assets/js/stilledev-prelaunch.js?v=6"></script>
-    <script defer src="/assets/js/stilledev-release-notice.js?v=1"></script>
+    <script defer src="/assets/js/stilledev-prelaunch.js?v=7"></script>
+    <script defer src="/assets/js/stilledev-release-notice.js?v=4"></script>
+    <script defer src="/assets/js/stilledev-contact-notify.js?v=1"></script>
 </body>
 </html>

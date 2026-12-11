@@ -44,6 +44,7 @@
         }
         revealed = true;
         intro.setAttribute("data-visible", "true");
+        if (narrow) window.setTimeout(() => dismiss(), 9000);
         // SPA navigation: hide if the visitor moves to another scene.
         routeWatch = window.setInterval(() => {
             if (!onHome()) dismiss();
@@ -57,6 +58,13 @@
         armed = true;
         window.setTimeout(reveal, 2600);
     };
+
+    // On a phone the corner card and this statement want the same band of the
+    // screen, and the card is the one with something to click. The statement
+    // has the first nine seconds to itself, then steps aside so the card can
+    // arrive. On a wide screen there is no conflict and it stays until the
+    // visitor moves, which is what it has always done.
+    const narrow = window.matchMedia("(max-width: 700px)").matches;
 
     const poll = () => {
         if (revealed || dismissed) return;

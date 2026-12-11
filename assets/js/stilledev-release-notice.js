@@ -1,23 +1,31 @@
 /* © 2026 Stilledev. All rights reserved.
  *
- * The release notice.
+ * The release reminder, as a corner card.
  *
- * Shown once per visitor, on the first thing they land on, and never again
- * until they clear their storage. It asks for one thing: an email address, so
- * that the person can be told the site has opened.
+ * It used to be a modal: a scrim over the whole viewport and a panel in the
+ * middle of it. That is the wrong shape for what it asks. It is a reminder,
+ * not an interruption, and a reminder that blacks out the thing it is
+ * reminding you about is a nuisance. It also arrived on top of the loading
+ * screen, so the first thing a visitor saw was a dialog over a scene that had
+ * not drawn yet.
+ *
+ * What it is now: a small card in the top left, on its own, arriving after the
+ * scene has settled. It never covers the scene's own type, because the top left
+ * is the one part of this layout nothing else uses — the mark is centred, the
+ * nav is top right, the statement is bottom centre, and the contact column is
+ * bottom left. It says one thing and offers one link. The address field lives
+ * on the contact view, which is where a visitor is already being asked for
+ * things.
  *
  * Rules it follows:
  *
- *   - It never appears to somebody who has already answered, dismissed it, or
- *     is a signed-in developer. Asking the owner for their own email is noise.
- *   - It never appears on the Legal Center, which must stay public and readable
- *     without anything in the way.
- *   - It does not block the page after closing, and it can be dismissed with
- *     Escape or by clicking outside.
- *   - It waits for the scene, like everything else, so it cannot be the first
- *     thing on a loading screen.
- *   - If the network is down, the form says so and the visitor can still close
- *     it. A failed signup is never a trap.
+ *   - Once per visitor. Answered or dismissed, remembered; a dismissal is
+ *     re-offered after thirty days.
+ *   - Never for a signed-in developer, never on the Legal Center, never on a
+ *     page that is not the studio home.
+ *   - Never during the loading screen, and never on top of the cookie question.
+ *   - It can be closed, it never traps focus, and it never blocks a click
+ *     outside itself, because there is nothing to block: the card is small.
  */
 
 (function () {
@@ -28,15 +36,13 @@
 
     var KEY = "stilledev.releaseNotice.v1";
     var root = null;
-    var state = { submitted: false };
 
     function storage(key) {
         try {
             return window.localStorage.getItem(key);
         } catch (error) {
-            // Private mode, or storage disabled. Treat as "not yet answered" but
-            // remember in memory so it cannot reappear on the same page view.
-            return storage._memory && storage._memory[key] ? storage._memory[key] : null;
+            // Private mode, or storage disabled. Treat as "not yet answered".
+            return null;
         }
     }
 
@@ -44,25 +50,12 @@
         try {
             window.localStorage.setItem(key, value);
         } catch (error) {
-            storage._memory = storage._memory || {};
-            storage._memory[key] = value;
+            /* The card still closes; it will be offered again next visit. */
         }
     }
 
-    function optedOut() {
-        return storage(KEY) === "answered" || storage(KEY) === "dismissed";
-    }
-
-    function markAnswered() {
-        remember(KEY, "answered");
-    }
-
-    function markDismissed() {
-        // A dismissal is remembered for thirty days rather than forever: the
-        // visitor said "not now", not "never". After that the reminder is worth
-        // offering again — the release is the whole point of the site.
-        remember(KEY, "dismissed");
-        remember(KEY + ".at", String(Date.now()));
+    function answered() {
+        return storage(KEY) === "answered";
     }
 
     function dismissedRecently() {
@@ -74,132 +67,41 @@
 
     function markup() {
         return '' +
-            '<div class="release-notice" hidden>' +
-                '<div class="release-notice-scrim" data-close></div>' +
-                '<div class="release-notice-panel" role="dialog" aria-modal="true" aria-labelledby="release-notice-title">' +
-                    '<p class="release-notice-eyebrow">Stilledev</p>' +
-                    '<h2 class="release-notice-title" id="release-notice-title">' +
-                        'The next chapter begins <span>01-01-27</span>' +
-                    '</h2>' +
-                    '<p class="release-notice-copy">' +
-                        'Leave an address and we will tell you the day it opens. One message, nothing else.' +
-                    '</p>' +
-                    '<form class="release-notice-form" novalidate>' +
-                        '<label class="release-notice-label" for="release-notice-email">Email</label>' +
-                        '<div class="release-notice-row">' +
-                            '<input class="release-notice-input" id="release-notice-email" name="email" ' +
-                                'type="email" inputmode="email" autocomplete="email" spellcheck="false" ' +
-                                'placeholder="name@example.com" required>' +
-                            '<button class="release-notice-submit" type="submit">Notify me</button>' +
-                        '</div>' +
-                        '<input class="release-notice-honeypot" name="company" type="text" tabindex="-1" autocomplete="off" aria-hidden="true">' +
-                        '<p class="release-notice-message" role="status" aria-live="polite"></p>' +
-                    '</form>' +
-                    '<button class="release-notice-close" type="button" data-close aria-label="Close">' +
-                        'Not now' +
-                    '</button>' +
-                '</div>' +
-            '</div>';
-    }
-
-    function setMessage(text, tone) {
-        var node = root.querySelector(".release-notice-message");
-        if (!node) return;
-        node.textContent = text;
-        node.setAttribute("data-tone", tone || "quiet");
+            '<aside class="release-card" hidden aria-labelledby="release-card-title">' +
+                '<button class="release-card-close" type="button" data-close aria-label="Dismiss">' +
+                    '<span aria-hidden="true"></span>' +
+                '</button>' +
+                '<p class="release-card-eyebrow">Opening 01-01-27</p>' +
+                '<h2 class="release-card-title" id="release-card-title">Be first when it opens.</h2>' +
+                '<a class="release-card-action" href="/?contact=1#notify">' +
+                    'Notify me<span aria-hidden="true">→</span>' +
+                '</a>' +
+            '</aside>';
     }
 
     function open() {
+        if (!root) return;
+        if (contactOpen()) return;
         root.removeAttribute("hidden");
-        // Focus the field, but only after the panel is visible, so the browser
-        // does not scroll anything while laying out.
-        window.setTimeout(function () {
-            var input = root.querySelector(".release-notice-input");
-            if (input && document.activeElement !== input) input.focus({ preventScroll: true });
-        }, 420);
-        root.querySelector(".release-notice-panel").setAttribute("data-open", "true");
+        document.documentElement.setAttribute("data-release-card-open", "true");
+        // The card fades itself in from CSS; setting the state on the next
+        // frame means the transition runs instead of being skipped.
+        window.requestAnimationFrame(function () {
+            root.setAttribute("data-visible", "true");
+        });
     }
 
     function close(remembered) {
-        root.setAttribute("hidden", "");
-        var panel = root.querySelector(".release-notice-panel");
-        if (panel) panel.removeAttribute("data-open");
-        if (remembered) markDismissed();
-    }
-
-    function submit(event) {
-        event.preventDefault();
-        if (state.submitted) return;
-
-        var input = root.querySelector(".release-notice-input");
-        var button = root.querySelector(".release-notice-submit");
-        var honeypot = root.querySelector(".release-notice-honeypot");
-        var email = (input.value || "").trim();
-
-        if (!email) {
-            setMessage("An address is needed to send you anything.", "warn");
-            input.focus();
-            return;
+        if (!root) return;
+        root.removeAttribute("data-visible");
+        if (remembered) {
+            remember(KEY, "dismissed");
+            remember(KEY + ".at", String(Date.now()));
         }
-
-        state.submitted = true;
-        button.disabled = true;
-        setMessage("Sending…", "quiet");
-
-        var controller = new AbortController();
-        var timer = window.setTimeout(function () { controller.abort(); }, 8000);
-
-        fetch("/api/signup", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            credentials: "same-origin",
-            cache: "no-store",
-            signal: controller.signal,
-            body: JSON.stringify({
-                email: email,
-                company: honeypot ? honeypot.value : "",
-                referrer: document.referrer || location.href,
-                locale: (navigator.language || "").slice(0, 12),
-                source: "release-notice",
-            }),
-        })
-            .then(function (response) {
-                window.clearTimeout(timer);
-                return response.json().catch(function () { return {}; }).then(function (body) {
-                    if (!response.ok) {
-                        var error = new Error(body.error || ("HTTP " + response.status));
-                        error.status = response.status;
-                        throw error;
-                    }
-                    return body;
-                });
-            })
-            .then(function (body) {
-                markAnswered();
-                setMessage(
-                    body && body.already
-                        ? "You are already on the list. See you on 01-01-27."
-                        : "Done. We will write once, on the day it opens.",
-                    "ok",
-                );
-                input.value = "";
-                input.setAttribute("readonly", "readonly");
-                button.textContent = "Added";
-                window.setTimeout(function () { close(false); }, 3200);
-            })
-            .catch(function (error) {
-                window.clearTimeout(timer);
-                state.submitted = false;
-                button.disabled = false;
-                setMessage(
-                    error.status === 429
-                        ? "Too many attempts. Try again in a few minutes."
-                        : error.status === 400
-                            ? "That does not look like an email address."
-                            : "Could not send right now. Try again in a moment.",
-                    "warn",
-                );
-            });
+        window.setTimeout(function () {
+            if (root) root.setAttribute("hidden", "");
+            document.documentElement.removeAttribute("data-release-card-open");
+        }, 500);
     }
 
     function escape(event) {
@@ -209,23 +111,50 @@
     }
 
     function bind() {
-        root.querySelector(".release-notice-form").addEventListener("submit", submit);
         var closers = root.querySelectorAll("[data-close]");
         for (var i = 0; i < closers.length; i++) {
             closers[i].addEventListener("click", function () { close(true); });
         }
+        // Following the link is an answer of sorts: it means the visitor went
+        // to leave an address. Do not re-ask on the way back.
+        var action = root.querySelector(".release-card-action");
+        if (action) action.addEventListener("click", function () { remember(KEY, "answered"); });
         document.addEventListener("keydown", escape);
+
+        var watch = new MutationObserver(function () {
+            if (!contactOpen() || !root || root.hasAttribute("hidden")) return;
+            root.removeAttribute("data-visible");
+            window.setTimeout(function () {
+                if (root) root.setAttribute("hidden", "");
+                document.documentElement.removeAttribute("data-release-card-open");
+            }, 400);
+        });
+        watch.observe(document.body, { attributes: true, attributeFilter: ["class"] });
+    }
+
+    // The contact view carries the same offer, in the place where the address is
+    // actually typed. A card pointing at it while it is open would be an arrow
+    // pointing at itself, and on a phone it would sit on the contact column.
+    function contactOpen() {
+        return document.body.classList.contains("stilledev-contact-open");
     }
 
     function shouldShow() {
+        // The studio home only. The card is about this page's release, and the
+        // profile and the Legal Center are not the place for it.
+        var path = location.pathname;
+        if (path !== "/" && path !== "/index.html" && path !== "") return false;
         if (document.body.hasAttribute("data-policy-entry")) return false;
         if (document.body.hasAttribute("data-admin")) return false;
-        if (optedOut() || dismissedRecently()) return false;
-
-        // A signed-in developer does not need to be asked for their own address.
+        if (contactOpen()) return false;
+        if (answered() || dismissedRecently()) return false;
         if (document.cookie.indexOf("stilledev_dev=") !== -1) return false;
-
         return true;
+    }
+
+    function consentPending() {
+        var panel = document.querySelector(".cookie-panel");
+        return Boolean(panel && !panel.hidden);
     }
 
     function start() {
@@ -237,18 +166,38 @@
         document.body.appendChild(root);
         bind();
 
-        // Wait for the scene, then a beat: the loading screen must finish
-        // first, and the invitation should arrive after the site has introduced
-        // itself rather than on top of it.
+        // Wait for the scene, then a beat. The scene announces itself by
+        // dropping `stilledev-chrome-pending`; waiting for that rather than for
+        // a timer is what keeps the card off the loading screen.
+        // The statement in the middle of the page and this card are both
+        // asking for the same thirty seconds of attention, and on a phone they
+        // would land in the same corner of the screen. The statement goes
+        // first; the card waits until it has stepped aside, or until it has
+        // clearly had its moment, whichever comes first.
+        // On a wide screen the card is in a corner nothing else uses, so it can
+        // come up as soon as the scene is there. On a phone it lands in the
+        // bottom right, which the statement also wants — so there it waits for
+        // the statement to step aside, and gives up waiting after a while so a
+        // visitor who never scrolls is still told.
+        var narrow = window.matchMedia("(max-width: 700px)").matches;
+        var started = performance.now();
         var attempts = 0;
         (function wait() {
             var pending = document.documentElement.classList.contains("stilledev-chrome-pending");
-            if (!pending) {
-                window.setTimeout(open, 1600);
+            var waited = performance.now() - started;
+            var intro = document.querySelector("[data-home-intro]");
+            var introUp = Boolean(intro && intro.getAttribute("data-visible") === "true");
+            var sceneUp = (!pending && !consentPending()) || waited > 20000;
+            // The statement retires itself on a phone after nine seconds (see
+            // stilledev-home-intro.js). Until it has, this waits: two messages
+            // in one corner is not a sequence, it is a collision.
+            var statementHasHadItsTurn = !narrow || !introUp || waited > 12000;
+            if (sceneUp && statementHasHadItsTurn) {
+                window.setTimeout(open, 400);
                 return;
             }
             attempts += 1;
-            if (attempts > 400) return;
+            if (attempts > 460) return;
             window.setTimeout(wait, 100);
         })();
     }

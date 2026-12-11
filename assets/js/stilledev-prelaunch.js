@@ -702,54 +702,63 @@
                 "</span>";
         }
 
-        // The scene lives inside .FXScroll, which carries z-index: 2. A layer on
-        // <body> at any z-index below that is painted underneath the canvas and
-        // never seen — which is what happened. Putting the countdown inside the
-        // scroll container, before the first section, makes it part of the
-        // same stacking context as the mark, so z-index 1 puts it behind the S
-        // rather than behind the whole scene.
-        var host = document.querySelector(".FXScroll") || document.body;
-        if (host === document.body) {
-            // The scene has not been built yet. Append to the body for now; the
-            // move below will put it in place once .FXScroll exists.
-            root.setAttribute("data-pending-host", "true");
-        }
-        host.appendChild(root);
+        // It lives on <body> now, above the mark rather than behind it, so it
+        // needs a z-index that clears the scene's own stacking context. The
+        // scene's scroll container carries z-index: 2; anything meant to be
+        // read on top of the canvas has to sit above that, not below it. That
+        // was the bug the first design walked into from the other side.
+        document.body.appendChild(root);
         return root;
     }
 
-    // If the countdown was created before the scene existed, move it in.
-    function seatCountdown() {
-        if (!countdown) return;
-        if (!countdown.hasAttribute("data-pending-host")) return;
-        var host = document.querySelector(".FXScroll");
-        if (!host) return;
-        host.appendChild(countdown);
-        countdown.removeAttribute("data-pending-host");
-    }
+    // The countdown must not appear during the loading screen.
+    //
+    // The scene dispatches `stilledev-scene-ready` on `Global/loadFinished` —
+    // the same instant it starts fading its own composite in. That is the
+    // honest signal, and it is the one this waits for, rather than polling a
+    // class that a different script happens to maintain. The class is still
+    // consulted as a second condition (it covers the intro's own fade), and a
+    // timer covers the case where the scene never announces itself at all:
+    // a visitor with no WebGL still deserves to know when the site opens.
+    var COUNTDOWN_FALLBACK_MS = 12000;
 
-    // The countdown must not appear during the loading screen. Everything else
-    // on the page waits for the scene's first frame; this waits for the same
-    // signal rather than for a timer, so it cannot appear early on a fast
-    // machine or late on a slow one.
     function revealWhenSceneIsUp() {
-        var attempts = 0;
+        var started = Date.now();
+        var announced = false;
+
+        function consenting() {
+            var panel = document.querySelector(".cookie-panel");
+            return Boolean(panel && !panel.hidden);
+        }
+
+        function show() {
+            if (!countdown || countdown.getAttribute("data-visible") === "true") return true;
+            countdown.setAttribute("data-visible", "true");
+            trace("countdown revealed", { after: Date.now() - started, announced: announced });
+            return true;
+        }
 
         function ready() {
-            seatCountdown();
-
-            // The chrome layer adds stilledev-chrome-pending while the intro
-            // runs and removes it when the site is actually visible. That is
-            // the honest signal, and it is the one the footer already uses.
+            // The scene is up and the cookie question is out of the way. It
+            // covers the bottom of the screen on a phone, and a countdown
+            // arriving underneath it is a countdown nobody sees.
             var pending = document.documentElement.classList.contains("stilledev-chrome-pending");
-            if (!pending && countdown) {
-                countdown.setAttribute("data-visible", "true");
+            if (announced && !pending && !consenting() && countdown) {
+                show();
                 return;
             }
-            attempts += 1;
-            if (attempts > 400) return; // ~40s; give up quietly rather than leak a timer
-            window.setTimeout(ready, 100);
+            if (Date.now() - started > COUNTDOWN_FALLBACK_MS && !consenting() && countdown) {
+                show();
+                return;
+            }
+            window.setTimeout(ready, 120);
         }
+
+        on(window, "stilledev-scene-ready", function () {
+            announced = true;
+            trace("scene announced ready");
+            window.setTimeout(ready, 0);
+        }, { once: true });
 
         ready();
     }
@@ -758,12 +767,11 @@
         if (!countdown) return;
         var remaining = state.releaseAt - Date.now();
 
-        // CSS holds the countdown at opacity 0 until it is told to show. An
-        // element that exists but never sets this is invisible, which is
-        // exactly how this shipped once.
-        if (countdown.getAttribute("data-visible") !== "true") {
-            countdown.setAttribute("data-visible", "true");
-        }
+        // Nothing here turns the layer on. It used to: this function set
+        // data-visible on its very first tick, which runs at build time, so
+        // the countdown was on screen for the whole loading screen. Revealing
+        // is revealWhenSceneIsUp()'s job and only its job — one writer for one
+        // state, so it can be asked why it is showing.
 
         if (remaining <= 0) {
             stopCountdown();

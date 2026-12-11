@@ -84,46 +84,73 @@
 
 /* ---------- The countdown ----------
 
-   This is the scene's backdrop, not a widget. It sits behind the S — the mark
-   is a WebGL canvas at z-index 2, this is at z-index 1 — in the same column,
-   sized to the mark rather than to the viewport. The S occludes the middle of
-   it, so the figures read as depth. Nothing here is a card, a panel or a box:
-   only type, and the type is the site's own.                                            */
+   It sat behind the S. That was the first idea and it did not survive the
+   phone: the mark is a WebGL canvas, the figures were a layer inside the same
+   scroll box at a lower z-index, and on a narrow screen the two fought for the
+   same pixels. On a phone the S is close enough to the top of the frame that
+   the readout landed on it rather than behind it, and the release date printed
+   across the glass ring. It read as a collision, which is the one thing a
+   backdrop cannot afford.
 
-/* Absolute, not fixed: this element lives inside .FXScroll, which is the
-   scroll container. `fixed` inside a scrolling ancestor is positioned against
-   that ancestor's padding box rather than the viewport on some browsers, and
-   it also means the countdown would not move with the scene it belongs to —
-   it should scroll away as the visitor descends, not follow them down. */
+   So it has its own band now, above the mark and below the nav, centred on the
+   page. Nothing overlaps anything: the mark owns the middle of the screen and
+   the countdown owns the air above it. This is also what the owner asked for,
+   and it is the better composition — a number that describes the future does
+   not belong in the middle of the thing that exists now.
+
+   Absolute, not fixed: the layer lives inside .FXScroll, the scroll container,
+   so `fixed` would resolve against that container rather than the viewport. It
+   scrolls away with the scene it belongs to, which is correct. */
+
 .prelaunch-countdown {
     position: absolute;
     left: 50%;
-    top: 50vh;
+    top: clamp(84px, 13.5vh, 132px);
     z-index: 1;
     display: grid;
     justify-items: center;
-    gap: clamp(0.5rem, 1.4vh, 0.9rem);
-    transform: translate(-50%, -50%) translateY(8px);
-    width: min(92vw, 46rem);
+    gap: clamp(0.42rem, 1.1vh, 0.7rem);
+    transform: translate(-50%, 6px);
+    width: min(92vw, 44rem);
     text-align: center;
     pointer-events: none;
     font: 400 12px / 1.4 nbarchitekt, ui-monospace, monospace;
     color: #7e8c93;
 
-    /* Hidden until the scene is actually up. The transition is long on
+    /* Held back until the loading screen is gone. The transition is long on
        purpose: the figures resolve out of the same dimness the scene does. */
     opacity: 0;
     transition:
-        opacity 2.4s cubic-bezier(0.22, 0.61, 0.36, 1),
-        transform 2.4s cubic-bezier(0.22, 0.61, 0.36, 1),
-        filter 2.4s cubic-bezier(0.22, 0.61, 0.36, 1);
-    filter: blur(6px);
+        opacity 1.8s cubic-bezier(0.22, 0.61, 0.36, 1),
+        transform 1.8s cubic-bezier(0.22, 0.61, 0.36, 1),
+        filter 1.8s cubic-bezier(0.22, 0.61, 0.36, 1);
+    filter: blur(5px);
 }
 
 .prelaunch-countdown[data-visible="true"] {
     opacity: 1;
-    transform: translate(-50%, -50%);
+    transform: translate(-50%, 0);
     filter: blur(0);
+}
+
+/* A pool of shadow under the band, drawn as a soft radial that fades to
+   nothing before its own edges. Its job is contrast, not decoration: on a
+   phone the top of the scene is where the teal light pools, and white figures
+   set straight on it disappear. This gives them the dark they need without
+   drawing a panel — there is no edge anywhere in it, so it cannot be read as
+   a box. */
+.prelaunch-countdown::before {
+    content: "";
+    position: absolute;
+    inset: -1.4rem -2.4rem -1.1rem;
+    z-index: -1;
+    background: radial-gradient(
+        ellipse at 50% 52%,
+        rgb(3 9 12 / 62%) 0%,
+        rgb(3 9 12 / 38%) 44%,
+        transparent 72%
+    );
+    pointer-events: none;
 }
 
 .prelaunch-countdown[hidden] { display: none; }
@@ -132,15 +159,15 @@
    looking at a large number needs to know what it is counting to. */
 .prelaunch-countdown-eyebrow {
     margin: 0;
-    font: 400 clamp(0.55rem, 0.95vw, 0.66rem) / 1 nbarchitekt, ui-monospace, monospace;
-    letter-spacing: 0.52em;
+    font: 400 clamp(0.54rem, 0.9vw, 0.64rem) / 1 nbarchitekt, ui-monospace, monospace;
+    letter-spacing: 0.5em;
     /* The trailing letter-space after the last glyph makes the line look
        off-centre by half its width; shifting the text back by the same amount
        is what makes an all-caps tracked line sit true. */
-    text-indent: 0.52em;
+    text-indent: 0.5em;
     text-transform: uppercase;
-    color: #7c8f97;
-    opacity: 0.9;
+    color: #8fa2aa;
+    opacity: 0.86;
 }
 
 .prelaunch-countdown-readout {
@@ -148,16 +175,16 @@
     display: flex;
     align-items: baseline;
     justify-content: center;
-    gap: clamp(0.7rem, 2.6vw, 2.1rem);
+    gap: clamp(0.65rem, 2.1vw, 1.7rem);
     color: #dbe4e7;
     font-variant-numeric: tabular-nums;
     font-feature-settings: "tnum" 1;
     letter-spacing: -0.01em;
-    /* The mark is the subject of the page, not this. The figures sit behind it
-       at a lower value so the eye lands on the S first and the number second —
-       which is the whole reason for putting them here. */
-    opacity: 0.58;
-    text-shadow: 0 0 clamp(18px, 4vw, 46px) rgb(159 232 220 / 14%);
+    /* It is the page's subtitle, not its subject. The mark is the subject.
+       Keeping the figures a shade under full value is what makes that order
+       read at a glance instead of needing a caption. */
+    opacity: 0.86;
+    text-shadow: 0 0 clamp(16px, 3.4vw, 40px) rgb(159 232 220 / 12%);
 }
 
 .prelaunch-countdown-unit {
@@ -167,73 +194,71 @@
 }
 
 .prelaunch-countdown-value {
-    font-size: clamp(1.5rem, 4.6vw, 3.1rem);
+    font-size: clamp(1.35rem, 3.4vw, 2.5rem);
     line-height: 0.9;
     letter-spacing: 0.02em;
     color: #eef4f5;
 }
 
-/* Days carry the message; the other three are precision. The lead figure is
-   large but deliberately not as wide as the mark's glass ring: at 11.5vw the
-   number overlapped it and read as a collision rather than as depth. Just
-   inside the ring, it reads as a backdrop. */
+/* Days carry the message; the other three are precision. */
 .prelaunch-countdown-unit.is-lead .prelaunch-countdown-value {
-    font-size: clamp(2.6rem, 8.4vw, 5.6rem);
+    font-size: clamp(2.3rem, 6.4vw, 4.6rem);
     color: #f5fafb;
 }
 
 .prelaunch-countdown-unit.is-lead .prelaunch-countdown-name {
-    font-size: clamp(0.62rem, 1.15vw, 0.8rem);
-    color: #9fb2b9;
+    font-size: clamp(0.6rem, 1.05vw, 0.76rem);
+    color: #a8bac0;
 }
 
 .prelaunch-countdown-name {
-    font-size: clamp(0.5rem, 0.92vw, 0.62rem);
-    letter-spacing: 0.26em;
+    font-size: clamp(0.48rem, 0.86vw, 0.6rem);
+    letter-spacing: 0.24em;
     text-transform: uppercase;
-    color: #6d7b82;
+    color: #74828a;
 }
 
 .prelaunch-countdown-date {
     margin: 0;
-    margin-top: 0.1em;
-    font: 400 clamp(0.6rem, 1.05vw, 0.72rem) / 1 nbarchitekt, ui-monospace, monospace;
-    letter-spacing: 0.4em;
-    text-indent: 0.4em;
+    font: 400 clamp(0.58rem, 0.98vw, 0.7rem) / 1 nbarchitekt, ui-monospace, monospace;
+    letter-spacing: 0.38em;
+    text-indent: 0.38em;
     color: #8b9aa1;
     font-variant-numeric: tabular-nums;
     font-feature-settings: "tnum" 1;
 }
-
-/* The separator between units, drawn rather than typed: a hairline that does
-   not sit in the text layer and cannot be read out by a screen reader. */
-.prelaunch-countdown-unit + .prelaunch-countdown-unit { position: relative; }
 
 /* Air between the figures and the date, held by a rule rather than by a gap:
    at this size a gap reads as an accident, a rule reads as a decision. */
 .prelaunch-countdown-date::before {
     content: "";
     display: block;
-    width: 2.4rem;
+    width: 2.2rem;
     height: 1px;
-    margin: 0 auto 0.6rem;
+    margin: 0 auto 0.55rem;
     background: currentColor;
-    opacity: 0.36;
+    opacity: 0.32;
 }
 
 /* ---------- Narrow and short viewports ---------- */
 
 @media (max-width: 780px) {
     .prelaunch-countdown {
-        width: min(96vw, 26rem);
-        gap: 0.36rem;
+        /* On a phone the nav pill sits above this, so the band starts lower and
+           the figures are set smaller: there is no room for a display number
+           above the mark on a narrow screen. */
+        top: clamp(96px, 12.5vh, 120px);
+        width: min(94vw, 24rem);
+        gap: 0.3rem;
     }
-    .prelaunch-countdown-readout { gap: 0.34rem; opacity: 0.6; }
-    .prelaunch-countdown-value { font-size: clamp(1.15rem, 5vw, 1.7rem); }
+    .prelaunch-countdown-readout { gap: 0.4rem; opacity: 0.84; }
+    .prelaunch-countdown-value { font-size: clamp(1rem, 4.4vw, 1.45rem); }
     .prelaunch-countdown-unit.is-lead .prelaunch-countdown-value {
-        font-size: clamp(2.1rem, 10vw, 3rem);
+        font-size: clamp(1.9rem, 8.6vw, 2.6rem);
     }
-    .prelaunch-countdown-name { font-size: 0.46rem; letter-spacing: 0.16em; }
+    .prelaunch-countdown-name { font-size: 0.44rem; letter-spacing: 0.14em; }
+    .prelaunch-countdown-eyebrow { letter-spacing: 0.36em; text-indent: 0.36em; }
+    .prelaunch-countdown-date::before { margin-bottom: 0.4rem; width: 1.7rem; }
 }
 
 /* A short viewport has no room for a backdrop, and the scene needs the height
@@ -392,196 +417,180 @@ html[data-prelaunch-locked="true"] [data-prelaunch-restricted] {
     .prelaunch-dev-item { transition: none; }
 }
 
-/* ---------- The release notice ----------
+/* ---------- The release card ----------
 
-   The one thing on the site that asks for something. It is built from the same
-   restraint as everything else: a single column of type, a rule above the
-   field, no card, no illustration, no icon. If it were louder it would be
-   harder to close, and a reminder that is hard to close is a nuisance rather
-   than an invitation.                                                    */
+   A small card in the corner, not a modal. The reminder used to be a
+   full-screen dialog with a scrim: it covered the page it was asking about,
+   and it arrived over the loading screen before the scene had drawn. Both
+   complaints were the same complaint — it was too large and too early.
 
-.release-notice {
+   This is the top left, which nothing else on the home page uses. The mark is
+   centred, the nav is top right, the statement is bottom centre, the contact
+   column is bottom left, and the footer is a line along the floor. The card
+   sits in the one empty corner, touches no existing type, and cannot take a
+   click it does not own: there is no scrim, no focus trap and no scroll lock,
+   so the page behind it stays usable while it is on screen. */
+
+.release-card {
     position: fixed;
-    inset: 0;
-    z-index: 1000000;
+    top: clamp(14px, 2.4vh, 26px);
+    left: max(clamp(14px, 2.4vw, 30px), env(safe-area-inset-left));
+    z-index: 999996;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+    gap: 0.25rem 0.9rem;
+    /* Hug the content. A fixed-position box with only `left` set still
+       shrink-to-fits its *max-content*, and with a wrapping flex row that is
+       the whole viewport — which is how this ended up a full-width bar instead
+       of a card. max-content makes it exactly as wide as its own sentence. */
+    width: max-content;
+    max-width: min(23rem, calc(100vw - 2rem));
+    box-sizing: border-box;
+    padding: 0.5rem 2.1rem 0.55rem 0.85rem;
+    /* A hairline on the left and a shadowing gradient, no box. The scene is
+       the design; the card is a whisper in front of it. */
+    border-left: 1px solid rgb(159 232 220 / 34%);
+    background: linear-gradient(100deg, rgb(7 18 23 / 78%), rgb(7 18 23 / 34%) 78%, transparent);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    font: 400 11px / 1.4 nbarchitekt, ui-monospace, monospace;
+    color: #93a4ab;
+    text-align: left;
+
+    opacity: 0;
+    transform: translateY(-5px);
+    transition: opacity 0.72s cubic-bezier(0.22, 0.61, 0.36, 1),
+                transform 0.72s cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+.release-card[hidden] { display: none; }
+.release-card[data-visible="true"] { opacity: 1; transform: none; }
+
+/* The close mark. A hairline cross rather than the words "not now": a sentence
+   there would compete with the sentence that matters. The hit area is 34px
+   even though the mark is 9px. */
+.release-card-close {
+    position: absolute;
+    top: 0;
+    right: 0;
     display: grid;
     place-items: center;
-    padding: clamp(1rem, 4vw, 2rem);
-}
-
-.release-notice[hidden] { display: none; }
-
-.release-notice-scrim {
-    position: absolute;
-    inset: 0;
-    background:
-        radial-gradient(ellipse at 50% 45%, rgb(8 20 26 / 82%), rgb(4 10 14 / 94%) 68%),
-        #04090c;
-    opacity: 0;
-    transition: opacity 0.6s ease;
-}
-
-.release-notice:not([hidden]) .release-notice-scrim { opacity: 1; }
-
-.release-notice-panel {
-    position: relative;
-    width: min(100%, 27rem);
-    display: grid;
-    gap: 0.9rem;
-    padding: clamp(1.4rem, 3.4vw, 2rem) 0 0;
-    text-align: left;
-    font: 400 12px / 1.6 nbarchitekt, ui-monospace, monospace;
-    color: #c6d0d4;
-
-    opacity: 0;
-    transform: translateY(14px);
-    transition: opacity 0.7s cubic-bezier(0.22, 0.61, 0.36, 1),
-                transform 0.7s cubic-bezier(0.22, 0.61, 0.36, 1);
-}
-
-.release-notice-panel[data-open="true"] {
-    opacity: 1;
-    transform: none;
-}
-
-.release-notice-eyebrow {
-    margin: 0;
-    font-size: 9.5px;
-    letter-spacing: 0.34em;
-    text-transform: uppercase;
-    color: #5d676d;
-}
-
-.release-notice-title {
-    margin: 0;
-    font-size: clamp(1.05rem, 3.2vw, 1.42rem);
-    font-weight: 400;
-    line-height: 1.35;
-    letter-spacing: 0.06em;
-    color: #eef4f5;
-    text-transform: uppercase;
-}
-
-.release-notice-title span {
-    display: block;
-    margin-top: 0.35rem;
-    color: #9fe8dc;
-    letter-spacing: 0.18em;
-    font-variant-numeric: tabular-nums;
-}
-
-.release-notice-copy {
-    margin: 0;
-    max-width: 34ch;
-    font-size: 11.5px;
-    line-height: 1.75;
-    letter-spacing: 0.02em;
-    color: #7e8c93;
-}
-
-/* The field and its button sit on one rule, the way a form on paper does. */
-.release-notice-form { display: grid; gap: 0.6rem; }
-
-.release-notice-label {
-    font-size: 9.5px;
-    letter-spacing: 0.24em;
-    text-transform: uppercase;
-    color: #5d676d;
-}
-
-.release-notice-row {
-    display: flex;
-    align-items: stretch;
-    gap: 0;
-    border-bottom: 1px solid rgb(159 232 220 / 34%);
-    transition: border-color 0.25s ease;
-}
-
-.release-notice-row:focus-within { border-color: #9fe8dc; }
-
-.release-notice-input {
-    flex: 1;
-    min-width: 0;
-    padding: 0.62rem 0 0.62rem 0;
-    background: transparent;
-    border: none;
-    color: #eef4f5;
-    font: inherit;
-    font-size: 12.5px;
-    letter-spacing: 0.08em;
-    outline: none;
-}
-
-.release-notice-input::placeholder { color: #45525a; }
-.release-notice-input[readonly] { color: #9fe8dc; }
-
-.release-notice-submit {
-    flex: 0 0 auto;
-    padding: 0.5rem 0 0.5rem 1.2rem;
-    background: transparent;
-    border: none;
-    color: #9fe8dc;
-    font: inherit;
-    font-size: 10px;
-    letter-spacing: 0.24em;
-    text-transform: uppercase;
-    cursor: pointer;
-    transition: color 0.25s ease, opacity 0.25s ease;
-}
-
-.release-notice-submit:hover,
-.release-notice-submit:focus-visible { color: #eef4f5; }
-.release-notice-submit:disabled { opacity: 0.5; cursor: default; }
-
-/* A field only a machine fills. Never visible, never focusable, never read. */
-.release-notice-honeypot {
-    position: absolute;
-    left: -9999px;
-    width: 1px;
-    height: 1px;
-    opacity: 0;
-    pointer-events: none;
-}
-
-.release-notice-message {
-    margin: 0;
-    min-height: 1.2em;
-    font-size: 10.5px;
-    letter-spacing: 0.06em;
-    color: #5d676d;
-}
-
-.release-notice-message[data-tone="ok"] { color: #9fe8dc; }
-.release-notice-message[data-tone="warn"] { color: #d9a26a; }
-
-.release-notice-close {
-    justify-self: start;
-    margin-top: 0.3rem;
+    width: 34px;
+    height: 34px;
     padding: 0;
+    border: 0;
     background: none;
-    border: none;
-    color: #5d676d;
-    font: inherit;
-    font-size: 9.5px;
-    letter-spacing: 0.24em;
-    text-transform: uppercase;
+    color: #63717a;
     cursor: pointer;
-    text-decoration: underline;
-    text-underline-offset: 0.32em;
-    text-decoration-color: rgb(93 103 109 / 50%);
     transition: color 0.25s ease;
 }
 
-.release-notice-close:hover,
-.release-notice-close:focus-visible { color: #c6d0d4; }
+.release-card-close span {
+    position: relative;
+    display: block;
+    width: 8px;
+    height: 8px;
+}
 
-@media (max-width: 480px) {
-    .release-notice-panel { text-align: left; }
-    .release-notice-submit { padding-left: 0.8rem; letter-spacing: 0.18em; }
+.release-card-close span::before,
+.release-card-close span::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 0;
+    width: 100%;
+    height: 1px;
+    background: currentColor;
+}
+
+.release-card-close span::before { transform: rotate(45deg); }
+.release-card-close span::after { transform: rotate(-45deg); }
+
+.release-card-close:hover,
+.release-card-close:focus-visible { color: #eef4f5; }
+.release-card-close:focus-visible { outline: 1px solid currentColor; outline-offset: -7px; }
+
+.release-card-eyebrow {
+    grid-column: 1;
+    margin: 0;
+    font-size: 8.5px;
+    letter-spacing: 0.24em;
+    text-indent: 0.24em;
+    text-transform: uppercase;
+    color: #9fe8dc;
+    opacity: 0.72;
+    white-space: nowrap;
+}
+
+.release-card-title {
+    grid-column: 1;
+    margin: 0.1rem 0 0;
+    font-size: 0.82rem;
+    font-weight: 400;
+    line-height: 1.3;
+    letter-spacing: 0.015em;
+    color: #eef4f5;
+    white-space: nowrap;
+}
+
+.release-card-action {
+    grid-column: 2;
+    grid-row: 1 / -1;
+    align-self: center;
+    display: inline-block;
+    white-space: nowrap;
+    padding: 0 0 2px;
+    font-size: 9.5px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: #9fe8dc;
+    text-decoration: none;
+    border-bottom: 1px solid rgb(159 232 220 / 42%);
+    transition: color 0.25s ease, border-color 0.25s ease;
+}
+
+.release-card-action span { display: inline-block; margin-left: 0.45em; transition: transform 0.3s ease; }
+
+.release-card-action:hover,
+.release-card-action:focus-visible {
+    color: #eef4f5;
+    border-color: rgb(238 244 245 / 55%);
+}
+
+.release-card-action:hover span,
+.release-card-action:focus-visible span { transform: translateX(3px); }
+.release-card-action:focus-visible { outline: 1px solid currentColor; outline-offset: 4px; }
+
+/* On a phone the top of the screen is already spoken for: the nav sits there,
+   and the countdown band is right under it. The free corner on a narrow screen
+   is the bottom right, above the footer, under the mark. That is where it
+   goes, and it is the only place it goes. */
+@media (max-width: 700px) {
+    .release-card {
+        top: auto;
+        bottom: calc(max(12px, env(safe-area-inset-bottom)) + 78px);
+        left: auto;
+        right: max(12px, env(safe-area-inset-right));
+        gap: 0.2rem 0.75rem;
+        width: min(17rem, calc(100vw - 2.5rem));
+        max-width: none;
+        padding: 0.5rem 1.9rem 0.55rem 0.75rem;
+    }
+    .release-card-title { font-size: 0.78rem; white-space: normal; }
+    .release-card-eyebrow { white-space: normal; }
+    .release-card-action { font-size: 9px; letter-spacing: 0.14em; }
+}
+
+/* The statement and the card would fight for the bottom of a phone screen, so
+   they take turns: the card only opens once the statement has stepped aside
+   (or once it has had its time), and while it is open the statement stays
+   down. Both are single messages; two at once is noise. */
+@media (max-width: 700px) {
+    html[data-release-card-open="true"] .stilledev-home-intro { opacity: 0 !important; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .release-notice-scrim,
-    .release-notice-panel { transition: opacity 0.3s ease; }
-    .release-notice-panel { transform: none; }
+    .release-card { transition: opacity 0.3s ease; transform: none; }
+    .release-card-action span { transition: none; }
 }
