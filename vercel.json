@@ -9,39 +9,19 @@
         {
           "key": "Access-Control-Allow-Origin",
           "value": "*"
-        }
-      ]
-    },
-    {
-      "source": "/(.*)",
-      "headers": [
+        },
         {
           "key": "Access-Control-Allow-Methods",
           "value": "GET, POST, OPTIONS, HEAD"
-        }
-      ]
-    },
-    {
-      "source": "/(.*)",
-      "headers": [
+        },
         {
           "key": "Access-Control-Allow-Headers",
           "value": "*"
-        }
-      ]
-    },
-    {
-      "source": "/(.*)",
-      "headers": [
+        },
         {
           "key": "Cross-Origin-Opener-Policy",
           "value": "same-origin"
-        }
-      ]
-    },
-    {
-      "source": "/(.*)",
-      "headers": [
+        },
         {
           "key": "Cross-Origin-Embedder-Policy",
           "value": "require-corp"
@@ -49,7 +29,7 @@
       ]
     },
     {
-      "source": "/(.*)\\.wasm",
+      "source": "/(.*).wasm",
       "headers": [
         {
           "key": "Content-Type",
@@ -58,7 +38,7 @@
       ]
     },
     {
-      "source": "/(.*)\\.glb",
+      "source": "/(.*).glb",
       "headers": [
         {
           "key": "Content-Type",
@@ -67,7 +47,7 @@
       ]
     },
     {
-      "source": "/(.*)\\.gltf",
+      "source": "/(.*).gltf",
       "headers": [
         {
           "key": "Content-Type",
@@ -76,7 +56,7 @@
       ]
     },
     {
-      "source": "/(.*)\\.ktx2",
+      "source": "/(.*).ktx2",
       "headers": [
         {
           "key": "Content-Type",
@@ -85,7 +65,7 @@
       ]
     },
     {
-      "source": "/(.*)\\.bin",
+      "source": "/(.*).bin",
       "headers": [
         {
           "key": "Content-Type",
@@ -96,27 +76,42 @@
   ],
   "redirects": [
     {
-      "source": "/labs(?:\\.html)?/?",
+      "source": "/labs",
       "destination": "/?labs=development",
       "permanent": true
     },
     {
-      "source": "/privacy/?",
+      "source": "/labs.html",
+      "destination": "/?labs=development",
+      "permanent": true
+    },
+    {
+      "source": "/privacy",
       "destination": "/legal/privacy",
       "permanent": true
     },
     {
-      "source": "/(?:privacy/read/?|privacy\\.html)",
+      "source": "/privacy/read",
       "destination": "/legal/read/privacy",
       "permanent": true
     },
     {
-      "source": "/legal/gdpr/?",
+      "source": "/privacy/read/",
+      "destination": "/legal/read/privacy",
+      "permanent": true
+    },
+    {
+      "source": "/privacy.html",
+      "destination": "/legal/read/privacy",
+      "permanent": true
+    },
+    {
+      "source": "/legal/gdpr",
       "destination": "/legal/privacy#gdpr",
       "permanent": true
     },
     {
-      "source": "/legal/data/?",
+      "source": "/legal/data",
       "destination": "/legal/privacy#website",
       "permanent": true
     }

@@ -93,19 +93,23 @@ const config = JSON.parse(readFileSync(new URL("../vercel.json", import.meta.url
 
 {
     const redirects = config.redirects || [];
+    // `redirects` uses path-to-regexp sources — literal paths, :params and
+    // :splat — not raw regex. The old `routes` entries were regex and Vercel
+    // rejected them outright when the redirects were first written.
     check("the legal redirects survived the move off routes",
-        redirects.some(r => r.source === "/privacy/?" && r.destination === "/legal/privacy"),
+        redirects.some(r => r.source === "/privacy" && r.destination === "/legal/privacy"),
         "these were tested before; the shape changed, the behaviour must not");
+    check("a redirect source is a literal path, not a regex group",
+        redirects.every(r => !/\(\?:|\(\?=|\(\?!|\\\./.test(r.source)),
+        "Vercel rejects regex in redirect sources with a 400");
     check("redirects are permanent where they were permanent",
         redirects.every(r => r.permanent === true));
 
-    let redirectsApi = false;
-    for (const rule of redirects) {
-        try {
-            if (new RegExp(`^${rule.source}$`).test("/api/release")) redirectsApi = true;
-        } catch (error) { /* reported above */ }
-    }
-    check("no redirect captures the API", !redirectsApi);
+    check("no redirect captures the API",
+        !redirects.some(r => {
+            try { return new RegExp(`^${r.source}$`).test("/api/release"); }
+            catch (error) { return false; }
+        }));
 }
 
 /* ------------------------------------------------------------------ *
