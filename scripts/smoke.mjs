@@ -79,12 +79,34 @@ console.log(`\nSmoke: ${origin}\n`);
     line(!home.error, "the home page is reachable", home.error || "ok");
 }
 
+/* The function layer, on its own. This imports nothing and reads nothing, so
+ *  if it does not answer, no handler would have answered either. */
+{
+    const ping = await get("/api/ping");
+    line(ping.status === 200, "/api/ping answers 200", `status ${ping.status} in ${ping.ms}ms`);
+    if (ping.status === 0) {
+        line(false, "the function layer is reachable at all",
+            `no answer in ${ping.ms}ms — the functions are not starting`);
+    } else {
+        try {
+            const body = JSON.parse(ping.text);
+            line(body.pong === true, "/api/ping answers the expected JSON");
+        } catch (error) {
+            line(false, "/api/ping answers parseable JSON", String(error.message).slice(0, 120));
+        }
+    }
+}
+
 /* The API layer: a JSON answer, not a page and not a crash. */
 {
     const health = await get("/api/health");
     line(health.status === 200, "/api/health answers 200", `status ${health.status} in ${health.ms}ms`);
-    line(!looksLikeHtml(health.text), "/api/health answers JSON, not the site",
-        looksLikeHtml(health.text) ? "routing sent /api/ to index.html" : "ok");
+    if (health.status === 0) {
+        line(false, "/api/health answered at all", `no answer in ${health.ms}ms`);
+    } else {
+        line(!looksLikeHtml(health.text), "/api/health answers JSON, not the site",
+            looksLikeHtml(health.text) ? "routing sent /api/ to index.html" : "ok");
+    }
     if (health.status === 200) {
         try {
             const report = JSON.parse(health.text);
@@ -111,8 +133,12 @@ console.log(`\nSmoke: ${origin}\n`);
 {
     const session = await get("/api/auth/session");
     line(session.status === 200, "/api/auth/session answers 200", `status ${session.status} in ${session.ms}ms`);
-    line(!looksLikeHtml(session.text), "/api/auth/session answers JSON, not the site",
-        looksLikeHtml(session.text) ? "routing sent /api/ to index.html" : "ok");
+    if (session.status === 0) {
+        line(false, "/api/auth/session answered at all", `no answer in ${session.ms}ms`);
+    } else {
+        line(!looksLikeHtml(session.text), "/api/auth/session answers JSON, not the site",
+            looksLikeHtml(session.text) ? "routing sent /api/ to index.html" : "ok");
+    }
     if (session.status === 200) {
         try {
             const body = JSON.parse(session.text);
@@ -149,7 +175,11 @@ console.log(`\nSmoke: ${origin}\n`);
     }
     line(result.status === 401 || result.status === 429,
         "a wrong key is refused with 401", `status ${result.status}`);
-    line(!looksLikeHtml(result.text), "the login endpoint answers JSON, not the site");
+    if (result.status === 0) {
+        line(false, "the login endpoint answered at all", "no answer within the ceiling");
+    } else {
+        line(!looksLikeHtml(result.text), "the login endpoint answers JSON, not the site");
+    }
 }
 
 console.log(`\n${failed === 0 ? "All checks passed." : `${failed} check(s) failed.`}\n`);
