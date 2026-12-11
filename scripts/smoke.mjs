@@ -118,6 +118,13 @@ console.log(`\nSmoke: ${origin}\n`);
     }
 }
 
+/* The identical file, under a name that has never been deployed. */
+{
+    const twin = await get("/api/ping2");
+    line(twin.status === 200, "/api/ping2 (same code, new name) answers 200",
+        `status ${twin.status} in ${twin.ms}ms`);
+}
+
 /* The same body at a directory route instead of a file route. */
 {
     const dir = await get("/api/ping-node/");
