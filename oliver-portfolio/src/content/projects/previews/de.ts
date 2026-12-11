@@ -8,11 +8,11 @@ export default [{
 }, {
   title: "BudAI",
   slug: "budai",
-  thumbnail: "/assets/meta/stilledev-budai.svg",
+  thumbnail: "/assets/meta/budai-social.jpg",
   description: "Assistent für das Studio",
 }, {
   title: "StilleMäklarna",
   slug: "stillemaklarna",
-  thumbnail: "/assets/meta/stillemaklarna.webp",
+  thumbnail: "/assets/meta/stillemaklarna-social.jpg",
   description: "Website-Konzept für Immobilien",
 }] as const satisfies ProjectPreview[];

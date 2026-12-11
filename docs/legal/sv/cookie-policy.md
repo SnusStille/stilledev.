@@ -16,7 +16,7 @@ Webbplatsen använder inga kakor. Den använder ingen analys, annonsering, socia
 
 Den använder lagring i webbläsaren för ett enda syfte: att komma ihåg om du bett oss minnas din ljudinställning, och vilken inställning det är. Den lagringen beskrivs i avsnitt 4.
 
-Det finns ingen cookiebanner på webbplatsen eftersom det inte finns något icke-nödvändigt att samtycka till. Kontrollen i sidfoten öppnar cookieinställningarna, där du kan se, ändra eller återkalla ditt val.
+Det finns ingen cookiebanner på webbplatsen eftersom det inte finns något icke-nödvändigt att samtycka till. Kontrollen "Öppna cookieinställningar" i avsnitt 7 i det här dokumentet öppnar cookieinställningarna, där du kan se, ändra eller återkalla ditt val.
 
 <!-- id: legal-basis -->
 ## 3. Rättslig grund
@@ -37,7 +37,7 @@ De personuppgifter som är inblandade — en ljudinställning och tekniska förf
 | Sessionstillstånd | sessionStorage | `stilledev.music-position:*` | Låter bakgrundsmusiken återupptas där den slutade inom sessionen | Under uppspelning | Tills fliken stängs |
 | Sessionstillstånd | sessionStorage | `stilledev.music-handoff` | För musiktillståndet från en sida till nästa | När du navigerar | Tills fliken stängs |
 
-Om du väljer "Avvisa kakor" tas inställningsposten bort och inget annat skrivs än de sessionsbundna poster som anges ovan, vilka bara finns under flikens livstid och inte innehåller någon identifierare. Webbplatsen går fortfarande att använda fullt ut.
+Om du väljer "Avvisa kakor" tas inställningsposten bort i stället för att ersättas med en vägran, och inget annat skrivs än de sessionsbundna poster som anges ovan, vilka bara finns under flikens livstid och inte innehåller någon identifierare. "Ångra mitt val" i samma panel tar också bort den. Webbplatsen går fortfarande att använda fullt ut i alla dessa lägen.
 
 Inget av dessa värden innehåller ett namn, en e-postadress, en IP-adress eller en annonsidentifierare. De delas inte med tredje part och används inte för att bygga en profil.
 
@@ -65,13 +65,14 @@ Om du följer en länk till en extern webbplats — en social profil, ett portf�
 <!-- id: your-choice -->
 ## 7. Ditt val och hur du ändrar det
 
-Du styr inställningslagringen. Det finns tre sätt att ändra den:
+Du styr inställningslagringen och kan ändra dig när som helst utan att lämna webbplatsen. Allt nedan sker i det här dokumentet eller i din egen webbläsare.
 
-- använd kontrollen för cookieinställningar i sidfoten på valfri sida;
-- rensa webbplatsens data i webbläsarens inställningar, vilket tar bort inställningen direkt;
-- använd ett privat fönster, där lagringen rensas när fönstret stängs.
+- **Knappen "Öppna cookieinställningar"** i slutet av det här avsnittet öppnar panelen. Det är samma panel som en förstagångsbesökare möts av vid ankomst, och den enda platsen där valet kan ändras, så det finns en enda dokumenterad väg dit.
+- **"Ångra mitt val"** i panelen raderar den sparade inställningen och återställer webbplatsen till det läge en förstagångsbesökare är i. Inget behålls efteråt, och webbplatsen beter sig precis som innan du valde något.
+- **Rensa webbplatsens data** i webbläsarens inställningar tar bort inställningen direkt.
+- **Ett privat fönster** rensar lagringen när fönstret stängs.
 
-Att avvisa kakor minskar inte tillgången till något innehåll på webbplatsen. Det innebär bara att webbplatsen inte kommer ihåg din ljudinställning mellan besök.
+"Avvisa kakor" tar också bort den sparade inställningen i stället för att registrera en vägran, så inget spår av ditt besök sparas i något av fallen. Att avvisa kakor minskar inte tillgången till något innehåll på webbplatsen. Det innebär bara att webbplatsen inte kommer ihåg din ljudinställning mellan besök.
 
 Att blockera all lagring i webbläsaren kan påverka ljudkontrollerna och ljudspåret, men inte texten, navigeringen, de juridiska dokumenten eller kontaktformuläret.
 

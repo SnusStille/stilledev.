@@ -115,9 +115,17 @@ function legalSections(doc, lang, allSections, printable) {
 
 function contact(lang) {
     const t = copy[lang];
+    // The documents are signed by the operator of the business, so a reader
+    // can see who stands behind them. The signature is decorative: the name is
+    // in the image's <title>, and the formal identity is in the section above,
+    // so nothing depends on seeing it.
     return `<footer class="legal-contact">
         <h2>${t.contactHead}</h2>
         <p>${t.contact} ${email}.</p>
+        <p class="legal-signature">
+            <img src="/assets/meta/stilledev-signature.svg" width="260" height="52" alt="" loading="lazy">
+            <span class="legal-signature-name">${escape(BRAND.operator)}</span>
+        </p>
         <p class="legal-copyright">${escape(COPYRIGHT)}</p>
     </footer>`;
 }
@@ -217,8 +225,8 @@ export function renderMain(doc, lang, read = false, printable = false) {
     const path = legalPath(lang, doc.slug);
     const label = escape(doc.title[lang]);
     return `<main class="legal-main" lang="${lang}" data-legal-path="${path}" data-legal-title="${label} · Stilledev">
-        ${printable ? "" : `<a class="legal-skip" href="${read ? "" : path}#legal-content">${t.skip}</a>
-        <div class="legal-chrome">
+        ${printable || read ? "" : `<a class="legal-skip" href="${path}#legal-content">${t.skip}</a>`}
+        ${printable ? "" : `<div class="legal-chrome">
             <a class="legal-home" href="/" aria-label="Stilledev"><img src="/assets/meta/stilledev.svg?v=7" width="21" height="21" alt="">Stilledev</a>
             ${languageNav(lang, doc, read)}
         </div>`}
@@ -261,7 +269,8 @@ ${printable ? `<style>${styles}</style>` : `
 <script defer src="/assets/js/stilledev-legal-progress.js?v=3"></script>`}
 </head>
 <body class="privacy-page legal-page"${lang === "sv" ? ' data-legal-language="sv"' : ""}>
-${printable ? "" : `<header class="legal-read-nav"><nav class="stilledev-scene-nav" aria-label="Stilledev">
+${printable ? "" : `<a class="legal-skip" href="#legal-content">${t.skip}</a>
+<header class="legal-read-nav"><nav class="stilledev-scene-nav" aria-label="Stilledev">
 <a href="/work">${t.work}</a>
 <button type="button" data-document-music aria-label="${t.audio}" aria-pressed="false"><img src="/assets/images/ui/scene-wave.svg" alt="" width="65" height="22"></button>
 <a href="/">${t.close}</a>

@@ -28,9 +28,7 @@ void main() {
 
     float shading = dot(tex.rgb, vec3(0.299, 0.587, 0.114));
     float flow = 0.5 + 0.5 * sin((vLocal.z + side * 0.31 + vLocal.y * 0.34 + 0.045 * sin(side * 4.0)) * 49.0);
-    float sheen = pow(flow, 3.0) * smoothstep(5.83, 6.21, vLocal.y);
-    vec3 hair = vec3(0.166, 0.104, 0.077) * (0.68 + 0.64 * shading)
-        + vec3(0.034, 0.021, 0.014) * sheen;
+    vec3 hair = vec3(0.166, 0.104, 0.077) * (0.68 + 0.64 * shading);
     vec3 skin = tex.rgb * vec3(1.0, 0.97, 0.94);
     tex.rgb = mix(skin, hair, hairMask);
 

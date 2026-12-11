@@ -54,7 +54,7 @@ The site stores a small amount of information in your browser to remember a pref
 | sessionStorage | `stilledev.music-position:*` | Resumes background music at the same point within a session | Until the tab is closed |
 | sessionStorage | `stilledev.music-handoff` | Carries the music state between pages of the site | Until the tab is closed |
 
-The preference is written only after you make a choice in the cookie panel. If you reject cookies, the site still works; only the convenience of a remembered sound setting is lost. You can change or withdraw your choice at any time from the cookie settings in the footer of every page, or through the button in section 9 of the Cookie Policy.
+The preference is written only after you make a choice in the cookie panel. If you reject cookies, the site still works; only the convenience of a remembered sound setting is lost. You can change or withdraw your choice at any time through the "Open cookie settings" button in section 7 of the Cookie Policy, which also offers "Undo my choice".
 
 The sound setting is a functional preference, not a tracking identifier. It is not combined with other data to profile you.
 

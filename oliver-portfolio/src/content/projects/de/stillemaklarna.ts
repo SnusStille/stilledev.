@@ -11,7 +11,7 @@ export default {
       type: "media",
       props: {
         type: "image",
-        src: "/assets/meta/stillemaklarna.webp",
+        src: "/assets/meta/stillemaklarna-social.jpg",
         alt: "Titelgrafik zum Projekt StilleMäklarna für Julia Stille",
       },
     },

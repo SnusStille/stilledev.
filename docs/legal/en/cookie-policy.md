@@ -16,7 +16,7 @@ The website does not use cookies. It does not use analytics, advertising, social
 
 It uses browser storage for one purpose: to remember whether you asked us to remember your sound setting, and what that setting is. That storage is described in section 4.
 
-There is no cookie banner on the site because there is nothing non-essential to consent to. The control in the footer opens the cookie settings, where you can review, change or withdraw your choice.
+There is no cookie banner on the site because there is nothing non-essential to consent to. The "Open cookie settings" control in section 7 of this document opens the cookie settings, where you can review, change or withdraw your choice.
 
 <!-- id: legal-basis -->
 ## 3. Legal basis
@@ -37,7 +37,7 @@ The personal data involved — a sound preference, and technical request data in
 | Session state | sessionStorage | `stilledev.music-position:*` | Lets background music resume where it stopped within the session | During playback | Until the tab is closed |
 | Session state | sessionStorage | `stilledev.music-handoff` | Carries music state from one page to the next | When you navigate | Until the tab is closed |
 
-If you choose "Reject cookies", the preference record is removed and nothing else is written except the session-only entries above, which exist only for the duration of the tab and hold no identifier. The site remains fully usable.
+If you choose "Reject cookies", the preference record is removed rather than replaced with a refusal, and nothing else is written except the session-only entries above, which exist only for the duration of the tab and hold no identifier. "Undo my choice" in the same panel removes it as well. The site remains fully usable in every one of these states.
 
 None of these values contains a name, an email address, an IP address or an advertising identifier. They are not shared with third parties and are not used to build a profile.
 
@@ -65,13 +65,14 @@ If you follow a link to an external site — a social profile, a portfolio proje
 <!-- id: your-choice -->
 ## 7. Your choice and how to change it
 
-You control the preference storage. There are three ways to change it:
+You control the preference storage, and you can change your mind at any time without leaving the site. Everything below happens in this document or in your own browser.
 
-- use the cookie settings control in the footer of any page;
-- clear this site's data in your browser settings, which removes the preference immediately;
-- use a private browsing window, where storage is cleared when the window closes.
+- **The "Open cookie settings" button** at the end of this section opens the panel. It is the same panel a first-time visitor is shown on arrival, and the only place the choice can be changed, so there is a single, documented path to it.
+- **"Undo my choice"** in that panel deletes the stored preference and returns the site to the state a first-time visitor is in. Nothing is retained afterwards, and the site behaves exactly as it does before you first choose.
+- **Clearing this site's data** in your browser settings removes the preference immediately.
+- **A private browsing window** clears storage when the window closes.
 
-Rejecting cookies does not reduce access to any content on the site. It only means the site will not remember your sound setting between visits.
+"Reject cookies" also removes the stored preference rather than recording a refusal, so no record of your visit is kept either way. Rejecting does not reduce access to any content on the site. It only means the site will not remember your sound setting between visits.
 
 Blocking all storage in your browser may affect the sound controls and the soundtrack, but not the text, navigation, legal documents or contact form.
 

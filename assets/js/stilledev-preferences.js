@@ -16,9 +16,14 @@
         // Preferences still apply for the current page when browser storage is unavailable.
     }
 
+    // Rejecting is not a choice to be stored — it is the absence of one. The
+    // Cookie Policy says the preference record is removed when you reject, so
+    // that is what has to happen: writing {rememberAudio:false} would leave a
+    // record behind and quietly make the document wrong.
     function save() {
         try {
-            localStorage.setItem(key, JSON.stringify(preference));
+            if (preference) localStorage.setItem(key, JSON.stringify(preference));
+            else localStorage.removeItem(key);
         } catch {
             // The in-memory choice is already active.
         }
@@ -53,6 +58,7 @@
             <div class="cookie-panel-actions">
                 <button type="button" class="cookie-panel-allow">Accept cookies</button>
                 <button type="button" class="cookie-panel-essential">Reject cookies</button>
+                <button type="button" class="cookie-panel-undo" hidden>Undo my choice</button>
             </div>`;
         document.body.append(panel);
         for (const type of ["touchstart", "touchmove", "touchend"]) {
@@ -63,6 +69,7 @@
         const status = panel.querySelector(".cookie-panel-status");
         const essential = panel.querySelector(".cookie-panel-essential");
         const allow = panel.querySelector(".cookie-panel-allow");
+        const undoButton = panel.querySelector(".cookie-panel-undo");
         const details = panel.querySelector(".cookie-panel-details");
         const english = details.innerHTML;
         let opener;
@@ -77,12 +84,26 @@
                 : english;
             allow.textContent = swedish ? "Acceptera kakor" : "Accept cookies";
             essential.textContent = swedish ? "Avvisa kakor" : "Reject cookies";
-            const choice = preference?.rememberAudio
-                ? (swedish ? "Kom ihåg ljudinställningen" : "Remember sound setting")
-                : (swedish ? "Endast nödvändiga" : "Essential only");
-            status.textContent = preference ? (swedish ? "Nuvarande val: " : "Current choice: ") + choice : "";
+            undoButton.textContent = swedish ? "Ångra mitt val" : "Undo my choice";
+
+            // With no stored record there is nothing to undo, and the panel
+            // should read like it does the first time someone sees it.
+            const chosen = preference?.rememberAudio === true;
+            undoButton.hidden = !chosen;
+            if (chosen) {
+                status.textContent = (swedish ? "Nuvarande val: " : "Current choice: ")
+                    + (swedish ? "Kom ihåg ljudinställningen" : "Remember sound setting");
+                allow.setAttribute("aria-pressed", "true");
+                essential.setAttribute("aria-pressed", "false");
+            } else {
+                status.textContent = swedish
+                    ? "Inget val sparat. Bara nödvändig lagring används."
+                    : "No choice stored. Only essential storage is used.";
+                allow.removeAttribute("aria-pressed");
+                essential.removeAttribute("aria-pressed");
+            }
             panel.hidden = false;
-            if (opener) allow.focus();
+            if (opener) (chosen ? undoButton : allow).focus();
         }
 
         function close() {
@@ -90,9 +111,13 @@
             opener?.focus();
         }
 
+        // Accepting stores a record. Rejecting, or undoing, removes it and
+        // returns the site to the state a first-time visitor is in.
         function choose(rememberAudio) {
             const muted = window.StilledevPreferences.readMuted();
-            preference = { rememberAudio, expires: Date.now() + lifetime };
+            preference = rememberAudio
+                ? { rememberAudio: true, expires: Date.now() + lifetime }
+                : null;
             if (typeof muted === "boolean") {
                 sessionMuted = muted;
                 if (rememberAudio) preference.muted = muted;
@@ -102,8 +127,20 @@
             close();
         }
 
+        // Undo: drop the stored choice and everything held for this visit, then
+        // leave the panel showing what a first-time visitor sees.
+        function undo() {
+            preference = null;
+            sessionMuted = undefined;
+            save();
+            try { localStorage.removeItem(key); } catch { /* nothing stored */ }
+            window.dispatchEvent(new Event("stilledev-audio-preference"));
+            open(opener);
+        }
+
         essential.addEventListener("click", () => choose(false));
         allow.addEventListener("click", () => choose(true));
+        undoButton.addEventListener("click", undo);
         details.addEventListener("click", event => {
             if (event.target.closest("a") && event.button === 0 &&
                 !(event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)) panel.hidden = true;

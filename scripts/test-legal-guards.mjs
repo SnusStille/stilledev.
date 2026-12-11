@@ -134,5 +134,47 @@ try {
     }
 }
 
+// The cookie choice must be undoable from inside the Cookie Policy, and the
+// footer must not carry its own settings button. Both were explicitly requested
+// and both are easy to regress while editing chrome or adding a page, so they
+// are asserted against the built output rather than trusted to stay put.
+{
+    const read = path => readFileSync(fileURLToPath(new URL(path, root)), "utf8");
+    const checks = [];
+    const fail = message => checks.push(message);
+
+    const cookiesDoc = read("dist/_legal/read/en/cookies.html");
+    if (!/data-cookie-settings/.test(cookiesDoc)) fail("Cookie Policy has no in-document settings control");
+    if (!/id="your-choice"/.test(cookiesDoc)) fail("Cookie Policy has no your-choice section");
+
+    for (const page of ["dist/index.html", "dist/contact-info.html"]) {
+        const html = read(page);
+        if (!/class="stilledev-footer-links"|class="contact-footer-links"/.test(html)) fail(`${page} has no footer links`);
+        if (!/href="\/legal"/.test(html)) fail(`${page} footer lost its Legal link`);
+        // The footer control was removed on request; the undo path is the
+        // document. A button here would mean the instruction was reverted.
+        const footer = html.match(/<(?:div|span) class="(?:stilledev-footer-links|contact-footer-links)"[\s\S]*?<\/(?:div|span)>/)?.[0] ?? "";
+        if (/data-cookie-settings/.test(footer)) fail(`${page} footer still carries a cookie settings button`);
+        if (!/© 2026 Stilledev\. All rights reserved\./.test(html)) fail(`${page} lost the copyright notice`);
+        if (!/developed by/.test(html)) fail(`${page} lost the "developed by" credit`);
+    }
+
+    // The skip link must be painted nowhere until focused. A negative translate
+    // left an empty coloured sliver at the top-left corner of every legal page.
+    const css = read("assets/css/stilledev-policy-scene.css");
+    const skipRule = css.match(/\.legal-skip \{[\s\S]*?\}/)?.[0] ?? "";
+    if (!/clip-path:\s*inset\(50%\)/.test(skipRule)) fail(".legal-skip is not clipped out of paint");
+    if (!/opacity:\s*0/.test(skipRule)) fail(".legal-skip is not fully transparent when unfocused");
+
+    if (checks.length) {
+        failed++;
+        console.log("  \u2717 cookie undo and footer contract");
+        for (const message of checks) console.log("    " + message);
+    } else {
+        passed++;
+        console.log("  \u2713 cookie undo lives in the document, footer contract intact");
+    }
+}
+
 console.log(`\n${passed} passed, ${failed} failed`);
 process.exit(failed ? 1 : 0);
