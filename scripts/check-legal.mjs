@@ -59,7 +59,6 @@ const ROUTES = [
     ["/legal/read", "_legal/read/en/overview.html"],
     ["/legal/read/sv", "_legal/read/sv/overview.html"],
     ["/privacy", "_legal/scene/en/privacy.html"],
-    ["/contact-info", "contact-info.html"],
 ];
 
 for (const [route, file] of ROUTES) {
@@ -269,7 +268,7 @@ for (const doc of contentDocuments) {
 
 const COPYRIGHT_TEXT = "© 2026 Stilledev. All rights reserved.";
 const stripTags = html => html.replace(/<[^>]+>/g, "").replace(/\s+/g, " ");
-const sitePages = ["index.html", "contact-info.html", "oliver-stille.html"];
+const sitePages = ["index.html", "oliver-stille.html"];
 
 for (const page of sitePages) {
     const file = join(root, "..", page);

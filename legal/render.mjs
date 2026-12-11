@@ -276,7 +276,12 @@ ${printable ? "" : `<a class="legal-skip" href="#legal-content">${t.skip}</a>
 <button type="button" data-document-music aria-label="${t.audio}" aria-pressed="false"><img src="/assets/images/ui/scene-wave.svg" alt="" width="65" height="22"></button>
 <a href="/">${t.close}</a>
 </nav></header>`}
-${renderMain(doc, lang, true, printable)}
+${renderMain(doc, lang, true, printable).replace(
+        /<\/article>\s*<\/div>\s*<\/main>/,
+        `</article>
+${contact(lang)}
+</div></main>`,
+    )}
 </body></html>`;
 }
 

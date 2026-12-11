@@ -1,0 +1,126 @@
+/* © 2026 Stilledev. All rights reserved.
+   The one footer every scene page shares.
+
+   Three zones pinned to the bottom of the viewport: the operator on the left,
+   the navigation in the centre, the credit and copyright on the right. It is
+   fixed rather than in-flow because the scene pages are full-height canvases
+   that never scroll a real footer into view — on the home page the footer
+   would otherwise sit below a 100vh canvas and never be seen.
+
+   The legal pages keep their own document footer (signature, identity,
+   copyright) because those are documents, not scenes. This bar is not added
+   there: a policy is something you read, and a fixed overlay would cover the
+   text. */
+
+.stilledev-site-footer {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 999997;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    align-items: end;
+    gap: 12px 24px;
+    padding: 0 max(20px, env(safe-area-inset-right)) max(14px, env(safe-area-inset-bottom))
+        max(20px, env(safe-area-inset-left));
+    font: 11px/1.4 nbarchitekt, monospace;
+    letter-spacing: .02em;
+    color: #a9afb8;
+    pointer-events: none;
+    transition: opacity .6s ease, transform .6s ease;
+}
+
+.stilledev-site-footer > * {
+    pointer-events: auto;
+    min-width: 0;
+}
+
+/* The left and right zones sit on the same baseline as the centred nav, so the
+   three columns read as one line rather than three floating islands. */
+.stilledev-site-footer-identity,
+.stilledev-site-footer-credit {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 .5em;
+}
+
+.stilledev-site-footer-identity { justify-self: start; }
+.stilledev-site-footer-credit { justify-self: end; justify-content: flex-end; }
+
+.stilledev-site-footer-nav {
+    justify-self: center;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 0 .9em;
+}
+
+.stilledev-site-footer a {
+    color: #c3c9d1;
+    text-decoration: none;
+    border-bottom: 1px solid rgb(195 201 209 / 22%);
+    transition: color .25s ease, border-color .25s ease;
+}
+
+.stilledev-site-footer a:hover,
+.stilledev-site-footer a:focus-visible {
+    color: #fff;
+    border-bottom-color: #fff;
+}
+
+/* The © half is quieter than the credit link it follows. */
+.stilledev-site-footer-copyright {
+    color: #7f8792;
+    font-size: 10px;
+    opacity: .9;
+}
+
+/* Hairline separator, drawn rather than typed so it cannot wrap oddly. */
+.stilledev-site-footer-sep {
+    display: inline-block;
+    width: 1px;
+    height: .9em;
+    margin: 0 .35em;
+    background: currentColor;
+    opacity: .3;
+    vertical-align: -.1em;
+}
+
+/* The home page fades its chrome in once the scene is ready. */
+html.stilledev-chrome-pending .stilledev-site-footer {
+    opacity: 0;
+    transform: translateY(10px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .stilledev-site-footer { transition: opacity .4s ease; }
+    html.stilledev-chrome-pending .stilledev-site-footer { transform: none; }
+}
+
+/* Below the width where three columns fit, the bar stacks: identity on one
+   line, the nav and the credit on the next. Centred, so it stays balanced. */
+@media (max-width: 760px) {
+    .stilledev-site-footer {
+        grid-template-columns: minmax(0, 1fr);
+        justify-items: center;
+        gap: 6px;
+        text-align: center;
+        padding-bottom: max(18px, env(safe-area-inset-bottom));
+    }
+    .stilledev-site-footer-identity,
+    .stilledev-site-footer-credit { justify-self: center; justify-content: center; }
+}
+
+/* On very short viewports the bar would collide with scene content, so it
+   tightens rather than disappearing: the user asked for it on every page. */
+@media (max-height: 460px) {
+    .stilledev-site-footer { font-size: 10px; padding-bottom: max(8px, env(safe-area-inset-bottom)); }
+    .stilledev-site-footer-copyright { font-size: 9px; }
+}
+
+@media print {
+    .stilledev-site-footer { display: none; }
+}

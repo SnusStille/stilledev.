@@ -147,13 +147,15 @@ try {
     if (!/data-cookie-settings/.test(cookiesDoc)) fail("Cookie Policy has no in-document settings control");
     if (!/id="your-choice"/.test(cookiesDoc)) fail("Cookie Policy has no your-choice section");
 
-    for (const page of ["dist/index.html", "dist/contact-info.html"]) {
+    // The one footer, present on every scene page and identical everywhere.
+    // contact-info.html is gone: the scene's own contact view replaced it.
+    for (const page of ["dist/index.html", "dist/oliver-stille.html", "dist/oliver-profile/index.html"]) {
         const html = read(page);
-        if (!/class="stilledev-footer-links"|class="contact-footer-links"/.test(html)) fail(`${page} has no footer links`);
+        if (!/class="stilledev-site-footer"/.test(html)) fail(`${page} has no site footer`);
         if (!/href="\/legal"/.test(html)) fail(`${page} footer lost its Legal link`);
         // The footer control was removed on request; the undo path is the
         // document. A button here would mean the instruction was reverted.
-        const footer = html.match(/<(?:div|span) class="(?:stilledev-footer-links|contact-footer-links)"[\s\S]*?<\/(?:div|span)>/)?.[0] ?? "";
+        const footer = html.match(/<div class="stilledev-site-footer"[\s\S]*?<\/div>\s*<\//)?.[0] ?? "";
         if (/data-cookie-settings/.test(footer)) fail(`${page} footer still carries a cookie settings button`);
         if (!/© 2026 Stilledev\. All rights reserved\./.test(html)) fail(`${page} lost the copyright notice`);
         if (!/developed by/.test(html)) fail(`${page} lost the "developed by" credit`);

@@ -195,14 +195,31 @@ const wakeUp = () => {
   sleepingSprite.hide();
 };
 
+// Weights inside the contact scene depend on whether he is still asleep.
+//
+// The old version set sleeping, contact-idle and wake-up all to 1 at once.
+// Three clips on the same skeleton at full weight do not blend, they fight:
+// whichever the mixer writes last wins that frame, which is why the pose
+// flickered and why the arm never settled into a wave. Only one of them may
+// carry weight at a time, and the mixer cannot be trusted to pick.
 const updateContact = () => {
   setWeight("desktop-idle", 0);
   setWeight("left-desktop", 0);
   setWeight("t-idle", 0);
-  setWeight("sleeping", 1);
-  setWeight("contact-idle", 1);
-  setWeight("wake-up", 1);
   setWeight("wave", 0);
+
+  if (!isAwake) {
+    setWeight("sleeping", 1);
+    setWeight("contact-idle", 0);
+    setWeight("wake-up", 0);
+    return;
+  }
+
+  // Awake: the wake-up clip plays once and is clamped on its last frame, then
+  // contact-idle takes over. Both at 0 would freeze him on that last frame.
+  setWeight("sleeping", 0);
+  setWeight("wake-up", 0);
+  setWeight("contact-idle", 1);
 };
 
 const update = () => {
