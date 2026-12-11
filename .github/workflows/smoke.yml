@@ -38,10 +38,17 @@ jobs:
           node-version: "22"
       - name: Ask production
         run: node scripts/smoke.mjs https://www.stilledev.se
-      - name: Keep the report
+      # The report is committed back, not only uploaded: an artefact has to be
+      # downloaded through the API, which is not always reachable, while a file
+      # in the repository can be read anywhere the repository can.
+      - name: Publish the report
         if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: smoke-report
-          path: smoke-report.txt
-          if-no-files-found: warn
+        run: |
+          if [ ! -f smoke-report.txt ]; then echo "no report was written"; exit 0; fi
+          git config user.name "smoke-bot"
+          git config user.email "smoke-bot@users.noreply.github.com"
+          cp smoke-report.txt docs/smoke-report.txt
+          git add docs/smoke-report.txt
+          git diff --staged --quiet && exit 0
+          git commit -m "Record what production answered [skip ci]"
+          git push
