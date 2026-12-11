@@ -175,6 +175,26 @@ function check(name, condition, detail) {
 }
 
 /* ------------------------------------------------------------------ *
+ * A session must never switch the layer off
+ * ------------------------------------------------------------------ */
+
+{
+    // apply() returned early for any authenticated session that was not in
+    // public preview. That cancelled the countdown and the boundary for the
+    // one person who has to be able to check them — the developer — and said
+    // nothing on the page. Both checks below failed against that version.
+    check("apply() does not return early for a developer",
+        !/if \(stateData\.authenticated && !stateData\.preview\) return;/.test(script));
+    check("the release call passes the session flag through",
+        /authenticated: data\.authenticated/.test(script),
+        "without it the preview branch can never be reached");
+    check("the report is reachable from the console",
+        /__stilledevPrelaunch\.report = function/.test(script));
+    check("the report names the layer's version",
+        /version: "/.test(script));
+}
+
+/* ------------------------------------------------------------------ *
  * It must run at all
  * ------------------------------------------------------------------ */
 

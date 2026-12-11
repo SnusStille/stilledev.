@@ -929,7 +929,16 @@
         state.releaseAt = stateData.releaseAtMs || 0;
 
         // A developer in public preview sees exactly what a visitor sees.
-        if (stateData.authenticated && !stateData.preview) return;
+        //
+        // This used to return early — cancelling the countdown and the boundary
+        // for anybody holding a valid session. That is the opposite of useful:
+        // the one person who needs to check those two things is the developer,
+        // and a session cookie quietly disabled them with nothing on the page
+        // to say so. A developer preview now behaves like a visitor view, which
+        // is what the name promised, rather than turning the layer off.
+        if (stateData.authenticated && stateData.preview) {
+            trace("developer, public preview — showing what a visitor sees");
+        }
 
         state.active = true;
         document.documentElement.setAttribute("data-prelaunch-locked", "true");
@@ -967,6 +976,40 @@
     }
 
     window.__stilledevPrelaunch.destroy = destroy;
+
+    // A single call that answers "why is nothing happening". Everything the
+    // layer knows, in the order it learned it. Paste `__stilledevPrelaunch.report()`
+    // into the console and the answer is there instead of a guess.
+    window.__stilledevPrelaunch.report = function () {
+        var root = scrollRoot();
+        var sections = document.querySelectorAll(SECTION_SELECTOR);
+        var countdownNode = document.querySelector(".prelaunch-countdown");
+        return {
+            version: "2026-12-11c",
+            trace: (window.__stilledevTrace || []).slice(),
+            active: state.active,
+            preview: state.preview,
+            releaseAt: state.releaseAt,
+            releaseAtAsDate: state.releaseAt ? new Date(state.releaseAt).toISOString() : null,
+            daysLeft: state.releaseAt ? Math.round((state.releaseAt - Date.now()) / 86400000) : null,
+            locked: document.documentElement.getAttribute("data-prelaunch-locked"),
+            countdown: {
+                inDom: !!countdownNode,
+                dataVisible: countdownNode && countdownNode.getAttribute("data-visible"),
+                opacity: countdownNode && window.getComputedStyle(countdownNode).opacity,
+                text: countdownNode && countdownNode.innerText.replace(/\s+/g, " ").slice(0, 60),
+            },
+            scroll: {
+                root: root ? root.className : null,
+                rootScrollTop: root ? root.scrollTop : null,
+                rootScrollHeight: root ? root.scrollHeight : null,
+                rootOverflow: root ? window.getComputedStyle(root).overflowY : null,
+                sections: sections.length,
+                boundary: boundaryOffset(),
+                lastCheck: state.lastCheck || null,
+            },
+        };
+    };
 
     // A ring of the last few steps, readable from the console. It is what made
     // the late-scene bug findable at all: the layer could be inspected on the
@@ -1008,7 +1051,12 @@
 
             fetchState()
                 .then(function (data) {
-                    settle({ releaseAtMs: data.releaseAtMs, preview: data.preview, source: "api" }, "api ok");
+                    settle({
+                        releaseAtMs: data.releaseAtMs,
+                        preview: data.preview,
+                        authenticated: data.authenticated,
+                        source: "api",
+                    }, "api ok");
                 })
                 .catch(function (error) {
                     // Count to the date written into this file. If the real
