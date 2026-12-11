@@ -14,6 +14,7 @@
 // Run: node scripts/test-prelaunch-gate.mjs
 
 import { createSession } from "../lib/session.mjs";
+import { verifySessionEdge } from "../lib/session-edge.mjs";
 
 process.env.STILLEDEV_SESSION_SECRET = "test-secret-that-is-at-least-32-chars-long";
 process.env.STILLEDEV_PRELAUNCH_MODE = "locked";
@@ -62,6 +63,58 @@ globalThis.fetch = async url => {
 async function run(pathname, options = {}) {
     fetched.length = 0;
     return middleware(request(pathname, options));
+}
+
+/* ------------------------------------------------------------------ *
+ * The gate runs on the edge, so it cannot use node:crypto. These assert that
+ * the Web Crypto verifier agrees with the node:crypto authority — the whole
+ * point of having two implementations is that this test proves they match.
+ * ------------------------------------------------------------------ */
+
+{
+    const secret = process.env.STILLEDEV_SESSION_SECRET;
+    const token = createSession();
+
+    check("the edge verifier accepts a token the authority minted",
+        (await verifySessionEdge(token)) !== null);
+
+    check("the edge verifier rejects a tampered mac",
+        (await verifySessionEdge(token.replace(/.$/, c => (c === "a" ? "b" : "a")))) === null);
+
+    check("the edge verifier rejects a wrong-shaped token",
+        (await verifySessionEdge("not-a-token")) === null);
+
+    check("the edge verifier rejects an empty token",
+        (await verifySessionEdge("")) === null);
+
+    check("the edge verifier rejects a missing token",
+        (await verifySessionEdge(undefined)) === null);
+
+    // A token minted 31 days ago is outside the window; 29 days is inside.
+    const day = 24 * 60 * 60 * 1000;
+    const old = createSession(Date.now() - 31 * day);
+    check("the edge verifier rejects an expired token",
+        (await verifySessionEdge(old)) === null);
+
+    const fresh = createSession(Date.now() - 29 * day);
+    check("the edge verifier accepts a token inside the window",
+        (await verifySessionEdge(fresh)) !== null);
+
+    // A token from the future is a forged clock, not a long session.
+    const future = createSession(Date.now() + 60 * 60 * 1000);
+    check("the edge verifier rejects a future-dated token",
+        (await verifySessionEdge(future)) === null);
+
+    // The secret must be present and long enough, and the failure must be a
+    // refusal rather than a throw that would take the whole gate down.
+    const held = secret;
+    process.env.STILLEDEV_SESSION_SECRET = "too-short";
+    check("a short secret fails closed, not open",
+        (await verifySessionEdge(token)) === null);
+    process.env.STILLEDEV_SESSION_SECRET = "";
+    check("a missing secret fails closed",
+        (await verifySessionEdge(token)) === null);
+    process.env.STILLEDEV_SESSION_SECRET = held;
 }
 
 /* ------------------------------------------------------------------ *

@@ -36,6 +36,10 @@ node scripts/test-prelaunch-release.mjs
 node scripts/test-prelaunch-auth.mjs
 node scripts/test-prelaunch-gate.mjs
 
+# The gate runs on the edge, where node:crypto does not exist. A build cannot
+# see that, so the module graph is walked instead.
+node scripts/test-prelaunch-edge.mjs
+
 # Drive a real browser over the built pages. This is the only check that can
 # see the rendered result: the grid, the columns, and whether the controls
 # ended up inside the layout instead of beside it. It skips cleanly when no

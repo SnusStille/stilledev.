@@ -31,7 +31,11 @@
 // Removing the dependency is the difference between this file running on the
 // edge and failing to build there.
 import { isPreLaunch, COOKIE } from "./lib/release.mjs";
-import { verifySession } from "./lib/session.mjs";
+// Not lib/session.mjs: that file imports node:crypto, which does not exist in
+// the Edge runtime. Importing it here made every request fail with
+// MIDDLEWARE_INVOCATION_FAILED. The edge verifier uses Web Crypto and is
+// checked against the authority on every build.
+import { verifySessionEdge } from "./lib/session-edge.mjs";
 
 export const config = {
     // Everything except the API (which does its own checking) and the static
@@ -101,7 +105,7 @@ function isPublic(pathname) {
     return PUBLIC_PREFIXES.some(prefix => pathname.startsWith(prefix));
 }
 
-function hasDeveloperSession(request) {
+async function hasDeveloperSession(request) {
     try {
         const token = request.cookies.get(COOKIE.session);
         if (!token) return false;
@@ -109,7 +113,7 @@ function hasDeveloperSession(request) {
         // visitor: the owner asked for a way to see exactly what the public
         // sees, and that must include not receiving the restricted bytes.
         if (request.cookies.get(COOKIE.preview) === "1") return false;
-        return verifySession(token) !== null;
+        return (await verifySessionEdge(token)) !== null;
     } catch {
         // Missing secret or malformed cookie: refuse rather than guess.
         return false;
@@ -130,7 +134,7 @@ export default async function middleware(request) {
     if (!preLaunch) return;
 
     // Developers get the real site, byte for byte.
-    if (hasDeveloperSession(request)) return;
+    if (await hasDeveloperSession(request)) return;
 
     if (isPublic(pathname)) return;
 
