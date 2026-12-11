@@ -347,3 +347,12 @@
     .contact-dot { animation: none; }
     .contact-primary, .contact-secondary, .contact-channels a { transition: none; }
 }
+
+/* Copyright line, added alongside the footer signature. It sits on its own
+   line in the footer flex row so it never crowds the links. */
+.contact-copyright {
+    flex-basis: 100%;
+    margin-top: .35rem;
+    font-size: .82em;
+    opacity: .72;
+}

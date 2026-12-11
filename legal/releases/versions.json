@@ -1,0 +1,282 @@
+{
+  "terms": {
+    "id": "STD-LEGAL-001",
+    "version": "0.1",
+    "status": "draft",
+    "effectiveDate": null,
+    "reviewDate": "2026-12-11",
+    "contentHash": "521858b82d3e",
+    "languages": {
+      "en": {
+        "words": 1734,
+        "pages": 6,
+        "sections": 16,
+        "page": "/legal/terms",
+        "read": "/legal/read/terms",
+        "pdf": "/legal/releases/terms/521858b82d3e/en.pdf",
+        "docx": "/legal/releases/terms/521858b82d3e/en.docx",
+        "pdfBytes": 46695,
+        "docxBytes": 9119,
+        "sha256": {
+          "pdf": "9e041a04197a0e87bf2f433d27e2921cf14a13be523675be78ac396efec304ca",
+          "docx": "34666ed93031c9b801bc2573667b7e7fc8f2f9cafc1ba841630553dbdac804f1"
+        }
+      },
+      "sv": {
+        "words": 1614,
+        "pages": 6,
+        "sections": 16,
+        "page": "/legal/sv/terms",
+        "read": "/legal/read/sv/terms",
+        "pdf": "/legal/releases/terms/521858b82d3e/sv.pdf",
+        "docx": "/legal/releases/terms/521858b82d3e/sv.docx",
+        "pdfBytes": 48232,
+        "docxBytes": 9304,
+        "sha256": {
+          "pdf": "8732535de2ce9e2f854b17c208d93993dae4cb561b2a1206be8d9277b8af5494",
+          "docx": "79294b706a85a9258c6367284be212442db031222a6c23b4dc5be49673b98913"
+        }
+      }
+    }
+  },
+  "purchase": {
+    "id": "STD-LEGAL-002",
+    "version": "0.1",
+    "status": "draft",
+    "effectiveDate": null,
+    "reviewDate": "2026-12-11",
+    "contentHash": "e5c0763cac75",
+    "languages": {
+      "en": {
+        "words": 1823,
+        "pages": 6,
+        "sections": 16,
+        "page": "/legal/purchase",
+        "read": "/legal/read/purchase",
+        "pdf": "/legal/releases/purchase/e5c0763cac75/en.pdf",
+        "docx": "/legal/releases/purchase/e5c0763cac75/en.docx",
+        "pdfBytes": 39592,
+        "docxBytes": 8333,
+        "sha256": {
+          "pdf": "35117d4f8685ea29fa406fd88800d8ca713ba46d1cfe5728debf5a6cb985e7a5",
+          "docx": "3b26f22f5bb54f360ee7c69b166643672be28fe435be6fd51cd3301c423db2d5"
+        }
+      },
+      "sv": {
+        "words": 1621,
+        "pages": 6,
+        "sections": 16,
+        "page": "/legal/sv/purchase",
+        "read": "/legal/read/sv/purchase",
+        "pdf": "/legal/releases/purchase/e5c0763cac75/sv.pdf",
+        "docx": "/legal/releases/purchase/e5c0763cac75/sv.docx",
+        "pdfBytes": 40511,
+        "docxBytes": 8528,
+        "sha256": {
+          "pdf": "0472ec6b79066de02de21565082d68bed9a7d6fae6565ccb5c5f2da661d2ba35",
+          "docx": "7fab2157d56bb5fa46fa4a88b252abcbc62dd1cf8398e1e52df456f6c27dfc93"
+        }
+      }
+    }
+  },
+  "privacy": {
+    "id": "STD-LEGAL-003",
+    "version": "0.1",
+    "status": "draft",
+    "effectiveDate": null,
+    "reviewDate": "2026-12-11",
+    "contentHash": "33cec29f0d3f",
+    "languages": {
+      "en": {
+        "words": 1869,
+        "pages": 8,
+        "sections": 18,
+        "page": "/legal/privacy",
+        "read": "/legal/read/privacy",
+        "pdf": "/legal/releases/privacy/33cec29f0d3f/en.pdf",
+        "docx": "/legal/releases/privacy/33cec29f0d3f/en.docx",
+        "pdfBytes": 64840,
+        "docxBytes": 10491,
+        "sha256": {
+          "pdf": "a51d1243629df2e5e0c602cca8cd9159b5bdb96dacbe325d7abb34ad0ffe9e1c",
+          "docx": "6cd0b8092271091563510f1b671f990f6ab6baec5d5c9cbb03eeef91ba22aa24"
+        }
+      },
+      "sv": {
+        "words": 1627,
+        "pages": 8,
+        "sections": 18,
+        "page": "/legal/sv/privacy",
+        "read": "/legal/read/sv/privacy",
+        "pdf": "/legal/releases/privacy/33cec29f0d3f/sv.pdf",
+        "docx": "/legal/releases/privacy/33cec29f0d3f/sv.docx",
+        "pdfBytes": 66214,
+        "docxBytes": 10703,
+        "sha256": {
+          "pdf": "404a60822cf6c7ab2262ed5ea5e705eb6887d5bf6127a1fcbd25f2c515c87ed6",
+          "docx": "0cbea58e949a44897db1857470164545612160f31703f78c08df6182bdb9756d"
+        }
+      }
+    }
+  },
+  "cookies": {
+    "id": "STD-LEGAL-004",
+    "version": "0.1",
+    "status": "draft",
+    "effectiveDate": null,
+    "reviewDate": "2026-12-11",
+    "contentHash": "483ef81fe547",
+    "languages": {
+      "en": {
+        "words": 806,
+        "pages": 4,
+        "sections": 10,
+        "page": "/legal/cookies",
+        "read": "/legal/read/cookies",
+        "pdf": "/legal/releases/cookies/483ef81fe547/en.pdf",
+        "docx": "/legal/releases/cookies/483ef81fe547/en.docx",
+        "pdfBytes": 38077,
+        "docxBytes": 6716,
+        "sha256": {
+          "pdf": "9781a4fa4d8cd6acc6be609a85ea598e81c841b088d4f9bc64a638773f2f23f6",
+          "docx": "6a5cb17f14d38277d12de00ad7edb33baa564721b33cbca2297b0f195faf6e1c"
+        }
+      },
+      "sv": {
+        "words": 733,
+        "pages": 5,
+        "sections": 10,
+        "page": "/legal/sv/cookies",
+        "read": "/legal/read/sv/cookies",
+        "pdf": "/legal/releases/cookies/483ef81fe547/sv.pdf",
+        "docx": "/legal/releases/cookies/483ef81fe547/sv.docx",
+        "pdfBytes": 40201,
+        "docxBytes": 6926,
+        "sha256": {
+          "pdf": "e690094e8fd32efdd73db42b66cdb1a213920e0aab923b2b32961f9d9009ff31",
+          "docx": "b8aa4ba6212216340b5fa356e7772c2b5b7cbbdaabcb41c3bdb9e3fbf4b577ec"
+        }
+      }
+    }
+  },
+  "refunds": {
+    "id": "STD-LEGAL-005",
+    "version": "0.1",
+    "status": "draft",
+    "effectiveDate": null,
+    "reviewDate": "2026-12-11",
+    "contentHash": "2cb47c528f5a",
+    "languages": {
+      "en": {
+        "words": 1595,
+        "pages": 6,
+        "sections": 14,
+        "page": "/legal/refunds",
+        "read": "/legal/read/refunds",
+        "pdf": "/legal/releases/refunds/2cb47c528f5a/en.pdf",
+        "docx": "/legal/releases/refunds/2cb47c528f5a/en.docx",
+        "pdfBytes": 44077,
+        "docxBytes": 7792,
+        "sha256": {
+          "pdf": "f22e1a5e3f3ac6ec8ee6c0d950ef671594ead06f8a61c1f62b9ba685c5257608",
+          "docx": "d88e57797c14f2496d07fbde51d2ab669fd7279c6f8b6c005c7dc1cfbd333f0d"
+        }
+      },
+      "sv": {
+        "words": 1416,
+        "pages": 6,
+        "sections": 14,
+        "page": "/legal/sv/refunds",
+        "read": "/legal/read/sv/refunds",
+        "pdf": "/legal/releases/refunds/2cb47c528f5a/sv.pdf",
+        "docx": "/legal/releases/refunds/2cb47c528f5a/sv.docx",
+        "pdfBytes": 44900,
+        "docxBytes": 7881,
+        "sha256": {
+          "pdf": "82db912bde849b490d10325cdab5ced4cdc48c80aaf306bf1426294344f3505d",
+          "docx": "82d3eb1279621db1609e62a21b769db7b33045e6112176352e8b2fc46d91fb03"
+        }
+      }
+    }
+  },
+  "ai": {
+    "id": "STD-LEGAL-006",
+    "version": "0.1",
+    "status": "draft",
+    "effectiveDate": null,
+    "reviewDate": "2026-12-11",
+    "contentHash": "5d5d08529da2",
+    "languages": {
+      "en": {
+        "words": 1308,
+        "pages": 5,
+        "sections": 11,
+        "page": "/legal/ai",
+        "read": "/legal/read/ai",
+        "pdf": "/legal/releases/ai/5d5d08529da2/en.pdf",
+        "docx": "/legal/releases/ai/5d5d08529da2/en.docx",
+        "pdfBytes": 43043,
+        "docxBytes": 7381,
+        "sha256": {
+          "pdf": "4832380ae30b7e9e792f8ba5f50a1b108180618b4f97bc30489bf740a91dbb71",
+          "docx": "d4986755f1d358226062820cefbb39a2c7b8c43b3cc3795e82f278a45189e097"
+        }
+      },
+      "sv": {
+        "words": 1189,
+        "pages": 6,
+        "sections": 11,
+        "page": "/legal/sv/ai",
+        "read": "/legal/read/sv/ai",
+        "pdf": "/legal/releases/ai/5d5d08529da2/sv.pdf",
+        "docx": "/legal/releases/ai/5d5d08529da2/sv.docx",
+        "pdfBytes": 44597,
+        "docxBytes": 7610,
+        "sha256": {
+          "pdf": "eac84d3390cba55d91c8d94a99e8f7b67d67c4baed6776d59c6a8890b573ffed",
+          "docx": "3135e302d6ca144a0e5c093e431f06b08527a798b07cfaec576d39ab293673b0"
+        }
+      }
+    }
+  },
+  "licensing": {
+    "id": "STD-LEGAL-007",
+    "version": "0.1",
+    "status": "draft",
+    "effectiveDate": null,
+    "reviewDate": "2026-12-11",
+    "contentHash": "3925502091cf",
+    "languages": {
+      "en": {
+        "words": 1185,
+        "pages": 5,
+        "sections": 10,
+        "page": "/legal/licensing",
+        "read": "/legal/read/licensing",
+        "pdf": "/legal/releases/licensing/3925502091cf/en.pdf",
+        "docx": "/legal/releases/licensing/3925502091cf/en.docx",
+        "pdfBytes": 38988,
+        "docxBytes": 7164,
+        "sha256": {
+          "pdf": "5c9e5eacccd0fcdd0ff6969cdde949443e3cf5d2470d82eba4971d1fb5092a87",
+          "docx": "d7562ae664948022cad3a495920299ee6a3bdcc769b05d9f3be8357af1242b4b"
+        }
+      },
+      "sv": {
+        "words": 1089,
+        "pages": 5,
+        "sections": 10,
+        "page": "/legal/sv/licensing",
+        "read": "/legal/read/sv/licensing",
+        "pdf": "/legal/releases/licensing/3925502091cf/sv.pdf",
+        "docx": "/legal/releases/licensing/3925502091cf/sv.docx",
+        "pdfBytes": 40143,
+        "docxBytes": 7370,
+        "sha256": {
+          "pdf": "c498bed959251bc5bc684cf52cb9e0ecb5f8fd55188a28f582c34c23ca0fe39c",
+          "docx": "920278add133dac1323c7bda0b6fa1ef99e337847f32ef61d5daa269133cad2a"
+        }
+      }
+    }
+  }
+}

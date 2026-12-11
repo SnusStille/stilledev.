@@ -2,8 +2,19 @@
 **/node_modules/
 
 # Production build artifacts & cache
-**/dist/
-**/.vite/
+# Scoped to the directories that are actually build outputs. A blanket
+# **/dist/ also swallowed the compiled code inside legal/vendor/*/dist, which
+# is the reason a clean clone could not build the Legal Center: fontkit and dfa
+# arrived as package metadata with their source missing.
+/dist/
+/oliver-portfolio/dist/
+/oliver-portfolio/node_modules/
+/dist-old/
+
+# Vendored libraries are committed, including their built output. The legal
+# build deliberately has no npm install step so the documents can be rebuilt
+# from a bare clone.
+!/legal/vendor/**
 
 # Environment files & logs
 **/.env

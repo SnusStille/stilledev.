@@ -38,7 +38,7 @@ const { withSocial = true } = defineProps<Props>();
       </div>
       <div class="footer-credits">
         <p>Developed by Stilledev</p>
-        <p>© {{ new Date().getFullYear() }} Oliver Stille · Stilledev EF</p>
+        <p>© 2026 Stilledev. All rights reserved.</p>
         <a class="footer-privacy" href="/legal">Legal</a>
       </div>
     </div>
