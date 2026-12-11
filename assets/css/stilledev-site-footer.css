@@ -1,16 +1,23 @@
 /* © 2026 Stilledev. All rights reserved.
-   The one footer every scene page shares.
+   The one footer every page shares.
 
-   Three zones pinned to the bottom of the viewport: the operator on the left,
-   the navigation in the centre, the credit and copyright on the right. It is
-   fixed rather than in-flow because the scene pages are full-height canvases
-   that never scroll a real footer into view — on the home page the footer
-   would otherwise sit below a 100vh canvas and never be seen.
+   Design notes, taken from how large studio sites (Linear, Stripe, Rauno,
+   Active Theory's own chrome) handle a persistent bottom bar:
 
-   The legal pages keep their own document footer (signature, identity,
-   copyright) because those are documents, not scenes. This bar is not added
-   there: a policy is something you read, and a fixed overlay would cover the
-   text. */
+   - It is quiet until you look at it. Small mono type, wide tracking, a muted
+     grey that sits under the scene rather than on it.
+   - The three zones are flush to the same baseline, so it reads as one line
+     across the page and not three widgets that happen to share a row.
+   - Labels are set in sentence case, not uppercase: uppercase everywhere is
+     the single most common way a footer starts shouting.
+   - Links carry no underline at rest. The underline grows in on hover from the
+     left, which is the motion most of these sites use because it reads as
+     "this is a link" without a permanent rule cluttering the line.
+   - It arrives, it does not pop. The bar fades up with a slight rise on the
+     same beat as the statement above it, once the loading screen is gone.
+
+   Fixed rather than in-flow: the scene pages are full-height canvases, so a
+   footer in the flow would sit below them and never be seen. */
 
 .stilledev-site-footer {
     position: fixed;
@@ -20,15 +27,29 @@
     z-index: 999997;
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-    align-items: end;
-    gap: 12px 24px;
-    padding: 0 max(20px, env(safe-area-inset-right)) max(14px, env(safe-area-inset-bottom))
-        max(20px, env(safe-area-inset-left));
-    font: 11px/1.4 nbarchitekt, monospace;
-    letter-spacing: .02em;
-    color: #a9afb8;
+    align-items: baseline;
+    gap: 10px 28px;
+    padding: 0 max(22px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom))
+        max(22px, env(safe-area-inset-left));
+    font: 400 10.5px/1.5 nbarchitekt, ui-monospace, monospace;
+    letter-spacing: .075em;
+    color: #6f7a80;
     pointer-events: none;
-    transition: opacity .6s ease, transform .6s ease;
+    /* Visible by default. The reveal script hides it on the first frame it runs,
+       which it does from <head> so there is no flash of a bar that then
+       vanishes. If the script never runs at all — JS off, a script error, a
+       crawler — the footer is simply there, which is the right failure. */
+    opacity: 1;
+    transform: none;
+    transition: opacity 1.1s cubic-bezier(.22, .61, .36, 1),
+        transform 1.1s cubic-bezier(.22, .61, .36, 1);
+}
+
+/* Waiting for the loading screen to clear. The transition is what carries it
+   in, so it arrives rather than pops. */
+html.stilledev-chrome-pending .stilledev-site-footer {
+    opacity: 0;
+    transform: translateY(8px);
 }
 
 .stilledev-site-footer > * {
@@ -36,14 +57,12 @@
     min-width: 0;
 }
 
-/* The left and right zones sit on the same baseline as the centred nav, so the
-   three columns read as one line rather than three floating islands. */
 .stilledev-site-footer-identity,
 .stilledev-site-footer-credit {
     display: flex;
     flex-wrap: wrap;
-    align-items: center;
-    gap: 0 .5em;
+    align-items: baseline;
+    gap: 0 .55em;
 }
 
 .stilledev-site-footer-identity { justify-self: start; }
@@ -53,72 +72,120 @@
     justify-self: center;
     display: flex;
     flex-wrap: wrap;
-    align-items: center;
+    align-items: baseline;
     justify-content: center;
-    gap: 0 .9em;
+    gap: 0 1.55em;
+}
+
+/* A hairline dot between the nav items, quieter than a pipe and never
+   wrapping onto its own line. */
+.stilledev-site-footer-nav a + a::before {
+    content: "";
+    display: inline-block;
+    width: 2px;
+    height: 2px;
+    margin-right: 1.55em;
+    border-radius: 50%;
+    background: currentColor;
+    opacity: .45;
+    vertical-align: middle;
 }
 
 .stilledev-site-footer a {
-    color: #c3c9d1;
+    position: relative;
+    display: inline-block;
+    padding-bottom: 1px;
+    color: #98a3a9;
     text-decoration: none;
-    border-bottom: 1px solid rgb(195 201 209 / 22%);
-    transition: color .25s ease, border-color .25s ease;
+    transition: color .3s ease;
+}
+
+/* The underline grows in from the left rather than appearing whole. */
+.stilledev-site-footer a::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 1px;
+    background: currentColor;
+    transform: scaleX(0);
+    transform-origin: left center;
+    transition: transform .35s cubic-bezier(.22, .61, .36, 1);
 }
 
 .stilledev-site-footer a:hover,
 .stilledev-site-footer a:focus-visible {
-    color: #fff;
-    border-bottom-color: #fff;
+    color: #f2f5f6;
 }
 
-/* The © half is quieter than the credit link it follows. */
+.stilledev-site-footer a:hover::after,
+.stilledev-site-footer a:focus-visible::after {
+    transform: scaleX(1);
+}
+
+.stilledev-site-footer a:focus-visible {
+    outline: 1px solid currentColor;
+    outline-offset: 3px;
+}
+
+/* The © half is quieter than the credit link it follows, and never bold. */
 .stilledev-site-footer-copyright {
-    color: #7f8792;
-    font-size: 10px;
-    opacity: .9;
+    color: #5d676d;
+    font-size: 9.5px;
+    letter-spacing: .06em;
+    white-space: nowrap;
 }
 
-/* Hairline separator, drawn rather than typed so it cannot wrap oddly. */
-.stilledev-site-footer-sep {
-    display: inline-block;
-    width: 1px;
-    height: .9em;
-    margin: 0 .35em;
-    background: currentColor;
-    opacity: .3;
-    vertical-align: -.1em;
-}
-
-/* The home page fades its chrome in once the scene is ready. */
-html.stilledev-chrome-pending .stilledev-site-footer {
-    opacity: 0;
-    transform: translateY(10px);
+/* The identity line is a statement of fact, not a link: keep it the quietest
+   thing in the bar so the eye goes to the navigation. */
+.stilledev-site-footer-identity {
+    color: #5d676d;
+    font-size: 9.5px;
+    letter-spacing: .06em;
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .stilledev-site-footer { transition: opacity .4s ease; }
+    .stilledev-site-footer { transition: opacity .5s ease; }
     html.stilledev-chrome-pending .stilledev-site-footer { transform: none; }
+    .stilledev-site-footer a::after { transition: none; }
 }
 
-/* Below the width where three columns fit, the bar stacks: identity on one
-   line, the nav and the credit on the next. Centred, so it stays balanced. */
-@media (max-width: 760px) {
+/* Below the width where three columns fit, the bar stacks and centres. It
+   keeps the same order: identity, navigation, credit. */
+@media (max-width: 780px) {
     .stilledev-site-footer {
         grid-template-columns: minmax(0, 1fr);
         justify-items: center;
-        gap: 6px;
+        gap: 5px;
         text-align: center;
         padding-bottom: max(18px, env(safe-area-inset-bottom));
+        font-size: 10px;
     }
     .stilledev-site-footer-identity,
     .stilledev-site-footer-credit { justify-self: center; justify-content: center; }
+    /* The stack would otherwise collide with a scene that reaches the bottom. */
+    .stilledev-site-footer-identity { order: 2; }
+    .stilledev-site-footer-nav { order: 1; }
+    .stilledev-site-footer-credit { order: 3; }
 }
 
-/* On very short viewports the bar would collide with scene content, so it
-   tightens rather than disappearing: the user asked for it on every page. */
-@media (max-height: 460px) {
-    .stilledev-site-footer { font-size: 10px; padding-bottom: max(8px, env(safe-area-inset-bottom)); }
-    .stilledev-site-footer-copyright { font-size: 9px; }
+/* On short viewports the bar tightens rather than disappearing: it is meant to
+   be on every page. */
+@media (max-height: 480px) {
+    .stilledev-site-footer {
+        font-size: 9.5px;
+        letter-spacing: .06em;
+        padding-bottom: max(9px, env(safe-area-inset-bottom));
+    }
+    .stilledev-site-footer-copyright,
+    .stilledev-site-footer-identity { font-size: 9px; }
+}
+
+/* A pointer that is not a mouse cannot hover, so the underline is simply
+   always faintly present there rather than never appearing. */
+@media (hover: none) {
+    .stilledev-site-footer a { color: #b6c0c5; }
 }
 
 @media print {

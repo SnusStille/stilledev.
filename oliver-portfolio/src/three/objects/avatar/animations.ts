@@ -16,6 +16,7 @@ let mixer: AnimationMixer;
 let activeAction: string | null = null;
 const actions = new Map<string, AnimationAction>();
 let isAwake = false;
+let handOverCall: gsap.core.Tween | null = null;
 const wavingStrength = { value: isFeatureEnabled("introWave") ? 1 : 0 };
 let hologramMixer: AnimationMixer;
 const hologramActions = new Map<string, AnimationAction>();
@@ -179,20 +180,49 @@ const wakeUp = () => {
   stopSnoreRepetition();
   playSound("gasp");
 
-  //crossfade to wake-up
-  sleepingAction.crossFadeTo(wakeUpAction, 0.2);
-  wakeUpAction.play();
+  // The weights do the blending, not the crossFade.
+  //
+  // crossFadeTo schedules a weight ramp for the duration given, but the tick
+  // loop writes every action's weight from updateContact() on the same frame.
+  // The two fight, and whichever ran last won — on some frames the sleeping
+  // clip was back at full weight with the wake-up clip on top of it, which is
+  // the pose blowing apart. Setting the targets here and letting update() hold
+  // them steady is what makes the transition stable.
+  sleepingAction.setEffectiveWeight(0);
+  wakeUpAction.setEffectiveWeight(1);
+  contactIdleAction.setEffectiveWeight(0);
+  wakeUpAction.reset().play();
 
+  // The hand-over is driven by the mixer clock through a timed call on the same
+  // ticker that drives the mixer. A bare setTimeout kept running after the
+  // component unmounted, reaching into a torn-down mixer and leaving the rig
+  // in a half-faded state — which is one way he ends up invisible.
   const wakeUpDuration = wakeUpAction.getClip().duration;
-
-  setTimeout(() => {
-    //crossfade to contact-idle
-    wakeUpAction.crossFadeTo(contactIdleAction, 0.5);
-    contactIdleAction.play();
-  }, wakeUpDuration * 1000);
+  handOverCall?.kill();
+  handOverCall = gsap.delayedCall(wakeUpDuration, () => {
+    handOverCall = null;
+    if (!isAwake) return;
+    wakeUpAction.setEffectiveWeight(0);
+    contactIdleAction.reset().play();
+    contactIdleAction.setEffectiveWeight(1);
+  });
 
   face.wakeUp();
   sleepingSprite.hide();
+};
+
+// Tearing the scene down and building it again (which happens on every route
+// change and every hot reload) used to leave isAwake true while the freshly
+// created actions were all at their default weights. The result was an avatar
+// that thought it had already woken, so nothing ever moved, and a sleeping
+// sprite that had been hidden and never shown again.
+const reset = () => {
+  handOverCall?.kill();
+  handOverCall = null;
+  isAwake = false;
+  activeAction = null;
+  actions.clear();
+  hologramActions.clear();
 };
 
 // Weights inside the contact scene depend on whether he is still asleep.
@@ -235,4 +265,4 @@ const update = () => {
   hologramMixer.update(delta / 60);
 };
 
-export const animations = { init, play, actions, update, wakeUp, getIsAwake: () => isAwake, wave };
+export const animations = { init, play, actions, update, wakeUp, wave, reset, getIsAwake: () => isAwake };
