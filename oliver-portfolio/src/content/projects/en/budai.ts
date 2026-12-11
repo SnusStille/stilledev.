@@ -8,6 +8,16 @@ export default {
   description: "BudAI is the assistant on the Stilledev website. Visitors can ask about the studio or discuss an idea. A separate form handles private messages to Oliver.",
   components: [
     {
+      // The still comes first: it is what the project card shows, and the video
+      // below it needs a poster that matches the rest of the portfolio anyway.
+      type: "media",
+      props: {
+        type: "image",
+        src: "/assets/meta/budai-social.jpg",
+        alt: "BudAI, the AI assistant by Stilledev",
+      },
+    },
+    {
       type: "media",
       props: {
         type: "video",

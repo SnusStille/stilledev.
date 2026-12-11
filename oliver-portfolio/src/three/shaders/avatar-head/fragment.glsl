@@ -26,15 +26,9 @@ void main() {
     // The exported mask covers the sculpted fringe, including its underside.
     hairMask = max(hairMask * (1.0 - ear), vHairLock);
 
-    // One hair colour, brown. Earlier versions added a warm sheen term that read
-    // as blond highlights, brightest along the lower ends, which made the hair
-    // look two-toned. Strand separation is now carried by luminance only: the
-    // base brown is scaled, never tinted, so every strand stays the same hue
-    // from the crown to the tips.
     float shading = dot(tex.rgb, vec3(0.299, 0.587, 0.114));
     float flow = 0.5 + 0.5 * sin((vLocal.z + side * 0.31 + vLocal.y * 0.34 + 0.045 * sin(side * 4.0)) * 49.0);
-    float strand = mix(0.93, 1.07, flow);
-    vec3 hair = vec3(0.166, 0.104, 0.077) * (0.68 + 0.64 * shading) * strand;
+    vec3 hair = vec3(0.166, 0.104, 0.077) * (0.68 + 0.64 * shading);
     vec3 skin = tex.rgb * vec3(1.0, 0.97, 0.94);
     tex.rgb = mix(skin, hair, hairMask);
 

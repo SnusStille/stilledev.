@@ -26,12 +26,6 @@ parallaxGroup.add(instance);
 
 const cursor = { x: 0, y: 0 };
 
-// How far the contact framing should follow the avatar as it wakes. The avatar
-// owns this value; it is written through `setContactLift` so that camera does
-// not have to import the avatar, which would create an import cycle.
-let contactLiftRef = { value: 0 };
-const contactLift = { get value() { return contactLiftRef.value; } };
-
 const init = () => {
   threeSizes.on("resize", resize);
   resize();
@@ -76,9 +70,6 @@ const calculateContactTransform = () => {
   }
 
   instance.lookAt(contactFocus[breakpoint]);
-  // Follow the avatar when it wakes and lifts out of the sleeping framing.
-  instance.position.y += contactLift.value * 0.45;
-  instance.lookAt(contactFocus[breakpoint].clone().setY(contactFocus[breakpoint].y + contactLift.value));
 };
 
 const tick = () => {
@@ -124,14 +115,4 @@ const destroy = () => {
   cursor.y = 0;
 };
 
-export const camera = {
-  init,
-  destroy,
-  instance,
-  parallaxGroup,
-  updateParallax,
-  project,
-  setContactLift: (lift: { value: number }) => {
-    contactLiftRef = lift;
-  },
-};
+export const camera = { init, destroy, instance, parallaxGroup, updateParallax, project };

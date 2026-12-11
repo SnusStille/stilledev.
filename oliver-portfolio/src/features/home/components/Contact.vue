@@ -1,25 +1,19 @@
 <script setup lang="ts">
 import { ref, onMounted, onUnmounted } from "vue";
 import { transitions } from "../../../animations";
-import { animations } from "../../../three/objects/avatar/animations";
 import { t } from "../../../i18n/utils/translate";
 import Social from "../../../components/Social.vue";
 
 const contactElement = ref<HTMLElement | null>(null);
-let watcher: IntersectionObserver | undefined;
 
 onMounted(() => {
   if (contactElement.value) {
     transitions.contact.setup(contactElement.value);
-    // The avatar sleeps until this scene is actually seen, then wakes and
-    // waves. Scrolling away puts it back to sleep.
-    watcher = animations.observe(contactElement.value);
   }
 });
 
 onUnmounted(() => {
   transitions.contact.destroy();
-  animations.disconnect(watcher);
 });
 </script>
 

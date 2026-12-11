@@ -93,17 +93,6 @@ const wakeUp = () => {
   tl.set(sceneFrames, { contact: "proud-0" }, 0.46);
 };
 
-/**
- * Closes the eyes again when the contact scene is scrolled out of view. Without
- * this the avatar kept the open-eyed "proud" face from the last visit, so it
- * was already awake the next time it was noticed and never waved again.
- */
-const sleep = () => {
-  const tl = gsap.timeline();
-  tl.to(sceneFrames, { contact: "sleeping", duration: 0 }, 0);
-  return tl;
-};
-
 const wave = () => {
   const tl = gsap.timeline();
 
@@ -138,4 +127,4 @@ const destroy = () => {
   gsap.ticker.remove(tick);
 };
 
-export const face = { init, destroy, getMaterial, FRAME_INDEXES, wakeUp, sleep, wave };
+export const face = { init, destroy, getMaterial, FRAME_INDEXES, wakeUp, wave };
