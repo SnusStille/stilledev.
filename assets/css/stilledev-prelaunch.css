@@ -90,7 +90,10 @@
     /* Sits above the shared footer, aligned with the identity line so the two
        read as one column rather than two floating things. */
     bottom: calc(max(16px, env(safe-area-inset-bottom)) + 34px);
-    z-index: 999996;
+    /* Above the shared footer (999997) so the two share one column instead of
+       the footer painting over the label, and below the cookie panel
+       (1000000) so a modal still wins. */
+    z-index: 999999;
     display: grid;
     gap: 0.34rem;
     font: 400 10px / 1.45 nbarchitekt, ui-monospace, monospace;

@@ -195,6 +195,33 @@ function check(name, condition, detail) {
 }
 
 /* ------------------------------------------------------------------ *
+ * Nothing may be able to hang the layer to a stop
+ * ------------------------------------------------------------------ */
+
+{
+    // Vercel's SSO redirects every request on a protected deployment to a login
+    // page that then fails CORS. The fetch promise never settles — not rejects,
+    // never resolves — so a .catch never runs either. Measured on the real
+    // preview: trace had one entry, active was false, and the page was silent.
+    check("the release call has a timeout of its own",
+        /FETCH_TIMEOUT/.test(script) && /setTimeout\([\s\S]{0,200}reject/.test(script),
+        "fetch has no timeout; a redirect-and-fail login page hangs it forever");
+    check("the timeout rejects rather than resolving a guess",
+        /timed out after/.test(script));
+
+    check("the layer applies before the network is consulted",
+        /settle\(\{[\s\S]{0,160}source: "compiled-in"/.test(script));
+    check("applying first is not conditional on the fetch",
+        script.indexOf('source: "compiled-in"') < script.indexOf("fetchState()\n"),
+        "the compiled-in apply must come textually before the fetch");
+    check("a late server answer corrects rather than re-applies",
+        /if \(state.active\)/.test(script) && /release time corrected/.test(script));
+    check("the countdown repaints after a correction",
+        /tickCountdown\(\);[\s\S]{0,80}\}\n\s*return;/.test(script) ||
+        /release time corrected[\s\S]{0,200}tickCountdown/.test(script));
+}
+
+/* ------------------------------------------------------------------ *
  * It must run at all
  * ------------------------------------------------------------------ */
 

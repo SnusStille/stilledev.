@@ -949,12 +949,40 @@
         startCountdown();
     }
 
+    // fetch() has no timeout of its own. A deployment behind Vercel's SSO
+    // answers every request with a redirect to a login page that then fails
+    // CORS — the promise never settles, and anything chained to it never runs.
+    // That is not a hypothetical: it is what this layer was doing on the
+    // preview URL, indefinitely, with active:false and one trace line.
+    var FETCH_TIMEOUT = 2500;
+
     function fetchState() {
-        return fetch("/api/release", { credentials: "same-origin", cache: "no-store" })
-            .then(function (response) {
-                if (!response.ok) throw new Error("release endpoint " + response.status);
-                return response.json();
-            });
+        return new Promise(function (resolve, reject) {
+            var settled = false;
+            var timer = window.setTimeout(function () {
+                if (settled) return;
+                settled = true;
+                reject(new Error("release endpoint timed out after " + FETCH_TIMEOUT + "ms"));
+            }, FETCH_TIMEOUT);
+
+            fetch("/api/release", { credentials: "same-origin", cache: "no-store" })
+                .then(function (response) {
+                    if (!response.ok) throw new Error("release endpoint " + response.status);
+                    return response.json();
+                })
+                .then(function (data) {
+                    if (settled) return;
+                    settled = true;
+                    window.clearTimeout(timer);
+                    resolve(data);
+                })
+                .catch(function (error) {
+                    if (settled) return;
+                    settled = true;
+                    window.clearTimeout(timer);
+                    reject(error);
+                });
+        });
     }
 
     function destroy() {
@@ -985,7 +1013,7 @@
         var sections = document.querySelectorAll(SECTION_SELECTOR);
         var countdownNode = document.querySelector(".prelaunch-countdown");
         return {
-            version: "2026-12-11c",
+            version: "2026-12-11d",
             trace: (window.__stilledevTrace || []).slice(),
             active: state.active,
             preview: state.preview,
@@ -1030,15 +1058,27 @@
                 return;
             }
 
-            // The endpoint is the authority for whether the site is locked, and
-            // it is the only part that cannot fail silently. But making the
-            // countdown and the boundary depend on it was a mistake: a preview
-            // behind SSO, a blocked request or a slow edge call all meant the
-            // visitor got nothing at all, with no visible reason why. The
-            // countdown knows its own date; the boundary is a scroll listener.
-            // Neither needs permission to exist.
+            // The endpoint is the authority for whether the site is locked. It
+            // is not, and must never be, the thing that decides whether the
+            // layer exists at all.
+            //
+            // The order is now: apply the compiled-in date immediately, then
+            // correct it if the server answers. Waiting first meant a preview
+            // behind SSO — where every request redirects to a login page and
+            // the promise never settles — showed nothing, forever, with no way
+            // to tell that anything had even been attempted.
             var settle = function (data, why) {
                 trace(why, data);
+                if (state.active) {
+                    // A correction, not a first render: the layer is already up.
+                    if (data.releaseAtMs && data.releaseAtMs !== state.releaseAt) {
+                        state.releaseAt = data.releaseAtMs;
+                        trace("release time corrected", { to: state.releaseAt });
+                        if (countdown) tickCountdown();
+                    }
+                    state.preview = Boolean(data.preview);
+                    return;
+                }
                 apply(data);
                 trace("applied", {
                     active: state.active,
@@ -1048,6 +1088,13 @@
                     source: data.source,
                 });
             };
+
+            // First, unconditionally, with no network involved.
+            settle({
+                releaseAtMs: Date.parse(RELEASE_FALLBACK),
+                preview: false,
+                source: "compiled-in",
+            }, "starting from the compiled-in date");
 
             fetchState()
                 .then(function (data) {
