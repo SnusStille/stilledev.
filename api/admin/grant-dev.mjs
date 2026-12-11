@@ -16,7 +16,7 @@ import { createSession, verifySession, devToken, ROLE, cookieOptions, serializeC
 import { db, isConfigured } from "../../lib/supabase.mjs";
 import { COOKIE } from "../../lib/release.mjs";
 import readJsonBody from "../../lib/body.mjs";
-import { cookie as readCookie } from "../../lib/request.mjs";
+import { cookie as readCookie, origin, query } from "../../lib/request.mjs";
 
 function json(status, body) {
     return new Response(JSON.stringify(body), {
@@ -49,8 +49,7 @@ export default async function handler(request) {
     // Opening a grant URL sets the cookie. Kept on this endpoint so the whole
     // grant flow lives in one file.
     if (request.method === "GET") {
-        const url = new URL(request.url);
-        const grant = url.searchParams.get("t");
+        const grant = query(request, "t");
         if (!grant) return json(400, { error: "missing_token" });
 
         const rows = await db.select(
@@ -124,15 +123,13 @@ export default async function handler(request) {
             detail: { email_hint: email.replace(/^(.{1}).*@/, "$1***@"), days },
         }).catch(() => {});
 
-        const origin = new URL(request.url).origin;
-
         return json(200, {
             ok: true,
             email,
             days,
             expiresAt,
             token: grant,
-            link: `${origin}/api/admin/grant-dev?t=${encodeURIComponent(grant)}`,
+            link: `${origin(request)}/api/admin/grant-dev?t=${encodeURIComponent(grant)}`,
         });
     } catch (error) {
         console.error("[grant-dev] failed:", String(error.message || "").slice(0, 200));

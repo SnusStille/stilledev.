@@ -22,7 +22,7 @@
 
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
-import { header, cookie, clientIp } from "../lib/request.mjs";
+import { header, cookie, clientIp, origin, query } from "../lib/request.mjs";
 import readJsonBody from "../lib/body.mjs";
 
 let passed = 0;
@@ -124,6 +124,66 @@ function walk(dir) {
         await readJsonBody(new Request("https://stilledev.se/x", { method: "POST", body: "not json" }));
     } catch (error) { threw = true; }
     check("a malformed body rejects rather than passing an empty object", threw);
+}
+
+/* ------------------------------------------------------------------ *
+ * `request.url` is a path on the Node runtime, not a URL
+ * ------------------------------------------------------------------ */
+
+{
+    // Vercel's Node function receives { url: "/api/auth/session" }. Handing
+    // that to `new URL()` throws "Invalid URL" and the function dies with a
+    // 500 before it can answer — which is exactly what took the panel down in
+    // production while every local test, using a Web Request, passed.
+    const nodeish = {
+        url: "/api/admin/grant-dev?t=abc123",
+        method: "GET",
+        headers: { host: "www.stilledev.se", "x-forwarded-proto": "https" },
+    };
+
+    check("origin() survives a path-only request.url",
+        origin(nodeish) === "https://www.stilledev.se", origin(nodeish));
+
+    check("query() reads the query string from a path-only request.url",
+        query(nodeish, "t") === "abc123", String(query(nodeish, "t")));
+
+    const web = new Request("https://stilledev.se/api/admin/grant-dev?t=abc123");
+    check("origin() reads a Web Request", origin(web) === "https://stilledev.se", origin(web));
+    check("query() reads a Web Request", query(web, "t") === "abc123");
+
+    // Every exported handler, called with the Node shape. None may throw.
+    process.env.STILLEDEV_SESSION_SECRET = "test-secret-that-is-at-least-32-chars-long";
+    const files = [
+        "../api/auth/session.mjs",
+        "../api/admin/data.mjs",
+        "../api/admin/grant-dev.mjs",
+        "../api/release.mjs",
+        "../api/signup.mjs",
+        "../api/admin/login.mjs",
+        "../api/auth/login.mjs",
+    ];
+
+    for (const file of files) {
+        const module = await import(file);
+        const handler = module.default;
+        if (typeof handler !== "function") {
+            check(`${file} exports a handler`, false);
+            continue;
+        }
+        const name = file.replace("../api/", "").replace(".mjs", "");
+        let thrown = null;
+        try {
+            await handler({
+                url: `/api/${name}`,
+                method: "GET",
+                headers: {},
+            });
+        } catch (error) {
+            thrown = error;
+        }
+        check(`${name} answers a path-only request instead of throwing`,
+            thrown === null, thrown && String(thrown.message).slice(0, 80));
+    }
 }
 
 /* ------------------------------------------------------------------ *

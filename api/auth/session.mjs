@@ -8,6 +8,8 @@
 
 import { COOKIE } from "../../lib/release.mjs";
 import { verifySession, cookieOptions } from "../../lib/session.mjs";
+import { cookie as readCookie } from "../../lib/request.mjs";
+import readJsonBody from "../../lib/body.mjs";
 
 function serialize(name, value, options) {
     const parts = [`${name}=${encodeURIComponent(value)}`];
@@ -31,22 +33,23 @@ function json(status, body, cookies = []) {
     return new Response(JSON.stringify(body), { status, headers });
 }
 
-function readCookies(request) {
-    const header = request.headers.get("cookie") || "";
-    const out = {};
-    for (const pair of header.split(";")) {
-        const index = pair.indexOf("=");
-        if (index < 0) continue;
-        out[pair.slice(0, index).trim()] = decodeURIComponent(pair.slice(index + 1).trim());
-    }
-    return out;
+/**
+ * The action this request names: "session", "logout" or "preview".
+ *
+ * Read from `request.url`, which on Vercel's Node runtime is only the path
+ * ("/api/auth/session"), not an absolute URL — so it cannot be handed to
+ * `new URL()`. Splitting the path is all this endpoint ever needed, and it
+ * works on either runtime.
+ */
+function actionOf(request) {
+    const url = String((request && request.url) || "");
+    const path = url.split("?")[0];
+    return path.split("/").filter(Boolean).pop() || "";
 }
 
 export default async function handler(request) {
-    const url = new URL(request.url);
-    const action = url.pathname.split("/").pop();
-    const cookies = readCookies(request);
-    const session = verifySession(cookies[COOKIE.session]);
+    const action = actionOf(request);
+    const session = verifySession(readCookie(request, COOKIE.session));
     const authenticated = session !== null;
     const issuedAt = session ? session.issuedAt : 0;
     const options = cookieOptions();
@@ -61,7 +64,7 @@ export default async function handler(request) {
             subject: session ? session.subject : null,
             // "preview" means a signed-in developer is looking at the site as a
             // visitor would.
-            preview: authenticated && cookies[COOKIE.preview] === "1",
+            preview: authenticated && readCookie(request, COOKIE.preview) === "1",
             daysLeft: authenticated ? Math.max(0, 30 - Math.floor((Date.now() - issuedAt) / 86400000)) : 0,
         });
     }
@@ -85,7 +88,7 @@ export default async function handler(request) {
         if (!authenticated) return json(401, { error: "not_authenticated" });
         let enabled = false;
         try {
-            const body = await request.json();
+            const body = await readJsonBody(request);
             // Accept either shape: { preview: bool } is what the admin panel
             // sends, { enabled: bool } is what the older client sent.
             enabled = body.preview === true || body.enabled === true;
