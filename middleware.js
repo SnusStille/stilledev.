@@ -121,6 +121,31 @@ async function hasDeveloperSession(request) {
 }
 
 export default async function middleware(request) {
+    try {
+        return await handle(request);
+    } catch (error) {
+        // Nothing here may take the whole site down. If the gate itself breaks,
+        // the landing page must still load; restricted paths must still refuse.
+        // The message is surfaced so a runtime failure is readable instead of
+        // an opaque 500 MIDDLEWARE_INVOCATION_FAILED with no detail.
+        let pathname = "/";
+        try { pathname = pathOf(request); } catch { /* unparseable url */ }
+        const message = `${error && error.name}: ${error && error.message}`;
+        try {
+            if (isPublic(pathname)) return;
+        } catch { /* fall through to the refusal below */ }
+        return new Response(`Stilledev gate error\n${message}\n\n${(error && error.stack) || ""}`, {
+            status: 503,
+            headers: {
+                "Content-Type": "text/plain; charset=utf-8",
+                "Cache-Control": "no-store",
+                "X-Stilledev-Gate-Error": "1",
+            },
+        });
+    }
+}
+
+async function handle(request) {
     const pathname = pathOf(request);
 
     let preLaunch;
