@@ -97,6 +97,15 @@ console.log(`\nSmoke: ${origin}\n`);
     }
 }
 
+/* The same answer, written the Node way. */
+{
+    const node = await get("/api/ping-node");
+    line(node.status === 200, "/api/ping-node answers 200", `status ${node.status} in ${node.ms}ms`);
+    if (node.status === 200) {
+        line(/pong/.test(node.text), "/api/ping-node returns its body", node.text.slice(0, 120));
+    }
+}
+
 /* The API layer: a JSON answer, not a page and not a crash. */
 {
     const health = await get("/api/health");
