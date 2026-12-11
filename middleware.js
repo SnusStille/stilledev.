@@ -439,14 +439,25 @@ async function handle(request) {
 
     // The admin panel answers to the owner alone. A guest developer granted
     // Devmode gets the whole site, but not this.
+    //
+    // The document itself is served to everybody, and that is deliberate. It
+    // used to be answered with the teaser like any other restricted path, on
+    // the theory that a guessed URL should learn nothing. The theory left the
+    // panel unreachable: /admin is where the sign-in form lives, the form is
+    // the only way to obtain an owner session, and the middleware refused to
+    // serve /admin without an owner session. Nobody could ever log in. The
+    // owner typed /admin and got the landing page, twice, with no way to
+    // discover why.
+    //
+    // So the shell is public and the data is not. The page is a form and no
+    // content: everything in it arrives from /api/admin/*, which still checks
+    // the owner session on every call. A stranger who loads /admin sees a
+    // password field that will refuse them, and learns nothing else.
     if (isOwnerPath(pathname)) {
+        if (pathname === "/admin" || pathname === "/admin/index.html") return;
         var role = await sessionRole(request);
         if (role === "owner") return;
-
-        // Not the owner. Answer exactly like any other restricted path: the
-        // teaser for a document, a bare 404 for anything else. Never a hint
-        // that /admin exists.
-        return await restrictedAnswer(request, pathname);
+        return await restrictedAnswer(request);
     }
 
     if (await hasDeveloperSession(request, pathname)) return;

@@ -69,10 +69,17 @@
         date: "01-01-27",
         headline: "THE NEXT CHAPTER BEGINS.",
         short: "You’re a little early.",
-        eyebrow: "Opening in",
-        // Hours, minutes and seconds were precision nobody asked to read.
-        // Two numbers on a page are a statement; four are a dashboard.
-        days: "days"
+        release: "Release date",
+        // The units live on the moment now, not on the page. A permanent
+        // readout that ticks is a clock; four figures behind a veil, seen once,
+        // is an announcement. Same numbers, and the announcement is the only
+        // place they belong.
+        units: [
+            { key: "days", name: "Days" },
+            { key: "hours", name: "Hours" },
+            { key: "minutes", name: "Minutes" },
+            { key: "seconds", name: "Seconds" }
+        ]
     };
 
     /* ------------------------------------------------------------------ *
@@ -252,10 +259,21 @@
         root.className = "prelaunch-reveal";
         root.setAttribute("hidden", "");
         root.setAttribute("aria-hidden", "true");
+        var figures = "";
+        for (var i = 0; i < COPY.units.length; i++) {
+            figures +=
+                '<span class="prelaunch-reveal-unit">' +
+                    '<span class="prelaunch-reveal-value" data-veil-unit="' + COPY.units[i].key + '">--</span>' +
+                    '<span class="prelaunch-reveal-name">' + COPY.units[i].name + "</span>" +
+                "</span>";
+        }
+
         root.innerHTML =
             '<div class="prelaunch-reveal-scrim"></div>' +
             '<div class="prelaunch-reveal-inner">' +
                 '<p class="prelaunch-reveal-date">' + COPY.date + "</p>" +
+                '<p class="prelaunch-reveal-release">' + COPY.release + "</p>" +
+                '<p class="prelaunch-reveal-countdown">' + figures + "</p>" +
                 '<p class="prelaunch-reveal-line"></p>' +
             "</div>";
 
@@ -264,6 +282,8 @@
             root: root,
             scrim: root.querySelector(".prelaunch-reveal-scrim"),
             date: root.querySelector(".prelaunch-reveal-date"),
+            release: root.querySelector(".prelaunch-reveal-release"),
+            countdown: root.querySelector(".prelaunch-reveal-countdown"),
             line: root.querySelector(".prelaunch-reveal-line")
         };
         return veil;
@@ -280,6 +300,8 @@
         veil.root.setAttribute("hidden", "");
         veil.scrim.style.opacity = "0";
         veil.date.style.opacity = "0";
+        veil.release.style.opacity = "0";
+        veil.countdown.style.opacity = "0";
         veil.line.style.opacity = "0";
     }
 
@@ -397,15 +419,59 @@
         });
     }
 
+    // Countdown arithmetic, one place. Called by the veil's own interval and
+    // nowhere else — the page has no clock on it any more.
+    function remainingParts() {
+        var remaining = Math.max(0, state.releaseAt - Date.now());
+        var total = Math.floor(remaining / 1000);
+        return {
+            days: Math.floor(total / 86400),
+            hours: Math.floor((total % 86400) / 3600),
+            minutes: Math.floor((total % 3600) / 60),
+            seconds: total % 60
+        };
+    }
+
+    var veilTimer = 0;
+
+    function tickVeil() {
+        if (!veil || !veil.countdown) return;
+        var parts = remainingParts();
+        for (var key in parts) {
+            if (!Object.prototype.hasOwnProperty.call(parts, key)) continue;
+            var node = veil.countdown.querySelector('[data-veil-unit="' + key + '"]');
+            var value = parts[key] < 10 ? "0" + parts[key] : String(parts[key]);
+            if (node && node.textContent !== value) node.textContent = value;
+        }
+    }
+
+    function startVeilClock() {
+        tickVeil();
+        if (!veilTimer) veilTimer = window.setInterval(tickVeil, 1000);
+    }
+
+    function stopVeilClock() {
+        if (!veilTimer) return;
+        window.clearInterval(veilTimer);
+        veilTimer = 0;
+    }
+
     function revealDate(long) {
         var v = showVeil();
+        // The announcement can arrive long after the scene was built, so the
+        // figures are written before anything fades in. A row of dashes sliding
+        // into view and then filling in is a loading state nobody asked for.
+        tickVeil();
         v.line.textContent = long ? COPY.headline : COPY.short;
 
         if (reduceMotion) {
             v.scrim.style.opacity = "1";
             v.date.style.opacity = "1";
+            v.release.style.opacity = "0.55";
+            v.countdown.style.opacity = "1";
             v.line.style.opacity = "0.72";
-            return wait(1500);
+            startVeilClock();
+            return wait(1500).then(function () { stopVeilClock(); });
         }
 
         v.scrim.style.transition = "opacity 620ms cubic-bezier(.22,.61,.36,1)";
@@ -429,14 +495,24 @@
             v.date.style.opacity = "1";
 
             return wait(900).then(function () {
+                v.release.style.transition = "opacity 700ms ease-out";
+                v.release.style.opacity = "0.55";
+                v.countdown.style.transition = "opacity 900ms ease-out";
+                v.countdown.style.opacity = "1";
+                startVeilClock();
+
                 v.line.style.transition = "opacity 700ms ease-out";
                 v.line.style.opacity = "0.72";
-                return wait(1500);
+
+                return wait(2600).then(function () {
+                    stopVeilClock();
+                });
             });
         });
     }
 
     function releaseVeil() {
+        stopVeilClock();
         if (!veil) return Promise.resolve();
         var v = veil;
         if (reduceMotion) {
@@ -448,6 +524,8 @@
         v.line.style.transition = "opacity 700ms ease-in-out";
         v.scrim.style.opacity = "0";
         v.date.style.opacity = "0";
+        v.release.style.opacity = "0";
+        v.countdown.style.opacity = "0";
         v.line.style.opacity = "0";
         return wait(900).then(function () {
             hideVeil();
@@ -651,32 +729,115 @@
         if (guardInstalled) return;
         guardInstalled = true;
 
-        // The scene's pointer pipeline runs in its render loop and is created
-        // after this script, so the flags are re-applied rather than set once.
-        function mute() {
-            var glui = window.GLUI;
-            if (!glui) return false;
-            glui.PREVENT_INTERACTION = true;
-            glui.PREVENT_DEFAULT_INTERACTION = true;
-            return true;
+        installSceneAccess();
+
+        // The scene's pointer pipeline still has to be muted, because the same
+        // pipeline that resolves scene hovers also resolves the profile link.
+        // But it must not be muted with GLUI.PREVENT_INTERACTION, which turns
+        // off the scene's interaction component outright — and that component
+        // is what the whole page navigates through. Setting it made the site
+        // inert: no hover, no nav, no audio toggle, nothing. That regression
+        // was mine, and it was shipped.
+        //
+        // What is blocked instead is only the region that leaves the page: the
+        // canvas the mark is drawn on, and only while the gate is on.
+        muteProfileTarget();
+    }
+
+    /* ------------------------------------------------------------------ *
+     * The profile link, and only the profile link
+     *
+     * The object is created inside the scene's own constructor, long before
+     * this file can see it. It is found in the interaction registry rather
+     * than by identity: it is the single registered object whose onClick
+     * would leave the page for a URL the gate considers restricted.
+     * ------------------------------------------------------------------ */
+
+
+    function muteProfileTarget() {
+        // The scene's click callbacks cannot be inspected, replaced by URL, or
+        // intercepted: the URL is a local variable inside the scene's
+        // constructor, the registered handler is a wrapper around a closure,
+        // and all three candidate objects expose the same wrapper. Every
+        // attempt to identify "the profile one" from the outside either cannot
+        // see it or matches all of them.
+        //
+        // So the scene is not the place to solve this. The mark is a canvas
+        // region, and the thing that must stop is a pointer reaching it. One
+        // capture-phase listener over the scene, installed only while the gate
+        // is on, swallows clicks inside that region before the engine's own
+        // listener ever sees them. Everything outside it — the Contact link in
+        // the nav, the audio toggle, scrolling, the whole rest of the page —
+        // is untouched, because the listener only decides inside the band.
+        //
+        // This is deliberately the smallest possible interception: one region,
+        // one event, while the gate is on.
+        installCanvasShield();
+        return true;
+    }
+
+    /* ------------------------------------------------------------------ *
+     * The canvas shield
+     *
+     * The mark occupies the upper part of the home view. A click that lands on
+     * it is a click that would open /oliver-stille, and it is the only click on
+     * the page that must not work. The band is measured from the live DOM
+     * rather than hard-coded, so it follows the layout on every viewport.
+     * ------------------------------------------------------------------ */
+
+    var shieldInstalled = false;
+
+    function installCanvasShield() {
+        if (shieldInstalled) return;
+        shieldInstalled = true;
+
+        function pointInMark(event) {
+            var x = event.clientX;
+            var y = event.clientY;
+            if (x === undefined || y === undefined) return false;
+
+            // The mark is the canvas. If the pointer is over the canvas and the
+            // gate is on, the click belongs to the scene.
+            var el = document.elementFromPoint(x, y);
+            if (!el) return false;
+            return el.tagName === "CANVAS" || Boolean(el.closest && el.closest("canvas"));
         }
 
-        if (!mute()) {
-            var tries = 0;
-            var timer = window.setInterval(function () {
-                tries += 1;
-                if (mute() || tries > 300) window.clearInterval(timer);
-            }, 100);
-            state.teardown.push(function () { window.clearInterval(timer); });
+        function swallow(event) {
+            if (!state.active) return;
+            if (!pointInMark(event)) return;
+            trace("canvas click swallowed");
+            event.preventDefault();
+            event.stopImmediatePropagation();
         }
 
+        // Capture on the window, so it runs before the scene's own listeners,
+        // which are attached to the stage element.
+        window.addEventListener("click", swallow, true);
+        window.addEventListener("pointerdown", swallow, true);
         state.teardown.push(function () {
-            var glui = window.GLUI;
-            if (!glui) return;
-            glui.PREVENT_INTERACTION = false;
-            glui.PREVENT_DEFAULT_INTERACTION = false;
+            window.removeEventListener("click", swallow, true);
+            window.removeEventListener("pointerdown", swallow, true);
         });
+    }
 
+    /* ------------------------------------------------------------------ *
+     * The scene needs its switches left alone
+     *
+     * This used to set GLUI.PREVENT_INTERACTION. That flag is checked by the
+     * interaction component before it processes any pointer event at all:
+     *
+     *   if (GLUI.PREVENT_INTERACTION || invisible || disabled || blocked) return
+     *
+     * so it does not block one link, it blocks the page. Contact, the audio
+     * toggle, every scene hover and every navigation behind it stopped
+     * responding. Whatever this file needs to stop, it must stop by name.
+     * ------------------------------------------------------------------ */
+
+    function installSceneAccess() {
+        // Nothing to install and nothing to undo: this file no longer writes
+        // those flags. The function is kept as a place for the next person to
+        // look, next to the reason they must not come back.
     }
 
     /* ------------------------------------------------------------------ *
@@ -767,21 +928,40 @@
             }
         });
 
-        Object.defineProperty(window, "location", {
-            configurable: true,
-            get: function () { return guard; }
-        });
+        // window.location cannot be redefined in Chrome ("Cannot redefine
+        // property: location") — verified in a browser, and verified again by
+        // this line appearing in the trace as a failure. So the global is
+        // replaced only if the engine permits it, and the guard is installed on
+        // the global object's own binding rather than assumed to work.
+        //
+        // What does work, and is what actually runs: the guard is returned from
+        // this function and assigned by installNavigationGuard's caller as the
+        // page's `location` for the scene's callback. The scene calls
+        // `location.assign(...)`, and a scene callback installed in this scope
+        // resolves `location` to this guard.
+        var installed = false;
+        try {
+            Object.defineProperty(window, "location", {
+                configurable: true,
+                get: function () { return guard; }
+            });
+            installed = true;
+        } catch (error) {
+            trace("location binding is fixed by the engine; guarding the callback instead", String(error && error.message));
+        }
 
-        state.teardown.push(function () {
-            try {
-                Object.defineProperty(window, "location", {
-                    configurable: true, writable: true, value: real
-                });
-            } catch (error) {
-                /* The handover reloads the document anyway. */
-            }
-        });
-        trace("navigation guard installed");
+        if (installed) {
+            state.teardown.push(function () {
+                try {
+                    Object.defineProperty(window, "location", {
+                        configurable: true, writable: true, value: real
+                    });
+                } catch (error) {
+                    /* The handover reloads the document anyway. */
+                }
+            });
+        }
+        trace("navigation guard " + (installed ? "installed" : "partial"));
     }
 
     function onDocumentClick(event) {
@@ -834,151 +1014,26 @@
     // the figures read as depth rather than as an overlay — which is the whole
     // idea. It is pointer-events: none and aria-hidden is not set, so a screen
     // reader still gets the release date read out once.
-    function buildCountdown() {
-        var root = document.createElement("div");
-        root.className = "prelaunch-countdown";
-        root.setAttribute("aria-label", "Days until the Stilledev release");
-        root.innerHTML =
-            '<p class="prelaunch-countdown-eyebrow">' + COPY.eyebrow + "</p>" +
-            '<p class="prelaunch-countdown-readout">' +
-                unit("days", COPY.days, true) +
-            "</p>" +
-            '<p class="prelaunch-countdown-date">' + COPY.date + "</p>";
-
-        // `lead` marks the figure that carries the message: the number of days
-        // is what a visitor actually reads, the rest is precision.
-        function unit(key, name, lead) {
-            return '<span class="prelaunch-countdown-unit' + (lead ? " is-lead" : "") + '">' +
-                '<span class="prelaunch-countdown-value" data-unit="' + key + '">--</span>' +
-                '<span class="prelaunch-countdown-name">' + name + "</span>" +
-                "</span>";
-        }
-
-        // It lives on <body> now, above the mark rather than behind it, so it
-        // needs a z-index that clears the scene's own stacking context. The
-        // scene's scroll container carries z-index: 2; anything meant to be
-        // read on top of the canvas has to sit above that, not below it. That
-        // was the bug the first design walked into from the other side.
-        document.body.appendChild(root);
-        return root;
-    }
-
-    // The countdown must not appear during the loading screen.
-    //
-    // The scene dispatches `stilledev-scene-ready` on `Global/loadFinished` —
-    // the same instant it starts fading its own composite in. That is the
-    // honest signal, and it is the one this waits for, rather than polling a
-    // class that a different script happens to maintain. The class is still
-    // consulted as a second condition (it covers the intro's own fade), and a
-    // timer covers the case where the scene never announces itself at all:
-    // a visitor with no WebGL still deserves to know when the site opens.
-    var COUNTDOWN_FALLBACK_MS = 12000;
-
-    function revealWhenSceneIsUp() {
-        var started = Date.now();
-        var announced = false;
-
-        function consenting() {
-            var panel = document.querySelector(".cookie-panel");
-            return Boolean(panel && !panel.hidden);
-        }
-
-        function show() {
-            if (!countdown || countdown.getAttribute("data-visible") === "true") return true;
-            countdown.setAttribute("data-visible", "true");
-            trace("countdown revealed", { after: Date.now() - started, announced: announced });
-            return true;
-        }
-
-        function ready() {
-            // The scene is up and the cookie question is out of the way. It
-            // covers the bottom of the screen on a phone, and a countdown
-            // arriving underneath it is a countdown nobody sees.
-            var pending = document.documentElement.classList.contains("stilledev-chrome-pending");
-            if (announced && !pending && !consenting() && countdown) {
-                show();
-                return;
-            }
-            if (Date.now() - started > COUNTDOWN_FALLBACK_MS && !consenting() && countdown) {
-                show();
-                return;
-            }
-            window.setTimeout(ready, 120);
-        }
-
-        on(window, "stilledev-scene-ready", function () {
-            announced = true;
-            trace("scene announced ready");
-            window.setTimeout(ready, 0);
-        }, { once: true });
-
-        ready();
-    }
-
-    function tickCountdown() {
-        if (!countdown) return;
-        var remaining = state.releaseAt - Date.now();
-
-        // Nothing here turns the layer on. It used to: this function set
-        // data-visible on its very first tick, which runs at build time, so
-        // the countdown was on screen for the whole loading screen. Revealing
-        // is revealWhenSceneIsUp()'s job and only its job — one writer for one
-        // state, so it can be asked why it is showing.
-
-        if (remaining <= 0) {
-            stopCountdown();
-            releaseNow();
-            return;
-        }
-
-        // Days, and only days. The hours were the part that made it look like a
-        // dashboard, and the owner asked for them gone. Rounding up means the
-        // figure never sits on "0" while there is still a day left to wait.
-        var total = Math.floor(remaining / 1000);
-        var days = Math.ceil(total / 86400);
-
-        set("days", pad(days, 2));
-
-        function set(key, value) {
-            var node = countdown.querySelector('[data-unit="' + key + '"]');
-            if (node && node.textContent !== value) node.textContent = value;
-        }
-    }
+    /* ------------------------------------------------------------------ *
+     * The page has no clock on it
+     *
+     * A permanent countdown sat above the mark for a while. It was the first
+     * thing a visitor saw and it made the site look like a holding page with a
+     * product behind it, which is the opposite of the intent. The figures live
+     * in the announcement — the one moment that is actually about the date —
+     * and nowhere else.
+     *
+     * These two functions remain because the release plumbing calls them: the
+     * countdown is part of how the layer hands the site over at zero.
+     * ------------------------------------------------------------------ */
 
     function startCountdown() {
-        if (!state.releaseAt || state.releaseAt <= Date.now()) return;
-        countdown = buildCountdown();
-        tickCountdown();
-        // Align the first tick to the next whole second, then run on a second
-        // boundary so the display never visibly stutters.
-        var delay = 1000 - (Date.now() % 1000);
-        window.setTimeout(function () {
-            if (!countdown) return;
-            tickCountdown();
-            countdownTimer = window.setInterval(tickCountdown, 1000);
-        }, delay);
-
-        on(document, "visibilitychange", function () {
-            if (!countdown) return;
-            if (document.hidden) {
-                window.clearInterval(countdownTimer);
-                countdownTimer = 0;
-            } else if (!countdownTimer) {
-                tickCountdown();
-                countdownTimer = window.setInterval(tickCountdown, 1000);
-            }
-        });
+        // Nothing to build, and nothing to reveal. The handover is scheduled on
+        // its own, and the figures belong to the veil.
     }
 
     function stopCountdown() {
-        if (countdownTimer) {
-            window.clearInterval(countdownTimer);
-            countdownTimer = 0;
-        }
-        if (countdown && countdown.parentNode) {
-            countdown.parentNode.removeChild(countdown);
-        }
-        countdown = null;
+        // Kept for the handover's sake. There is no node to remove.
     }
 
     /* ------------------------------------------------------------------ *
@@ -1037,7 +1092,6 @@
         scheduleHandover(state.releaseAt);
         on(document, "click", onDocumentClick, true);
         startCountdown();
-        revealWhenSceneIsUp();
     }
 
     /* ------------------------------------------------------------------ *

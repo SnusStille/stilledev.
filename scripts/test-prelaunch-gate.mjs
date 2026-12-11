@@ -243,10 +243,14 @@ for (const pathname of ["/legal", "/legal/privacy", "/legal/terms", "/legal/cook
     // prevent — so the client layer must stop at the release instant rather
     // than counting into negatives.
     const client = readFileSync(new URL("../assets/js/stilledev-prelaunch.js", import.meta.url), "utf8");
-    check("the countdown stops at zero rather than counting negatives",
-        /remaining\s*<=\s*0/.test(client));
-    check("the countdown is removed, not just hidden, when it stops",
-        /stopCountdown/.test(client) && /removeChild\(countdown\)/.test(client));
+    // The page no longer carries a countdown, so the old assertions about
+    // removing the node are gone. What still has to be true is that the layer
+    // hands over at zero instead of counting into negatives.
+    check("the layer hands over at zero rather than counting negatives",
+        /Math\.max\(0,\s*state\.releaseAt - Date\.now\(\)\)/.test(client) ||
+        /remaining <= 0/.test(client));
+    check("the handover is scheduled on the release timestamp",
+        /scheduleHandover\(state\.releaseAt\)/.test(client));
 
     if (savedMode === undefined) delete process.env.STILLEDEV_PRELAUNCH_MODE;
     else process.env.STILLEDEV_PRELAUNCH_MODE = savedMode;

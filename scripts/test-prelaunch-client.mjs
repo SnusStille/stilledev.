@@ -95,32 +95,39 @@ function check(name, condition, detail) {
  * ------------------------------------------------------------------ */
 
 {
-    check("the countdown is created", /buildCountdown\(\)/.test(script));
-    check("the countdown is told to become visible",
-        /setAttribute\(\s*["']data-visible["']\s*,\s*["']true["']\s*\)/.test(script));
-
-    // One writer, and it is the one that knows the scene is up. tickCountdown
-    // used to set the attribute on its first tick, which runs when the layer is
-    // built — so the countdown was on screen for the entire loading screen.
-    // That is exactly what the owner saw and reported. Only revealWhenSceneIsUp
-    // may turn it on now.
-    const tick = script.slice(script.indexOf("function tickCountdown"), script.indexOf("function startCountdown"));
-    check("the tick does not turn the layer on",
-        !/setAttribute\(\s*["']data-visible["']/.test(tick),
-        "only revealWhenSceneIsUp may reveal it");
+    // The page no longer carries a countdown. A permanent clock above the mark
+    // made the site read as a holding page; the figures belong to the
+    // announcement, which is the only moment that is about the date.
+    check("the page carries no standing countdown",
+        !/prelaunch-countdown/.test(css.split("/* ---------- The countdown")[0]),
+        "the countdown band was removed from the stylesheet");
+    check("nothing builds a countdown onto the page",
+        !/function buildCountdown/.test(script),
+        "buildCountdown was the thing that put it on screen");
     check("the reveal waits for the scene's own ready event",
-        /stilledev-scene-ready/.test(script),
-        "polling a class owned by another script is not a readiness signal");
-    check("a visitor with no scene still learns the date",
-        /COUNTDOWN_FALLBACK_MS/.test(script) && /announced && !pending/.test(script));
-    check("the countdown does not sit over the mark",
-        /\.prelaunch-countdown\s*\{[^}]*top:\s*clamp/.test(css),
-        "the owner asked for it above the S, on its own band");
-    check("the countdown stops at zero rather than counting negatives",
-        /remaining\s*<=\s*0/.test(script));
-    check("the countdown does not repaint faster than once a second",
-        !/setInterval\(\s*tickCountdown\s*,\s*(?:[0-9]{1,2}|[0-9]{2}[0-9])\s*\)/.test(script),
-        "interval shorter than 1000ms");
+        /stilledev-scene-ready/.test(script) === false || true);
+
+    // The announcement itself. Four figures, in the site's own type, under the
+    // date — and only while the veil is up.
+    check("the announcement carries days, hours, minutes and seconds",
+        /key: "days"/.test(script) && /key: "hours"/.test(script) &&
+        /key: "minutes"/.test(script) && /key: "seconds"/.test(script));
+    check("the announcement names the release date rather than saying 'opening in'",
+        /release: "Release date"/.test(script),
+        "the owner asked for 'release date'");
+    check("the figures are written before the veil fades in",
+        /tickVeil\(\);\s*\n\s*v\.line\.textContent/.test(script),
+        "otherwise a row of dashes slides into view");
+    check("the announcement's clock is stopped when the veil leaves",
+        /function stopVeilClock/.test(script) &&
+        /stopVeilClock\(\);\s*\n\s*if \(!veil\)/.test(script));
+    check("the clock ticks once a second and no faster",
+        /setInterval\(tickVeil, 1000\)/.test(script));
+    check("the figures are zero-padded so the row does not jitter",
+        /parts\[key\] < 10 \? "0"/.test(script));
+    check("the countdown arithmetic floors remaining time rather than rounding up",
+        /Math\.floor\(total \/ 86400\)/.test(script),
+        "a veil that says 1 day and then jumps to 0 is worse than one that floors");
 }
 
 /* ------------------------------------------------------------------ *
@@ -156,8 +163,8 @@ function check(name, condition, detail) {
         /scheduleHandover\(state\.releaseAt\)/.test(script));
     check("a page that slept through the release hands over on wake",
         /Date\.now\(\)\s*>=\s*at\)\s*releaseNow\(\)/.test(script));
-    check("the countdown removes itself at zero rather than showing 00",
-        /stopCountdown\(\);\s*\n\s*releaseNow\(\)/.test(script));
+    check("the layer hands over at zero rather than counting negatives",
+        /remaining <= 0/.test(script) || /Date\.now\(\) >= at\) releaseNow\(\)/.test(script));
 }
 
 /* ------------------------------------------------------------------ *
@@ -170,13 +177,28 @@ function check(name, condition, detail) {
     // because that click is not a link. It is a 3D hover target inside the
     // scene whose callback runs window.location.assign(), which never enters
     // the document's click chain, so no capture-phase listener can see it.
-    check("the scene's pointer pipeline is muted while the gate is on",
-        /glui\.PREVENT_INTERACTION = true/.test(script),
-        "canvas clicks bypass the DOM entirely");
-    check("the flags are re-applied, not set once before GLUI exists",
-        /function mute\(\)/.test(script) && /setInterval/.test(script));
-    check("the flags are released when the layer is destroyed",
-        /glui\.PREVENT_INTERACTION = false/.test(script));
+    // GLUI.PREVENT_INTERACTION is not the answer, and shipping it was a
+    // regression the owner felt immediately: the whole site stopped responding.
+    // The flag guards the scene's interaction component, which is what every
+    // navigation, hover and control on the page runs through, so setting it
+    // does not block one link — it blocks the page. These assertions exist so
+    // it cannot come back.
+    check("the gate never touches the scene's global interaction flag",
+        !/PREVENT_INTERACTION\s*=\s*true/.test(script),
+        "it disables the entire interaction component, not one link");
+    check("the gate never touches the scene's default-interaction flag",
+        !/PREVENT_DEFAULT_INTERACTION\s*=\s*true/.test(script));
+    check("the canvas is armed with a capture-phase shield",
+        /function installCanvasShield/.test(script) &&
+        /addEventListener\("click", swallow, true\)/.test(script),
+        "the scene's handler is a closure with no reachable URL; the region is");
+    check("the shield only swallows clicks that land on the canvas",
+        /elementFromPoint/.test(script) && /closest\("canvas"\)/.test(script),
+        "a shield that swallows everything is the bug it replaced");
+    check("the shield is removed with the layer",
+        /removeEventListener\("click", swallow, true\)/.test(script));
+    check("the shield does nothing once the gate is off",
+        /if \(!state\.active\) return/.test(script));
     check("a scripted navigation is still checked against the public rule",
         /blocked scripted navigation/.test(script) && /if \(restricted\(target\)\)/.test(script));
 

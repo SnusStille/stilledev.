@@ -4,9 +4,11 @@
 //
 // Two things must be true and neither is visible from reading the code:
 //
-//   1. The panel must not be reachable without an owner session, and it must
-//      not be advertised to anyone who lacks one. A visitor who guesses the URL
-//      must get the same answer as for any other restricted path.
+//   1. The shell must be reachable by anybody — it holds the sign-in form, and
+//      that form is the only way to obtain an owner session — while every piece
+//      of data behind it stays owner-only. This used to assert the opposite,
+//      and the assertion was satisfiable only by making the panel impossible to
+//      log into.
 //   2. A guest granted Devmode must get the site but never the panel. The two
 //      privileges are different, and the gate has to keep them apart.
 //
@@ -18,6 +20,13 @@ process.env.STILLEDEV_RELEASE_AT = "2027-01-01T00:00:00+01:00";
 
 const { default: middleware } = await import("../middleware.js");
 const { createSession, verifySession, ROLE, devToken } = await import("../lib/session.mjs");
+const { readFile } = await import("node:fs/promises");
+
+// The panel's actual markup, so "carries no data" is checked against the file
+// rather than asserted from memory.
+async function shellBody() {
+    return readFile(new URL("../admin/index.html", import.meta.url), "utf8");
+}
 
 let pass = 0;
 const failures = [];
@@ -47,20 +56,48 @@ const guest = createSession(Date.now(), { subject: "someone@example.com", role: 
  * ------------------------------------------------------------------ */
 
 {
+    // The shell is public and the data is not.
+    //
+    // This block used to assert that a visitor must not receive the panel, and
+    // the assertion was satisfied by answering with the teaser. That made the
+    // panel unreachable for everybody: the sign-in form lives at /admin, the
+    // form is the only way to obtain an owner session, and the middleware
+    // refused to serve /admin without one. The owner typed /admin and got the
+    // landing page, with no way to learn why.
     const anonymous = await middleware(request("/admin", { headers: html }));
-    check("a visitor does not receive the admin panel",
-        anonymous !== undefined, "middleware must answer, not pass through");
-    check("a visitor is told nothing about it",
-        !anonymous || !/admin/i.test(anonymous.headers.get("x-stilledev-gate") || ""),
-        "the gate header must not name the panel");
+    check("a visitor can reach the sign-in form",
+        anonymous === undefined,
+        "without this the owner cannot log in at all — the form is the only door");
+
+    const shell = await shellBody();
+    // The tables are empty placeholders and every list is filled by script.
+    // The check is that the shell contains no pre-rendered row of real data:
+    // no email address, no grant link, no release list entry.
+    check("the panel's shell carries no data of its own",
+        // `name@example.com` is the input's placeholder; a real address in
+        // the markup would be a grants table rendered without a session.
+        !/placeholder="name@example\.com"[\s\S]*?<td[^>]*>[^<]*@(?!example\.com)/.test(shell) &&
+        !/data-grant-link[^>]*>[^<]+</.test(shell),
+        "everything behind the form arrives from /api/admin/*, which checks the session");
+    check("the shell's tables start empty",
+        /<tbody><tr><td[^>]*>Loading…/.test(shell),
+        "a filled table in the markup would be data served without a session");
+    check("the shell asks for a password and nothing else",
+        /type="password"/.test(shell));
 
     const asGuest = await middleware(request("/admin", { headers: html, cookies: { stilledev_dev: guest } }));
-    check("a guest developer does not receive the admin panel",
-        asGuest !== undefined, "Devmode and owner access are different privileges");
+    check("a guest developer also reaches the form",
+        asGuest === undefined,
+        "the form refuses them; the page is not the secret");
 
     const asOwner = await middleware(request("/admin", { headers: html, cookies: { stilledev_dev: owner } }));
     check("the owner receives the admin panel", asOwner === undefined,
         "returning nothing is how middleware hands the request on");
+
+    // Only the exact shell passes. Anything below it is still restricted.
+    const deeper = await middleware(request("/admin/keys.json", { headers: html }));
+    check("nothing deeper under /admin is served",
+        deeper !== undefined, "only the shell path itself passes through");
 }
 
 /* ------------------------------------------------------------------ *
