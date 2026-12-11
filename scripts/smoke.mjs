@@ -97,6 +97,18 @@ console.log(`\nSmoke: ${origin}\n`);
     }
 }
 
+/* A third function, older than the rest and importing almost nothing. Three
+ *  answers — 404, a body, or a hang — distinguish routing from runtime. */
+{
+    const release = await get("/api/release");
+    line(release.status === 200, "/api/release answers 200",
+        `status ${release.status} in ${release.ms}ms`);
+    if (release.status === 200) {
+        line(/releaseAtMs/.test(release.text), "/api/release returns its body",
+            release.text.slice(0, 100));
+    }
+}
+
 /* The same answer, written the Node way. */
 {
     const node = await get("/api/ping-node");
