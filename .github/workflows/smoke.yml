@@ -20,7 +20,9 @@ on:
     - cron: "17 5 * * *"
 
 permissions:
-  contents: read
+  # Write, because the report is committed back so it can be read from
+  # anywhere — an artefact needs a blob download that is not always reachable.
+  contents: write
 
 jobs:
   smoke:
@@ -44,26 +46,14 @@ jobs:
       - name: Publish the report
         if: always()
         run: |
-          {
-            echo "branch: $(git rev-parse --abbrev-ref HEAD)"
-            ls -la smoke-report.txt smoke-console.txt 2>&1
-          } > publish-debug.txt
           if [ -f smoke-report.txt ]; then cp smoke-report.txt docs/smoke-report.txt; fi
           if [ -f smoke-console.txt ]; then cp smoke-console.txt docs/smoke-console.txt; fi
           git config user.name "smoke-bot"
           git config user.email "smoke-bot@users.noreply.github.com"
-          git add -A docs smoke-report.txt smoke-console.txt publish-debug.txt 2>/dev/null || true
+          git add -A docs 2>/dev/null || true
           if git diff --staged --quiet; then
             echo "nothing to record"
           else
             git commit -m "Record what production answered [skip ci]"
             git push
           fi
-      # The publish step's own evidence, committed by a separate job-free path
-      # so a failure in CI's git config cannot also hide the reason.
-      - name: Describe the failure
-        if: always()
-        run: |
-          echo "=== publish-debug.txt ==="; cat publish-debug.txt 2>&1 | head -30
-          echo "=== git remote ==="; git remote -v | head -2
-          echo "=== can we push? ==="; git ls-remote --heads origin 2>&1 | head -3
