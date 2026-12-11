@@ -27,11 +27,11 @@ const tIdleIntensity = { value: 0 };
 const WHITE = [1, 1, 1] as const;
 
 /** Chest print box in bind space: x, y, width, height. */
-const PRINT_BOX = new Vector4(-0.01, 4.44, 0.42, 0.24);
+const PRINT_BOX = new Vector4(0.23, 4.52, 0.58, 0.30);
 
-/** Garment colours in linear space: a cream knit over charcoal trousers. */
+/** Garment colours in linear space: an off-white shirt over charcoal trousers. */
 const CLOTH: Record<string, { top: readonly [number, number, number]; bottom: readonly [number, number, number] }> = {
-  gray: { top: [0.86, 0.79, 0.66], bottom: [0.055, 0.06, 0.07] },
+  gray: { top: [0.91, 0.93, 0.91], bottom: [0.055, 0.06, 0.07] },
   black: { top: [0.055, 0.06, 0.07], bottom: [0.045, 0.05, 0.06] },
 };
 

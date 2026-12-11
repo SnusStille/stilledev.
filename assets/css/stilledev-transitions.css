@@ -7,3 +7,15 @@
         animation-timing-function: ease-out;
     }
 }
+
+@media (prefers-reduced-motion: no-preference) {
+    :root:active-view-transition-type(oliver)::view-transition-group(root) { background: #080f14; }
+    :root:active-view-transition-type(oliver)::view-transition-old(root) {
+        animation: oliver-depart 260ms ease-in both;
+    }
+    :root:active-view-transition-type(oliver)::view-transition-new(root) {
+        animation: oliver-arrive 430ms cubic-bezier(.2,.72,.24,1) 60ms both;
+    }
+    @keyframes oliver-depart { to { opacity: 0; transform: scale(.991); } }
+    @keyframes oliver-arrive { from { opacity: 0; transform: translateY(5px); } }
+}

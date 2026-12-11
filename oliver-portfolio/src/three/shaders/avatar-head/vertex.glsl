@@ -13,6 +13,6 @@ void main() {
 
     vModelProgress = getModelProgress(transformed);
     vUv = uv;
-    // Avatar space: the model is rotated, so up is -z and the face looks down -y.
-    vLocal = transformed;
+    // The exported head is Y-up and faces -Z in its bind pose.
+    vLocal = position;
 }

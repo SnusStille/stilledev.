@@ -22,6 +22,18 @@ void main() {
 
   vec4 textureColor = texture2D(uTexture, uv);
 
+  float iris = smoothstep(0.12, 0.39, textureColor.b - textureColor.r);
+  textureColor.rgb = mix(textureColor.rgb, vec3(0.15, 0.23, 0.29), iris * 0.78);
+
+  // The relaxed pose keeps the slight smile from the portrait.
+  if (uFrame < 4.0) {
+    float x = vUv.x - 0.5;
+    float curve = 0.365 + 3.8 * x * x;
+    float smile = (1.0 - smoothstep(0.006, 0.012, abs(vUv.y - curve)))
+        * (1.0 - smoothstep(0.052, 0.065, abs(x)));
+    textureColor.rgb = mix(textureColor.rgb, vec3(0.29, 0.12, 0.095), smile);
+    textureColor.a = max(textureColor.a, smile);
+  }
   float progress = getProgress();
 
   gl_FragColor = vec4(textureColor.rgb, progress * textureColor.a);

@@ -41,21 +41,17 @@ const draw = () => {
 
   // "I"
   ctx.textAlign = "right";
-  ctx.fillText("I", w * 0.3, h * 0.52);
+  ctx.fillText("I", w * 0.33, h * 0.49);
 
   // heart
   ctx.fillStyle = "#a6343c";
-  heart(ctx, w * 0.5, h * 0.5, h * 0.46);
+  heart(ctx, w * 0.43, h * 0.47, h * 0.35);
 
   // "SWE"
   ctx.fillStyle = "#232d33";
   ctx.font = font;
   ctx.textAlign = "left";
-  ctx.fillText("SWE", w * 0.58, h * 0.52);
-
-  // fine baseline tick, like a screen print registration
-  ctx.fillStyle = "rgba(35, 45, 51, 0.5)";
-  ctx.fillRect(w * 0.3, h * 0.82, w * 0.4, Math.max(2, h * 0.014));
+  ctx.fillText("SWE", w * 0.51, h * 0.49, w * 0.36);
 
   if (texture) texture.needsUpdate = true;
 };

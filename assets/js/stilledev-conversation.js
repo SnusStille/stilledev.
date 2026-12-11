@@ -7,7 +7,11 @@
     const kicker = dialog.querySelector("[data-conversation-kicker]");
     const counter = dialog.querySelector("[data-conversation-count]");
     const titles = { private: "Message Oliver", ai: "Ask BudAI" };
-    const kickers = { "": "Ask me anything", private: "Private channel", ai: "Studio assistant" };
+    const kickers = { "": "Stilledev", private: "Private message", ai: "AI assistant by Stilledev" };
+    const brief = "What I’m building:\n\nWho it’s for:\n\nTarget launch and budget:\n";
+    const example = "How could AI help automate my workflow?";
+    const aiTextarea = dialog.querySelector('form[data-mode="ai"] textarea[name="message"]');
+    const privateTextarea = dialog.querySelector('form[data-mode="private"] textarea[name="message"]');
     const triggerSelector = "[data-open-conversation]";
     let opener;
     let sceneLock;
@@ -16,7 +20,7 @@
     function select(mode) {
         choices.hidden = Boolean(mode);
         for (const form of forms) form.hidden = form.dataset.mode !== mode;
-        title.textContent = titles[mode] || "Get in touch";
+        title.textContent = titles[mode] || "Ask me anything.";
         if (kicker) kicker.textContent = kickers[mode] || kickers[""];
         dialog.dataset.mode = mode || "menu";
         dialog.scrollTop = 0;
@@ -47,8 +51,20 @@
             stageLock = { stage, previous: stage.inert };
             stage.inert = true;
         }
-        select("");
-        dialog.dataset.mode = "menu";
+        if (trigger?.dataset?.openConversation === "brief") openBrief();
+        else select("");
+    }
+
+    function fillDraft(field, text) {
+        field.value = text;
+        field.dispatchEvent(new Event("input", { bubbles: true }));
+        field.focus();
+    }
+
+    function openBrief() {
+        select("private");
+        if (!privateTextarea.value.trim()) fillDraft(privateTextarea, brief);
+        else privateTextarea.focus();
     }
 
     dialog.addEventListener("cancel", event => {
@@ -158,14 +174,16 @@
     dialog.addEventListener("keydown", event => {
         if (event.key === "Escape" || isTyping(event.target)) return;
         if (dialog.dataset.mode !== "menu") return;
-        const index = Number(event.key) - 1;
-        const options = [...choices.querySelectorAll("[data-select-mode]")];
-        if (index >= 0 && index < options.length) {
+        if (event.key === "1" || event.key === "2") {
             event.preventDefault();
-            select(options[index].dataset.selectMode);
+            select(event.key === "1" ? "private" : "ai");
         }
     });
-    const aiTextarea = dialog.querySelector('form[data-mode="ai"] textarea[name="message"]');
+    dialog.querySelector("[data-conversation-brief]").addEventListener("click", openBrief);
+    dialog.querySelector("[data-conversation-example]").addEventListener("click", () => {
+        select("ai");
+        if (!aiTextarea.value.trim()) fillDraft(aiTextarea, example);
+    });
     const updateCount = () => {
         if (!counter || !aiTextarea) return;
         counter.textContent = aiTextarea.value.length + " / " + aiTextarea.maxLength;
@@ -176,11 +194,7 @@
     }
     dialog.querySelectorAll("[data-prompt-chip]").forEach(chip => {
         chip.addEventListener("click", () => {
-            const textarea = dialog.querySelector('form[data-mode="ai"] textarea[name="message"]');
-            if (!textarea) return;
-            textarea.value = chip.dataset.promptChip;
-            textarea.dispatchEvent(new Event("input", { bubbles: true }));
-            textarea.focus();
+            fillDraft(aiTextarea, chip.dataset.promptChip);
         });
     });
     for (const form of forms) {

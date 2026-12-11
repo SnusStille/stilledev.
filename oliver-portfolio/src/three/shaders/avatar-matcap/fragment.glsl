@@ -38,11 +38,15 @@ void main() {
     }
 
     if (uPrintStrength > 0.5) {
-        // Chest print, projected in bind space so it sticks to the knit.
+        // Chest print, projected in bind space so it follows the skinned shirt.
         vec2 puv = (vRestPosition.xy - uPrintBox.xy) / uPrintBox.zw;
         float inside = step(0.0, puv.x) * step(puv.x, 1.0) * step(0.0, puv.y) * step(puv.y, 1.0);
-        float facing = smoothstep(0.1, 0.6, vRestNormal.z);
-        vec4 print = texture2D(uShirtPrint, puv);
+        float facing = smoothstep(0.05, 0.55, -vRestNormal.z);
+        vec4 print = texture2D(uShirtPrint, vec2(1.0 - puv.x, puv.y));
+        float placket = abs(vRestPosition.x - 0.51);
+        float collar = abs(vRestPosition.y - (4.78 + 0.68 * placket));
+        float fold = (1.0 - smoothstep(0.010, 0.028, collar)) * (1.0 - smoothstep(0.17, 0.23, placket));
+        matcapColor *= 1.0 - 0.10 * fold * facing;
         float mask = print.a * inside * facing * shirtMask;
         matcapColor = mix(matcapColor, print.rgb * (0.5 + 0.7 * lum), mask);
     }

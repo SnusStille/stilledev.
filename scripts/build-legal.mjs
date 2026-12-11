@@ -11,7 +11,6 @@ const dist = new URL("dist/", root);
 const launch = process.argv.includes("--release-pdfs");
 const releases = editions.filter(doc => doc.sections);
 const languages = ["en", "sv"];
-const home = readFileSync(new URL("index.html", root), "utf8");
 
 function validateDocuments() {
     const reserved = new Set(["read", "sv", "gdpr", "data", "releases"]);
@@ -92,6 +91,7 @@ for (const doc of releases) {
     for (const lang of languages) checkRelease(doc, lang);
 }
 if (!launch) {
+    const home = readFileSync(new URL("index.html", dist), "utf8");
     for (const doc of editions) {
         for (const lang of languages) {
             write(new URL(`_legal/scene/${lang}/${doc.slug}.html`, dist), renderScene(home, doc, lang));

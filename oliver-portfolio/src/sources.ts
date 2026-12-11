@@ -2,6 +2,7 @@ import avatarModel from "./assets/models/avatar.glb";
 import labModel from "./assets/models/lab.glb";
 import roomModel from "./assets/models/room.glb";
 import contactModel from "./assets/models/contact.glb";
+import redBullModel from "./assets/models/redbull-can.glb";
 
 import contactTexture from "./assets/textures/contact.webp";
 import contactShadowTexture from "./assets/textures/contact-shadow.webp";
@@ -31,6 +32,7 @@ export const sources = [
   { name: "lab-model", type: "gltfModel", path: labModel },
   { name: "room-model", type: "gltfModel", path: roomModel },
   { name: "contact-model", type: "gltfModel", path: contactModel },
+  { name: "redbull-can", type: "gltfModel", path: redBullModel },
 
   //textures
   { name: "contact-texture", type: "texture", path: contactTexture },

@@ -6,17 +6,17 @@ import { room } from ".";
  * readable. It shows Gothenburg time.
  */
 
-const WIDTH = 0.46;
-const HEIGHT = 0.3;
+const WIDTH = 0.76;
+const HEIGHT = 0.32;
 const DEPTH = 0.07;
 const TILT = -0.44;
-const YAW = 0.14;
+const YAW = 1.94;
 
 const timeFormat = new Intl.DateTimeFormat("en-GB", {
   timeZone: "Europe/Stockholm",
   hour: "2-digit",
   minute: "2-digit",
-  hour12: false,
+  hourCycle: "h23",
 });
 
 let clock: Group | null = null;
@@ -48,14 +48,14 @@ const draw = () => {
   ctx.strokeRect(14, 14, w - 28, h - 28);
 
   ctx.fillStyle = "#e8fffb";
-  ctx.font = "600 176px nbarchitekt, ui-monospace, monospace";
+  ctx.font = "700 166px ui-monospace, monospace";
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
-  ctx.fillText(timeFormat.format(new Date()), w / 2, h / 2 - 8);
+  ctx.fillText(timeFormat.format(new Date()), w / 2, h / 2 - 16, w - 80);
 
   ctx.fillStyle = "rgba(183, 239, 232, 0.62)";
   ctx.font = "400 26px nbarchitekt, ui-monospace, monospace";
-  ctx.fillText("GOTHENBURG", w / 2, h - 44);
+  ctx.fillText("GOTHENBURG · SE", w / 2, h - 48);
 
   if (texture) texture.needsUpdate = true;
 };
@@ -65,7 +65,7 @@ const build = () => {
   group.name = "desk-clock";
 
   canvas = document.createElement("canvas");
-  canvas.width = 512;
+  canvas.width = 768;
   canvas.height = 320;
   texture = new CanvasTexture(canvas);
   texture.colorSpace = SRGBColorSpace;
@@ -100,18 +100,17 @@ const build = () => {
 };
 
 const init = () => {
-  if (clock) return;
+  if (!clock) {
+    clock = build();
 
-  clock = build();
-
-  // On the worktop between the keyboard and the monitors, clear of the can.
-  clock.position.set(-1.18, 1.5, 0.42);
-  clock.rotation.y = YAW;
-
-  room.group.add(clock);
-
-  timer = window.setInterval(draw, 10000);
-  document.fonts?.ready.then(() => draw()).catch(() => {});
+    // The front edge of the worktop is visible beside the avatar.
+    clock.position.set(-0.38, 1.506, -1.68);
+    clock.rotation.y = YAW;
+    room.group.add(clock);
+  }
+  draw();
+  if (timer === null) timer = window.setInterval(draw, 10000);
+  document.fonts?.ready.then(draw).catch(() => undefined);
 };
 
 const destroy = () => {

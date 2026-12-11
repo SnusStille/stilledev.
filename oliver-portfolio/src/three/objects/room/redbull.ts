@@ -1,7 +1,7 @@
 import {
   CanvasTexture,
   Group,
-  LatheGeometry,
+  CylinderGeometry,
   Mesh,
   MeshBasicMaterial,
   Raycaster,
@@ -11,6 +11,7 @@ import {
 } from "three";
 import gsap from "gsap";
 import { room } from ".";
+import { resources } from "../../../utils/resources";
 import { camera } from "../../core/camera";
 import { threeSizes } from "../../utils/sizes";
 
@@ -19,10 +20,9 @@ import { threeSizes } from "../../utils/sizes";
  * nothing else, never touches the avatar rig, and costs four tiny meshes.
  */
 
-const HEIGHT = 0.44;
-const RADIUS = 0.102;
+const HEIGHT = 0.51;
 
-const LINES = ["Red Bull gives you wings.", "…and heart attacks."] as const;
+const LINES = ["Red Bull gives you wings.", "Mine are still compiling."] as const;
 
 let can: Group | null = null;
 let hitArea: Mesh | null = null;
@@ -31,85 +31,94 @@ let sequence: gsap.core.Timeline | null = null;
 let swallowNextClick = false;
 let styleInjected = false;
 
-const profile = () => {
-  const h = HEIGHT / 2;
-  const r = RADIUS;
-  const points: Vector2[] = [];
-  const push = (x: number, y: number) => points.push(new Vector2(x, y));
-  push(0.001, -h);
-  push(r * 0.62, -h);
-  push(r * 0.9, -h + 0.008);
-  push(r, -h + 0.03);
-  push(r, h - 0.075);
-  push(r * 0.97, h - 0.045);
-  push(r * 0.9, h - 0.02);
-  push(r * 0.82, h - 0.006);
-  push(r * 0.8, h);
-  push(0.001, h);
-  return points;
+const drawBull = (ctx: CanvasRenderingContext2D, direction: number) => {
+  ctx.save();
+  ctx.scale(direction, 1);
+  ctx.beginPath();
+  ctx.moveTo(-92, -15);
+  ctx.lineTo(-76, -30);
+  ctx.lineTo(-40, -26);
+  ctx.lineTo(-24, -16);
+  ctx.lineTo(-9, -18);
+  ctx.lineTo(1, -8);
+  ctx.lineTo(-11, -9);
+  ctx.lineTo(-9, 3);
+  ctx.lineTo(-25, 10);
+  ctx.lineTo(-19, 26);
+  ctx.lineTo(-31, 26);
+  ctx.lineTo(-43, 8);
+  ctx.lineTo(-66, 7);
+  ctx.lineTo(-74, 26);
+  ctx.lineTo(-88, 26);
+  ctx.lineTo(-82, 5);
+  ctx.lineTo(-98, -5);
+  ctx.lineTo(-105, -25);
+  ctx.lineTo(-98, -22);
+  ctx.closePath();
+  ctx.fill();
+  ctx.restore();
 };
 
 const createTexture = () => {
   const canvas = document.createElement("canvas");
-  canvas.width = 512;
+  canvas.width = 768;
   canvas.height = 512;
   const ctx = canvas.getContext("2d")!;
 
-  // Brushed aluminium, shaded across the circumference.
-  const silver = ctx.createLinearGradient(0, 0, 512, 0);
-  silver.addColorStop(0, "#5d6773");
-  silver.addColorStop(0.1, "#a9b4bf");
-  silver.addColorStop(0.24, "#eef3f7");
-  silver.addColorStop(0.36, "#c4cdd6");
-  silver.addColorStop(0.52, "#8b96a1");
-  silver.addColorStop(0.68, "#c9d2da");
-  silver.addColorStop(0.84, "#e2e9ef");
-  silver.addColorStop(0.93, "#98a3ae");
-  silver.addColorStop(1, "#5d6773");
+  const silver = ctx.createLinearGradient(0, 0, canvas.width, 0);
+  [ "#9fa9ba", "#f0f3f6", "#d0dbe5", "#f1f3f5", "#9fa9ba" ].forEach((color, i) => {
+    silver.addColorStop(i / 4, color);
+  });
   ctx.fillStyle = silver;
-  ctx.fillRect(0, 0, 512, 512);
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-  // Blue field, red rule and the small silver band under it.
-  const blue = ctx.createLinearGradient(0, 0, 512, 0);
-  blue.addColorStop(0, "#0b2a53");
-  blue.addColorStop(0.24, "#1b4b8d");
-  blue.addColorStop(0.5, "#123a70");
-  blue.addColorStop(0.76, "#1b4b8d");
-  blue.addColorStop(1, "#0b2a53");
-  ctx.fillStyle = blue;
-  ctx.fillRect(0, 0, 512, 150);
+  for (const x of [0, 384, 768]) {
+    ctx.fillStyle = "#183c79";
+    ctx.beginPath();
+    ctx.moveTo(x - 192, 34);
+    ctx.lineTo(x - 93, 34);
+    ctx.lineTo(x - 150, 193);
+    ctx.lineTo(x - 192, 193);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(x + 192, 321);
+    ctx.lineTo(x + 138, 321);
+    ctx.lineTo(x + 82, 498);
+    ctx.lineTo(x + 192, 498);
+    ctx.fill();
 
-  const red = ctx.createLinearGradient(0, 0, 512, 0);
-  red.addColorStop(0, "#7d1019");
-  red.addColorStop(0.3, "#d02330");
-  red.addColorStop(0.7, "#b81c28");
-  red.addColorStop(1, "#7d1019");
-  ctx.fillStyle = red;
-  ctx.fillRect(0, 150, 512, 34);
+    ctx.save();
+    ctx.translate(x, 185);
+    ctx.fillStyle = "#f3ca49";
+    ctx.beginPath();
+    ctx.arc(0, 0, 52, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "#c51733";
+    drawBull(ctx, 1);
+    drawBull(ctx, -1);
+    ctx.restore();
 
-  ctx.fillStyle = "rgba(255,255,255,.75)";
-  ctx.fillRect(0, 184, 512, 6);
+    ctx.fillStyle = "#c41733";
+    ctx.font = "900 86px Arial, sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText("Red Bull", x, 323, 241);
+    ctx.fillStyle = "#193663";
+    ctx.font = "700 30px Arial, sans-serif";
+    ctx.fillText("ENERGY DRINK", x, 367);
+  }
 
-  // Two quiet wordmark bars in the silver field.
-  ctx.fillStyle = "rgba(18,58,112,.42)";
-  ctx.fillRect(132, 300, 248, 18);
-  ctx.fillStyle = "rgba(200,32,44,.55)";
-  ctx.fillRect(196, 330, 120, 10);
-
-  // Vertical sheen, so the metal reads as metal without a light.
-  const sheen = ctx.createLinearGradient(0, 0, 512, 0);
-  sheen.addColorStop(0, "rgba(0,0,0,.34)");
-  sheen.addColorStop(0.2, "rgba(255,255,255,.14)");
-  sheen.addColorStop(0.34, "rgba(255,255,255,.3)");
-  sheen.addColorStop(0.5, "rgba(0,0,0,.12)");
-  sheen.addColorStop(0.72, "rgba(255,255,255,.22)");
-  sheen.addColorStop(0.9, "rgba(0,0,0,.2)");
-  sheen.addColorStop(1, "rgba(0,0,0,.34)");
+  const sheen = ctx.createLinearGradient(0, 0, canvas.width, 0);
+  sheen.addColorStop(0, "rgba(255,255,255,0)");
+  sheen.addColorStop(.28, "rgba(255,255,255,.15)");
+  sheen.addColorStop(.52, "rgba(255,255,255,0)");
+  sheen.addColorStop(.73, "rgba(255,255,255,.14)");
+  sheen.addColorStop(1, "rgba(255,255,255,0)");
   ctx.fillStyle = sheen;
-  ctx.fillRect(0, 0, 512, 512);
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
 
   const texture = new CanvasTexture(canvas);
   texture.colorSpace = SRGBColorSpace;
+  texture.flipY = false;
   texture.anisotropy = 4;
   return texture;
 };
@@ -117,20 +126,21 @@ const createTexture = () => {
 const build = () => {
   const group = new Group();
   group.name = "redbull-can";
-
-  const body = new Mesh(
-    new LatheGeometry(profile(), 36),
-    new MeshBasicMaterial({ map: createTexture() })
-  );
-  body.name = "redbull-body";
-
-  // Invisible, slightly larger target so the can is easy to hit.
+  const model: Group = resources.items["redbull-can"].scene.clone();
+  const labelMaterial = new MeshBasicMaterial({ map: createTexture() });
+  const metal = new MeshBasicMaterial({ color: "#b1bac8" });
+  const recess = new MeshBasicMaterial({ color: "#34404c" });
+  model.traverse(object => {
+    if (!(object instanceof Mesh)) return;
+    if (object.name === "can-body") object.material = labelMaterial;
+    else if (object.name === "can-opening") object.material = recess;
+    else object.material = metal;
+  });
   hitArea = new Mesh(
-    new LatheGeometry([new Vector2(0.001, -HEIGHT / 2), new Vector2(0.19, -HEIGHT / 2), new Vector2(0.19, HEIGHT / 2), new Vector2(0.001, HEIGHT / 2)], 12),
-    new MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false })
+    new CylinderGeometry(0.17, 0.17, HEIGHT, 12),
+    new MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false }),
   );
-
-  group.add(body, hitArea);
+  group.add(model, hitArea);
   return group;
 };
 
@@ -204,7 +214,8 @@ const react = () => {
 };
 
 const handlePointer = (event: PointerEvent) => {
-  if (!can || !hitArea) return;
+  if (!can || !hitArea || !room.group.visible ||
+      (event.target instanceof Element && event.target.closest("button, a, input, dialog"))) return;
   const rect = threeSizes.canvas?.getBoundingClientRect();
   if (!rect || !rect.width || !rect.height) return;
 
@@ -241,7 +252,8 @@ const init = () => {
   // guessing where the desktop ends.
   const mouse = room.group.getObjectByName("mouse");
   const anchor = mouse ? mouse.position : new Vector3(-0.8, 1.5, -0.54);
-  can.position.set(anchor.x + 0.07, anchor.y + HEIGHT / 2, anchor.z - 0.34);
+  can.position.set(anchor.x + 0.15, anchor.y + HEIGHT / 2, anchor.z - 0.34);
+  can.rotation.y = 1.94;
 
   room.group.add(can);
 

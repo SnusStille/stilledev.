@@ -1,0 +1,71 @@
+    <dialog id="stilledev-conversation" class="stilledev-conversation" aria-labelledby="conversation-title">
+        <header class="conversation-top">
+            <div class="conversation-heading">
+                <img class="conversation-mark" src="/assets/meta/stilledev.svg?v=7" width="32" height="32" alt="">
+                <div>
+                    <p class="conversation-kicker" data-conversation-kicker>Stilledev</p>
+                    <h2 id="conversation-title">Ask me anything.</h2>
+                </div>
+            </div>
+            <form method="dialog"><button class="conversation-close" aria-label="Close dialog">×</button></form>
+        </header>
+
+        <div data-conversation-choices>
+            <div class="conversation-options">
+                <button type="button" class="conversation-choice conversation-choice--private" data-select-mode="private" aria-keyshortcuts="1">
+                    <span class="conversation-art conversation-portrait" aria-hidden="true">
+                        <img src="/assets/meta/oliver-stille.jpg" width="1170" height="2026" alt="" loading="lazy">
+                    </span>
+                    <span class="conversation-choice-label">Private message</span>
+                    <strong>Message Oliver</strong>
+                    <span class="conversation-choice-detail">Send your idea or a private note straight to my inbox.</span>
+                    <span class="conversation-arrow" aria-hidden="true">→</span>
+                </button>
+                <button type="button" class="conversation-choice conversation-choice--ai" data-select-mode="ai" aria-keyshortcuts="2">
+                    <span class="conversation-art conversation-signal" aria-hidden="true">
+                        <span class="conversation-signal-core"><i></i><i></i><i></i><i></i><i></i></span>
+                    </span>
+                    <span class="conversation-choice-label">AI assistant by Stilledev</span>
+                    <strong>Ask BudAI</strong>
+                    <span class="conversation-choice-detail">Explore a service, get an answer or try an idea on the spot.</span>
+                    <span class="conversation-arrow" aria-hidden="true">→</span>
+                </button>
+            </div>
+            <div class="conversation-shortcuts">
+                <button type="button" data-conversation-brief>Start with a project brief <span aria-hidden="true">↗</span></button>
+                <button type="button" data-conversation-example>Try an example with BudAI <span aria-hidden="true">↗</span></button>
+            </div>
+            <p class="conversation-hint"><kbd>1</kbd> Oliver <kbd>2</kbd> BudAI <kbd>Esc</kbd> Close</p>
+        </div>
+
+        <form data-mode="private" hidden>
+            <p class="conversation-lead">Tell me what’s on your mind and where I can reply.</p>
+            <div class="conversation-fields">
+                <label>Name <input name="name" autocomplete="name" maxlength="100" required></label>
+                <label>Reply email <input name="email" type="email" autocomplete="email" maxlength="180" required></label>
+            </div>
+            <label>Message <textarea name="message" rows="5" maxlength="3000" required placeholder="What are you building?"></textarea></label>
+            <div class="conversation-actions">
+                <button type="submit" class="conversation-primary">Send message <span aria-hidden="true">→</span></button>
+                <button type="button" class="conversation-ghost" data-select-mode="">Back</button>
+                <a class="conversation-email" data-email-fallback href="mailto:info@stilledev.se" hidden>Open in email app ↗</a>
+            </div>
+            <output data-conversation-status role="status"></output>
+        </form>
+
+        <form data-mode="ai" hidden>
+            <p class="conversation-lead">Ask BudAI about Stilledev, a service or an idea. Use the private channel for anything personal.</p>
+            <label>Your question <textarea name="message" rows="4" maxlength="2000" required placeholder="What would you like to explore?"></textarea></label>
+            <p class="conversation-count" data-conversation-count aria-hidden="true">0 / 2000</p>
+            <div class="conversation-prompts" aria-label="Suggested questions">
+                <button type="button" data-prompt-chip="What does Stilledev do?">What do you do?</button>
+                <button type="button" data-prompt-chip="How can I get a quote for a website?">Get a quote</button>
+                <button type="button" data-prompt-chip="Can you automate a workflow?">Automation</button>
+            </div>
+            <div class="conversation-actions">
+                <button type="submit" class="conversation-primary">Ask BudAI <span aria-hidden="true">→</span></button>
+                <button type="button" class="conversation-ghost" data-select-mode="">Back</button>
+            </div>
+            <output data-conversation-status role="status"></output>
+        </form>
+    </dialog>

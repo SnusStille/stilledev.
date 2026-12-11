@@ -98,3 +98,19 @@ body.stilledev-contact-open .stilledev-footer-links a { display: none; }
         gap: .4rem;
     }
 }
+
+.contact-brief-link {
+    min-height: 36px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: #b7efe8;
+    font: inherit;
+    text-align: left;
+    text-decoration: underline;
+    text-underline-offset: .27em;
+    cursor: pointer;
+}
+.contact-brief-link:hover { color: #fff; }
+.contact-brief-link:focus-visible { outline: 1px solid currentColor; outline-offset: 3px; }
+.contact-card .contact-brief-link { margin-top: .2rem; }
