@@ -1,0 +1,311 @@
+/* © 2026 Stilledev. All rights reserved.
+   The pre-launch layer.
+
+   Everything here is additive and namespaced under prelaunch-. Nothing in this
+   file changes an existing component: it styles only elements this feature
+   creates, plus a small set of state hooks (data-prelaunch-locked) that the
+   existing chrome reads to dim restricted destinations.
+
+   Typography is the site's own: nbarchitekt for everything, the same tracking
+   the footer and the statements already use. Colour comes from the same ink and
+   accent the rest of the site uses, only at lower volume. The date is the one
+   element allowed to be large. */
+
+/* ---------- The veil and the date ---------- */
+
+.prelaunch-reveal {
+    position: fixed;
+    inset: 0;
+    z-index: 999994;
+    display: grid;
+    place-items: center;
+    pointer-events: none;
+}
+
+.prelaunch-reveal[hidden] { display: none; }
+
+.prelaunch-reveal-scrim {
+    position: absolute;
+    inset: 0;
+    /* Not black. The scene's own dark teal, deepened, so the veil reads as the
+       environment dimming rather than a sheet of ink dropped on top. */
+    background:
+        radial-gradient(ellipse at 50% 45%, rgb(10 26 32 / 74%), rgb(6 14 19 / 92%) 62%),
+        #060e13;
+    opacity: 0;
+    will-change: opacity;
+}
+
+.prelaunch-reveal-inner {
+    position: relative;
+    display: grid;
+    justify-items: center;
+    gap: clamp(0.9rem, 2.4vh, 1.5rem);
+    padding: 0 1.4rem;
+    text-align: center;
+}
+
+/* The date. Tabular figures and wide tracking so the two hyphens hold their
+   place as the letters settle. */
+.prelaunch-reveal-date {
+    margin: 0;
+    font: 400 clamp(2.6rem, 11vw, 8.5rem) / 0.94 nbarchitekt, ui-monospace, monospace;
+    letter-spacing: 0.14em;
+    /* Shift right by the trailing letter-space so the glyphs look centred. */
+    text-indent: 0.14em;
+    font-variant-numeric: tabular-nums;
+    color: #eef4f5;
+    font-feature-settings: "tnum" 1;
+    will-change: opacity, transform, filter, letter-spacing;
+}
+
+.prelaunch-reveal-line {
+    margin: 0;
+    font: 400 clamp(0.62rem, 1.5vw, 0.78rem) / 1.5 nbarchitekt, ui-monospace, monospace;
+    letter-spacing: 0.34em;
+    text-indent: 0.34em;
+    text-transform: uppercase;
+    color: #93a4ab;
+}
+
+/* The short version — a clicked restricted link — keeps the same type at a
+   smaller scale and never takes the whole screen. */
+.prelaunch-reveal[data-variant="short"] .prelaunch-reveal-date {
+    font-size: clamp(2rem, 7vw, 4.2rem);
+}
+
+.prelaunch-reveal[data-variant="short"] .prelaunch-reveal-scrim {
+    background: radial-gradient(ellipse at 50% 50%, rgb(9 22 28 / 82%), rgb(6 14 19 / 94%) 70%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .prelaunch-reveal-date { will-change: auto; }
+}
+
+/* ---------- The countdown ---------- */
+
+.prelaunch-countdown {
+    position: fixed;
+    left: max(22px, env(safe-area-inset-left));
+    /* Sits above the shared footer, aligned with the identity line so the two
+       read as one column rather than two floating things. */
+    bottom: calc(max(16px, env(safe-area-inset-bottom)) + 34px);
+    z-index: 999996;
+    display: grid;
+    gap: 0.34rem;
+    font: 400 10px / 1.45 nbarchitekt, ui-monospace, monospace;
+    letter-spacing: 0.19em;
+    color: #7e8c93;
+    pointer-events: none;
+    opacity: 0;
+    transform: translateY(6px);
+    transition: opacity 1s ease, transform 1s cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+html:not(.stilledev-chrome-pending) .prelaunch-countdown,
+.prelaunch-countdown[data-visible="true"] {
+    opacity: 1;
+    transform: none;
+}
+
+.prelaunch-countdown[hidden] { display: none; }
+
+.prelaunch-countdown-label {
+    margin: 0;
+    text-transform: uppercase;
+    color: #5d676d;
+    letter-spacing: 0.24em;
+}
+
+.prelaunch-countdown-readout {
+    margin: 0;
+    display: flex;
+    align-items: baseline;
+    gap: 0.5em;
+    color: #c6d0d4;
+    /* Tabular figures: the digits occupy the same width every second, so the
+       line cannot shift once a tick. */
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: "tnum" 1;
+    letter-spacing: 0.1em;
+}
+
+.prelaunch-countdown-unit {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.3em;
+}
+
+.prelaunch-countdown-value {
+    font-size: 12px;
+    letter-spacing: 0.06em;
+    color: #dfe7ea;
+}
+
+.prelaunch-countdown-name {
+    font-size: 8.5px;
+    letter-spacing: 0.18em;
+    color: #5d676d;
+    text-transform: uppercase;
+}
+
+/* On narrow screens the countdown moves to the centre above the footer stack,
+   where the footer itself has already centred. */
+@media (max-width: 780px) {
+    .prelaunch-countdown {
+        left: 0;
+        right: 0;
+        justify-items: center;
+        text-align: center;
+        bottom: calc(max(18px, env(safe-area-inset-bottom)) + 96px);
+    }
+    .prelaunch-countdown-readout { gap: 0.42em; }
+    .prelaunch-countdown-value { font-size: 11px; }
+}
+
+/* A short viewport has no room for both the countdown and the footer; the
+   date is the thing worth keeping visible. */
+@media (max-height: 480px) {
+    .prelaunch-countdown-label { display: none; }
+    .prelaunch-countdown { bottom: calc(max(9px, env(safe-area-inset-bottom)) + 28px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .prelaunch-countdown { transition: opacity 0.4s ease; transform: none; }
+}
+
+/* The Legal Center is public. Its scene pages carry this layer's markup but
+   must not carry its behaviour or its overlay; the countdown is the only part
+   that would still paint, so it is the only part that has to be silenced. */
+body[data-policy-entry] .prelaunch-countdown {
+    display: none !important;
+}
+
+/* ---------- Restricted destinations ---------- */
+
+/* The rule is: nothing looks disabled. Restricted links keep their colour and
+   their cursor. This hook exists only so the dimming is one line to change, and
+   so a future accessibility pass has a single place to look. It deliberately
+   does nothing today. */
+html[data-prelaunch-locked="true"] [data-prelaunch-restricted] {
+    cursor: pointer;
+}
+
+/* ---------- Private access ---------- */
+
+.prelaunch-dev {
+    position: fixed;
+    inset: 0;
+    z-index: 999999;
+    display: grid;
+    place-items: center;
+    padding: 1.4rem;
+}
+
+.prelaunch-dev[hidden] { display: none; }
+
+.prelaunch-dev-scrim {
+    position: absolute;
+    inset: 0;
+    background: rgb(4 10 14 / 82%);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+}
+
+.prelaunch-dev-panel {
+    position: relative;
+    width: min(100%, 23rem);
+    display: grid;
+    gap: 1.15rem;
+    padding: 1.7rem 1.6rem 1.5rem;
+    background: #0b1216;
+    border: 1px solid rgb(147 164 171 / 18%);
+    font: 400 12px / 1.5 nbarchitekt, ui-monospace, monospace;
+    color: #c6d0d4;
+}
+
+.prelaunch-dev-eyebrow {
+    margin: 0;
+    font-size: 9.5px;
+    letter-spacing: 0.26em;
+    color: #5d676d;
+    text-transform: uppercase;
+}
+
+.prelaunch-dev-form { display: grid; gap: 0.65rem; }
+
+.prelaunch-dev-label {
+    font-size: 10.5px;
+    letter-spacing: 0.14em;
+    color: #93a4ab;
+    text-transform: uppercase;
+}
+
+.prelaunch-dev-input {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 0.62rem 0.7rem;
+    background: rgb(255 255 255 / 4%);
+    border: 1px solid rgb(147 164 171 / 26%);
+    color: #eef4f5;
+    font: inherit;
+    letter-spacing: 0.14em;
+    outline: none;
+    transition: border-color 0.25s ease, background 0.25s ease;
+}
+
+.prelaunch-dev-input:focus {
+    border-color: #9fe8dc;
+    background: rgb(255 255 255 / 7%);
+}
+
+.prelaunch-dev-error {
+    margin: 0;
+    min-height: 1.1em;
+    font-size: 10.5px;
+    letter-spacing: 0.05em;
+    color: #d9a26a;
+}
+
+.prelaunch-dev-submit,
+.prelaunch-dev-item {
+    justify-self: start;
+    padding: 0.55rem 0.95rem;
+    background: transparent;
+    border: 1px solid rgb(159 232 220 / 42%);
+    color: #9fe8dc;
+    font: inherit;
+    font-size: 10.5px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: background 0.25s ease, color 0.25s ease, border-color 0.25s ease;
+}
+
+.prelaunch-dev-submit:hover,
+.prelaunch-dev-submit:focus-visible,
+.prelaunch-dev-item:hover,
+.prelaunch-dev-item:focus-visible {
+    background: #9fe8dc;
+    color: #06202a;
+    border-color: #9fe8dc;
+}
+
+.prelaunch-dev-submit:disabled { opacity: 0.55; cursor: default; }
+
+.prelaunch-dev-menu { display: grid; gap: 0.5rem; }
+
+.prelaunch-dev-who {
+    margin: 0 0 0.2rem;
+    font-size: 10.5px;
+    letter-spacing: 0.04em;
+    color: #93a4ab;
+}
+
+.prelaunch-dev-item { width: 100%; box-sizing: border-box; text-align: left; }
+
+@media (prefers-reduced-motion: reduce) {
+    .prelaunch-dev-input,
+    .prelaunch-dev-submit,
+    .prelaunch-dev-item { transition: none; }
+}

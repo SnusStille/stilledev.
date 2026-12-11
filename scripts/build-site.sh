@@ -29,6 +29,13 @@ cp -R oliver-portfolio/dist/. dist/oliver-profile/
 
 node scripts/check-legal.mjs
 
+# The pre-launch gate decides who receives the restricted bytes and how long a
+# developer session lives. Both are pure functions with no browser in them, so
+# they are checked on every build rather than trusted to be right.
+node scripts/test-prelaunch-release.mjs
+node scripts/test-prelaunch-auth.mjs
+node scripts/test-prelaunch-gate.mjs
+
 # Drive a real browser over the built pages. This is the only check that can
 # see the rendered result: the grid, the columns, and whether the controls
 # ended up inside the layout instead of beside it. It skips cleanly when no
