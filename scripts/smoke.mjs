@@ -1,0 +1,123 @@
+// © 2026 Stilledev. All rights reserved.
+//
+// Is production actually answering?
+//
+// A deploy can be READY and still be broken: routing that never reaches a
+// function, a function that dies before it answers, a missing environment
+// variable. From a browser all three are the same sentence, "could not reach
+// the server". This asks the deployed site directly and fails loudly.
+//
+// Run: node scripts/smoke.mjs [origin]
+// Default origin is https://www.stilledev.se
+
+const origin = (process.argv[2] || "https://www.stilledev.se").replace(/\/$/, "");
+
+let failed = 0;
+
+function line(ok, name, detail) {
+    console.log(`${ok ? "  ok  " : "  FAIL"}  ${name}${detail ? ` — ${detail}` : ""}`);
+    if (!ok) failed += 1;
+}
+
+async function get(path) {
+    const url = `${origin}${path}`;
+    const started = Date.now();
+    try {
+        const response = await fetch(url, {
+            headers: { Accept: "application/json" },
+            redirect: "follow",
+        });
+        const text = await response.text();
+        return { url, status: response.status, text, ms: Date.now() - started, error: null };
+    } catch (error) {
+        return { url, status: 0, text: "", ms: Date.now() - started, error: String(error.message) };
+    }
+}
+
+function looksLikeHtml(text) {
+    return /^\s*<(!doctype|html)/i.test(text);
+}
+
+console.log(`\nSmoke: ${origin}\n`);
+
+/* The site itself. */
+{
+    const home = await get("/");
+    line(home.status === 200, "the home page answers 200", `status ${home.status} in ${home.ms}ms`);
+    line(!home.error, "the home page is reachable", home.error || "ok");
+}
+
+/* The API layer: a JSON answer, not a page and not a crash. */
+{
+    const health = await get("/api/health");
+    line(health.status === 200, "/api/health answers 200", `status ${health.status} in ${health.ms}ms`);
+    line(!looksLikeHtml(health.text), "/api/health answers JSON, not the site",
+        looksLikeHtml(health.text) ? "routing sent /api/ to index.html" : "ok");
+    if (health.status === 200) {
+        try {
+            const report = JSON.parse(health.text);
+            const checks = report.checks || {};
+            line(report.ok === true, "/api/health reports healthy",
+                JSON.stringify(checks).slice(0, 200));
+            line(checks.sessionVerifier === "ok", "the session verifier runs",
+                String(checks.sessionVerifier));
+            line(checks.cookieOptions === "ok", "the cookie options build",
+                String(checks.cookieOptions));
+            line(report.env && report.env.sessionSecret === true,
+                "STILLEDEV_SESSION_SECRET is present", "sign-in cannot work without it");
+            line(report.env && report.env.passwordHash === true,
+                "STILLEDEV_DEV_PASSWORD_HASH is present", "sign-in cannot work without it");
+            line(report.runtime && report.runtime.headersIsFetchHeaders !== undefined,
+                "the runtime reports its request shape", JSON.stringify(report.runtime).slice(0, 160));
+        } catch (error) {
+            line(false, "/api/health answers parseable JSON", String(error.message).slice(0, 120));
+        }
+    }
+}
+
+/* The endpoint the panel calls on load. */
+{
+    const session = await get("/api/auth/session");
+    line(session.status === 200, "/api/auth/session answers 200", `status ${session.status} in ${session.ms}ms`);
+    line(!looksLikeHtml(session.text), "/api/auth/session answers JSON, not the site",
+        looksLikeHtml(session.text) ? "routing sent /api/ to index.html" : "ok");
+    if (session.status === 200) {
+        try {
+            const body = JSON.parse(session.text);
+            line(body.authenticated === false, "an anonymous visitor is not authenticated");
+            line(typeof body.daysLeft === "number", "the session answer has the expected shape");
+        } catch (error) {
+            line(false, "/api/auth/session answers parseable JSON", String(error.message).slice(0, 120));
+        }
+    }
+}
+
+/* The admin page must be served, and must not need the API to render. */
+{
+    const admin = await get("/admin");
+    line(admin.status === 200, "/admin answers 200", `status ${admin.status} in ${admin.ms}ms`);
+    line(/sign in|access key/i.test(admin.text), "/admin serves the sign-in gate");
+}
+
+/* A wrong key is refused, and refused by the login endpoint — not the router. */
+{
+    const url = `${origin}/api/admin/login`;
+    let result;
+    try {
+        const response = await fetch(url, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ password: "definitely-not-the-key" }),
+        });
+        const text = await response.text();
+        result = { status: response.status, text };
+    } catch (error) {
+        result = { status: 0, text: String(error.message) };
+    }
+    line(result.status === 401 || result.status === 429,
+        "a wrong key is refused with 401", `status ${result.status}`);
+    line(!looksLikeHtml(result.text), "the login endpoint answers JSON, not the site");
+}
+
+console.log(`\n${failed === 0 ? "All checks passed." : `${failed} check(s) failed.`}\n`);
+process.exit(failed === 0 ? 0 : 1);

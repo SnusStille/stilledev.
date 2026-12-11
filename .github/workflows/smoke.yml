@@ -1,0 +1,40 @@
+# © 2026 Stilledev. All rights reserved.
+#
+# Ask production whether it is answering, after every deploy.
+#
+# The build already proves the code is correct in a sandbox. This proves the
+# deploy is: that /api/ reaches the functions, that they start, that the
+# environment they need is present, and that the panel's first call gets JSON
+# back instead of the site. Those are exactly the things that were wrong while
+# every local test was green.
+
+name: Smoke
+
+on:
+  deployment_status:
+  workflow_dispatch:
+  push:
+    branches: [arena/efbe3af6-stilledev]
+  schedule:
+    # Every morning, so a silent breakage does not wait for the next push.
+    - cron: "17 5 * * *"
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    # Only the production deployment, and only once it is live.
+    if: >
+      github.event_name != 'deployment_status' ||
+      (github.event.deployment_status.state == 'success' &&
+       github.event.deployment.environment == 'production')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Ask production
+        run: node scripts/smoke.mjs https://www.stilledev.se
