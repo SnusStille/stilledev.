@@ -112,8 +112,67 @@
      * always hand it back.
      * ------------------------------------------------------------------ */
 
+    // The engine puts overflowY:scroll on one element and the tall section
+    // elements in another. Which of the two actually holds the scroll offset is
+    // not worth guessing at: ask the DOM. The real scroller is the one carrying
+    // a non-zero scrollTop, or — before the visitor has scrolled — the one whose
+    // content is taller than its box.
+    var cachedRoot = null;
+    var cachedAt = 0;
+
+    // Absolute children do not contribute to scrollHeight, and the scene's
+    // sections are absolutely positioned, so the box measurement has to come
+    // from the children themselves.
+    function contentExtent(element) {
+        var extent = element.scrollHeight || 0;
+        var children = element.children;
+        var base = element.getBoundingClientRect().top;
+        for (var i = 0; i < children.length; i++) {
+            var box = children[i].getBoundingClientRect();
+            if (box.height === 0) continue;
+            extent = Math.max(extent, box.bottom - base);
+        }
+        return extent;
+    }
+
+    function looksLikeScroller(element) {
+        if (!element) return false;
+        var style = window.getComputedStyle(element);
+        var scrollsY = /auto|scroll/.test(style.overflowY) || /auto|scroll/.test(style.overflow);
+        if (!scrollsY) return false;
+        if (element.scrollTop > 0) return true;
+        return contentExtent(element) > element.clientHeight + 8;
+    }
+
     function scrollRoot() {
-        return document.querySelector(SCROLL_SELECTOR);
+        var now = Date.now();
+        if (cachedRoot && cachedRoot.isConnected && now - cachedAt < 1000) return cachedRoot;
+
+        var candidates = [];
+        var primary = document.querySelector(SCROLL_SELECTOR);
+        if (primary) candidates.push(primary);
+
+        // Any element inside the scene that overflows vertically.
+        var all = document.querySelectorAll("div");
+        for (var i = 0; i < all.length; i++) {
+            var node = all[i];
+            if (node === primary) continue;
+            if (node.scrollTop > 0) { candidates.unshift(node); break; }
+        }
+
+        for (var j = 0; j < candidates.length; j++) {
+            if (looksLikeScroller(candidates[j])) {
+                cachedRoot = candidates[j];
+                cachedAt = now;
+                return cachedRoot;
+            }
+        }
+
+        // Nothing overflows yet: the scene is still building. Fall back to the
+        // primary element so callers have something stable to attach to.
+        cachedRoot = primary;
+        cachedAt = now;
+        return cachedRoot;
     }
 
     function lockScroll() {
@@ -147,22 +206,18 @@
             if (SECTIONS[i].name === "work") { index = i; break; }
         }
 
-        // Preferred: measure the real elements. Their offsetTop is the pixel
-        // position the engine computed, and it survives a resize.
+        // Preferred: measure where the section actually sits relative to the
+        // element that scrolls. offsetTop is wrong here — it resolves against
+        // the nearest positioned ancestor, which is not the scroller in this
+        // scene — so the rect is used instead. Adding the current scroll offset
+        // converts "how far below the viewport" into "where in the scroll".
         if (sections.length >= index + 1) {
             var target = sections[index];
-            if (target && target.offsetParent !== null) {
-                return target.offsetTop;
+            var box = target.getBoundingClientRect();
+            var rootBox = root.getBoundingClientRect();
+            if (box.height > 0) {
+                return Math.max(0, box.top - rootBox.top + root.scrollTop);
             }
-            // offsetParent is null for position:fixed subtrees; fall through to
-            // the accumulated offsetTop walk instead.
-            var node = target;
-            var top = 0;
-            while (node && node !== root) {
-                top += node.offsetTop || 0;
-                node = node.offsetParent;
-            }
-            if (top > 0) return top;
         }
 
         // Fallback: the configured ratios, against the current viewport.
@@ -442,8 +497,13 @@
         var root = scrollRoot();
         if (!root) return;
 
-        // A passive scroll listener on the container itself. The engine scrolls
-        // this node natively, so this is the same signal it uses.
+        // Scroll does not bubble, but it does capture. Listening on the
+        // document in the capture phase catches the offset wherever it moves,
+        // including if the element that scrolls is not the one this file
+        // guessed. The container listener stays as the fast path.
+        on(document, "scroll", checkBoundary, { passive: true, capture: true });
+        on(document, "wheel", checkBoundary, { passive: true, capture: true });
+        on(document, "touchmove", checkBoundary, { passive: true, capture: true });
         on(root, "scroll", checkBoundary, { passive: true });
         on(root, "wheel", checkBoundary, { passive: true });
 
@@ -571,6 +631,13 @@
     function tickCountdown() {
         if (!countdown) return;
         var remaining = state.releaseAt - Date.now();
+
+        // CSS holds the countdown at opacity 0 until it is told to show. An
+        // element that exists but never sets this is invisible, which is
+        // exactly how this shipped once.
+        if (countdown.getAttribute("data-visible") !== "true") {
+            countdown.setAttribute("data-visible", "true");
+        }
 
         if (remaining <= 0) {
             stopCountdown();
@@ -786,6 +853,22 @@
     }
 
     function installDevAccess() {
+        // TEMPORARY DIAGNOSTIC: press D for the panel, Escape to hide it.
+        on(document, "keydown", function (event) {
+            if (event.metaKey || event.ctrlKey || event.altKey) return;
+            if (String(event.key).toLowerCase() !== "d") return;
+            var tag = (event.target && event.target.tagName) || "";
+            if (tag === "INPUT" || tag === "TEXTAREA") return;
+            event.preventDefault();
+            if (window.__stilledevDebugPanel) window.__stilledevDebugPanel();
+        }, true);
+
+        on(document, "keydown", function (event) {
+            if (event.key !== "Escape") return;
+            var panel = document.getElementById("prelaunch-debug");
+            if (panel) panel.remove();
+        });
+
         on(document, "keydown", function (event) {
             if (!(event.metaKey || event.ctrlKey) || !event.shiftKey) return;
             if (event.key.toLowerCase() !== "l") return;
@@ -843,18 +926,72 @@
 
     window.__stilledevPrelaunch.destroy = destroy;
 
-    function boot() {
-        // Pages that must never carry this layer: the legal centre is public in
-        // full, and the no-JS fallback deserves to be left alone.
-        if (document.body.hasAttribute("data-policy-entry")) return;
+    // TEMPORARY DIAGNOSTIC. Draws what the layer knows onto the page, because
+    // the only machine I can debug on is the one looking at it. Remove this
+    // block once the layer is confirmed working.
+    window.__stilledevDebugPanel = function () {
+        var lines = (window.__stilledevTrace || []).slice();
+        var root = scrollRoot();
+        lines.push("releaseAt " + state.releaseAt + " (" + new Date(state.releaseAt).toISOString() + ")");
+        lines.push("active " + state.active + " preview " + state.preview);
+        lines.push("scrollRoot " + (root ? root.className + " top=" + root.scrollTop + " h=" + root.scrollHeight + " c=" + root.clientHeight : "NONE"));
+        var sections = document.querySelectorAll(SECTION_SELECTOR);
+        lines.push("sections " + sections.length);
+        for (var i = 0; i < sections.length; i++) {
+            var b = sections[i].getBoundingClientRect();
+            lines.push("  [" + i + "] top=" + Math.round(b.top) + " h=" + Math.round(b.height));
+        }
+        lines.push("boundaryOffset " + boundaryOffset());
+        lines.push("countdown " + (countdown ? "in DOM" : "none"));
 
-        fetchState()
-            .then(apply)
-            .catch(function () {
-                // The endpoint is the authority. If it cannot be reached there
-                // is no synchronised clock to reveal against, so the teaser is
-                // simply the site as it is: nothing is held back locally.
-            });
+        var panel = document.getElementById("prelaunch-debug");
+        if (!panel) {
+            panel = document.createElement("pre");
+            panel.id = "prelaunch-debug";
+            panel.style.cssText = "position:fixed;top:0;right:0;z-index:2147483647;margin:0;padding:10px 14px;" +
+                "background:rgba(0,0,0,.92);color:#8ef;font:11px/1.5 ui-monospace,monospace;white-space:pre;" +
+                "max-width:46vw;max-height:70vh;overflow:auto;pointer-events:auto;text-align:left;";
+            document.body.appendChild(panel);
+        }
+        panel.textContent = lines.join("\n");
+    };
+
+    var TRACE = window.__stilledevTrace = [];
+
+    function trace(step, detail) {
+        TRACE.push(step + (detail === undefined ? "" : " " + JSON.stringify(detail)));
+    }
+
+    function boot() {
+        trace("boot", { bodyPresent: !!document.body });
+        try {
+            // Pages that must never carry this layer: the legal centre is
+            // public in full.
+            if (document.body && document.body.hasAttribute("data-policy-entry")) {
+                trace("skipped: policy entry");
+                return;
+            }
+
+            fetchState()
+                .then(function (data) {
+                    trace("api ok", data);
+                    apply(data);
+                    trace("applied", {
+                        active: state.active,
+                        releaseAt: state.releaseAt,
+                        countdown: !!countdown,
+                        scrollRoot: !!scrollRoot(),
+                        rootTag: scrollRoot() ? scrollRoot().className : null,
+                    });
+                })
+                .catch(function (error) {
+                    // The endpoint is the authority. If it cannot be reached
+                    // there is no synchronised clock to reveal against.
+                    trace("api failed", String(error && error.message));
+                });
+        } catch (error) {
+            trace("boot threw", String(error && error.message));
+        }
     }
 
     if (document.readyState === "loading") {

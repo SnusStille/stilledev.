@@ -40,6 +40,11 @@ node scripts/test-prelaunch-gate.mjs
 # see that, so the module graph is walked instead.
 node scripts/test-prelaunch-edge.mjs
 
+# The client layer's contract with its own stylesheet and with the DOM it
+# assumes. A countdown that is built but never told to show is invisible and
+# silent; no other check would notice.
+node scripts/test-prelaunch-client.mjs
+
 # Drive a real browser over the built pages. This is the only check that can
 # see the rendered result: the grid, the columns, and whether the controls
 # ended up inside the layout instead of beside it. It skips cleanly when no
