@@ -10,6 +10,7 @@ import { COOKIE } from "../../lib/release.mjs";
 import { verifySession, cookieOptions } from "../../lib/session.mjs";
 import { cookie as readCookie } from "../../lib/request.mjs";
 import readJsonBody from "../../lib/body.mjs";
+import { adapt } from "../../lib/respond.mjs";
 
 function serialize(name, value, options) {
     const parts = [`${name}=${encodeURIComponent(value)}`];
@@ -47,7 +48,7 @@ function actionOf(request) {
     return path.split("/").filter(Boolean).pop() || "";
 }
 
-export default async function handler(request) {
+async function handler(request) {
     const action = actionOf(request);
     const session = verifySession(readCookie(request, COOKIE.session));
     const authenticated = session !== null;
@@ -107,3 +108,7 @@ export default async function handler(request) {
 
     return json(404, { error: "not_found" });
 }
+
+// The Web runtime gets the Response; the Node runtime gets it written out.
+// See lib/respond.mjs for why this is not optional on this project.
+export default adapt(handler);

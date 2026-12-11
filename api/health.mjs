@@ -13,6 +13,7 @@
 import { verifySession, cookieOptions } from "../lib/session.mjs";
 import { cookie as readCookie } from "../lib/request.mjs";
 import { COOKIE } from "../lib/release.mjs";
+import { adapt } from "../lib/respond.mjs";
 
 /**
  * Which handler API is this process running on? Vercel's Node runtime hands
@@ -41,7 +42,7 @@ function json(status, body) {
     });
 }
 
-export default async function handler(request) {
+async function handler(request) {
     const started = Date.now();
     const report = {
         ok: true,
@@ -88,3 +89,7 @@ export default async function handler(request) {
     report.elapsedMs = Date.now() - started;
     return json(report.ok ? 200 : 503, report);
 }
+
+// The Web runtime gets the Response; the Node runtime gets it written out.
+// See lib/respond.mjs for why this is not optional on this project.
+export default adapt(handler);

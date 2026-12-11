@@ -21,6 +21,7 @@ import { COOKIE } from "../../lib/release.mjs";
 import { releaseInfo } from "../../lib/release.mjs";
 import readJsonBody from "../../lib/body.mjs";
 import { cookie as readCookie } from "../../lib/request.mjs";
+import { adapt } from "../../lib/respond.mjs";
 
 function json(status, body) {
     return new Response(JSON.stringify(body), {
@@ -54,7 +55,7 @@ function csv(rows, columns) {
     return lines.join("\n");
 }
 
-export default async function handler(request) {
+async function handler(request) {
     if (!isOwner(request)) {
         return json(401, { error: "unauthorized" });
     }
@@ -168,3 +169,7 @@ export default async function handler(request) {
         return json(500, { error: "failed" });
     }
 }
+
+// The Web runtime gets the Response; the Node runtime gets it written out.
+// See lib/respond.mjs for why this is not optional on this project.
+export default adapt(handler);

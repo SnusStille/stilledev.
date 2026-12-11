@@ -24,6 +24,7 @@ import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { header, cookie, clientIp, origin, query } from "../lib/request.mjs";
 import readJsonBody from "../lib/body.mjs";
+import { adapt } from "../lib/respond.mjs";
 
 let passed = 0;
 let failed = 0;
@@ -187,6 +188,73 @@ function walk(dir) {
         check(`${name} answers a path-only request instead of throwing`,
             thrown === null, thrown && String(thrown.message).slice(0, 80));
     }
+}
+
+/* ------------------------------------------------------------------ *
+ * A returned Response is written to a Node response, not dropped
+ * ------------------------------------------------------------------ */
+
+{
+    // Vercel's Node runtime gives a handler (request, response) and waits for
+    // the handler to write. A handler that returns a Response and writes
+    // nothing hangs the request with no error anywhere — which is what took
+    // the admin panel down in production while every test here passed.
+    function fakeResponse() {
+        const written = { headers: {}, body: null, ended: false };
+        return {
+            statusCode: 0,
+            headersSent: false,
+            writableEnded: false,
+            setHeader(k, v) { written.headers[k.toLowerCase()] = v; },
+            end(chunk) {
+                if (chunk !== undefined) written.body = String(chunk);
+                this.writableEnded = true;
+                written.ended = true;
+            },
+            written,
+        };
+    }
+
+    const handler = adapt(async () => new Response(JSON.stringify({ ok: true }), {
+        status: 201,
+        headers: { "Content-Type": "application/json", "Set-Cookie": undefined },
+    }));
+
+    const res = fakeResponse();
+    await handler({ url: "/api/x", method: "GET", headers: {} }, res);
+
+    check("a returned Response is written to the Node response",
+        res.written.ended === true, "the handler returned and nothing was written");
+    check("the status is carried across", res.statusCode === 201, String(res.statusCode));
+    check("the body is carried across", res.written.body === '{"ok":true}', String(res.written.body));
+    check("the content type is carried across",
+        res.written.headers["content-type"] === "application/json",
+        String(res.written.headers["content-type"]));
+
+    // Every cookie must survive. A Headers object collapses them unless asked.
+    const withCookies = adapt(async () => {
+        const headers = new Headers({ "Content-Type": "application/json" });
+        headers.append("Set-Cookie", "a=1; Path=/");
+        headers.append("Set-Cookie", "b=2; Path=/");
+        return new Response("{}", { status: 200, headers });
+    });
+    const cookieRes = fakeResponse();
+    await withCookies({ url: "/api/x", method: "GET", headers: {} }, cookieRes);
+    const setCookie = cookieRes.written.headers["set-cookie"];
+    check("both cookies reach the Node response",
+        Array.isArray(setCookie) && setCookie.length === 2,
+        JSON.stringify(setCookie));
+
+    // The Web runtime must still receive the Response untouched.
+    const web = await handler({ url: "/api/x", method: "GET", headers: {} });
+    check("without a Node response the Response is returned", web instanceof Response);
+    check("the Web path keeps its status", web.status === 201);
+
+    // A 204 must not become the body "null".
+    const noContent = adapt(async () => new Response(null, { status: 204 }));
+    const emptyRes = fakeResponse();
+    await noContent({ url: "/api/x", method: "DELETE", headers: {} }, emptyRes);
+    check("a 204 writes no body", emptyRes.written.body === null, String(emptyRes.written.body));
 }
 
 /* ------------------------------------------------------------------ *

@@ -8,7 +8,9 @@
 // registered. If this answers where /api/ping does not, the mapping from file
 // to route is what is broken, not the handler and not the runtime.
 
-export default function handler(request, response) {
+
+import { adapt } from "../../lib/respond.mjs";
+function handler(request, response) {
     if (!response) {
         return new Response(JSON.stringify({ pong: "dir" }), {
             status: 200,
@@ -19,3 +21,7 @@ export default function handler(request, response) {
     response.setHeader("Content-Type", "application/json; charset=utf-8");
     response.end(JSON.stringify({ pong: "dir", at: Date.now() }));
 }
+
+// The Web runtime gets the Response; the Node runtime gets it written out.
+// See lib/respond.mjs for why this is not optional on this project.
+export default adapt(handler);

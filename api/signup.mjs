@@ -13,6 +13,7 @@
 import { db, isConfigured } from "../lib/supabase.mjs";
 import readJsonBody from "../lib/body.mjs";
 import { clientIp } from "../lib/request.mjs";
+import { adapt } from "../lib/respond.mjs";
 
 const attempts = new Map();
 const WINDOW_MS = 10 * 60 * 1000;
@@ -59,7 +60,7 @@ function withinLimit(key) {
 
 const readBody = readJsonBody;
 
-export default async function handler(request) {
+async function handler(request) {
     if (request.method !== "POST") {
         return json(405, { error: "method_not_allowed" });
     }
@@ -110,3 +111,7 @@ export default async function handler(request) {
         return json(500, { error: "failed" });
     }
 }
+
+// The Web runtime gets the Response; the Node runtime gets it written out.
+// See lib/respond.mjs for why this is not optional on this project.
+export default adapt(handler);

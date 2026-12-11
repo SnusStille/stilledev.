@@ -17,6 +17,7 @@ import { db, isConfigured } from "../../lib/supabase.mjs";
 import { COOKIE } from "../../lib/release.mjs";
 import readJsonBody from "../../lib/body.mjs";
 import { cookie as readCookie, origin, query } from "../../lib/request.mjs";
+import { adapt } from "../../lib/respond.mjs";
 
 function json(status, body) {
     return new Response(JSON.stringify(body), {
@@ -35,7 +36,7 @@ const cookie = readCookie;
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i;
 
-export default async function handler(request) {
+async function handler(request) {
     const token = cookie(request, COOKIE.session);
     const session = token ? verifySession(token) : null;
     if (!session || session.role !== ROLE.owner) {
@@ -136,3 +137,7 @@ export default async function handler(request) {
         return json(500, { error: "failed" });
     }
 }
+
+// The Web runtime gets the Response; the Node runtime gets it written out.
+// See lib/respond.mjs for why this is not optional on this project.
+export default adapt(handler);

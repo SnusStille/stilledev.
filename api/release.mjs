@@ -14,8 +14,9 @@
 // so the countdown disappearing slightly late can never mean content is late.
 
 import { releaseInfo } from "../lib/release.mjs";
+import { adapt } from "../lib/respond.mjs";
 
-export default async function handler(request) {
+async function handler(request) {
     if (request.method !== "GET") {
         return new Response("Method Not Allowed", { status: 405, headers: { Allow: "GET" } });
     }
@@ -41,3 +42,7 @@ export default async function handler(request) {
         },
     });
 }
+
+// The Web runtime gets the Response; the Node runtime gets it written out.
+// See lib/respond.mjs for why this is not optional on this project.
+export default adapt(handler);

@@ -7,7 +7,9 @@
 // is slow or broken (ping answers, the others do not) and a function layer
 // that never starts (nothing answers, including this).
 
-export default function handler() {
+
+import { adapt } from "../lib/respond.mjs";
+function handler() {
     return new Response(JSON.stringify({ pong: true, at: Date.now() }), {
         status: 200,
         headers: {
@@ -16,3 +18,7 @@ export default function handler() {
         },
     });
 }
+
+// The Web runtime gets the Response; the Node runtime gets it written out.
+// See lib/respond.mjs for why this is not optional on this project.
+export default adapt(handler);

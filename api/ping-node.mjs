@@ -13,7 +13,9 @@
 // runtime is not picking up `return new Response(...)`, and the fix is to pin
 // the runtime rather than to rewrite twenty handlers.
 
-export default function handler(request, response) {
+
+import { adapt } from "../lib/respond.mjs";
+function handler(request, response) {
     // Tolerate being called with only a request, which is how the runtime test
     // exercises every handler's start-up path.
     if (!response) {
@@ -27,3 +29,7 @@ export default function handler(request, response) {
     response.setHeader("Cache-Control", "no-store");
     response.end(JSON.stringify({ pong: "node", at: Date.now() }));
 }
+
+// The Web runtime gets the Response; the Node runtime gets it written out.
+// See lib/respond.mjs for why this is not optional on this project.
+export default adapt(handler);
