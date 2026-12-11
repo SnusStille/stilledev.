@@ -11,17 +11,4 @@
         });
     }
 
-    if (!navigator.clipboard) return;
-    document.querySelectorAll(".legal-page [data-legal-copy]").forEach(button => { button.hidden = false; });
-    document.addEventListener("click", async event => {
-        const button = event.target.closest("[data-legal-copy]");
-        if (!button) return;
-        const feedback = button.parentElement.querySelector("[role='status']");
-        try {
-            await navigator.clipboard.writeText(button.dataset.legalCopy);
-            feedback.textContent = button.dataset.copied;
-        } catch {
-            feedback.textContent = button.dataset.legalCopy;
-        }
-    });
 })();

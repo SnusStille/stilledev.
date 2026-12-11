@@ -10,6 +10,7 @@
     <link rel="stylesheet" href="/assets/css/stilledev-pages.css?v=3">
     <link rel="stylesheet" href="/assets/css/stilledev-preferences.css">
     <link rel="stylesheet" href="/assets/css/stilledev-contact.css?v=1">
+    <link rel="stylesheet" href="/assets/css/stilledev-contact-links.css?v=2">
     <link rel="stylesheet" href="/assets/css/stilledev-conversation.css?v=4">
     <link rel="stylesheet" href="/assets/css/stilledev-transitions.css">
     <script src="/assets/js/stilledev-preferences.js?v=2"></script>
@@ -47,6 +48,10 @@
                     </button>
                 </div>
 
+                <div class="contact-copy">
+                    <button type="button" data-copy-text="info@stilledev.se" data-copy-done="Email copied" hidden>Copy email address</button>
+                    <span data-copy-feedback role="status"></span>
+                </div>
                 <p class="contact-meta">Usually answered within one working day. No newsletters, no sales calls.</p>
             </section>
 
@@ -191,5 +196,6 @@
         </form>
     </dialog>
     <script defer src="/assets/js/stilledev-conversation.js?v=3"></script>
+    <script defer src="/assets/js/stilledev-clipboard.js"></script>
 </body>
 </html>

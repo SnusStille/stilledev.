@@ -72,7 +72,7 @@
         entry = state;
         if (reader.firstElementChild !== main) reader.replaceChildren(main);
         main.querySelectorAll("[data-cookie-settings]").forEach(button => { button.hidden = false; });
-        if (navigator.clipboard) main.querySelectorAll("[data-legal-copy]").forEach(button => { button.hidden = false; });
+        main.dispatchEvent(new Event("stilledev-legal-content", { bubbles: true }));
         document.title = main.dataset.legalTitle;
         if (entering) {
             active = true;

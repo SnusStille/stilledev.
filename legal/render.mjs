@@ -8,7 +8,12 @@ const copy = {
         heading: "Legal.",
         subtitle: "Built on transparency. Designed around trust.",
         introduction: "Explore the legal framework behind Stilledev, our products, and digital services. Our commitment to transparency extends to how we operate, protect your information, and deliver our technology.",
-        documents: "Legal documents",
+        documents: "Published policies",
+        otherDocuments: "Terms and licensing inquiries",
+        askForTerms: "Contact Stilledev for the terms that apply to your service, purchase or project.",
+        copyLink: "Copy link",
+        copyLinkTo: "Copy link to",
+        linkCopied: "Link copied",
         contents: "On this page",
         effective: "Effective date",
         updated: "Last updated",
@@ -34,7 +39,12 @@ const copy = {
         heading: "Juridik.",
         subtitle: "Byggt på öppenhet. Utformat för förtroende.",
         introduction: "Här hittar du den juridiska informationen om Stilledev, våra produkter och digitala tjänster. Vi vill vara tydliga med hur vi arbetar, skyddar dina uppgifter och levererar våra tjänster.",
-        documents: "Juridiska dokument",
+        documents: "Publicerade policyer",
+        otherDocuments: "Frågor om villkor och licenser",
+        askForTerms: "Kontakta Stilledev för villkoren som gäller din tjänst, ditt köp eller ditt projekt.",
+        copyLink: "Kopiera länk",
+        copyLinkTo: "Kopiera länk till",
+        linkCopied: "Länken kopierades",
         contents: "På den här sidan",
         effective: "Ikraftträdandedatum",
         updated: "Senast uppdaterad",
@@ -67,6 +77,8 @@ const escape = text => String(text).replaceAll("&", "&amp;").replaceAll("<", "&l
 const number = index => String(index + 1).padStart(2, "0");
 const email = '<a href="mailto:info@stilledev.se">info@stilledev.se</a>';
 const isPublished = doc => Boolean(doc.sections);
+const policies = documents.filter(isPublished);
+const inquiries = documents.filter(doc => !isPublished(doc));
 
 export const version = doc => createHash("sha256")
     .update(JSON.stringify([doc.slug, doc.title, doc.description, doc.updated, doc.effective, doc.sections]))
@@ -82,7 +94,7 @@ function time(date, lang) {
 }
 
 function nav(lang, current, read) {
-    return `<ul class="legal-nav-list">${editions.map(doc => {
+    return `<ul class="legal-nav-list">${[overview, ...policies, ...inquiries].map(doc => {
         const label = doc === overview ? copy[lang].overview : doc.title[lang];
         return `<li><a href="${legalPath(lang, doc.slug, read)}"${doc === current ? ' aria-current="page"' : ""}>${escape(label)}</a></li>`;
     }).join("")}</ul>`;
@@ -98,17 +110,29 @@ function inPrint(html) {
     return html.replaceAll('href="/legal', `href="${origin}/legal`);
 }
 
+function sectionLink(doc, lang, id, title) {
+    const t = copy[lang];
+    const path = `${legalPath(lang, doc.slug)}#${id}`;
+    return `<div class="legal-section-share">
+        <button class="legal-control" type="button" data-copy-link="${path}" data-copy-done="${t.linkCopied}" aria-label="${t.copyLinkTo} ${escape(title)}" hidden>${t.copyLink}</button>
+        <span class="legal-feedback" role="status" data-copy-feedback></span>
+    </div>`;
+}
+
 function legalSections(doc, lang, printable) {
     return doc.sections[lang].map(([id, title, paragraphs], i) => `
         <section class="legal-section" id="${id}" tabindex="-1">
-            <h2><span aria-hidden="true">${number(i)}</span>${escape(title)}</h2>
+            <div class="legal-section-heading">
+                <h2><span aria-hidden="true">${number(i)}</span>${escape(title)}</h2>
+                ${printable ? "" : sectionLink(doc, lang, id, title)}
+            </div>
             ${paragraphs.map(p => `<p>${printable ? inPrint(p) : p}</p>`).join("")}
             ${!printable && ((doc.slug === "cookies" && id === "duration") || (doc.slug === "privacy" && id === "browser-storage"))
                 ? `<button class="legal-control" type="button" data-cookie-settings hidden>${copy[lang].settings}</button>` : ""}
             ${doc.slug === "privacy" && id === "rights" ? `<div class="legal-actions legal-request">
                 <a href="mailto:info@stilledev.se?subject=Privacy%20request">${copy[lang].request}</a>
-                ${printable ? "" : `<button class="legal-control" type="button" data-legal-copy="info@stilledev.se" data-copied="${copy[lang].copied}" hidden>${copy[lang].copyAddress}</button>
-                <span class="legal-feedback" role="status"></span>`}
+                ${printable ? "" : `<button class="legal-control" type="button" data-copy-text="info@stilledev.se" data-copy-done="${copy[lang].copied}" hidden>${copy[lang].copyAddress}</button>
+                <span class="legal-feedback" role="status" data-copy-feedback></span>`}
             </div>` : ""}
         </section>`).join("");
 }
@@ -117,13 +141,26 @@ function contact(lang) {
     return `<footer class="legal-contact"><h2>${copy[lang].inquiry}</h2><p>${copy[lang].contact}</p>${email}</footer>`;
 }
 
-function overviewList(lang, read) {
-    return `<section class="legal-index"><h2>${copy[lang].documents}</h2><ul>${documents.map((doc, i) => `
+function overviewRows(docs, lang, read) {
+    return `<ul>${docs.map(doc => `
         <li><a href="${legalPath(lang, doc.slug, read)}">
-            <span class="legal-index-number" aria-hidden="true">${number(i)}</span>
-            <span><strong>${escape(doc.title[lang])}</strong><span>${escape(doc.description[lang])}</span></span>
-            <span class="legal-index-arrow" aria-hidden="true">↗</span>
-        </a></li>`).join("")}</ul></section>`;
+            <span class="legal-index-title"><strong>${escape(doc.title[lang])}</strong>
+                ${isPublished(doc) ? `<span>${escape(doc.description[lang])}</span>` : ""}</span>
+            <span class="legal-index-arrow" aria-hidden="true">→</span>
+        </a></li>`).join("")}</ul>`;
+}
+
+function overviewList(lang, read) {
+    const t = copy[lang];
+    return `<section class="legal-index legal-index--policies">
+        <h2>${t.documents}</h2>
+        ${overviewRows(policies, lang, read)}
+    </section>
+    <section class="legal-index legal-index--inquiries">
+        <h2>${t.otherDocuments}</h2>
+        <p>${t.askForTerms}</p>
+        ${overviewRows(inquiries, lang, read)}
+    </section>`;
 }
 
 function documentBody(doc, lang, read, printable) {
@@ -195,10 +232,11 @@ ${printable ? `<style>${styles}</style>` : `
 <link rel="icon" href="/assets/meta/stilledev.svg?v=7" type="image/svg+xml">
 <link rel="stylesheet" href="/assets/css/stilledev-scene-nav.css">
 <link rel="stylesheet" href="/assets/css/stilledev-preferences.css">
-<link rel="stylesheet" href="/assets/css/stilledev-policy-scene.css?v=5">
+<link rel="stylesheet" href="/assets/css/stilledev-policy-scene.css?v=6">
 <script src="/assets/js/stilledev-preferences.js?v=2"></script>
 <script defer src="/assets/js/stilledev-music.js?v=3"></script>
-<script defer src="/assets/js/stilledev-policy-doc.js?v=3"></script>`}
+<script defer src="/assets/js/stilledev-clipboard.js"></script>
+<script defer src="/assets/js/stilledev-policy-doc.js?v=4"></script>`}
 </head>
 <body class="privacy-page legal-page"${lang === "sv" ? ' data-legal-language="sv"' : ""}>
 ${printable ? "" : `<header class="legal-read-nav"><nav class="stilledev-scene-nav" aria-label="Stilledev">
