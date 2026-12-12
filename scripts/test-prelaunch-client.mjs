@@ -241,6 +241,16 @@ function check(name, condition, detail) {
         /new PopStateEvent\("popstate"\)/.test(script) &&
         /"pushState", "replaceState"\]\.forEach/.test(script),
         "the tap guard stops most projects; the wrapped router closes the rest");
+    check("what they get instead is a black screen with three lines",
+        /\.prelaunch-reveal-scrim \{[^}]*background:\s*#000/.test(css.replace(/\n/g, " ")) &&
+        /prelaunch-reveal-devlead/.test(script) &&
+        /data-veil-release-line/.test(script) &&
+        /data-veil-try-line/.test(script) &&
+        /Click anywhere to close\./.test(script),
+        "the owner's ask: development mode, the release date, how long to wait");
+    check("the date and the wait come from the release this page runs",
+        /The release is set to " \+ dateFromISO\(state\.releaseAtISO\)/.test(script) &&
+        /Please try again in " \+ tryPhrase\(\)/.test(script));
     check("a drag or a long press never raises it",
         /moved > 10 \|\| Date\.now\(\) - tap\.at > 900/.test(script) &&
         !/lastScrollInput < 1000/.test(script),

@@ -16,10 +16,11 @@
  *      authority.
  *   2. Lets every visitor scroll the whole page. Restriction lives at the
  *      click, not at the scroll: a tap on a project in the Work section, and
- *      a restricted link, answer with the short moment — "a little bit too
- *      early" and the figures — while the projects themselves stay on screen
- *      behind it. A tap anywhere else on the scene is swallowed without a
- *      word, and a project that opens anyway is closed by the route itself.
+ *      a restricted link, answer with the development screen — black, three
+ *      lines (development mode, the release date, how long to wait), and
+ *      nothing moving. A tap anywhere else on the scene is swallowed without
+ *      a word, and a project that opens anyway is closed by the route
+ *      itself. The screen closes on the next click or Escape.
  *   3. Keeps a small clock at the top of the page: the release date, alone
  *      and dressed for the season, behind the scene, visible only while the
  *      page is at the top. Scroll down and it is gone.
@@ -320,32 +321,27 @@
         root.className = "prelaunch-reveal";
         root.setAttribute("hidden", "");
         root.setAttribute("aria-hidden", "true");
-        var figures = "";
-        for (var i = 0; i < COPY.units.length; i++) {
-            figures +=
-                '<span class="prelaunch-reveal-unit">' +
-                    '<span class="prelaunch-reveal-value" data-veil-unit="' + COPY.units[i].key + '">--</span>' +
-                    '<span class="prelaunch-reveal-name">' + COPY.units[i].name + "</span>" +
-                "</span>";
-        }
 
+        // The screen the owner asked for: black, three lines, nothing
+        // moving. It replaces the announcement entirely — the figures, the
+        // reveal, the glide — because "a little bit too early" was a screen
+        // he did not want at all. The two value lines are filled at show
+        // time, from the release this page is actually running.
         root.innerHTML =
             '<div class="prelaunch-reveal-scrim"></div>' +
             '<div class="prelaunch-reveal-inner">' +
-                '<p class="prelaunch-reveal-date">' + COPY.date + "</p>" +
-                '<p class="prelaunch-reveal-release">' + COPY.release + "</p>" +
-                '<p class="prelaunch-reveal-countdown">' + figures + "</p>" +
-                '<p class="prelaunch-reveal-line"></p>' +
+                '<p class="prelaunch-reveal-devlead">This website is in development mode.</p>' +
+                '<p class="prelaunch-reveal-devline" data-veil-release-line></p>' +
+                '<p class="prelaunch-reveal-devline" data-veil-try-line></p>' +
+                '<p class="prelaunch-reveal-devhint">Click anywhere to close.</p>' +
             "</div>";
 
         document.body.appendChild(root);
         veil = {
             root: root,
             scrim: root.querySelector(".prelaunch-reveal-scrim"),
-            date: root.querySelector(".prelaunch-reveal-date"),
-            release: root.querySelector(".prelaunch-reveal-release"),
-            countdown: root.querySelector(".prelaunch-reveal-countdown"),
-            line: root.querySelector(".prelaunch-reveal-line")
+            releaseLine: root.querySelector("[data-veil-release-line]"),
+            tryLine: root.querySelector("[data-veil-try-line]")
         };
         return veil;
     }
@@ -363,16 +359,12 @@
 
     function showVeil() {
         var v = buildVeil();
-        // A hidden attribute is not the same as a paint that has happened. The
-        // veil is unhidden here and its scrim is set to zero, so the order of
-        // events is always: visible, then fade — never a jump from nothing to
-        // full.
-        if (v.root.hasAttribute("hidden")) {
-            v.scrim.style.transition = "none";
-            v.scrim.style.opacity = "0";
-            v.root.removeAttribute("hidden");
-            void v.scrim.offsetWidth;
-        }
+        // Black, and there at once: no fade-in, no choreography. The scrim
+        // is set to full before the root is unhidden, so the first painted
+        // frame is already the finished screen.
+        v.scrim.style.transition = "none";
+        v.scrim.style.opacity = "1";
+        if (v.root.hasAttribute("hidden")) v.root.removeAttribute("hidden");
         markVeilUp(true);
         return v;
     }
@@ -382,10 +374,6 @@
         markVeilUp(false);
         veil.root.setAttribute("hidden", "");
         veil.scrim.style.opacity = "0";
-        veil.date.style.opacity = "0";
-        veil.release.style.opacity = "0";
-        veil.countdown.style.opacity = "0";
-        veil.line.style.opacity = "0";
     }
 
     function wait(ms) {
@@ -713,64 +701,52 @@
         });
     }
 
+    /* How long the screen says to wait, in the owner's words: days while
+     * there are days, hours while there are only hours, and "a moment" once
+     * the release is already here and the handover is on its way. */
+    function tryPhrase() {
+        var left = state.releaseAt - Date.now();
+        if (left <= 0) return "a moment";
+        var days = Math.floor(left / 86400000);
+        if (days >= 1) return days + (days === 1 ? " day" : " days");
+        var hours = Math.max(1, Math.floor(left / 3600000));
+        return hours + (hours === 1 ? " hour" : " hours");
+    }
+
+    /* The way out: any click, or Escape. The screen is modal by being
+     * painted over everything and by the stylesheet's inert page underneath,
+     * so closing it is the only thing a click has to do. */
+    function closeDevScreen() {
+        if (!state.running || !veil) return;
+        state.running = false;
+        hideVeil();
+        restoreAudio();
+        unlockScroll();
+        window.setTimeout(function () { state.cooldown = false; }, 400);
+    }
+
     function runMoment(options) {
+        if (state.developer || !state.active) return Promise.resolve();
         if (state.running) return Promise.resolve();
+
+        // The screen the owner asked for: black, three lines, nothing
+        // moving, up in one frame. It replaces the whole announcement —
+        // the figures, the reveal, the glide — because "a little bit too
+        // early" was a screen he did not want at all. It stays until the
+        // next click or Escape; nothing auto-plays and nothing ticks.
         state.running = true;
         state.cooldown = true;
+        state.screenShownAt = Date.now();
 
         lockScroll();
         softenAudio();
 
-        var long = options && options.long;
-        var promise = Promise.resolve();
+        var v = showVeil();
+        v.releaseLine.textContent = "The release is set to " + dateFromISO(state.releaseAtISO) + ".";
+        v.tryLine.textContent = "Please try again in " + tryPhrase() + ".";
 
-        if (long) {
-            // The veil comes up *with* the glide, not after it.
-            //
-            // It used to run last: two seconds of the visitor being carried
-            // back up the page with the work section, the tree, the contact
-            // list and "Ask me anything" still fully visible and still legible.
-            // The moment was supposed to be a moment; it was a silent scroll
-            // followed by a lid. Nothing was missing — the ordering was wrong.
-            //
-            // So the scrim fades in across the first beat of the return, the
-            // page travels behind it, and the date arrives when the travel
-            // stops. That is the desktop sequence, which is what was asked for.
-            // Three beats, and the middle one is the one that was missing.
-            //
-            //   1. the scrim, fast enough to feel like a reaction to the scroll
-            //      and slow enough not to be a blackout
-            //   2. a hold of about a fifth of a second where nothing moves.
-            //      This is the beat that makes a transition read as deliberate
-            //      rather than as a scroll with a fade over it. Without it the
-            //      page is already travelling before the visitor has registered
-            //      that something began, and the whole thing feels like a
-            //      glitch rather than a moment.
-            //   3. the travel, easing out rather than in, so it arrives
-            //      rather than stops.
-            //
-            // On a phone the travel is shorter and the hold is longer: the
-            // gesture that triggered this was a thumb, and a thumb dragging a
-            // page that abruptly reverses under it is disorienting. The pause
-            // is long enough to feel like the page took the gesture seriously.
-            var compact = window.matchMedia("(max-width: 780px)").matches;
-            promise = promise
-                .then(function () { return raiseScrim(reduceMotion ? 0 : 380); })
-                .then(function () { return wait(reduceMotion ? 0 : (compact ? 240 : 150)); })
-                .then(function () { return glideToTop(reduceMotion ? 0 : (compact ? 1500 : 2100)); });
-        }
-
-        return promise
-            .then(function () { return revealDate(long); })
-            .then(function () { return releaseVeil(); })
-            .then(function () {
-                restoreAudio();
-                unlockScroll();
-                state.running = false;
-                // Do not re-fire while the visitor is still being carried back
-                // past the boundary.
-                window.setTimeout(function () { state.cooldown = false; }, 2200);
-            });
+        window.setTimeout(function () { state.cooldown = false; }, 400);
+        return Promise.resolve();
     }
 
     /* ------------------------------------------------------------------ *
@@ -1170,6 +1146,13 @@
         function swallow(event) {
             if (!state.active) return;
             if (!pointInMark(event)) return;
+            // The development screen is up: this click closes it — except
+            // the one that raised it, whose trailing click arrives within a
+            // few hundred milliseconds and must not close what it just
+            // opened.
+            if (state.running && veil && Date.now() - (state.screenShownAt || 0) > 350) {
+                closeDevScreen();
+            }
             trace("canvas click swallowed");
             event.preventDefault();
             event.stopImmediatePropagation();
@@ -1296,6 +1279,12 @@
             }
         });
 
+        // Escape is the other way out of the development screen, for the
+        // hand that reaches for it out of habit.
+        on(document, "keydown", function (event) {
+            if (event.key === "Escape" && state.running && veil) closeDevScreen();
+        });
+
         // Capture on the window, so it runs before the scene's own listeners,
         // which are attached to the stage element.
         // A second, unconditional swallow while the veil is up. The veil is
@@ -1304,6 +1293,11 @@
         // scrim has finished fading in".
         function swallowWhileVeiled(event) {
             if (!state.running) return;
+            // Same dismissal as the canvas path: the screen goes down on
+            // the next deliberate click, never on the one that raised it.
+            if (veil && Date.now() - (state.screenShownAt || 0) > 350) {
+                closeDevScreen();
+            }
             event.preventDefault();
             event.stopImmediatePropagation();
             event.stopPropagation();
@@ -1959,6 +1953,7 @@
         hideVeil();
         if (veil && veil.root && veil.root.parentNode) veil.root.parentNode.removeChild(veil.root);
         veil = null;
+        state.running = false;
 
         while (state.teardown.length) {
             try { state.teardown.pop()(); } catch (error) { /* already gone */ }
@@ -1980,7 +1975,7 @@
         var sections = document.querySelectorAll(SECTION_SELECTOR);
         var countdownNode = document.querySelector(".prelaunch-countdown");
         return {
-            version: "2026-12-12c",
+            version: "2026-12-12d",
             trace: (window.__stilledevTrace || []).slice(),
             active: state.active,
             preview: state.preview,
