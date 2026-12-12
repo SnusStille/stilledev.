@@ -67,4 +67,10 @@ node scripts/test-api-runtime.mjs
 # Chromium is available, so a machine without a browser still builds.
 node scripts/test-legal-layout.mjs
 
+# The Hobby plan allows twelve serverless functions per deployment. Over it the
+# deployment is Build Failed and production keeps serving the previous one — so
+# a change that breaks the limit looks exactly like a change that did nothing.
+# This failed once and cost a day of measuring the wrong build.
+node scripts/test-function-count.mjs
+
 echo "Build complete: dist/ ($(du -sh dist | cut -f1))"

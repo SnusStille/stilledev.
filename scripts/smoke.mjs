@@ -1,11 +1,16 @@
 // © 2026 Stilledev. All rights reserved.
 //
-// Is production actually answering?
+// Is production answering?
 //
 // A deploy can be READY and still be broken: routing that never reaches a
 // function, a function that dies before it answers, a missing environment
 // variable. From a browser all three are the same sentence, "could not reach
 // the server". This asks the deployed site directly and fails loudly.
+//
+// It asks only about the endpoints the panel actually uses. The Hobby plan
+// allows twelve serverless functions per deployment and the project needs
+// eight; adding probe endpoints to test the API is what broke the build once,
+// so the test uses the real routes and nothing else.
 //
 // Run: node scripts/smoke.mjs [origin]
 // Default origin is https://www.stilledev.se
@@ -13,6 +18,7 @@
 import { writeFileSync } from "node:fs";
 
 const origin = (process.argv[2] || "https://www.stilledev.se").replace(/\/$/, "");
+const TIMEOUT_MS = 15_000;
 
 let failed = 0;
 const report = [];
@@ -43,130 +49,61 @@ process.on("unhandledRejection", error => {
     process.exit(1);
 });
 
-/** A request that cannot outlive the run. A hanging endpoint must be a
- *  reported failure, not a job that has to be killed five minutes later. */
-const TIMEOUT_MS = 15_000;
-
-async function get(path) {
+async function request(path, init) {
     const url = `${origin}${path}`;
     const started = Date.now();
     try {
-        const response = await fetch(url, {
-            headers: { Accept: "application/json" },
+        const response = await fetch(url, Object.assign({
             redirect: "follow",
             signal: AbortSignal.timeout(TIMEOUT_MS),
-        });
+        }, init || {}));
         const text = await response.text();
-        return { url, status: response.status, text, ms: Date.now() - started, error: null };
+        return { status: response.status, text, ms: Date.now() - started, error: null };
     } catch (error) {
         return {
-            url, status: 0, text: "", ms: Date.now() - started,
+            status: 0,
+            text: "",
+            ms: Date.now() - started,
             error: `${String(error.name)}: ${String(error.message).slice(0, 100)}`,
         };
     }
 }
 
-function looksLikeHtml(text) {
-    return /^\s*<(!doctype|html)/i.test(text);
+const looksLikeHtml = text => /^\s*<(!doctype|html)/i.test(text);
+
+/** A route that never answered is a failure in its own right. */
+function answered(result, path) {
+    if (result.status === 0) {
+        line(false, `${path} answered at all`, `no answer in ${result.ms}ms`);
+        return false;
+    }
+    line(!looksLikeHtml(result.text), `${path} answers JSON, not the site`,
+        looksLikeHtml(result.text) ? "routing sent /api/ to index.html" : "ok");
+    return true;
 }
 
 console.log(`\nSmoke: ${origin}\n`);
 
 /* The site itself. */
 {
-    const home = await get("/");
+    const home = await request("/");
     line(home.status === 200, "the home page answers 200", `status ${home.status} in ${home.ms}ms`);
-    line(!home.error, "the home page is reachable", home.error || "ok");
 }
 
-/* The function layer, on its own. This imports nothing and reads nothing, so
- *  if it does not answer, no handler would have answered either. */
+/* The admin shell must be served, and must not need the API to render. */
 {
-    const ping = await get("/api/ping");
-    line(ping.status === 200, "/api/ping answers 200", `status ${ping.status} in ${ping.ms}ms`);
-    if (ping.status === 0) {
-        line(false, "the function layer is reachable at all",
-            `no answer in ${ping.ms}ms — the functions are not starting`);
-    } else {
-        try {
-            const body = JSON.parse(ping.text);
-            line(body.pong === true, "/api/ping answers the expected JSON");
-        } catch (error) {
-            line(false, "/api/ping answers parseable JSON", String(error.message).slice(0, 120));
-        }
-    }
+    const admin = await request("/admin");
+    line(admin.status === 200, "/admin answers 200", `status ${admin.status} in ${admin.ms}ms`);
+    line(/sign in|access key/i.test(admin.text), "/admin serves the sign-in gate");
 }
 
-/* A third function, older than the rest and importing almost nothing. Three
- *  answers — 404, a body, or a hang — distinguish routing from runtime. */
+/* The endpoint the panel calls on load. This is the one that decides whether
+ *  the owner sees a sign-in form or "could not reach the server". */
 {
-    const release = await get("/api/release");
-    line(release.status === 200, "/api/release answers 200",
-        `status ${release.status} in ${release.ms}ms`);
-    if (release.status === 200) {
-        line(/releaseAtMs/.test(release.text), "/api/release returns its body",
-            release.text.slice(0, 100));
-    }
-}
-
-/* The same answer, written the Node way. */
-{
-    const node = await get("/api/ping-node");
-    line(node.status === 200, "/api/ping-node answers 200", `status ${node.status} in ${node.ms}ms`);
-    if (node.status === 200) {
-        line(/pong/.test(node.text), "/api/ping-node returns its body", node.text.slice(0, 120));
-    }
-}
-
-/* The same body at a directory route instead of a file route. */
-{
-    const dir = await get("/api/ping-node/");
-    line(dir.status === 200, "/api/ping-node/ answers 200", `status ${dir.status} in ${dir.ms}ms`);
-}
-
-/* The API layer: a JSON answer, not a page and not a crash. */
-{
-    const health = await get("/api/health");
-    line(health.status === 200, "/api/health answers 200", `status ${health.status} in ${health.ms}ms`);
-    if (health.status === 0) {
-        line(false, "/api/health answered at all", `no answer in ${health.ms}ms`);
-    } else {
-        line(!looksLikeHtml(health.text), "/api/health answers JSON, not the site",
-            looksLikeHtml(health.text) ? "routing sent /api/ to index.html" : "ok");
-    }
-    if (health.status === 200) {
-        try {
-            const report = JSON.parse(health.text);
-            const checks = report.checks || {};
-            line(report.ok === true, "/api/health reports healthy",
-                JSON.stringify(checks).slice(0, 200));
-            line(checks.sessionVerifier === "ok", "the session verifier runs",
-                String(checks.sessionVerifier));
-            line(checks.cookieOptions === "ok", "the cookie options build",
-                String(checks.cookieOptions));
-            line(report.env && report.env.sessionSecret === true,
-                "STILLEDEV_SESSION_SECRET is present", "sign-in cannot work without it");
-            line(report.env && report.env.passwordHash === true,
-                "STILLEDEV_DEV_PASSWORD_HASH is present", "sign-in cannot work without it");
-            line(report.runtime && report.runtime.headersIsFetchHeaders !== undefined,
-                "the runtime reports its request shape", JSON.stringify(report.runtime).slice(0, 160));
-        } catch (error) {
-            line(false, "/api/health answers parseable JSON", String(error.message).slice(0, 120));
-        }
-    }
-}
-
-/* The endpoint the panel calls on load. */
-{
-    const session = await get("/api/auth/session");
-    line(session.status === 200, "/api/auth/session answers 200", `status ${session.status} in ${session.ms}ms`);
-    if (session.status === 0) {
-        line(false, "/api/auth/session answered at all", `no answer in ${session.ms}ms`);
-    } else {
-        line(!looksLikeHtml(session.text), "/api/auth/session answers JSON, not the site",
-            looksLikeHtml(session.text) ? "routing sent /api/ to index.html" : "ok");
-    }
-    if (session.status === 200) {
+    const session = await request("/api/auth/session");
+    line(session.status === 200, "/api/auth/session answers 200",
+        `status ${session.status} in ${session.ms}ms`);
+    if (answered(session, "/api/auth/session") && session.status === 200) {
         try {
             const body = JSON.parse(session.text);
             line(body.authenticated === false, "an anonymous visitor is not authenticated");
@@ -177,34 +114,24 @@ console.log(`\nSmoke: ${origin}\n`);
     }
 }
 
-/* The admin page must be served, and must not need the API to render. */
+/* The release clock is public and imports almost nothing: if this hangs too,
+ *  the fault is the function layer, not the session code. */
 {
-    const admin = await get("/admin");
-    line(admin.status === 200, "/admin answers 200", `status ${admin.status} in ${admin.ms}ms`);
-    line(/sign in|access key/i.test(admin.text), "/admin serves the sign-in gate");
+    const release = await request("/api/release");
+    line(release.status === 200, "/api/release answers 200",
+        `status ${release.status} in ${release.ms}ms`);
 }
 
-/* A wrong key is refused, and refused by the login endpoint — not the router. */
+/* A wrong key must be refused by the login endpoint, not by the router. */
 {
-    const url = `${origin}/api/admin/login`;
-    let result;
-    try {
-        const response = await fetch(url, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ password: "definitely-not-the-key" }),
-            signal: AbortSignal.timeout(TIMEOUT_MS),
-        });
-        const text = await response.text();
-        result = { status: response.status, text };
-    } catch (error) {
-        result = { status: 0, text: String(error.message) };
-    }
+    const result = await request("/api/admin/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ password: "definitely-not-the-key" }),
+    });
     line(result.status === 401 || result.status === 429,
         "a wrong key is refused with 401", `status ${result.status}`);
-    if (result.status === 0) {
-        line(false, "the login endpoint answered at all", "no answer within the ceiling");
-    } else {
+    if (result.status !== 0) {
         line(!looksLikeHtml(result.text), "the login endpoint answers JSON, not the site");
     }
 }

@@ -5,7 +5,7 @@
   "functions": {
     "api/**/*.mjs": {
       "memory": 512,
-      "maxDuration": 60
+      "maxDuration": 30
     }
   },
   "headers": [
