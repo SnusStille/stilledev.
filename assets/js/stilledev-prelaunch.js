@@ -1107,6 +1107,17 @@
         return null;
     }
 
+    /* A project, and only a project: /work/<slug>. The section itself
+     * (/work) is the engine's own navigation and is not touched here. */
+    function isProjectHref(target) {
+        try {
+            var url = new URL(String(target), window.location.href);
+            return url.pathname.indexOf("/work/") === 0;
+        } catch (error) {
+            return false;
+        }
+    }
+
     /* ------------------------------------------------------------------ *
      * Interaction3D: the click that has no anchor
      *
@@ -1256,17 +1267,12 @@
             if (!pointInMark(event)) return;
             event.preventDefault();
             event.stopImmediatePropagation();
-            // At the projects, touching one is answered with the
-            // announcement. Anywhere else the tap is swallowed without a
-            // word: the scene stays blocked and the page stays quiet,
-            // because the owner's complaint was the announcement following
-            // every click on it.
-            if (atWorkSection()) {
-                trace("canvas tap: the barrier");
-                runMoment({ long: false });
-            } else {
-                trace("canvas tap swallowed");
-            }
+            // The projects answer with nothing at all — the owner's
+            // word: a tap there behaves exactly like Labs, completely
+            // unclickable, no screen and no text, and the project never
+            // opens. The tap is still eaten, so the engine never sees
+            // it; everywhere else the page stays just as quiet.
+            trace("canvas tap swallowed", { work: atWorkSection() });
         }
 
         // The projects live at one address: the engine pushes /work/<project>
@@ -1299,7 +1305,8 @@
             } else {
                 forceHome();
             }
-            if (!state.running && !state.cooldown) runMoment({ long: false });
+            // Silent: the project is simply not there — no screen, no
+            // text, nothing that answers the attempt.
         }
 
         function forceHome() {
@@ -1533,7 +1540,9 @@
             } catch (error) {
                 /* The frame is not ready. The scene is muted anyway. */
             }
-            runMoment({ long: false });
+            // A project is blocked without a word; everything else that
+            // is locked still gets the screen.
+            if (!isProjectHref(target)) runMoment({ long: false });
         }
 
         var guard = {
@@ -1642,6 +1651,10 @@
         if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
         if (event.button !== 0) return;
 
+        // A project is blocked without a word — the same rule as the tap
+        // on the scene: like Labs, completely unclickable. Everything
+        // else that is locked still gets the screen.
+        if (isProjectHref(anchor)) return;
         runMoment({ long: false });
     }
 
@@ -2044,7 +2057,7 @@
         var sections = document.querySelectorAll(SECTION_SELECTOR);
         var countdownNode = document.querySelector(".prelaunch-countdown");
         return {
-            version: "2026-12-12f",
+            version: "2026-12-12g",
             trace: (window.__stilledevTrace || []).slice(),
             active: state.active,
             preview: state.preview,
@@ -2173,7 +2186,10 @@
             // state that is now stale.
             document.addEventListener("visibilitychange", function () {
                 if (document.visibilityState && document.visibilityState !== "visible") return;
-                if (!state.active || state.developer || state.running) return;
+                // The screen being up must not skip this: a click screen
+                // left over from before Devmode was switched on used to
+                // swallow the one check that could open the site.
+                if (!state.active || state.developer) return;
                 fetchSession().then(function (session) {
                     settle({
                         preview: Boolean(session && session.preview),

@@ -229,18 +229,19 @@ function check(name, condition, detail) {
         /removeEventListener\("click", swallow, true\)/.test(script));
     check("the shield does nothing once the gate is off",
         /if \(!state\.active\) return/.test(script));
-    check("a tap on a project in Work raises the barrier; a tap anywhere else is silent",
+    check("a tap on a project in Work is eaten in silence — like Labs, nothing comes up",
         /function releaseTap/.test(script) &&
         /addEventListener\("pointerup", releaseTap, true\)/.test(script) &&
-        /if \(atWorkSection\(\)\) \{[\s\S]{0,160}?runMoment\(\{ long: false \}\)/.test(script) &&
-        /trace\("canvas tap swallowed"\)/.test(script),
-        "the owner's complaint: the announcement followed every click on the page");
-    check("a project that opens anyway is closed by the route itself",
+        /trace\("canvas tap swallowed", \{ work: atWorkSection\(\) \}\)/.test(script) &&
+        !/if \(atWorkSection\(\)\) \{[\s\S]{0,160}?runMoment\(\{ long: false \}\)/.test(script),
+        "the owner's word: no screen, no text, the project never opens");
+    check("a project that opens anyway is closed by the route itself, silently",
         /function denyProject\(\)/.test(script) &&
         /history\.back\(\)/.test(script) &&
         /new PopStateEvent\("popstate"\)/.test(script) &&
-        /"pushState", "replaceState"\]\.forEach/.test(script),
-        "the tap guard stops most projects; the wrapped router closes the rest");
+        /"pushState", "replaceState"\]\.forEach/.test(script) &&
+        !/runMoment\(/.test(script.slice(script.indexOf("function denyProject"), script.indexOf("function forceHome"))),
+        "the tap guard stops most projects; the wrapped router closes the rest — and neither answers with a screen");
     check("what they get instead is a black screen with three lines",
         /\.prelaunch-reveal-scrim \{[^}]*background:\s*#000/.test(css.replace(/\n/g, " ")) &&
         /prelaunch-reveal-devlead/.test(script) &&
@@ -255,6 +256,15 @@ function check(name, condition, detail) {
         /showAccessScreen\("devmode"\)/.test(script) &&
         /Devmode activated\./.test(script) &&
         /You can enter everything\./.test(script));
+    check("a project link and a scripted route are blocked without a screen",
+        /function isProjectHref\(/.test(script) &&
+        /if \(isProjectHref\(anchor\)\) return;/.test(script) &&
+        /if \(!isProjectHref\(target\)\) runMoment/.test(script),
+        "like Labs: completely unclickable, and nothing comes up");
+    check("the Devmode recheck runs even while a screen is up",
+        /visibilityState[\s\S]{0,420}!state\.active \|\| state\.developer\) return/.test(script) &&
+        !/visibilityState[\s\S]{0,420}state\.running\) return/.test(script),
+        "a click screen left over from before Devmode switched on must not swallow the check");
     check("the date text only follows an answer whose instant differs",
         /if \(data\.releaseAt && data\.releaseAtMs && data\.releaseAtMs !== state\.releaseAt\)/.test(script),
         "an answer that agrees to the millisecond must not re-render the date through UTC");

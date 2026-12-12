@@ -19,7 +19,7 @@ check("gaten aktiveras för icke-utvecklare", /state\.active = true;/.test(src))
 
 const admin = readFileSync(new URL("../assets/js/stilledev-admin.js", import.meta.url), "utf8");
 check("panelen anropar /api/auth/preview", admin.includes('request("/api/auth/preview"'));
-check("panelen skickar { preview: enabled }", admin.includes("JSON.stringify({ preview: enabled })"));
+check("panelen skickar { action: \"preview\", preview: enabled }", admin.includes("JSON.stringify({ action: \"preview\", preview: enabled })"));
 check("panelen läser av BÅDA lägena vid start",
   admin.includes("state.devmode = Boolean(session && session.devmode)") &&
   admin.includes("state.preview = Boolean(session && session.preview)"));
