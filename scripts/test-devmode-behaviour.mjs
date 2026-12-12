@@ -421,6 +421,35 @@ console.log("Devmode, as behaviour");
 }
 
 /* ------------------------------------------------------------------ *
+ * 6b. The short moment is short
+ * ------------------------------------------------------------------ *
+ *
+ * A click on a restricted link produces the short announcement. The
+ * stylesheet has had a rule for it from the beginning —
+ * .prelaunch-reveal[data-variant="short"] — and nothing ever set the
+ * attribute, so the rule never applied and every tap produced the same
+ * full-screen date as scrolling into the work section.
+ */
+
+{
+    check("the short moment is labelled as one",
+        /setAttribute\("data-variant", "short"\)/.test(source),
+        "the stylesheet has a rule for it that was never reachable");
+
+    check("the long moment is not",
+        /removeAttribute\("data-variant"\)/.test(source),
+        "otherwise the second long moment inherits the short one's sizes");
+
+    check("the date settles rather than fading in flat",
+        /transform 1500ms/.test(source) && /scale\(1\.06\)/.test(source),
+        "one fade at a time reads as a slide projector");
+
+    check("the veil is reset after every moment",
+        /v\.date\.style\.transform = ""/.test(source),
+        "otherwise only the first announcement animates");
+}
+
+/* ------------------------------------------------------------------ *
  * 7. The hold is real
  * ------------------------------------------------------------------ *
  *

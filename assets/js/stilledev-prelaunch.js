@@ -565,6 +565,16 @@
         tickVeil();
         v.line.textContent = long ? COPY.headline : COPY.short;
 
+        // The short moment is the one a click produces: a visitor tapped a
+        // restricted link and is being told why. The stylesheet has had a rule
+        // for it since it was written — .prelaunch-reveal[data-variant="short"]
+        // shrinks the date and deepens the scrim — and nothing ever set the
+        // attribute, so the rule never matched and a tap on a footer link
+        // produced the same full-screen announcement as scrolling into the
+        // work section. Which is why the site felt like it shouted.
+        if (long) v.root.removeAttribute("data-variant");
+        else v.root.setAttribute("data-variant", "short");
+
         if (reduceMotion) {
             v.scrim.style.opacity = "1";
             v.date.style.opacity = "1";
@@ -585,21 +595,37 @@
         }
 
         return wait(220).then(function () {
+            // The date settles into place rather than being switched on.
+            //
+            // Four properties move at once and they finish at different times,
+            // which is what makes it read as depth instead of a fade: the
+            // opacity lands first and the letter-spacing last, so the figures
+            // are already legible while the tracking is still closing up and
+            // the blur is still coming into focus. A single 1.1s fade — which
+            // is what this was — looks like a slide projector.
+            //
+            // The scale is small on purpose. Anything above a few percent on a
+            // typeface this size reads as a cartoon zoom; the point is that the
+            // date arrives from slightly behind the glass.
             v.date.style.transition = "none";
-            v.date.style.filter = "blur(18px)";
-            v.date.style.letterSpacing = "0.28em";
+            v.date.style.filter = "blur(22px)";
+            v.date.style.letterSpacing = "0.3em";
             v.date.style.opacity = "0";
+            v.date.style.transform = "scale(1.06)";
+            v.date.style.transformOrigin = "50% 50%";
 
             // Force the starting frame, then resolve.
             void v.date.offsetWidth;
 
             v.date.style.transition =
-                "opacity 1100ms cubic-bezier(.22,.61,.36,1)," +
-                " filter 1300ms cubic-bezier(.22,.61,.36,1)," +
-                " letter-spacing 1600ms cubic-bezier(.22,.61,.36,1)";
+                "opacity 900ms cubic-bezier(.16,.84,.24,1)," +
+                " filter 1250ms cubic-bezier(.16,.84,.24,1)," +
+                " letter-spacing 1700ms cubic-bezier(.16,.84,.24,1)," +
+                " transform 1500ms cubic-bezier(.16,.84,.24,1)";
             v.date.style.filter = "blur(0px)";
             v.date.style.letterSpacing = "0.06em";
             v.date.style.opacity = "1";
+            v.date.style.transform = "scale(1)";
 
             return wait(900).then(function () {
                 v.release.style.transition = "opacity 700ms ease-out";
@@ -636,6 +662,15 @@
         v.line.style.opacity = "0";
         return wait(900).then(function () {
             hideVeil();
+            // The moment is over and the element is hidden, but its last frame
+            // is still on it. Clearing here means the next moment starts from
+            // reset rather than from wherever this one stopped — otherwise the
+            // second announcement of a session fades in from a blur that is
+            // already gone and a scale that is already 1, and the animation
+            // people notice is only ever the first one.
+            v.date.style.transform = "";
+            v.date.style.filter = "";
+            v.date.style.letterSpacing = "";
         });
     }
 

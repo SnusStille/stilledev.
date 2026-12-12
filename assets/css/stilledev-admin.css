@@ -632,3 +632,177 @@
     .admin-input--search { max-width: none; }
     .admin-health { padding: 0.75rem 0.85rem; }
 }
+
+/* ============================================================
+   The additions, and why each one is here
+   ============================================================
+
+   The panel was correct before this and not pleasant. Every improvement below
+   is one of three things: a thing that was missing, a thing that was in the
+   wrong place, or a thing that was saying the wrong thing. None of it changes
+   what the panel can do — the API on the other side is untouched. */
+
+/* ---------- A way around a long page ----------
+
+   Five sections on a laptop is a scroll and a guess. The marks in the head are
+   not navigation in the site's sense — this page has one route — they are
+   anchors, so they are quiet, and they only exist once there is a panel to
+   navigate. */
+.admin-jump { display: none; }
+
+/* ---------- The release bar ----------
+
+   A progress line under the release card. It is deliberately not a precise
+   fraction of the project: there is no recorded start, so drawing one would be
+   invented. It is the shape of the last ninety days, which is what a bar can
+   honestly show. */
+.admin-release-bar {
+    position: relative;
+    height: 1px;
+    margin: 0.85rem 0 0;
+    background: rgb(147 164 171 / 16%);
+    overflow: hidden;
+}
+
+.admin-release-bar span {
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 0;
+    background: linear-gradient(90deg, rgb(159 232 220 / 35%), #9fe8dc);
+    transition: width 0.9s cubic-bezier(.22,.61,.36,1);
+}
+
+/* ---------- Dimmed metadata ----------
+
+   Tables carry two kinds of cell: the fact (the address, the grant) and the
+   circumstance around it (when, how many). Only the first should be the same
+   brightness as the body text, or the eye has nowhere to land. */
+.admin-dim { color: #6b777d; }
+
+/* ---------- A destructive link is a different colour ----------
+
+   Delete sits at the end of every table row, one slip away from the row above
+   it, and until now it looked exactly like every other action. It is the one
+   thing on this page that cannot be undone. */
+.admin-link--danger { color: #c99477; text-decoration-color: rgb(201 148 119 / 40%); }
+.admin-link--danger:hover,
+.admin-link--danger:focus-visible { color: #f0b79a; text-decoration-color: currentColor; }
+
+.admin-link[data-busy="true"],
+.admin-link:disabled { opacity: 0.45; cursor: default; text-decoration: none; }
+
+/* The confirmation replaces the row's action cell, so it inherits the right
+   alignment. It is one line of small text and two links: the question is not a
+   dialog, because a dialog for one row is heavier than the row. */
+.admin-table td .admin-hint { margin-right: 0.15rem; }
+
+/* ---------- Focus, everywhere ----------
+
+   The panel is a page of forms and its owner types in it. A visible focus ring
+   on every control is not decoration; it is the only thing that says where the
+   keyboard is after a Tab. It was defined on the site and missing here. */
+.admin :is(button, a, input, [tabindex]):focus-visible {
+    outline: 2px solid #9fe8dc;
+    outline-offset: 2px;
+    border-radius: 1px;
+}
+
+/* ---------- The tables on a phone ----------
+
+   `min-width: 30rem` on the table plus a scroll container means the last
+   column — the actions — is off-screen on a 390px phone until it is scrolled
+   sideways, and nothing suggests that it is there. The fix is not to shrink
+   the table; it is to say that it scrolls. */
+.admin-table-wrap {
+    position: relative;
+    scrollbar-width: thin;
+    scrollbar-color: rgb(147 164 171 / 26%) transparent;
+}
+
+.admin-table-wrap::-webkit-scrollbar { height: 6px; }
+.admin-table-wrap::-webkit-scrollbar-thumb { background: rgb(147 164 171 / 26%); }
+.admin-table-wrap::-webkit-scrollbar-track { background: transparent; }
+
+@media (max-width: 40rem) {
+    /* The actions column is the reason to scroll. Pin it to the right edge
+       instead, so "Revoke" and "Delete" are where the thumb already is. */
+    .admin-table { min-width: 0; }
+
+    .admin-table th:last-child,
+    .admin-table td:last-child {
+        position: sticky;
+        right: 0;
+        background: #060e13;
+        box-shadow: -8px 0 12px -8px rgb(0 0 0 / 85%);
+    }
+
+    .admin-table tbody tr:hover td:last-child { background: #080f14; }
+
+    /* A date is read once. On a phone the relative form is enough, and it is
+       three characters wide instead of sixteen. */
+    .admin-table td { padding: 0.65rem 0.6rem; }
+
+    /* The gate form gets the full width, and the button gets a thumb's
+       height: it is the only control on the page a phone user must hit. */
+    .admin-btn--wide { min-height: 46px; }
+    .admin-input { min-height: 40px; }
+
+    /* The four counters stop being a row of four narrow columns and become two
+       rows of two, which is the same information at a size it can be read at. */
+    .admin-cards { gap: 0.5rem; }
+    .admin-card { padding: 0.7rem 0.8rem; }
+
+    /* The section numbers are a ruler down the left edge. On a phone the
+       heading wraps under them rather than beside them if the number stays in
+       the flow, so it does not. */
+    .admin-h { grid-template-columns: 2rem 1fr; }
+}
+
+/* ---------- Print ----------
+
+   A release list is the kind of thing that ends up on paper. The panel is dark
+   by design, and a dark page prints as a solid rectangle of ink or a blank
+   page depending on the browser. This is four minutes of CSS and it makes the
+   page printable. */
+@media print {
+    .admin { background: #fff; color: #111; }
+    .admin-head-nav, .admin-foot, .admin-gate, .admin-release-banner,
+    .admin-cards, .admin-link, .admin-toast, .admin-form,
+    .admin-input, .admin-btn { display: none !important; }
+    .admin-shell { width: 100%; padding: 0; }
+    .admin-section { break-inside: avoid; }
+    .admin-table { font-size: 10px; }
+    .admin-table th, .admin-table td { border-color: #ccc; color: #111; }
+    .admin-table td:first-child { color: #000; }
+    .admin-tag { border-color: #999; color: #333; }
+    .admin-table-wrap { overflow: visible; border-color: #ccc; }
+    .admin-table th:last-child, .admin-table td:last-child {
+        position: static; box-shadow: none; background: none;
+    }
+    .admin-table th:last-child, .admin-table td:last-child { display: none; }
+    .admin-h-num { color: #666; }
+}
+
+/* ---------- Anchor jumps ----------
+
+   The three links in the head scroll to a section. On a long page with a fixed
+   head, an anchor jump lands with the heading under the header, so the section
+   is scrolled to but its title is not visible. scroll-margin-top is the whole
+   fix and it is one property. */
+.admin-section { scroll-margin-top: 1.5rem; }
+
+/* The anchor links only make sense once there is something below them. They
+   are in the markup so they are in the tab order in the right place; while the
+   gate is showing there is no panel, so they are hidden. */
+.admin-gate:not([hidden]) ~ .admin-body ~ * .admin-jump { display: none; }
+
+@media (max-width: 56rem) {
+    /* On a narrow screen three anchor links plus the status plus sign-out is
+       more chrome than content. The anchors go first: the page is short enough
+       to scroll on a phone. */
+    .admin-head-nav .admin-quiet-link[href^="#"] { display: none; }
+}
+
+@media (min-width: 56.0625rem) {
+    .admin-head-nav .admin-quiet-link[href^="#"] { display: inline; }
+}

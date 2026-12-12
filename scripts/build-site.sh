@@ -89,6 +89,12 @@ node scripts/test-supabase-env.mjs
 # cookie in place and Devmode did nothing. Both are now served by one function
 # under two extra names, which is only correct if the handler can tell which
 # name it is answering.
+# The same contract, exercised rather than described: the two additions to
+# /api/admin/data run against a stand-in Supabase and are asked what they
+# answered. A handler can contain the right strings and still return the wrong
+# thing, which is how a 334-check suite once missed a page guarding itself.
+node scripts/test-admin-actions.mjs
+
 node scripts/test-admin-routes.mjs
 
 echo "Build complete: dist/ ($(du -sh dist | cut -f1))"
