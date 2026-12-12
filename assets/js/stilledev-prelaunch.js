@@ -2044,7 +2044,7 @@
         var sections = document.querySelectorAll(SECTION_SELECTOR);
         var countdownNode = document.querySelector(".prelaunch-countdown");
         return {
-            version: "2026-12-12e",
+            version: "2026-12-12f",
             trace: (window.__stilledevTrace || []).slice(),
             active: state.active,
             preview: state.preview,
@@ -2101,9 +2101,15 @@
             // to tell that anything had even been attempted.
             var settle = function (data, why) {
                 trace(why, data);
-                // The ISO text rides with every answer that carries one: the
-                // standing clock renders its date out of it, offset and all.
-                if (data.releaseAt) state.releaseAtISO = data.releaseAt;
+                // The date text only follows an answer whose INSTANT differs
+                // from the one this page already holds. The standing clock
+                // renders its date straight out of that string, offset and
+                // all — and an answer that agrees to the millisecond but
+                // renders the same instant through UTC would move the date
+                // back a day for everybody reading it as text.
+                if (data.releaseAt && data.releaseAtMs && data.releaseAtMs !== state.releaseAt) {
+                    state.releaseAtISO = data.releaseAt;
+                }
                 if (state.active) {
                     // A correction, not a first render: the layer is already up.
                     //

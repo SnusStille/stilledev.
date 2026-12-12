@@ -14,7 +14,7 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 
-import { RELEASE_AT_ISO, releaseInfo } from "../lib/release.mjs";
+import { RELEASE_AT_ISO, releaseInfo, effectiveRelease } from "../lib/release.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const canary = readFileSync(join(root, "api/release.mjs"), "utf8");
@@ -76,6 +76,22 @@ check(
     "default-exporten är synkron",
     /export\s+default\s+(async\s+)?function/.exec(canary) &&
         !/export\s+default\s+async\s+function/.test(canary),
+);
+
+// 4. Den effektiva släppstexten. Klockan på sidan läser datumet rakt av ur
+//    strängen, och releaseInfo() normaliserar den till UTC — som är
+//    förra dagens datum för en midnattssläppt text. Överstyrningen får
+//    därför aldrig gå genom normaliseringen.
+const effective = effectiveRelease(null);
+check(
+    "effektiv release behåller släppets egen text, inte UTC",
+    effective.releaseAt === (process.env.STILLEDEV_RELEASE_AT || RELEASE_AT_ISO).trim(),
+    effective.releaseAt,
+);
+check(
+    "texten och tidpunkten säger samma sak",
+    Date.parse(effective.releaseAt) === effective.releaseAtMs,
+    `${effective.releaseAt} = ${effective.releaseAtMs}`,
 );
 
 console.log(`\n${passed} passed, ${failed} failed`);

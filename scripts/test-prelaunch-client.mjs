@@ -255,6 +255,9 @@ function check(name, condition, detail) {
         /showAccessScreen\("devmode"\)/.test(script) &&
         /Devmode activated\./.test(script) &&
         /You can enter everything\./.test(script));
+    check("the date text only follows an answer whose instant differs",
+        /if \(data\.releaseAt && data\.releaseAtMs && data\.releaseAtMs !== state\.releaseAt\)/.test(script),
+        "an answer that agrees to the millisecond must not re-render the date through UTC");
     check("a drag or a long press never raises it",
         /moved > 10 \|\| Date\.now\(\) - tap\.at > 900/.test(script) &&
         !/lastScrollInput < 1000/.test(script),
