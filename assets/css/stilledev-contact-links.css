@@ -236,6 +236,22 @@ body.stilledev-contact-open .stilledev-footer-links a { display: none; }
         flex-direction: column;
         align-items: flex-start;
         gap: .62rem;
+        /* A panel, not a loose column. The contact illustration on the canvas
+           behind includes the studio email address, and on a phone the column
+           is exactly where that text lands: the owner reported info at
+           sitting on top of the Oliver Stille link. The canvas cannot be
+           moved from here and must not be edited for a layout fault, so the
+           column gets the one thing that removes an overlap without touching
+           either side: a ground of its own. Same material as the engine
+           consent banner - dark, lightly blurred, one hairline - so it reads
+           as part of the scene rather than as a box dropped on it. */
+        box-sizing: border-box;
+        background: rgb(5 11 14 / 84%);
+        border: 1px solid rgb(147 164 171 / 16%);
+        border-radius: 10px;
+        padding: .6rem .8rem .7rem;
+        backdrop-filter: blur(7px);
+        -webkit-backdrop-filter: blur(7px);
         left: max(20px, env(safe-area-inset-left));
         /* The footer is fixed and about three lines tall on a phone. Place the
            column above it by the footer's own height rather than by a number

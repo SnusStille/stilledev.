@@ -60,6 +60,15 @@ check("varje regel är gated på flaggan (annars gäller den för alla, alltid)"
   ungated.length === 0,
   ungated.slice(0, 3).join(" | "));
 
+// 4b. Motorns output: hela #Stage döljs när flaggan står på. Det är den
+// enda regeln som kan nå canvasen — nav-pilen, loggan, prompt-listan ritas
+// där och har inga egna selektorer — och den måste vara gated precis som
+// alla andra.
+check("motorns output (#Stage) döljs när flaggan är satt",
+  /html\[data-prelaunch-locked="true"\]\s+#Stage\s*\{[^}]*visibility:\s*hidden/.test(css));
+check("samtyckespanelen inuti Stage får ändå synas",
+  /html\[data-prelaunch-locked="true"\]\s+#Stage div:has\(> p a\[href="\/legal\/privacy"\]\)[^{]*\{[^}]*visibility:\s*visible/.test(css));
+
 // 5. Den får inte gömma contact-fältet eller cookiedialogen — då är det en stängd butik.
 const mustStay = ["contact-notify", "cookie", "stilledev-site-footer-credit", "home-intro"];
 for (const keep of mustStay) {

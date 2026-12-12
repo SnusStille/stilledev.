@@ -55,6 +55,43 @@ html[data-prelaunch-locked="true"] #Stage div:has(> textarea) {
 }
 
 /* ------------------------------------------------------------------ *
+ * 1b. The engine's own output
+ *
+ * Everything the engine draws or builds lives inside #Stage: the WebGL
+ * canvas (the mark, the scene, the nav pill, the contact illustration),
+ * the chat panel with its prompt list, the consent banner, the SEO text.
+ * The rules above reach the few pieces of it that have names of their own;
+ * the rest — and above all the canvas, which no selector can see inside —
+ * had no rule at all. So a visitor on a phone could scroll and watch the
+ * whole released site move past: the canvas is the site.
+ *
+ * The answer is not a list of things to hide, it is one flag on one
+ * element. visibility rather than display, because the sections must keep
+ * their boxes: the boundary that announces the release is measured from
+ * them, and a display:none would collapse the page to nothing and the
+ * announcement could never be reached. Layout preserved, pixels gone,
+ * hit-testing gone with them.
+ *
+ * Two things inside Stage must survive it. The consent banner is a decision
+ * the visitor gets to make and the gate may not take it away. And nothing
+ * else in here is a control: what remains outside Stage — the contact
+ * column, the footer, the home line — was already outside, and stays.
+ * ------------------------------------------------------------------ */
+
+html[data-prelaunch-locked="true"] #Stage {
+    visibility: hidden !important;
+}
+
+/* The consent banner, kept by its own structure: it is the one panel inside
+   Stage that carries a link to the privacy policy and buttons to answer
+   with. Structural on purpose, like the textarea rule above — if the banner
+   ever stops containing that link, this stops matching and the banner goes
+   with the rest, which is the safe direction to fail. */
+html[data-prelaunch-locked="true"] #Stage div:has(> p a[href="/legal/privacy"]) {
+    visibility: visible !important;
+}
+
+/* ------------------------------------------------------------------ *
  * 2. Destinations that do not exist yet
  *
  *    Everything below is a link to a page a visitor cannot have: the profile,
