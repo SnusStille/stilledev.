@@ -119,9 +119,13 @@ function check(name, condition, detail) {
         /scrollPosition\(\) > 48/.test(script) &&
         /away \? "false" : "true"/.test(script),
         "it may only be seen while the page is at the top");
-    check("the clock ticks once a second and stops with the layer",
-        /setInterval\(tickCountdown, 1000\)/.test(script) &&
-        /clearInterval\(countdownTimer\)/.test(script));
+    check("the standing clock keeps only the date — no figures, no timer",
+        /function renderCountdown\(\) \{[\s\S]{0,160}?countdown\.date\.textContent = dateFromISO\(/.test(script) &&
+        !/prelaunch-countdown-figures/.test(script) &&
+        !/setInterval\(tickCountdown/.test(script),
+        "the owner took the countdown off the page clock");
+    check("the clock stops with the layer",
+        /function stopCountdown\(\) \{[\s\S]{0,260}?countdown\.root\.parentNode\.removeChild\(/.test(script));
     check("the clock sits under the scene, not over it",
         /\.prelaunch-countdown \{[^}]*z-index:\s*1/.test(css.replace(/\n/g, " ")),
         "the canvas is drawn with alpha; behind it is the background of all");
@@ -225,11 +229,18 @@ function check(name, condition, detail) {
         /removeEventListener\("click", swallow, true\)/.test(script));
     check("the shield does nothing once the gate is off",
         /if \(!state\.active\) return/.test(script));
-    check("a tap on the scene raises the barrier, not the project",
+    check("a tap on a project in Work raises the barrier; a tap anywhere else is silent",
         /function releaseTap/.test(script) &&
         /addEventListener\("pointerup", releaseTap, true\)/.test(script) &&
-        /releaseTap[\s\S]{0,700}?runMoment\(\{ long: false \}\)/.test(script),
-        "the projects stay on screen; the answer to touching one is the moment");
+        /if \(atWorkSection\(\)\) \{[\s\S]{0,160}?runMoment\(\{ long: false \}\)/.test(script) &&
+        /trace\("canvas tap swallowed"\)/.test(script),
+        "the owner's complaint: the announcement followed every click on the page");
+    check("a project that opens anyway is closed by the route itself",
+        /function denyProject\(\)/.test(script) &&
+        /history\.back\(\)/.test(script) &&
+        /new PopStateEvent\("popstate"\)/.test(script) &&
+        /"pushState", "replaceState"\]\.forEach/.test(script),
+        "the tap guard stops most projects; the wrapped router closes the rest");
     check("a drag or a long press never raises it",
         /moved > 10 \|\| Date\.now\(\) - tap\.at > 900/.test(script) &&
         !/lastScrollInput < 1000/.test(script),
@@ -526,9 +537,16 @@ function check(name, condition, detail) {
         "the compiled-in apply must come textually before the fetch");
     check("a late server answer corrects rather than re-applies",
         /if \(state.active\)/.test(script) && /release time corrected/.test(script));
-    check("the countdown repaints after a correction",
-        /tickCountdown\(\);[\s\S]{0,80}\}\n\s*return;/.test(script) ||
-        /release time corrected[\s\S]{0,200}tickCountdown/.test(script));
+    check("the date repaints after a correction",
+        /renderCountdown\(\);[\s\S]{0,80}\}\n\s*return;/.test(script) ||
+        /release time corrected[\s\S]{0,200}renderCountdown/.test(script));
+    check("the effective release comes from /api/config, with /api/release as the witness",
+        /fetch\("\/api\/config"[\s\S]{0,420}?fetch\("\/api\/release"/.test(script),
+        "a date changed in the panel must show on the standing clock");
+    check("a tab returning to the front re-asks who this is",
+        /visibilitychange/.test(script) &&
+        /source: "recheck"/.test(script),
+        "a stale shield must not outlive the Devmode that lifted it");
 }
 
 /* ------------------------------------------------------------------ *

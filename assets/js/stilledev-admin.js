@@ -464,6 +464,10 @@
         "delete-signup": ["Removed an address", "off"],
         "set-notified": ["Marked addresses as told", "on"],
         "export": ["Exported the list", ""],
+        "export-all": ["Backed up everything", ""],
+        "reissue-dev": ["Re-issued a grant link", "on"],
+        "set-release": ["Saved the release settings", "on"],
+        "send-release-email": ["Sent the opening email", "on"],
         "grant": ["Granted Devmode", "on"],
         "login": ["Signed in", ""],
         "signout": ["Signed out", ""],
@@ -514,7 +518,9 @@
             ["Release instant", fmtDate(release.releaseAt)],
             ["Mode", release.mode || "—"],
             ["Pre-launch", release.preLaunch ? "yes" : "no"],
-            ["Configured by", "STILLEDEV_RELEASE_AT / STILLEDEV_PRELAUNCH_MODE"],
+            ["Configured by", release.overridden
+                ? "the admin panel — an override is in force"
+                : "STILLEDEV_RELEASE_AT / STILLEDEV_PRELAUNCH_MODE"],
         ];
         rows.forEach(function (pair) {
             body.appendChild(el("tr", {}, [
@@ -522,6 +528,19 @@
                 el("td", { text: String(pair[1]) }),
             ]));
         });
+
+        // The form underneath is the same two values, editable. The date
+        // travels as the release's own text: slicing the ISO keeps the
+        // offset's calendar day, where parsing and re-formatting through
+        // the epoch would show the previous day west of the release zone.
+        if (els.releaseMode) els.releaseMode.value = release.mode || "auto";
+        if (els.releaseDate) els.releaseDate.value = String(release.releaseAt || "").slice(0, 16);
+        if (els.releaseSource) {
+            els.releaseSource.textContent = release.overridden
+                ? "An override is in force — the gate, the clock and every visitor request follow it until you reset."
+                : "Following the deploy's environment.";
+        }
+        if (els.releaseReset) els.releaseReset.hidden = !release.overridden;
     }
 
     /* ------------------------------------------------------------------ *
@@ -911,6 +930,8 @@
         "delete-dev": "Grant deleted",
         "delete-signup": "Address removed",
         "set-notified": "Marked as told",
+        "set-release": "Release settings saved",
+        "send-release-email": "Opening email sent",
     };
 
     function act(action, payload, button) {
@@ -925,9 +946,12 @@
             method: "POST",
             body: JSON.stringify(Object.assign({ action: action }, payload || {})),
         })
-            .then(function () {
+            .then(function (answer) {
                 toast(ACT_WORDS[action] || action.replace(/-/g, " "));
-                return load();
+                // The response rides along after the refresh: the opening
+                // email reports its sent/failed counts, and nothing else
+                // here needs the body.
+                return load().then(function () { return answer; });
             })
             .catch(function (error) {
                 toast("Not done: " + describeFailure(error));
@@ -1296,6 +1320,16 @@
         els.signupSearch = $("[data-signup-search]");
         els.releaseFill = $("[data-release-fill]");
 
+        // The release override, and the opening email
+        els.releaseForm = $("[data-release-form]");
+        els.releaseMode = $("[data-release-mode]");
+        els.releaseDate = $("[data-release-date]");
+        els.releaseSource = $("[data-release-source]");
+        els.releaseReset = $("[data-release-reset]");
+        els.releaseError = $("[data-release-error]");
+        els.sendEmail = $("[data-send-email]");
+        els.sendHint = $("[data-send-hint]");
+
         // Visitors
         els.visitEmpty = $("[data-visit-empty]");
         els.visitEmptyText = $("[data-visit-empty-text]");
@@ -1373,6 +1407,53 @@
         if (all) all.addEventListener("click", exportAll);
         $("[data-mark-all]").addEventListener("click", markAll);
         $("[data-copy-list]").addEventListener("click", copyList);
+
+        // The release override: saved as site_config rows that the gate,
+        // /api/config and the visitor's clock all read on their next
+        // request. Saving the environment's own values removes the override
+        // instead of storing it — see the API.
+        if (els.releaseForm) {
+            els.releaseForm.addEventListener("submit", function (event) {
+                event.preventDefault();
+                if (els.releaseError) els.releaseError.textContent = "";
+                act("set-release", {
+                    mode: els.releaseMode ? els.releaseMode.value : undefined,
+                    releaseAt: els.releaseDate ? els.releaseDate.value : undefined,
+                }, els.releaseForm.querySelector("[data-release-save]"));
+            });
+        }
+        if (els.releaseReset) {
+            els.releaseReset.addEventListener("click", function () {
+                if (els.releaseError) els.releaseError.textContent = "";
+                act("set-release", { reset: true }, els.releaseReset);
+            });
+        }
+
+        // The opening email goes to the un-notified only, and a retry never
+        // doubles up: every delivered address is marked as it is sent.
+        if (els.sendEmail) {
+            els.sendEmail.addEventListener("click", function () {
+                var counts = (state.data && state.data.counts) || {};
+                var pending = counts.pending || 0;
+                if (!pending) {
+                    if (els.sendHint) els.sendHint.textContent = "Nobody left to tell.";
+                    return;
+                }
+                var plural = pending === 1 ? "address" : "addresses";
+                if (!window.confirm("Send the opening email to " + pending + " " + plural + " that have not had it yet?")) return;
+                if (els.sendHint) els.sendHint.textContent = "Sending…";
+                act("send-release-email", {}, els.sendEmail).then(function (answer) {
+                    if (els.sendHint && answer && answer.ok) {
+                        els.sendHint.textContent =
+                            answer.sent + " sent" +
+                            (answer.failed ? ", " + answer.failed + " failed" : "") +
+                            (answer.remaining ? ", " + answer.remaining + " still to tell" : "");
+                    } else if (els.sendHint && !answer) {
+                        els.sendHint.textContent = "";
+                    }
+                });
+            });
+        }
         if (els.signupSearch) {
             els.signupSearch.addEventListener("input", function () {
                 state.filter = els.signupSearch.value || "";
@@ -1407,9 +1488,9 @@
      * is the thing", and the thing is different every time.
      *
      * It is deliberately small. No fuzzy scoring, no plugins, no history: a
-     * substring match over a fixed list of twelve entries. Everything it can
-     * do is also a button, so nothing is only reachable from here, and an
-     * owner who never opens it loses nothing.
+     * substring match over a fixed list of eighteen entries. Everything it
+     * can do is also a button, so nothing is only reachable from here, and
+     * an owner who never opens it loses nothing.
      */
 
     var commands = [
@@ -1426,6 +1507,10 @@
         { id: "go-list", label: "Go to the release list", run: function () { goTo("#release-list"); } },
         { id: "go-activity", label: "Go to Activity", run: function () { goTo("#activity"); } },
         { id: "go-release", label: "Go to Release", run: function () { goTo("#release"); } },
+        { id: "set-live", label: "Open the site now (go live)", run: function () { goTo("#release"); act("set-release", { mode: "live" }); } },
+        { id: "set-locked", label: "Close the site to visitors (locked)", run: function () { goTo("#release"); act("set-release", { mode: "locked" }); } },
+        { id: "set-auto", label: "Back to the release date (auto)", run: function () { goTo("#release"); act("set-release", { mode: "auto" }); } },
+        { id: "send-email", label: "Send the opening email to the list", run: function () { goTo("#release-list"); var b = $("[data-send-email]"); if (b) b.click(); } },
         { id: "signout", label: "Sign out", run: function () { var b = $("[data-signout]"); if (b) b.click(); } },
     ];
 

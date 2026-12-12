@@ -21,6 +21,11 @@
 // the API routes and the tests. scripts/test-prelaunch-gate.mjs asserts that
 // this copy and those files agree, so the duplication cannot drift silently.
 //
+// The same rule covers the panel's release override: site_config is read
+// inline, straight from PostgREST with the service key, because a relative
+// import of the helper would fail exactly like the ones above. No rows, no
+// table, no database — the deploy's environment decides, as it always did.
+//
 // What it protects:
 //
 //   /oliver-profile/**        the WebGL scene bundle: the 3D environment, the
@@ -413,6 +418,43 @@ async function restrictedAnswer(request) {
     });
 }
 
+/* The release as the panel has it. site_config holds one row per
+ * overridden value; a missing row, a missing table and an unreachable
+ * database all mean the same thing — the deploy's environment decides,
+ * which is the answer this file gave before the panel existed. Cached for
+ * a minute so a scroll of requests costs one lookup, not one per request. */
+var releaseConfig = { at: 0, rows: null };
+
+async function releaseOverride() {
+    var base = (process.env.SUPABASE_URL || "").trim().replace(/\/+$/, "");
+    var service = (process.env.SUPABASE_SERVICE_ROLE_KEY || "").trim();
+    if (!base || !service) return null;
+    var now = Date.now();
+    if (releaseConfig.rows !== null && now - releaseConfig.at < 60000) return releaseConfig.rows;
+    try {
+        var answer = await fetch(base + "/rest/v1/site_config?select=key,value&limit=20", {
+            headers: { apikey: service, Authorization: "Bearer " + service },
+            signal: typeof AbortSignal !== "undefined" && AbortSignal.timeout
+                ? AbortSignal.timeout(2500)
+                : undefined,
+        });
+        if (!answer.ok) throw new Error("site_config " + answer.status);
+        var list = await answer.json();
+        var rows = {};
+        if (Array.isArray(list)) {
+            for (var i = 0; i < list.length; i++) {
+                if (list[i] && list[i].key) {
+                    rows[String(list[i].key)] = String(list[i].value == null ? "" : list[i].value);
+                }
+            }
+        }
+        releaseConfig = { at: Date.now(), rows: rows };
+    } catch (error) {
+        releaseConfig = { at: Date.now(), rows: {} };
+    }
+    return releaseConfig.rows;
+}
+
 /** The role on the session cookie, or null. Never throws. */
 async function sessionRole(request) {
     try {
@@ -430,7 +472,22 @@ async function handle(request) {
 
     var preLaunch;
     try {
-        preLaunch = isPreLaunch();
+        // The panel's word, when there is one; the deploy's environment,
+        // when there is not. An unreadable override value fails closed —
+        // gate up — for the same reason an unreadable mode does.
+        var override = await releaseOverride();
+        var mode = String((override && override.mode) || "").trim().toLowerCase();
+        var at = String((override && override.release_at) || "").trim();
+        if (mode === "live") {
+            preLaunch = false;
+        } else if (mode === "locked") {
+            preLaunch = true;
+        } else if (at) {
+            var atMs = Date.parse(at);
+            preLaunch = Number.isNaN(atMs) ? true : atMs > Date.now();
+        } else {
+            preLaunch = isPreLaunch();
+        }
     } catch (error) {
         // If we cannot tell what mode we are in, protected content stays closed.
         preLaunch = true;

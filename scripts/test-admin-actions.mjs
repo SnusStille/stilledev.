@@ -94,5 +94,57 @@ check("reissue-dev sätter active", patch && patch.body?.active === true);
 res = await post("reissue-dev", { id: "finns-inte" });
 check("reissue-dev på okänt id svarar 404", res.status === 404, String(res.status));
 
+// 3. set-release — panelns överstyrning av släppet
+calls.length = 0;
+res = await post("set-release", { mode: "live" });
+check("set-release svarar 200", res.status === 200, String(res.status));
+check("set-release skriver mode-raden",
+    calls.some(c => c.method === "POST" && String(c.url).includes("site_config") &&
+        c.body?.key === "mode" && c.body?.value === "live"));
+check("set-release loggas",
+    calls.some(c => c.method === "POST" && String(c.body?.action) === "set-release"));
+
+calls.length = 0;
+res = await post("set-release", { mode: "auto" });
+check("samma värde som miljön rensar snarare än skriver",
+    res.status === 200 &&
+    calls.some(c => c.method === "DELETE" && String(c.url).includes("site_config")) &&
+    !calls.some(c => c.method === "POST" && String(c.url).includes("site_config") && c.body?.key),
+    "auto = STILLEDEV_PRELAUNCH_MODE");
+
+calls.length = 0;
+res = await post("set-release", { releaseAt: "2027-06-01T00:00" });
+const atWrite = calls.find(c => c.method === "POST" && String(c.url).includes("site_config") && c.body?.key === "release_at");
+check("datum utan offset får släppets offset", Boolean(atWrite) && /\+01:00$/.test(String(atWrite?.body?.value)),
+    String(atWrite?.body?.value));
+
+res = await post("set-release", { mode: "sideways" });
+check("okänt läge avvisas", res.status === 400, String(res.status));
+
+calls.length = 0;
+res = await post("set-release", { reset: true });
+check("reset rensar raderna", res.status === 200 &&
+    calls.some(c => c.method === "DELETE" && String(c.url).includes("site_config")) &&
+    !calls.some(c => c.method === "POST" && String(c.url).includes("site_config") && c.body?.key));
+
+// 4. send-release-email — öppningsmejlet till dem som inte fått det
+delete process.env.RESEND_API_KEY;
+delete process.env.CONTACT_FROM_EMAIL;
+res = await post("send-release-email");
+check("utan nyckel svarar det 503", res.status === 503, String(res.status));
+
+process.env.RESEND_API_KEY = "re_test_key";
+process.env.CONTACT_FROM_EMAIL = "Stilledev <onboarding@resend.dev>";
+calls.length = 0;
+res = await post("send-release-email");
+body = await res.json();
+check("send-release-email svarar 200", res.status === 200, String(res.status));
+check("skickar till listan som saknar notified", body.sent === 1 && body.failed === 0, JSON.stringify(body));
+check("går till Resend", calls.some(c => String(c.url).includes("api.resend.com") && c.body?.to?.[0] === "c@d.se"));
+check("adressen markeras som notified",
+    calls.some(c => c.method === "PATCH" && String(c.url).includes("release_signups") && c.body?.notified === true));
+check("utskicket loggas",
+    calls.some(c => c.method === "POST" && String(c.body?.action) === "send-release-email"));
+
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail === 0 ? 0 : 1);

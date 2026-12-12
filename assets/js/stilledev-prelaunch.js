@@ -10,16 +10,19 @@
  *
  * What it does, in order:
  *
- *   1. Asks /api/release whether the site is still pre-launch. The answer is
- *      the server's, never the browser clock's: the countdown is decoration,
- *      the endpoint is authority.
+ *   1. Asks /api/config — falling back to the /api/release canary — whether
+ *      the site is still pre-launch. The answer is the server's, never the
+ *      browser clock's: the countdown is decoration, the endpoint is
+ *      authority.
  *   2. Lets every visitor scroll the whole page. Restriction lives at the
- *      click, not at the scroll: a tap on the scene and a restricted link
- *      both answer with the short moment — "a little bit too early" and the
- *      figures — while the projects themselves stay on screen behind it.
- *   3. Keeps a small clock at the top of the page: the date and a countdown,
- *      behind the scene, visible only while the page is at the top. Scroll
- *      down and it is gone.
+ *      click, not at the scroll: a tap on a project in the Work section, and
+ *      a restricted link, answer with the short moment — "a little bit too
+ *      early" and the figures — while the projects themselves stay on screen
+ *      behind it. A tap anywhere else on the scene is swallowed without a
+ *      word, and a project that opens anyway is closed by the route itself.
+ *   3. Keeps a small clock at the top of the page: the release date, alone
+ *      and dressed for the season, behind the scene, visible only while the
+ *      page is at the top. Scroll down and it is gone.
  *   4. Intercepts restricted navigation in the capture phase, so a restricted
  *      link answers with the short moment instead of a page it cannot have.
  *   5. Provides the private access panel (Cmd/Ctrl+Shift+L).
@@ -1201,9 +1204,97 @@
             if (!pointInMark(event)) return;
             event.preventDefault();
             event.stopImmediatePropagation();
-            trace("canvas tap: the barrier");
-            runMoment({ long: false });
+            // At the projects, touching one is answered with the
+            // announcement. Anywhere else the tap is swallowed without a
+            // word: the scene stays blocked and the page stays quiet,
+            // because the owner's complaint was the announcement following
+            // every click on it.
+            if (atWorkSection()) {
+                trace("canvas tap: the barrier");
+                runMoment({ long: false });
+            } else {
+                trace("canvas tap swallowed");
+            }
         }
+
+        // The projects live at one address: the engine pushes /work/<project>
+        // when a project opens and /work while the section itself is
+        // current. The tap guard needs both readings to recognise the first.
+        function atWorkSection() {
+            var path = window.location.pathname;
+            return path === "/work" || path.indexOf("/work/") === 0;
+        }
+
+        // The tap guard stops most projects. This catches the ones that get
+        // through — a pointerdown the engine acts on before the pointerup
+        // arrives — by closing the route the moment it appears. The router
+        // re-reads the URL on popstate, so going back is what actually
+        // closes the project, not just the address bar.
+        function denyProject() {
+            if (!state.active || state.developer) return;
+            if (window.location.pathname.indexOf("/work/") !== 0) return;
+            trace("project route blocked", { path: window.location.pathname });
+            if (lastPushWasProject) {
+                lastPushWasProject = false;
+                try {
+                    window.history.back();
+                } catch (error) {
+                    forceHome();
+                }
+                window.setTimeout(function () {
+                    if (window.location.pathname.indexOf("/work/") === 0) forceHome();
+                }, 80);
+            } else {
+                forceHome();
+            }
+            if (!state.running && !state.cooldown) runMoment({ long: false });
+        }
+
+        function forceHome() {
+            try {
+                window.history.replaceState(null, "", "/");
+            } catch (error) {
+                /* no usable history — the popstate below is still worth trying */
+            }
+            try {
+                window.dispatchEvent(new PopStateEvent("popstate"));
+            } catch (error) {
+                try {
+                    window.dispatchEvent(new Event("popstate"));
+                } catch (ignore) {
+                    /* no event constructor — the URL is home either way */
+                }
+            }
+        }
+
+        // Watch the router from the outside. The engine pushes the project
+        // route with history.pushState; wrapping it here means the denial
+        // never depends on the tap guard having won the race, and it holds
+        // for every caller — a project opened by a chat link, a stray
+        // navigate(), anything. A guard that throws must not break
+        // navigation, so the wrap itself is wrapped.
+        var lastPushWasProject = false;
+        ["pushState", "replaceState"].forEach(function (name) {
+            try {
+                var original = window.history && window.history[name];
+                if (typeof original !== "function") return;
+                window.history[name] = function () {
+                    var result = original.apply(this, arguments);
+                    try {
+                        if (state.active && !state.developer &&
+                            window.location.pathname.indexOf("/work/") === 0) {
+                            lastPushWasProject = name === "pushState";
+                            denyProject();
+                        }
+                    } catch (error) {
+                        /* a broken guard must never break navigation */
+                    }
+                    return result;
+                };
+            } catch (error) {
+                /* no history in this environment — the tap guard carries the load */
+            }
+        });
 
         // Capture on the window, so it runs before the scene's own listeners,
         // which are attached to the stage element.
@@ -1501,12 +1592,12 @@
      * the figures read through it), pointer-events: none, and it is built only
      * when the gate is on: a devmode session or an open site never gets one.
      *
-     * One repaint per second at most; it stops with the layer, and it never
-     * gates anything — the release endpoint does that.
+     * One date, repainted only when the release is corrected; it stops with
+     * the layer, and it never gates anything — the release endpoint does
+     * that.
      * ------------------------------------------------------------------ */
 
     var countdown = null;
-    var countdownTimer = 0;
 
     function pad(value, width) {
         var text = String(value);
@@ -1539,32 +1630,34 @@
         label.textContent = COPY.release;
         var date = document.createElement("span");
         date.className = "prelaunch-countdown-date";
-        date.textContent = COPY.date;
-        var figures = document.createElement("span");
-        figures.className = "prelaunch-countdown-figures";
+        date.textContent = dateFromISO(state.releaseAtISO);
         root.appendChild(label);
         root.appendChild(date);
-        root.appendChild(figures);
         document.body.appendChild(root);
-        countdown = { root: root, date: date, figures: figures };
+        countdown = { root: root, date: date };
     }
 
-    function tickCountdown() {
+    /* The date, and nothing else. The owner took the countdown off the
+     * standing clock — the announcement keeps its own figures, the page keeps
+     * one quiet date — and asked for it to look like the season it counts
+     * down to. The value comes from the configured release rather than a
+     * constant, so a date changed in the panel shows here too. The string is
+     * read out of the ISO text instead of formatted from the epoch: the
+     * release carries its own offset, and formatting the epoch in the
+     * visitor's timezone would show 31-12-26 to anybody west of Sweden. */
+    function dateFromISO(iso) {
+        var match = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(iso || ""));
+        if (!match) return COPY.date;
+        return match[3] + "-" + match[2] + "-" + match[1].slice(2);
+    }
+
+    function renderCountdown() {
         if (!countdown) return;
-        var parts = remainingParts();
-        countdown.figures.textContent =
-            pad(parts.days, 2) + "d " +
-            pad(parts.hours, 2) + ":" +
-            pad(parts.minutes, 2) + ":" +
-            pad(parts.seconds, 2);
+        countdown.date.textContent = dateFromISO(state.releaseAtISO);
     }
 
     // The clock is fixed at the top of the viewport, so the only way it
-    // leaves is being told the page has moved. The same reading keeps the
-    // link guard's scroll-suppression honest: a tap that lands while the page
-    // is moving is a scroll's side-effect, not a decision — which is what the
-    // boundary's listener used to provide, and the clock provides now that
-    // the boundary is gone.
+    // leaves is being told the page has moved.
     function onPageScroll() {
         state.lastScrollInput = Date.now();
         if (!countdown) return;
@@ -1573,19 +1666,13 @@
     }
 
     function startCountdown() {
-        if (countdownTimer) return;
+        if (countdown) return;
         buildCountdown();
-        tickCountdown();
         onPageScroll();
-        countdownTimer = window.setInterval(tickCountdown, 1000);
         on(window, "scroll", onPageScroll, true);
     }
 
     function stopCountdown() {
-        if (countdownTimer) {
-            window.clearInterval(countdownTimer);
-            countdownTimer = 0;
-        }
         if (countdown && countdown.root.parentNode) {
             countdown.root.parentNode.removeChild(countdown.root);
         }
@@ -1617,6 +1704,7 @@
 
         state.preview = Boolean(stateData.preview);
         state.releaseAt = stateData.releaseAtMs || 0;
+        if (!state.releaseAtISO) state.releaseAtISO = stateData.releaseAt || RELEASE_FALLBACK;
 
         // Two different people, and they must not be treated the same:
         //
@@ -1690,10 +1778,11 @@
 
         // The scroll boundary is gone by the owner's own decision: every
         // visitor scrolls the whole page, and restriction happens at the
-        // click — a tap on the scene and a restricted link both raise the
-        // short moment. installBoundary() and everything it would have
-        // attached stay in the file, unattached; nothing listens for a
-        // boundary any more.
+        // click — a tap on a project in the Work section, and a restricted
+        // link, both raise the short moment; a tap anywhere else on the
+        // scene is answered with silence. installBoundary() and everything
+        // it would have attached stay in the file, unattached; nothing
+        // listens for a boundary any more.
         //
         // Each of these is isolated. A guard that throws must not stop the
         // layer from applying — that is exactly what happened once: a property
@@ -1834,10 +1923,21 @@
                 reject(new Error("release endpoint timed out after " + FETCH_TIMEOUT + "ms"));
             }, FETCH_TIMEOUT);
 
-            fetch("/api/release", { credentials: "same-origin", cache: "no-store" })
+            // /api/config answers with the effective release — the deploy's
+            // values unless the panel has overridden them — and the canary on
+            // /api/release is the fallback when that endpoint is not there.
+            // The clock still never gates anything: the server does that.
+            fetch("/api/config", { credentials: "same-origin", cache: "no-store" })
                 .then(function (response) {
-                    if (!response.ok) throw new Error("release endpoint " + response.status);
+                    if (!response.ok) throw new Error("config endpoint " + response.status);
                     return response.json();
+                })
+                .catch(function () {
+                    return fetch("/api/release", { credentials: "same-origin", cache: "no-store" })
+                        .then(function (response) {
+                            if (!response.ok) throw new Error("release endpoint " + response.status);
+                            return response.json();
+                        });
                 })
                 .then(function (data) {
                     if (settled) return;
@@ -1880,7 +1980,7 @@
         var sections = document.querySelectorAll(SECTION_SELECTOR);
         var countdownNode = document.querySelector(".prelaunch-countdown");
         return {
-            version: "2026-12-12b",
+            version: "2026-12-12c",
             trace: (window.__stilledevTrace || []).slice(),
             active: state.active,
             preview: state.preview,
@@ -1937,6 +2037,9 @@
             // to tell that anything had even been attempted.
             var settle = function (data, why) {
                 trace(why, data);
+                // The ISO text rides with every answer that carries one: the
+                // standing clock renders its date out of it, offset and all.
+                if (data.releaseAt) state.releaseAtISO = data.releaseAt;
                 if (state.active) {
                     // A correction, not a first render: the layer is already up.
                     //
@@ -1967,8 +2070,10 @@
                     }
                     if (data.releaseAtMs && data.releaseAtMs !== state.releaseAt) {
                         state.releaseAt = data.releaseAtMs;
+                        if (data.releaseAt) state.releaseAtISO = data.releaseAt;
                         trace("release time corrected", { to: state.releaseAt });
-                        if (countdown) tickCountdown();
+                        if (countdown) renderCountdown();
+                        if (veil && veil.date) veil.date.textContent = dateFromISO(state.releaseAtISO);
                     }
                     state.preview = Boolean(data.preview);
                     return;
@@ -1984,9 +2089,30 @@
                 });
             };
 
+            // A tab that was already open when Devmode was switched on still
+            // carries the visitor's layer, and it will keep carrying it until
+            // something asks again. Asking when the tab comes back to the
+            // front is that something: the owner switches from the panel to
+            // the site, and the site stands down instead of trusting a page
+            // state that is now stale.
+            document.addEventListener("visibilitychange", function () {
+                if (document.visibilityState && document.visibilityState !== "visible") return;
+                if (!state.active || state.developer || state.running) return;
+                fetchSession().then(function (session) {
+                    settle({
+                        preview: Boolean(session && session.preview),
+                        authenticated: Boolean(session && session.authenticated),
+                        role: (session && session.role) || null,
+                        devmode: Boolean(session && session.devmode),
+                        source: "recheck",
+                    }, "the tab is visible again");
+                });
+            });
+
             // First, unconditionally, with no network involved.
             settle({
                 releaseAtMs: Date.parse(RELEASE_FALLBACK),
+                releaseAt: RELEASE_FALLBACK,
                 preview: false,
                 source: "compiled-in",
             }, "starting from the compiled-in date");
@@ -2002,6 +2128,7 @@
                     return who.then(function (session) {
                         settle({
                             releaseAtMs: data.releaseAtMs,
+                            releaseAt: data.releaseAt,
                             preview: Boolean(session && session.preview),
                             preLaunch: data.preLaunch,
                             authenticated: Boolean(session && session.authenticated),
@@ -2032,6 +2159,7 @@
                     return who.then(function (session) {
                         settle({
                             releaseAtMs: fallback,
+                            releaseAt: RELEASE_FALLBACK,
                             preview: Boolean(session && session.preview),
                             authenticated: Boolean(session && session.authenticated),
                             role: (session && session.role) || null,

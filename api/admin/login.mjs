@@ -9,7 +9,7 @@
 // This replaces the old Cmd/Ctrl+Shift+L panel. There is now one door.
 
 import { createHash } from "node:crypto";
-import { verifyPassword, createSession, cookieOptions, serializeCookie, ROLE } from "../../lib/session.mjs";
+import { verifyPassword, createSession, cookieOptionsFor, serializeCookie, ROLE } from "../../lib/session.mjs";
 import { db, isConfigured } from "../../lib/supabase.mjs";
 import { COOKIE } from "../../lib/release.mjs";
 import readJsonBody from "../../lib/body.mjs";
@@ -99,7 +99,7 @@ async function handler(request) {
         return json(500, { error: "unavailable" });
     }
 
-    const options = cookieOptions();
+    const options = cookieOptionsFor(request);
     const headers = new Headers({
         "Content-Type": "application/json; charset=utf-8",
         "Cache-Control": "no-store",
