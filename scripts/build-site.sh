@@ -22,6 +22,9 @@ cp -R assets dist/
 # the site. See docs/legal/third-party-licenses.md §7 before changing this.
 cp -R cdn dist/
 cp index.html oliver-stille.html qrious.min.js.map dist/
+# The admin panel. Static HTML + one script; all of its authority is in api/.
+mkdir -p dist/admin
+cp -R admin/. dist/admin/
 node scripts/build-conversation.mjs
 node scripts/build-legal.mjs
 mkdir -p dist/oliver-profile
@@ -29,10 +32,46 @@ cp -R oliver-portfolio/dist/. dist/oliver-profile/
 
 node scripts/check-legal.mjs
 
+# The pre-launch gate decides who receives the restricted bytes and how long a
+# developer session lives. Both are pure functions with no browser in them, so
+# they are checked on every build rather than trusted to be right.
+node scripts/test-prelaunch-release.mjs
+node scripts/test-prelaunch-auth.mjs
+node scripts/test-prelaunch-gate.mjs
+
+# The gate runs on the edge, where node:crypto does not exist. A build cannot
+# see that, so the module graph is walked instead.
+node scripts/test-prelaunch-edge.mjs
+
+# The client layer's contract with its own stylesheet and with the DOM it
+# assumes. A countdown that is built but never told to show is invisible and
+# silent; no other check would notice.
+node scripts/test-prelaunch-client.mjs
+
+# The admin panel is owner-only, and Devmode is not owner access.
+node scripts/test-admin.mjs
+
+# The deploy's routing contract. This failed once and made the admin panel
+# unreachable with "Could not reach the server": a catch-all rewrite answered
+# every /api/ call with the landing page.
+node scripts/test-routing.mjs
+
+# The API's runtime contract: which request shape the handlers may assume.
+# Two habits from the older Node request each broke sign-in silently — a
+# property read that returns undefined, and a stream read that 400s.
+node scripts/test-api-runtime.mjs
+
 # Drive a real browser over the built pages. This is the only check that can
 # see the rendered result: the grid, the columns, and whether the controls
 # ended up inside the layout instead of beside it. It skips cleanly when no
 # Chromium is available, so a machine without a browser still builds.
 node scripts/test-legal-layout.mjs
+
+# The Hobby plan allows twelve serverless functions per deployment. Over it the
+# deployment is Build Failed and production keeps serving the previous one — so
+# a change that breaks the limit looks exactly like a change that did nothing.
+# This failed once and cost a day of measuring the wrong build.
+node scripts/test-function-count.mjs
+node scripts/test-release.mjs
 
 echo "Build complete: dist/ ($(du -sh dist | cut -f1))"

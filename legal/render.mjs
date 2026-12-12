@@ -313,6 +313,10 @@ export function renderScene(home, doc, lang) {
             @media print { html, body { background: white; } }
         </style></noscript></head>`)
         .replace(/<noscript><p[\s\S]*?<\/noscript>/, "")
+        // The pre-launch layer is a home-page concern. This scene is a clone of
+        // the home page, so its stylesheet has to be dropped or the countdown
+        // and the reveal would arrive on a page that must stay open.
+        .replace(/\n?\s*<link [^>]*stilledev-prelaunch\.css[^>]*>/, "")
         .replace('aria-labelledby="stilledev-policy-title" hidden></section>',
             `aria-labelledby="stilledev-policy-title" hidden>${renderMain(doc, lang)}</section>`);
 }

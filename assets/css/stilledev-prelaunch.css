@@ -1,0 +1,128 @@
+/* © 2026 Stilledev. All rights reserved.
+   The pre-launch layer.
+
+   Everything here is additive and namespaced under prelaunch-. Nothing in this
+   file changes an existing component: it styles only elements this feature
+   creates, plus a small set of state hooks (data-prelaunch-locked) that the
+   existing chrome reads to dim restricted destinations.
+
+   Typography is the site's own: nbarchitekt for everything, the same tracking
+   the footer and the statements already use. Colour comes from the same ink and
+   accent the rest of the site uses, only at lower volume. The date is the one
+   element allowed to be large. */
+
+/* ---------- The veil and the date ---------- */
+
+.prelaunch-reveal {
+    position: fixed;
+    inset: 0;
+    z-index: 999994;
+    display: grid;
+    place-items: center;
+    pointer-events: none;
+}
+
+.prelaunch-reveal[hidden] { display: none; }
+
+.prelaunch-reveal-scrim {
+    position: absolute;
+    inset: 0;
+    /* Not black. The scene's own dark teal, deepened, so the veil reads as the
+       environment dimming rather than a sheet of ink dropped on top. */
+    background:
+        radial-gradient(ellipse at 50% 45%, rgb(10 26 32 / 74%), rgb(6 14 19 / 92%) 62%),
+        #060e13;
+    opacity: 0;
+    will-change: opacity;
+}
+
+.prelaunch-reveal-inner {
+    position: relative;
+    display: grid;
+    justify-items: center;
+    gap: clamp(0.9rem, 2.4vh, 1.5rem);
+    padding: 0 1.4rem;
+    text-align: center;
+}
+
+/* The date. Tabular figures and wide tracking so the two hyphens hold their
+   place as the letters settle. */
+.prelaunch-reveal-date {
+    margin: 0;
+    font: 400 clamp(2.6rem, 11vw, 8.5rem) / 0.94 nbarchitekt, ui-monospace, monospace;
+    letter-spacing: 0.14em;
+    /* Shift right by the trailing letter-space so the glyphs look centred. */
+    text-indent: 0.14em;
+    font-variant-numeric: tabular-nums;
+    color: #eef4f5;
+    font-feature-settings: "tnum" 1;
+    will-change: opacity, transform, filter, letter-spacing;
+}
+
+/* "Release date", under the figures. A caption, not a label: it answers
+   "what am I looking at" without competing with the date above it. */
+.prelaunch-reveal-release {
+    margin: 0;
+    font: 400 clamp(0.58rem, 1.3vw, 0.7rem) / 1.4 nbarchitekt, ui-monospace, monospace;
+    letter-spacing: 0.32em;
+    text-indent: 0.32em;
+    text-transform: uppercase;
+    color: #8fa3ab;
+    opacity: 0;
+}
+
+/* The four figures. Same type as the date, a step down in size so the date
+   stays the headline and the countdown reads as its detail. */
+.prelaunch-reveal-countdown {
+    display: flex;
+    justify-content: center;
+    gap: clamp(1.1rem, 4vw, 2.6rem);
+    margin: 0;
+    opacity: 0;
+}
+
+.prelaunch-reveal-unit {
+    display: grid;
+    justify-items: center;
+    gap: 0.45em;
+}
+
+.prelaunch-reveal-value {
+    font: 400 clamp(1.5rem, 4.6vw, 2.9rem) / 1 nbarchitekt, ui-monospace, monospace;
+    letter-spacing: 0.04em;
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: "tnum" 1;
+    color: #eef4f5;
+}
+
+.prelaunch-reveal-name {
+    font: 400 clamp(0.5rem, 1.1vw, 0.62rem) / 1 nbarchitekt, ui-monospace, monospace;
+    letter-spacing: 0.22em;
+    text-indent: 0.22em;
+    text-transform: uppercase;
+    color: #7d929a;
+}
+
+.prelaunch-reveal-line {
+    margin: 0;
+    font: 400 clamp(0.62rem, 1.5vw, 0.78rem) / 1.5 nbarchitekt, ui-monospace, monospace;
+    letter-spacing: 0.34em;
+    text-indent: 0.34em;
+    text-transform: uppercase;
+    color: #93a4ab;
+}
+
+/* The short version — a clicked restricted link — keeps the same type at a
+   smaller scale and never takes the whole screen. */
+.prelaunch-reveal[data-variant="short"] .prelaunch-reveal-date {
+    font-size: clamp(2rem, 7vw, 4.2rem);
+}
+
+.prelaunch-reveal[data-variant="short"] .prelaunch-reveal-scrim {
+    background: radial-gradient(ellipse at 50% 50%, rgb(9 22 28 / 82%), rgb(6 14 19 / 94%) 70%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .prelaunch-reveal-date { will-change: auto; }
+}
+

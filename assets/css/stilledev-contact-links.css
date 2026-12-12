@@ -56,6 +56,9 @@
 
 .contact-directory--scene {
     position: fixed;
+    /* One left edge for the whole column — icons, links and the email field all
+       start on the same vertical line, which is what makes a column look
+       placed rather than gathered. */
     left: max(clamp(20px, 6vw, 110px), env(safe-area-inset-left));
     bottom: max(clamp(44px, 8vh, 105px), calc(env(safe-area-inset-bottom) + 35px));
     z-index: 999998;
@@ -86,14 +89,121 @@
 .contact-copy [data-copy-feedback]:empty { display: none; }
 .contact-actions + .contact-copy { margin-top: .35rem; }
 
+/* ---------- The email field ----------
+
+   The contact view is where a visitor is already being asked to reveal
+   something — an address book, an email, a brief. The release list belongs in
+   that column rather than in a dialog over the scene, and the offer belongs
+   with it: ten percent off the first project, one email on the day it opens.
+
+   It is drawn as one underlined row, like the rest of the column: a label in
+   tracked small caps, the field and the button on a single rule. No box. */
+
+.contact-notify {
+    display: grid;
+    justify-items: start;
+    gap: 0.3rem;
+    width: min(16.5rem, 62vw);
+    margin: 0 0 0.35rem;
+}
+
+.contact-notify-label {
+    font-size: 9px;
+    letter-spacing: 0.24em;
+    text-indent: 0.24em;
+    text-transform: uppercase;
+    color: #7f9099;
+}
+
+.contact-notify-row {
+    display: flex;
+    align-items: stretch;
+    width: 100%;
+    border-bottom: 1px solid rgb(159 232 220 / 34%);
+    transition: border-color 0.25s ease;
+}
+
+.contact-notify-row:focus-within { border-color: #9fe8dc; }
+
+.contact-notify-input {
+    flex: 1;
+    min-width: 0;
+    padding: 0.3rem 0;
+    border: none;
+    background: transparent;
+    color: #eef4f5;
+    font: 400 10.5px / 1.4 nbarchitekt, monospace;
+    letter-spacing: 0.05em;
+    outline: none;
+}
+
+.contact-notify-input::placeholder { color: #45525a; }
+.contact-notify-input[readonly] { color: #9fe8dc; }
+
+.contact-notify-submit {
+    flex: 0 0 auto;
+    padding: 0.3rem 0 0.3rem 0.8rem;
+    border: none;
+    background: transparent;
+    color: #9fe8dc;
+    font: inherit;
+    font-size: 9px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: color 0.25s ease, opacity 0.25s ease;
+}
+
+.contact-notify-submit:hover,
+.contact-notify-submit:focus-visible { color: #eef4f5; }
+.contact-notify-submit:disabled { opacity: 0.5; cursor: default; }
+.contact-notify-submit:focus-visible { outline: 1px solid currentColor; outline-offset: 3px; }
+
+/* A field only a machine fills. Never visible, never focusable, never read. */
+.contact-notify-honeypot {
+    position: absolute;
+    left: -9999px;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.contact-notify-note {
+    margin: 0;
+    font-size: 9px;
+    line-height: 1.5;
+    letter-spacing: 0.03em;
+    color: #5f6d75;
+}
+
+.contact-notify-message {
+    margin: 0;
+    min-height: 0;
+    font-size: 9.5px;
+    line-height: 1.45;
+    letter-spacing: 0.04em;
+    color: #6a777e;
+}
+
+.contact-notify-message:empty { display: none; }
+.contact-notify-message[data-tone="ok"] { color: #9fe8dc; }
+.contact-notify-message[data-tone="warn"] { color: #d9a26a; }
+
+@media (max-width: 700px) {
+    .contact-notify { width: min(16rem, 68vw); }
+}
+
 body.stilledev-contact-open .stilledev-footer-links a { display: none; }
 .contact-fallback .contact-directory { margin: 1.25rem 0; }
 
 @media (max-width: 700px) {
     .contact-copy button { min-height: 44px; }
+    /* The footer is three short lines on a phone now, so the column starts
+       above it rather than on top of it. */
     .contact-directory--scene {
         left: max(20px, env(safe-area-inset-left));
-        bottom: max(42px, calc(env(safe-area-inset-bottom) + 32px));
+        bottom: max(78px, calc(env(safe-area-inset-bottom) + 70px));
         font-size: 12px;
         gap: .4rem;
     }

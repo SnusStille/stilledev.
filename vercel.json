@@ -2,150 +2,230 @@
   "version": 2,
   "buildCommand": "sh scripts/build-site.sh",
   "outputDirectory": "dist",
-  "routes": [
+  "functions": {
+    "api/**/*.mjs": {
+      "memory": 512,
+      "maxDuration": 30
+    }
+  },
+  "headers": [
     {
-      "src": "/(.*)",
-      "headers": {
-        "Access-Control-Allow-Origin": "*",
-        "Access-Control-Allow-Methods": "GET, POST, OPTIONS, HEAD",
-        "Access-Control-Allow-Headers": "*",
-        "Cross-Origin-Opener-Policy": "same-origin",
-        "Cross-Origin-Embedder-Policy": "require-corp"
-      },
-      "continue": true
+      "source": "/(.*)",
+      "headers": [
+        {
+          "key": "Access-Control-Allow-Origin",
+          "value": "*"
+        },
+        {
+          "key": "Access-Control-Allow-Methods",
+          "value": "GET, POST, OPTIONS, HEAD"
+        },
+        {
+          "key": "Access-Control-Allow-Headers",
+          "value": "*"
+        },
+        {
+          "key": "Cross-Origin-Opener-Policy",
+          "value": "same-origin"
+        },
+        {
+          "key": "Cross-Origin-Embedder-Policy",
+          "value": "require-corp"
+        }
+      ]
     },
     {
-      "src": "/(.*)\\.wasm",
-      "headers": {
-        "Content-Type": "application/wasm"
-      },
-      "continue": true
+      "source": "/(.*).wasm",
+      "headers": [
+        {
+          "key": "Content-Type",
+          "value": "application/wasm"
+        }
+      ]
     },
     {
-      "src": "/(.*)\\.glb",
-      "headers": {
-        "Content-Type": "model/gltf-binary"
-      },
-      "continue": true
+      "source": "/(.*).glb",
+      "headers": [
+        {
+          "key": "Content-Type",
+          "value": "model/gltf-binary"
+        }
+      ]
     },
     {
-      "src": "/(.*)\\.gltf",
-      "headers": {
-        "Content-Type": "model/gltf+json"
-      },
-      "continue": true
+      "source": "/(.*).gltf",
+      "headers": [
+        {
+          "key": "Content-Type",
+          "value": "model/gltf+json"
+        }
+      ]
     },
     {
-      "src": "/(.*)\\.ktx2",
-      "headers": {
-        "Content-Type": "image/ktx2"
-      },
-      "continue": true
+      "source": "/(.*).ktx2",
+      "headers": [
+        {
+          "key": "Content-Type",
+          "value": "image/ktx2"
+        }
+      ]
     },
     {
-      "src": "/(.*)\\.bin",
-      "headers": {
-        "Content-Type": "application/octet-stream"
-      },
-      "continue": true
+      "source": "/(.*).bin",
+      "headers": [
+        {
+          "key": "Content-Type",
+          "value": "application/octet-stream"
+        }
+      ]
+    }
+  ],
+  "redirects": [
+    {
+      "source": "/labs",
+      "destination": "/?labs=development",
+      "permanent": true
     },
     {
-      "src": "/geo",
-      "dest": "/cdn/us-central1-at-services.cloudfunctions.net/geo"
+      "source": "/labs.html",
+      "destination": "/?labs=development",
+      "permanent": true
     },
     {
-      "src": "/assets/(.*)",
-      "dest": "/assets/$1"
+      "source": "/privacy",
+      "destination": "/legal/privacy",
+      "permanent": true
     },
     {
-      "src": "/cdn/(.*)",
-      "dest": "/cdn/$1"
+      "source": "/privacy/read",
+      "destination": "/legal/read/privacy",
+      "permanent": true
     },
     {
-      "src": "/oliver-stille/basic/?",
-      "dest": "/oliver-stille.html"
+      "source": "/privacy/read/",
+      "destination": "/legal/read/privacy",
+      "permanent": true
     },
     {
-      "src": "/oliver-stille(?:/project/(?:stilledev|budai|stillemaklarna))?/?",
-      "dest": "/oliver-profile/index.html"
+      "source": "/privacy.html",
+      "destination": "/legal/read/privacy",
+      "permanent": true
     },
     {
-      "src": "/labs(?:\\.html)?/?",
-      "status": 308,
-      "headers": {
-        "Location": "/?labs=development"
-      }
+      "source": "/legal/gdpr",
+      "destination": "/legal/privacy#gdpr",
+      "permanent": true
     },
     {
-      "src": "/privacy/?",
-      "status": 308,
-      "headers": {
-        "Location": "/legal/privacy"
-      }
+      "source": "/legal/data",
+      "destination": "/legal/privacy#website",
+      "permanent": true
+    }
+  ],
+  "rewrites": [
+    {
+      "source": "/geo",
+      "destination": "/cdn/us-central1-at-services.cloudfunctions.net/geo"
     },
     {
-      "src": "/(?:privacy/read/?|privacy\\.html)",
-      "status": 308,
-      "headers": {
-        "Location": "/legal/read/privacy"
-      }
+      "source": "/assets/:path*",
+      "destination": "/assets/:path*"
     },
     {
-      "src": "/legal/gdpr/?",
-      "status": 308,
-      "headers": {
-        "Location": "/legal/privacy#gdpr"
-      }
+      "source": "/cdn/:path*",
+      "destination": "/cdn/:path*"
     },
     {
-      "src": "/legal/data/?",
-      "status": 308,
-      "headers": {
-        "Location": "/legal/privacy#website"
-      }
+      "source": "/oliver-stille/basic",
+      "destination": "/oliver-stille.html"
     },
     {
-      "src": "/legal/read/sv/?",
-      "dest": "/_legal/read/sv/overview.html"
+      "source": "/oliver-stille/basic/",
+      "destination": "/oliver-stille.html"
     },
     {
-      "src": "/legal/read/sv/([a-z][a-z0-9-]*)/?",
-      "dest": "/_legal/read/sv/$1.html"
+      "source": "/oliver-stille",
+      "destination": "/oliver-profile/index.html"
     },
     {
-      "src": "/legal/read/?",
-      "dest": "/_legal/read/en/overview.html"
+      "source": "/oliver-stille/",
+      "destination": "/oliver-profile/index.html"
     },
     {
-      "src": "/legal/read/([a-z][a-z0-9-]*)/?",
-      "dest": "/_legal/read/en/$1.html"
+      "source": "/oliver-stille/project/stilledev",
+      "destination": "/oliver-profile/index.html"
     },
     {
-      "src": "/legal/sv/?",
-      "dest": "/_legal/scene/sv/overview.html"
+      "source": "/oliver-stille/project/budai",
+      "destination": "/oliver-profile/index.html"
     },
     {
-      "src": "/legal/sv/([a-z][a-z0-9-]*)/?",
-      "dest": "/_legal/scene/sv/$1.html"
+      "source": "/oliver-stille/project/stillemaklarna",
+      "destination": "/oliver-profile/index.html"
     },
     {
-      "src": "/legal/?",
-      "dest": "/_legal/scene/en/overview.html"
+      "source": "/legal/read/sv",
+      "destination": "/_legal/read/sv/overview.html"
     },
     {
-      "src": "/legal/([a-z][a-z0-9-]*)/?",
-      "dest": "/_legal/scene/en/$1.html"
+      "source": "/legal/read/sv/",
+      "destination": "/_legal/read/sv/overview.html"
     },
     {
-      "src": "/(contact-info/?|unsupported\\.html)",
-      "dest": "/index.html"
+      "source": "/legal/read/sv/:doc",
+      "destination": "/_legal/read/sv/:doc.html"
     },
     {
-      "handle": "filesystem"
+      "source": "/legal/read",
+      "destination": "/_legal/read/en/overview.html"
     },
     {
-      "src": "/(.*)",
-      "dest": "/index.html"
+      "source": "/legal/read/",
+      "destination": "/_legal/read/en/overview.html"
+    },
+    {
+      "source": "/legal/read/:doc",
+      "destination": "/_legal/read/en/:doc.html"
+    },
+    {
+      "source": "/legal/sv",
+      "destination": "/_legal/scene/sv/overview.html"
+    },
+    {
+      "source": "/legal/sv/",
+      "destination": "/_legal/scene/sv/overview.html"
+    },
+    {
+      "source": "/legal/sv/:doc",
+      "destination": "/_legal/scene/sv/:doc.html"
+    },
+    {
+      "source": "/legal",
+      "destination": "/_legal/scene/en/overview.html"
+    },
+    {
+      "source": "/legal/",
+      "destination": "/_legal/scene/en/overview.html"
+    },
+    {
+      "source": "/legal/:doc",
+      "destination": "/_legal/scene/en/:doc.html"
+    },
+    {
+      "source": "/contact-info",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/contact-info/",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/unsupported.html",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/((?!api/).*)",
+      "destination": "/index.html"
     }
   ]
 }

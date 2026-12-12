@@ -1,0 +1,59 @@
+# © 2026 Stilledev. All rights reserved.
+#
+# Ask production whether it is answering, after every deploy.
+#
+# The build already proves the code is correct in a sandbox. This proves the
+# deploy is: that /api/ reaches the functions, that they start, that the
+# environment they need is present, and that the panel's first call gets JSON
+# back instead of the site. Those are exactly the things that were wrong while
+# every local test was green.
+
+name: Smoke
+
+on:
+  deployment_status:
+  workflow_dispatch:
+  push:
+    branches: [arena/efbe3af6-stilledev]
+  schedule:
+    # Every morning, so a silent breakage does not wait for the next push.
+    - cron: "17 5 * * *"
+
+permissions:
+  # Write, because the report is committed back so it can be read from
+  # anywhere — an artefact needs a blob download that is not always reachable.
+  contents: write
+
+jobs:
+  smoke:
+    # Only the production deployment, and only once it is live.
+    if: >
+      github.event_name != 'deployment_status' ||
+      (github.event.deployment_status.state == 'success' &&
+       github.event.deployment.environment == 'production')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Ask production
+        run: node scripts/smoke.mjs https://www.stilledev.se 2>&1 | tee smoke-console.txt
+      # The report is committed back, not only uploaded: an artefact has to be
+      # downloaded through the API, which is not always reachable, while a file
+      # in the repository can be read anywhere the repository can.
+      - name: Publish the report
+        if: always()
+        run: |
+          if [ -f smoke-report.txt ]; then cp smoke-report.txt docs/smoke-report.txt; fi
+          if [ -f smoke-console.txt ]; then cp smoke-console.txt docs/smoke-console.txt; fi
+          git config user.name "smoke-bot"
+          git config user.email "smoke-bot@users.noreply.github.com"
+          git add -A docs 2>/dev/null || true
+          if git diff --staged --quiet; then
+            echo "nothing to record"
+          else
+            git commit -m "Record what production answered [skip ci]"
+            git push
+          fi

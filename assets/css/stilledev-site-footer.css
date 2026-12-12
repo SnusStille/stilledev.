@@ -34,6 +34,10 @@
     font: 400 10.5px/1.5 nbarchitekt, ui-monospace, monospace;
     letter-spacing: .075em;
     color: #6f7a80;
+    /* The bar sits on a very slight vertical gradient so the type has
+       something to sit on, without a rule across the page. The scene runs to
+       the floor; this is the floor giving way, not a divider. */
+    background: linear-gradient(to top, rgb(4 10 13 / 55%), transparent);
     pointer-events: none;
     /* Visible by default. The reveal script hides it on the first frame it runs,
        which it does from <head> so there is no flash of a bar that then
@@ -66,7 +70,12 @@ html.stilledev-chrome-pending .stilledev-site-footer {
 }
 
 .stilledev-site-footer-identity { justify-self: start; }
-.stilledev-site-footer-credit { justify-self: end; justify-content: flex-end; }
+.stilledev-site-footer-credit {
+    justify-self: end;
+    justify-content: flex-end;
+    /* Leave the copyright its own space in the same cell. */
+    padding-right: 0;
+}
 
 .stilledev-site-footer-nav {
     justify-self: center;
@@ -129,8 +138,42 @@ html.stilledev-chrome-pending .stilledev-site-footer {
     outline-offset: 3px;
 }
 
-/* The © half is quieter than the credit link it follows, and never bold. */
+/* The right-hand column is two lines, stacked.
+
+   They used to share one grid cell — credit and copyright both in column 3,
+   row 1 — which does not mean "side by side", it means "on top of each
+   other". At 1512px wide the two sentences printed through one another and
+   read as a glitch. The credit now owns row 1 and the copyright row 2, in the
+   order the owner asked for: developed by Stille, then the notice.
+
+   The identity line and the nav span both rows and align to the bottom, so
+   the bar still reads as one baseline across the page with a two-line stack
+   only where the stack is genuinely two lines. */ 
+.stilledev-site-footer {
+    grid-template-rows: auto auto;
+    align-items: end;
+    row-gap: 1px;
+}
+
+.stilledev-site-footer-identity,
+.stilledev-site-footer-nav {
+    grid-row: 1 / -1;
+    align-self: end;
+}
+
+.stilledev-site-footer-credit {
+    grid-column: 3;
+    grid-row: 1;
+    justify-self: end;
+    font-size: 9.5px;
+    letter-spacing: .06em;
+}
+
 .stilledev-site-footer-copyright {
+    grid-column: 3;
+    grid-row: 2;
+    justify-self: end;
+    margin-left: 0;
     color: #5d676d;
     font-size: 9.5px;
     letter-spacing: .06em;
@@ -151,23 +194,58 @@ html.stilledev-chrome-pending .stilledev-site-footer {
     .stilledev-site-footer a::after { transition: none; }
 }
 
-/* Below the width where three columns fit, the bar stacks and centres. It
-   keeps the same order: identity, navigation, credit. */
+/* On a phone the bar is three short lines and nothing else.
+ *
+ * It used to stack four: nav, address, credit, copyright — about ninety
+ * pixels of type on a scene that runs to the bottom of the screen, over the
+ * conversation button and the lower part of the mark. A footer is not worth
+ * that, and the owner asked for the reduced form by name.
+ *
+ * A phone gets the three links, then "developed by Stille", then the notice.
+ * The address line is dropped there and kept on a wider screen: it is the one
+ * thing in the bar that is decoration rather than a link or a legal notice. */
 @media (max-width: 780px) {
     .stilledev-site-footer {
         grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: auto auto auto;
         justify-items: center;
-        gap: 5px;
+        gap: 2px;
         text-align: center;
-        padding-bottom: max(18px, env(safe-area-inset-bottom));
+        padding-bottom: max(12px, env(safe-area-inset-bottom));
         font-size: 10px;
     }
-    .stilledev-site-footer-identity,
-    .stilledev-site-footer-credit { justify-self: center; justify-content: center; }
-    /* The stack would otherwise collide with a scene that reaches the bottom. */
-    .stilledev-site-footer-identity { order: 2; }
-    .stilledev-site-footer-nav { order: 1; }
-    .stilledev-site-footer-credit { order: 3; }
+
+    .stilledev-site-footer-identity { display: none; }
+
+    .stilledev-site-footer-nav {
+        grid-column: 1;
+        grid-row: 1;
+        justify-self: center;
+        gap: 0 1.15em;
+    }
+
+    .stilledev-site-footer-credit {
+        display: flex;
+        grid-column: 1;
+        grid-row: 2;
+        justify-self: center;
+        font-size: 9px;
+        letter-spacing: .07em;
+        opacity: .9;
+    }
+
+    /* The copyright is its own line so it can be quiet without the credit
+       having to be quiet too. It is never nested inside the credit, which is
+       what let hiding one hide the other. */
+    .stilledev-site-footer-copyright {
+        display: block;
+        grid-column: 1;
+        grid-row: 3;
+        justify-self: center;
+        font-size: 9px;
+        letter-spacing: .08em;
+        opacity: .72;
+    }
 }
 
 /* On short viewports the bar tightens rather than disappearing: it is meant to

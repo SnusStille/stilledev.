@@ -1,0 +1,127 @@
+// © 2026 Stilledev. All rights reserved.
+//
+// POST /api/auth/logout — clears the session cookie.
+// POST /api/auth/preview — signs the owner out of the full site and into the
+//                          public preview without destroying the session, so
+//                          they can flip back.
+// GET  /api/auth/session — tells the client where it stands.
+
+import { COOKIE } from "../../lib/release.mjs";
+import { verifySession, cookieOptions } from "../../lib/session.mjs";
+import { cookie as readCookie } from "../../lib/request.mjs";
+import readJsonBody from "../../lib/body.mjs";
+import { writeTo, isNodeResponse } from "../../lib/respond.mjs";
+
+function serialize(name, value, options) {
+    const parts = [`${name}=${encodeURIComponent(value)}`];
+    if (options.maxAge !== undefined) parts.push(`Max-Age=${options.maxAge}`);
+    parts.push(`Path=${options.path || "/"}`);
+    if (options.httpOnly) parts.push("HttpOnly");
+    if (options.secure) parts.push("Secure");
+    if (options.sameSite) parts.push(`SameSite=${options.sameSite === "lax" ? "Lax" : options.sameSite}`);
+    return parts.join("; ");
+}
+
+function json(status, body, cookies = []) {
+    const headers = new Headers({
+        "Content-Type": "application/json; charset=utf-8",
+        // The answer depends on the caller's cookie, so it must never be
+        // cached and handed to the next visitor.
+        "Cache-Control": "no-store, private",
+        Vary: "Cookie",
+    });
+    cookies.forEach(cookie => headers.append("Set-Cookie", cookie));
+    return new Response(JSON.stringify(body), { status, headers });
+}
+
+/**
+ * The action this request names: "session", "logout" or "preview".
+ *
+ * Read from `request.url`, which on Vercel's Node runtime is only the path
+ * ("/api/auth/session"), not an absolute URL — so it cannot be handed to
+ * `new URL()`. Splitting the path is all this endpoint ever needed, and it
+ * works on either runtime.
+ */
+function actionOf(request) {
+    const url = String((request && request.url) || "");
+    const path = url.split("?")[0];
+    return path.split("/").filter(Boolean).pop() || "";
+}
+
+async function handler(request) {
+    const action = actionOf(request);
+    const session = verifySession(readCookie(request, COOKIE.session));
+    const authenticated = session !== null;
+    const issuedAt = session ? session.issuedAt : 0;
+    const options = cookieOptions();
+
+    if (action === "session") {
+        if (request.method !== "GET") return json(405, { error: "method_not_allowed" });
+        return json(200, {
+            authenticated,
+            // The role decides what the client is allowed to show. It is
+            // advisory — every privileged endpoint checks the token again.
+            role: session ? session.role : null,
+            subject: session ? session.subject : null,
+            // "preview" means a signed-in developer is looking at the site as a
+            // visitor would.
+            preview: authenticated && readCookie(request, COOKIE.preview) === "1",
+            daysLeft: authenticated ? Math.max(0, 30 - Math.floor((Date.now() - issuedAt) / 86400000)) : 0,
+        });
+    }
+
+    if (request.method !== "POST") {
+        return json(405, { error: "method_not_allowed" }, []);
+    }
+
+    if (action === "logout") {
+        return json(
+            200,
+            { ok: true, authenticated: false },
+            [
+                serialize(COOKIE.session, "", { ...options, maxAge: 0 }),
+                serialize(COOKIE.preview, "", { ...options, maxAge: 0 }),
+            ],
+        );
+    }
+
+    if (action === "preview") {
+        if (!authenticated) return json(401, { error: "not_authenticated" });
+        let enabled = false;
+        try {
+            const body = await readJsonBody(request);
+            // Accept either shape: { preview: bool } is what the admin panel
+            // sends, { enabled: bool } is what the older client sent.
+            enabled = body.preview === true || body.enabled === true;
+        } catch {
+            enabled = false;
+        }
+        // Preview is not a privilege escalation — it only ever narrows access —
+        // so it does not need its own signature. It is still a cookie the
+        // middleware reads, and clearing it is what restores full access.
+        return json(
+            200,
+            { ok: true, preview: enabled },
+            [serialize(COOKIE.preview, enabled ? "1" : "", enabled ? options : { ...options, maxAge: 0 })],
+        );
+    }
+
+    return json(404, { error: "not_found" });
+}
+
+// The shape Vercel's Node runtime accepts: a plain function taking
+// (request, response) that writes for itself. A Response is still returned
+// untouched on a Web runtime, where there is no response to write to.
+// See lib/respond.mjs for why this is not optional on this project.
+export default function exported(request, response) {
+    const result = handler(request, response);
+    if (!isNodeResponse(response)) return result;
+    Promise.resolve(result).then(function (answer) {
+        if (answer instanceof Response) writeTo(response, answer);
+    }).catch(function (error) {
+        if (response.writableEnded || response.headersSent) return;
+        response.statusCode = 500;
+        response.setHeader("Content-Type", "application/json; charset=utf-8");
+        response.end(JSON.stringify({ error: "handler_failed", detail: String(error && error.message).slice(0, 160) }));
+    });
+}
