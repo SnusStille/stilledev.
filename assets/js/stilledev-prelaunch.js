@@ -1267,12 +1267,18 @@
             if (!pointInMark(event)) return;
             event.preventDefault();
             event.stopImmediatePropagation();
-            // The projects answer with nothing at all — the owner's
-            // word: a tap there behaves exactly like Labs, completely
-            // unclickable, no screen and no text, and the project never
-            // opens. The tap is still eaten, so the engine never sees
-            // it; everywhere else the page stays just as quiet.
-            trace("canvas tap swallowed", { work: atWorkSection() });
+            // The projects answer with one small thing — the owner's
+            // rule: like Labs, completely unclickable, no screen, and the
+            // only thing that may come up is the release date. So a tap
+            // brings one line: which project this is, numbered in the
+            // scene's own order, and when it opens. The tap is still
+            // eaten, so the project never opens.
+            if (atWorkSection()) {
+                showProjectNotice(projectAtPoint(event.clientX, event.clientY));
+                trace("canvas tap swallowed", { work: true });
+            } else {
+                trace("canvas tap swallowed");
+            }
         }
 
         // The projects live at one address: the engine pushes /work/<project>
@@ -1291,6 +1297,9 @@
         function denyProject() {
             if (!state.active || state.developer) return;
             if (window.location.pathname.indexOf("/work/") !== 0) return;
+            // The URL carries the slug, so this answer can name the
+            // project even when the tap's own reading could not.
+            showProjectNotice(projectFromPath(window.location.pathname));
             trace("project route blocked", { path: window.location.pathname });
             if (lastPushWasProject) {
                 lastPushWasProject = false;
@@ -1709,8 +1718,45 @@
         date.textContent = dateFromISO(state.releaseAtISO);
         root.appendChild(label);
         root.appendChild(date);
+
+        // The wait itself, under the date: four cells — days, hours,
+        // minutes, seconds — split by hairlines. The owner asked for a
+        // countdown here, and this is the one thing on the page that moves.
+        var timer = document.createElement("span");
+        timer.className = "prelaunch-countdown-timer";
+        timer.setAttribute("aria-hidden", "true");
+        var units = {};
+        ["d", "h", "m", "s"].forEach(function (key) {
+            var unit = document.createElement("span");
+            unit.className = "prelaunch-countdown-unit" + (key === "s" ? " prelaunch-countdown-unit--sec" : "");
+            var value = document.createElement("b");
+            value.textContent = "00";
+            var name = document.createElement("i");
+            name.textContent = key;
+            unit.appendChild(value);
+            unit.appendChild(name);
+            timer.appendChild(unit);
+            units[key] = value;
+        });
+        root.appendChild(timer);
+
         document.body.appendChild(root);
-        countdown = { root: root, date: date };
+        countdown = { root: root, date: date, units: units };
+        tickCountdown();
+        countdown.timer = window.setInterval(tickCountdown, 1000);
+    }
+
+    /* The wait, second by second. The values come from state.releaseAt —
+     * the same instant the gate reads — so the clock can never disagree
+     * with the server, and a corrected release corrects it here too. */
+    function tickCountdown() {
+        if (!countdown || !countdown.units) return;
+        var left = Math.max(0, (state.releaseAt || 0) - Date.now());
+        var total = Math.floor(left / 1000);
+        countdown.units.d.textContent = pad(Math.floor(total / 86400), 2);
+        countdown.units.h.textContent = pad(Math.floor((total % 86400) / 3600), 2);
+        countdown.units.m.textContent = pad(Math.floor((total % 3600) / 60), 2);
+        countdown.units.s.textContent = pad(total % 60, 2);
     }
 
     /* The date, and nothing else. The owner took the countdown off the
@@ -1749,10 +1795,133 @@
     }
 
     function stopCountdown() {
-        if (countdown && countdown.root.parentNode) {
-            countdown.root.parentNode.removeChild(countdown.root);
+        if (countdown) {
+            if (countdown.timer) window.clearInterval(countdown.timer);
+            if (countdown.root.parentNode) countdown.root.parentNode.removeChild(countdown.root);
         }
         countdown = null;
+    }
+
+    /* ------------------------------------------------------------------ *
+     * The answer to a tap on a project
+     * ------------------------------------------------------------------ *
+     *
+     * The owner's rule for the Work section: the tap is eaten — like Labs,
+     * completely unclickable — and the only thing that may come up is the
+     * release date. So it comes up as one small line under the clock:
+     * which project this is (01, 02, 03 … in the scene's own order) and
+     * when it opens to the public. Nothing else moves, nothing else
+     * answers, and the project never opens.
+     */
+    var projectNotice = null;
+
+    function ensureProjectNotice() {
+        if (projectNotice && projectNotice.root.parentNode) return projectNotice;
+        var root = document.createElement("div");
+        root.className = "prelaunch-project-notice";
+        root.setAttribute("data-visible", "false");
+        var head = document.createElement("span");
+        head.className = "prelaunch-project-notice-head";
+        var line = document.createElement("span");
+        line.className = "prelaunch-project-notice-line";
+        root.appendChild(head);
+        root.appendChild(line);
+        document.body.appendChild(root);
+        projectNotice = { root: root, head: head, line: line, timer: 0 };
+        return projectNotice;
+    }
+
+    function hideProjectNotice() {
+        if (!projectNotice) return;
+        if (projectNotice.timer) {
+            window.clearTimeout(projectNotice.timer);
+            projectNotice.timer = 0;
+        }
+        projectNotice.root.setAttribute("data-visible", "false");
+    }
+
+    function stopProjectNotice() {
+        hideProjectNotice();
+        if (projectNotice && projectNotice.root.parentNode) {
+            projectNotice.root.parentNode.removeChild(projectNotice.root);
+        }
+        projectNotice = null;
+    }
+
+    /* Which project is under the point. The scene keeps its list on
+     * window.CMS_DATA, and the card under the finger carries its identity
+     * in an attribute, a label or its own text — all three are tried,
+     * because the engine is free to change which one it uses. */
+    function projectAtPoint(x, y) {
+        try {
+            var list = window.CMS_DATA && window.CMS_DATA.projects;
+            if (!list || !list.length) return null;
+            var node = document.elementFromPoint(x, y);
+            var attrs = ["data-slug", "data-perma", "data-project", "data-id", "aria-label", "title"];
+            var depth = 0;
+            while (node && node !== document && node !== document.body && depth < 8) {
+                for (var i = 0; i < attrs.length; i++) {
+                    var found = matchProject(list, node.getAttribute && node.getAttribute(attrs[i]));
+                    if (found) return found;
+                }
+                var text = node.textContent ? node.textContent.trim() : "";
+                if (text && text.length <= 90) {
+                    var byText = matchProject(list, text);
+                    if (byText) return byText;
+                }
+                node = node.parentNode;
+                depth += 1;
+            }
+        } catch (error) {
+            /* no DOM under the point — the caller shows the plain line */
+        }
+        return null;
+    }
+
+    function projectFromPath(pathname) {
+        try {
+            var list = window.CMS_DATA && window.CMS_DATA.projects;
+            if (!list || !list.length) return null;
+            var slug = decodeURIComponent(String(pathname).replace(/^\/work\//, "").split(/[/?#]/)[0] || "");
+            return matchProject(list, slug);
+        } catch (error) {
+            return null;
+        }
+    }
+
+    function matchProject(list, raw) {
+        var value = String(raw == null ? "" : raw).trim().toLowerCase();
+        if (!value) return null;
+        for (var i = 0; i < list.length; i++) {
+            var item = list[i] || {};
+            var perma = String(item.perma || item.slug || "").toLowerCase();
+            var name = String(item.name || "").toLowerCase();
+            if (perma && perma === value) return { item: item, index: i };
+            if (name && name === value) return { item: item, index: i };
+        }
+        for (var j = 0; j < list.length; j++) {
+            var candidate = list[j] || {};
+            var candidateName = String(candidate.name || "").toLowerCase();
+            if (candidateName.length > 3 && value.indexOf(candidateName) !== -1) {
+                return { item: candidate, index: j };
+            }
+        }
+        return null;
+    }
+
+    function showProjectNotice(found) {
+        var notice = ensureProjectNotice();
+        if (found && found.item && found.item.name) {
+            notice.head.textContent = pad(found.index + 1, 2) + " — " + found.item.name;
+            notice.head.hidden = false;
+        } else {
+            notice.head.textContent = "";
+            notice.head.hidden = true;
+        }
+        notice.line.textContent = "Opens to the public on " + dateFromISO(state.releaseAtISO);
+        notice.root.setAttribute("data-visible", "true");
+        if (notice.timer) window.clearTimeout(notice.timer);
+        notice.timer = window.setTimeout(hideProjectNotice, 3800);
     }
 
     /* ------------------------------------------------------------------ *
@@ -2032,6 +2201,7 @@
 
     function destroy() {
         stopCountdown();
+        stopProjectNotice();
         hideVeil();
         if (veil && veil.root && veil.root.parentNode) veil.root.parentNode.removeChild(veil.root);
         veil = null;
@@ -2057,7 +2227,7 @@
         var sections = document.querySelectorAll(SECTION_SELECTOR);
         var countdownNode = document.querySelector(".prelaunch-countdown");
         return {
-            version: "2026-12-12g",
+            version: "2026-12-12h",
             trace: (window.__stilledevTrace || []).slice(),
             active: state.active,
             preview: state.preview,

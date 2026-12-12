@@ -76,6 +76,92 @@ html[data-prelaunch-locked="true"] .prelaunch-countdown[data-visible="true"] {
     color: rgb(226 232 240 / 60%);
 }
 
+/* The wait itself: four cells under the date — days, hours, minutes,
+   seconds — divided by hairlines the way the rest of the page divides
+   its columns. Tabular figures keep the row still while the seconds
+   move, and the seconds carry the site's teal: the one spark of colour
+   on the clock, and the reason it reads as alive. */
+.prelaunch-countdown-timer {
+    display: flex;
+    align-items: stretch;
+    margin-top: .5em;
+    font-variant-numeric: tabular-nums;
+}
+
+.prelaunch-countdown-unit {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: .2em;
+    padding: 0 .75em;
+}
+
+.prelaunch-countdown-unit + .prelaunch-countdown-unit {
+    border-left: 1px solid rgb(226 232 240 / 16%);
+}
+
+.prelaunch-countdown-unit b {
+    font-weight: 400;
+    font-size: 1.2em;
+    letter-spacing: .12em;
+    color: rgb(226 232 240 / 72%);
+}
+
+.prelaunch-countdown-unit i {
+    font-style: normal;
+    font-size: .6em;
+    letter-spacing: .3em;
+    text-transform: uppercase;
+    color: rgb(152 163 169 / 55%);
+}
+
+.prelaunch-countdown-unit--sec b {
+    color: rgb(159 232 220 / 88%);
+}
+
+/* ---------- The answer to a tap on a project ----------
+
+   One small line under the clock: the project's number in the scene's
+   own order, its name, and the date it opens. It sits below the clock's
+   own slot so the two never share a pixel, it never takes a pointer
+   event, and it fades by itself — the tap stays eaten, the answer stays
+   the release date. */
+.prelaunch-project-notice {
+    position: fixed;
+    top: 210px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 999000;
+    pointer-events: none;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: .35em;
+    margin: 0;
+    max-width: min(92vw, 560px);
+    font: 400 10px/1.5 nbarchitekt, monospace;
+    letter-spacing: .18em;
+    text-transform: uppercase;
+    color: rgb(152 163 169 / 75%);
+    text-align: center;
+    opacity: 0;
+    transition: opacity .3s ease;
+}
+
+.prelaunch-project-notice[data-visible="true"] {
+    opacity: 1;
+}
+
+.prelaunch-project-notice-head {
+    color: rgb(226 232 240 / 82%);
+    letter-spacing: .26em;
+}
+
+.prelaunch-project-notice-line {
+    color: rgb(159 232 220 / 78%);
+    font-size: .95em;
+}
+
 /* ---------- The veil and the date ---------- */
 
 /* ---------- The veil ----------
