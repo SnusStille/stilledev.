@@ -340,8 +340,10 @@
         veil = {
             root: root,
             scrim: root.querySelector(".prelaunch-reveal-scrim"),
+            lead: root.querySelector(".prelaunch-reveal-devlead"),
             releaseLine: root.querySelector("[data-veil-release-line]"),
-            tryLine: root.querySelector("[data-veil-try-line]")
+            tryLine: root.querySelector("[data-veil-try-line]"),
+            hint: root.querySelector(".prelaunch-reveal-devhint")
         };
         return veil;
     }
@@ -701,6 +703,75 @@
         });
     }
 
+    /* The two faces of the one screen. "gate" is what a visitor who clicked
+     * something locked gets; "devmode" is what the owner gets when Devmode
+     * arrives under their feet — his words: it should say that devmode is
+     * activated and that everything is open now. */
+    function fillDevLines(v, kind) {
+        if (kind === "devmode") {
+            v.lead.textContent = "Devmode activated.";
+            v.releaseLine.textContent = "You can enter everything.";
+            v.tryLine.hidden = true;
+        } else {
+            v.lead.textContent = "This website is in development mode.";
+            v.releaseLine.textContent = "The release is set to " + dateFromISO(state.releaseAtISO) + ".";
+            v.tryLine.hidden = false;
+            v.tryLine.textContent = "Please try again in " + tryPhrase() + ".";
+        }
+        v.hint.textContent = "Click anywhere to close.";
+    }
+
+    /* The confirmation the owner asked for. When Devmode arrives while this
+     * page is open, the gate's screen goes down and this one comes up in
+     * its place — "Devmode activated. You can enter everything." — instead
+     * of the black screen simply vanishing with nothing said.
+     *
+     * It is shown after teardown, so it cannot lean on the shield's
+     * listeners: destroy() has just removed them. It brings its own, and
+     * removes them when it closes. The 350ms guard swallows — without
+     * closing on — a click that was already on its way when the tab came
+     * back, the same rule the gate's screen follows. */
+    function showAccessScreen(kind) {
+        try {
+            var v = showVeil();
+            fillDevLines(v, kind);
+            state.running = true;
+            state.screenShownAt = Date.now();
+            lockScroll();
+
+            var closed = false;
+
+            function remove() {
+                window.removeEventListener("click", onClick, true);
+                document.removeEventListener("keydown", onKey, true);
+            }
+
+            function close(event) {
+                if (closed) return;
+                if (event) {
+                    if (event.type === "keydown" && event.key !== "Escape") return;
+                    event.preventDefault();
+                    event.stopImmediatePropagation();
+                    if (event.stopPropagation) event.stopPropagation();
+                    if (Date.now() - state.screenShownAt <= 350) return;
+                }
+                closed = true;
+                remove();
+                state.running = false;
+                hideVeil();
+                unlockScroll();
+            }
+
+            function onClick(event) { close(event); }
+            function onKey(event) { close(event); }
+
+            window.addEventListener("click", onClick, true);
+            document.addEventListener("keydown", onKey, true);
+        } catch (error) {
+            trace("access screen failed", String(error && error.message));
+        }
+    }
+
     /* How long the screen says to wait, in the owner's words: days while
      * there are days, hours while there are only hours, and "a moment" once
      * the release is already here and the handover is on its way. */
@@ -741,9 +812,7 @@
         lockScroll();
         softenAudio();
 
-        var v = showVeil();
-        v.releaseLine.textContent = "The release is set to " + dateFromISO(state.releaseAtISO) + ".";
-        v.tryLine.textContent = "Please try again in " + tryPhrase() + ".";
+        fillDevLines(showVeil(), "gate");
 
         window.setTimeout(function () { state.cooldown = false; }, 400);
         return Promise.resolve();
@@ -1975,7 +2044,7 @@
         var sections = document.querySelectorAll(SECTION_SELECTOR);
         var countdownNode = document.querySelector(".prelaunch-countdown");
         return {
-            version: "2026-12-12d",
+            version: "2026-12-12e",
             trace: (window.__stilledevTrace || []).slice(),
             active: state.active,
             preview: state.preview,
@@ -2061,6 +2130,12 @@
                         state.preview = false;
                         trace("developer arrived after the layer started — tearing it down");
                         destroy();
+                        // Not into silence — but only when Devmode actually
+                        // arrived under this tab's feet (the visibility
+                        // recheck). A page that boots as a developer is
+                        // silent: every reload would otherwise put a screen
+                        // in the way of the work it just opened up.
+                        if (data.source === "recheck") showAccessScreen("devmode");
                         return;
                     }
                     if (data.releaseAtMs && data.releaseAtMs !== state.releaseAt) {

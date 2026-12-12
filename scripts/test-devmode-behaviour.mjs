@@ -545,6 +545,33 @@ console.log("Devmode, as behaviour");
 }
 
 /* ------------------------------------------------------------------ *
+ * 6c. Devmode announces itself
+ * ------------------------------------------------------------------ *
+ *
+ * The owner's report: clicking Devmode in the panel made the black screen
+ * disappear and said nothing — "you don't get a screen saying devmode is
+ * now activated". The confirmation has to arrive after teardown, which
+ * means it cannot lean on the shield's listeners: destroy() has just
+ * removed them. It brings its own, and removes them when it closes.
+ */
+
+{
+    check("Devmode arriving shows its own screen",
+        /showAccessScreen\("devmode"\)/.test(source) &&
+        /Devmode activated\./.test(source) &&
+        /You can enter everything\./.test(source));
+
+    check("the confirmation replaces the gate screen in the same step",
+        /destroy\(\);[\s\S]{0,400}?if \(data\.source === "recheck"\) showAccessScreen\("devmode"\)/.test(source),
+        "tear down, then speak — never silence — and only for the recheck");
+
+    check("it brings its own listeners and removes them when it closes",
+        /function showAccessScreen\(/.test(source) &&
+        /window\.addEventListener\("click", onClick, true\)/.test(source) &&
+        /window\.removeEventListener\("click", onClick, true\)/.test(source));
+}
+
+/* ------------------------------------------------------------------ *
  * 7. The hold is real
  * ------------------------------------------------------------------ *
  *

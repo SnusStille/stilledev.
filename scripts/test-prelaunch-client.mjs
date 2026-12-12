@@ -251,6 +251,10 @@ function check(name, condition, detail) {
     check("the date and the wait come from the release this page runs",
         /The release is set to " \+ dateFromISO\(state\.releaseAtISO\)/.test(script) &&
         /Please try again in " \+ tryPhrase\(\)/.test(script));
+    check("Devmode announces itself instead of the gate screen vanishing",
+        /showAccessScreen\("devmode"\)/.test(script) &&
+        /Devmode activated\./.test(script) &&
+        /You can enter everything\./.test(script));
     check("a drag or a long press never raises it",
         /moved > 10 \|\| Date\.now\(\) - tap\.at > 900/.test(script) &&
         !/lastScrollInput < 1000/.test(script),
