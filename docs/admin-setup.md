@@ -95,3 +95,39 @@ Preview, then redeploy. The key itself is never stored.
 The error line under the field names the actual failure rather than a generic
 one. If it mentions routing, the deploy is serving `/api/*` from the site; if it
 mentions configuration, an environment variable is missing.
+
+## Om något ser trasigt ut men inget du ändrar hjälper
+
+Kontrollera först om deployen **byggdes över huvudtaget**. Vercels Hobby-plan
+tillåter **12 serverless functions per deploy**. Projektet använder 8. Går man
+över 12 blir deployen `Build Failed` — men sajten fortsätter svara, eftersom
+produktion då serverar den *föregående* deployen. Från utsidan ser det ut som
+att din ändring inte gjorde något alls.
+
+Det hände här: diagnostik-endpoints lades till för att felsöka panelen, antalet
+passerade 12, och varje efterföljande mätning gällde gammal kod.
+
+`scripts/test-function-count.mjs` fäller bygget vid 10 funktioner, så det kan
+inte hända tyst igen. Den körs som en del av `scripts/build-site.sh`.
+
+## Så verifierar du att produktionen mår bra
+
+```sh
+node scripts/smoke.mjs https://www.stilledev.se
+```
+
+Frågar de riktiga endpoints som panelen använder och skriver
+`docs/smoke-report.txt`. Workflowen `.github/workflows/smoke.yml` kör den efter
+varje produktionsdeploy och committar svaret, så du kan läsa senaste status
+direkt i repot utan att öppna Vercel.
+
+En frisk körning ser ut så här:
+
+```
+  ok    /admin answers 200
+  ok    /api/auth/session answers 200
+  ok    /api/auth/session answers JSON, not the site
+  ok    an anonymous visitor is not authenticated
+  ok    /api/release answers 200
+  ok    a wrong key is refused with 401
+```
