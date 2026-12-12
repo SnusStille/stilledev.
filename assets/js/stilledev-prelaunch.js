@@ -951,6 +951,29 @@
         lastTouchY = touch ? touch.clientY : null;
     }
 
+    // The gate's face is the scene: at rest the stage shows the mark and the
+    // contact illustration and none of the released site, because the engine
+    // only starts painting nav, sections and the prompt list into that same
+    // canvas once the page moves. A blanket "hide the stage" rule answered
+    // that correctly and made the entry screen a black void — the scene IS
+    // what a visitor meets first. So the stage goes dark for exactly as long
+    // as the page is away from the top: dark rather than gone, so the
+    // sections keep their boxes and the boundary can still be measured from
+    // them, and back to the scene the moment the scroll returns home.
+    function noteScrollPosition() {
+        if (!state.active) return;
+        var moved;
+        try {
+            moved = scrollPosition() > 4;
+        } catch (error) {
+            trace("scroll position unreadable", String(error && error.message));
+            return;
+        }
+        var root = document.documentElement;
+        if (moved) root.setAttribute("data-prelaunch-scrolled", "true");
+        else root.removeAttribute("data-prelaunch-scrolled");
+    }
+
     function attachBoundary(root) {
         if (!state.active) return;
         trace("boundary attached", { root: root.className, scrollHeight: root.scrollHeight });
@@ -1608,6 +1631,13 @@
         });
         scheduleHandover(state.releaseAt);
         on(document, "click", onDocumentClick, true);
+        // The stage is the scene at rest and dark while the page moves. The
+        // stylesheet holds half of that — its rule asks for both flags — and
+        // this holds the other half: the scroll position itself, read on the
+        // same capture-phase scroll event the boundary already listens to,
+        // and once at once-on-apply for a page that loads already scrolled.
+        on(document, "scroll", noteScrollPosition, { passive: true, capture: true });
+        noteScrollPosition();
         startCountdown();
     }
 
@@ -1767,6 +1797,7 @@
         unlockScroll();
         restoreAudio();
         document.documentElement.removeAttribute("data-prelaunch-locked");
+        document.documentElement.removeAttribute("data-prelaunch-scrolled");
         state.active = false;
     }
 
@@ -1780,7 +1811,7 @@
         var sections = document.querySelectorAll(SECTION_SELECTOR);
         var countdownNode = document.querySelector(".prelaunch-countdown");
         return {
-            version: "2026-12-11f",
+            version: "2026-12-12a",
             trace: (window.__stilledevTrace || []).slice(),
             active: state.active,
             preview: state.preview,
@@ -1789,6 +1820,7 @@
             releaseAtAsDate: state.releaseAt ? new Date(state.releaseAt).toISOString() : null,
             daysLeft: state.releaseAt ? Math.round((state.releaseAt - Date.now()) / 86400000) : null,
             locked: document.documentElement.getAttribute("data-prelaunch-locked"),
+            scrolled: document.documentElement.getAttribute("data-prelaunch-scrolled"),
             countdown: {
                 inDom: !!countdownNode,
                 dataVisible: countdownNode && countdownNode.getAttribute("data-visible"),
