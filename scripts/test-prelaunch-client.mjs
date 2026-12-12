@@ -509,6 +509,29 @@ function check(name, condition, detail) {
         /data-policy-entry/.test(script));
 }
 
+/* ------------------------------------------------------------------ *
+ * One announcement, one card
+ * ------------------------------------------------------------------ *
+ *
+ * The owner counted two cards on one scroll-down: the date arrived, and
+ * 900ms later the countdown joined it as a second composition. The
+ * boundary could also re-fire on every crossing, and a tap that landed
+ * mid-scroll played the short moment on top of both. These three checks
+ * are the contract the fix was written against.
+ */
+
+{
+    check("countdownen hör till samma kort som datumet (ingen andra fas)",
+        !/wait\(900\)\.then/.test(script),
+        "revealDate väntar fortfarande 900ms innan siffrorna dyker upp");
+    check("gränsen avspelas en gång per sidload",
+        /state\.boundaryPlayed = true/.test(script) &&
+        /if \(state\.boundaryPlayed\) return/.test(script));
+    check("korta momentet tystas medan sidan rör sig under fingret",
+        /Date\.now\(\) - state\.lastScrollInput < 1000/.test(script) &&
+        /noteTouchTravel/.test(script));
+}
+
 /* ------------------------------------------------------------------ */
 
 if (failures.length) {

@@ -97,6 +97,15 @@
         locked: false,
         running: false,
         cooldown: false,
+        // The announcement is shown once per page load. Re-crossing the
+        // boundary used to fire it again, and the owner's complaint was
+        // precise: two cards on one scroll-down. One crossing, one card.
+        boundaryPlayed: false,
+        // The last time the page actually moved under a finger or a wheel.
+        // A tap that arrives within this window is part of a scroll, not a
+        // decision to open a restricted link, and must not produce the short
+        // moment in the middle of the passage.
+        lastScrollInput: 0,
         teardown: [],
         readyAt: null,
         held: []
@@ -627,19 +636,25 @@
             v.date.style.opacity = "1";
             v.date.style.transform = "scale(1)";
 
-            return wait(900).then(function () {
-                v.release.style.transition = "opacity 700ms ease-out";
-                v.release.style.opacity = "0.55";
-                v.countdown.style.transition = "opacity 900ms ease-out";
-                v.countdown.style.opacity = "1";
-                startVeilClock();
+            // The countdown is part of the same image as the date, not the
+            // second half of it. It used to wait 900ms and then fade in,
+            // which meant the announcement existed in two compositions —
+            // first the date alone, then the date with the figures — and the
+            // owner counted them as two cards on one scroll. Everything now
+            // leaves the ground together; only the small delays differ, and
+            // those read as depth inside one frame rather than as a second
+            // picture.
+            v.release.style.transition = "opacity 700ms ease-out 80ms";
+            v.release.style.opacity = "0.55";
+            v.countdown.style.transition = "opacity 900ms ease-out 160ms";
+            v.countdown.style.opacity = "1";
+            startVeilClock();
 
-                v.line.style.transition = "opacity 700ms ease-out";
-                v.line.style.opacity = "0.72";
+            v.line.style.transition = "opacity 700ms ease-out 240ms";
+            v.line.style.opacity = "0.72";
 
-                return wait(2600).then(function () {
-                    stopVeilClock();
-                });
+            return wait(3400).then(function () {
+                stopVeilClock();
             });
         });
     }
@@ -817,6 +832,7 @@
 
     function checkBoundary() {
         if (!state.active || state.running || state.cooldown) return;
+        if (state.boundaryPlayed) return;
 
         var position = scrollPosition();
         var at = boundaryInScrollSpace();
@@ -837,6 +853,7 @@
 
         if (position >= trigger) {
             trace("boundary crossed", state.lastCheck);
+            state.boundaryPlayed = true;
             runMoment({ long: true });
         }
     }
@@ -911,6 +928,29 @@
         gestureTimer = 0;
     }
 
+    // The page moved. Recorded on every real movement so a click arriving
+    // during or just after a scroll can be told apart from a deliberate tap.
+    function noteScrollInput() {
+        state.lastScrollInput = Date.now();
+    }
+
+    // Touch movement is only movement if the finger actually travelled: a tap
+    // fires touchstart and often one jittery touchmove, and counting those
+    // would suppress every tap on the page.
+    var lastTouchY = null;
+    function noteTouchTravel(event) {
+        var touch = event.touches && event.touches[0];
+        if (!touch) return;
+        if (lastTouchY !== null && Math.abs(touch.clientY - lastTouchY) > 12) {
+            state.lastScrollInput = Date.now();
+        }
+        lastTouchY = touch.clientY;
+    }
+    function noteTouchStart(event) {
+        var touch = event.touches && event.touches[0];
+        lastTouchY = touch ? touch.clientY : null;
+    }
+
     function attachBoundary(root) {
         if (!state.active) return;
         trace("boundary attached", { root: root.className, scrollHeight: root.scrollHeight });
@@ -924,6 +964,13 @@
         on(document, "wheel", checkBoundary, { passive: true, capture: true });
         on(document, "touchmove", checkBoundary, { passive: true, capture: true });
         on(document, "touchstart", checkBoundary, { passive: true, capture: true });
+
+        // What counts as "the page moved", for telling a scroll's incidental
+        // click from a tap on a restricted link.
+        on(document, "scroll", noteScrollInput, { passive: true, capture: true });
+        on(document, "wheel", noteScrollInput, { passive: true, capture: true });
+        on(document, "touchmove", noteTouchTravel, { passive: true, capture: true });
+        on(document, "touchstart", noteTouchStart, { passive: true, capture: true });
         on(root, "scroll", checkBoundary, { passive: true });
         on(root, "wheel", checkBoundary, { passive: true });
 
@@ -1392,6 +1439,14 @@
         // the answer there is still the teaser, so it is not offered.
         if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
         if (event.button !== 0) return;
+
+        // A click that lands while the page is still moving under the finger
+        // is a scroll's side-effect, not a decision: the anchor stays dead
+        // (it was stopped above), but the short moment does not play. This is
+        // what used to put a card on screen in the middle of the passage to
+        // the boundary — the visitor then met the real announcement a moment
+        // later and saw two cards where one was asked for.
+        if (Date.now() - state.lastScrollInput < 1000) return;
 
         runMoment({ long: false });
     }
