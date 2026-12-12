@@ -952,26 +952,42 @@
     }
 
     // The gate's face is the scene: at rest the stage shows the mark and the
-    // contact illustration and none of the released site, because the engine
-    // only starts painting nav, sections and the prompt list into that same
-    // canvas once the page moves. A blanket "hide the stage" rule answered
-    // that correctly and made the entry screen a black void — the scene IS
-    // what a visitor meets first. So the stage goes dark for exactly as long
-    // as the page is away from the top: dark rather than gone, so the
-    // sections keep their boxes and the boundary can still be measured from
-    // them, and back to the scene the moment the scroll returns home.
+    // engine's own chrome and none of the released site. It may not go dark
+    // at the first pixel of movement either — a brush of the thumb turning
+    // the whole screen black read as the page breaking, which is what the
+    // owner reported while the site was live. So the stage rides with the
+    // scroll for the first part of the page and goes dark just before the
+    // engine's own first content: chat and work UI open at five percent of
+    // the scroll range, the camera reaches its first work offset at six, and
+    // four and a half is under both on every layout. Proportional to the
+    // scrollable range rather than a fixed number of pixels, so a long phone
+    // page gets a real stretch of scene before the dark, and a page that
+    // cannot measure its range yet does not hide at all. Dark rather than
+    // display:none, so the sections keep their boxes and the boundary can
+    // still be measured from them; back to the scene the moment the scroll
+    // returns home.
     function noteScrollPosition() {
         if (!state.active) return;
         var moved;
         try {
-            moved = scrollPosition() > 4;
+            var doc = document.scrollingElement || document.documentElement;
+            var root = scrollRoot();
+            var range = Math.max(
+                (doc.scrollHeight - doc.clientHeight) || 0,
+                root ? (root.scrollHeight - root.clientHeight) || 0 : 0
+            );
+            // Nothing measurable yet — the scene is still being built. Staying
+            // visible is the safe direction: content cannot leak from a page
+            // that has not been built.
+            var threshold = range > 0 ? Math.max(4, range * 0.045) : Infinity;
+            moved = scrollPosition() > threshold;
         } catch (error) {
             trace("scroll position unreadable", String(error && error.message));
             return;
         }
-        var root = document.documentElement;
-        if (moved) root.setAttribute("data-prelaunch-scrolled", "true");
-        else root.removeAttribute("data-prelaunch-scrolled");
+        var rootEl = document.documentElement;
+        if (moved) rootEl.setAttribute("data-prelaunch-scrolled", "true");
+        else rootEl.removeAttribute("data-prelaunch-scrolled");
     }
 
     function attachBoundary(root) {
@@ -1811,7 +1827,7 @@
         var sections = document.querySelectorAll(SECTION_SELECTOR);
         var countdownNode = document.querySelector(".prelaunch-countdown");
         return {
-            version: "2026-12-12a",
+            version: "2026-12-12b",
             trace: (window.__stilledevTrace || []).slice(),
             active: state.active,
             preview: state.preview,

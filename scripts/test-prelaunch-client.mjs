@@ -555,6 +555,17 @@ function check(name, condition, detail) {
         /noteScrollPosition\(\);\s*\n\s*startCountdown/.test(script));
     check("en oläsbar scrollposition kastar inte ner lagret",
         /catch \(error\) \{\s*trace\("scroll position unreadable"/.test(script));
+
+    // Instant black at the first pixel of movement read as the page
+    // breaking. The dark must begin just before the engine's own first
+    // content (five percent of the scroll range) and be proportional to
+    // the range — a fixed pixel count is wrong on every page length, and
+    // a threshold at or above the engine's leaks the prompt list.
+    check("mörkläggningen är andel av scrollintervallet, inte pixlar",
+        /range \* 0\.045/.test(script) && !/scrollPosition\(\) > 4\b/.test(script),
+        "tröskeln måste vara under motorns 5% och skalas med sidans höjd");
+    check("en omätbar sida göms inte (bygget kan inte dölja sig självt)",
+        /range > 0 \? Math\.max\(4, range \* 0\.045\) : Infinity/.test(script));
 }
 
 /* ------------------------------------------------------------------ */
