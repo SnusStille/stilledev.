@@ -197,165 +197,98 @@
 body.stilledev-contact-open .stilledev-footer-links a { display: none; }
 .contact-fallback .contact-directory { margin: 1.25rem 0; }
 
-/* ---------- The contact column on a phone ----------
+@media (max-width: 700px) {
+    .contact-copy button { min-height: 44px; }
 
-   On a wide screen this is a column at the left edge: icons, links, one
-   underlined email row, a note. It has room to be a list there.
-
-   On a phone it had no room at all, and it looked it. Everything was absolute
-   or fixed inside a scene that fills the screen: the column was pinned to the
-   bottom-left, the three-line footer was pinned to the bottom-centre, the
-   statement was pinned above both, and the contact view's own type — Swedish,
-   Danish, Norwegian, the address — is drawn on the canvas in the middle of the
-   same screen. Three layers, one narrow strip, each written without knowing
-   the other two were there. That is the chaos: not one element out of place,
-   but four unrelated things all claiming the bottom of a 390px screen.
-
-   So on a phone the column stops being a column. It becomes one sheet: a
-   single panel, bottom-anchored, above the footer, with its own quiet
-   backdrop so the scene cannot print through it, and its rows ordered by what
-   a visitor actually came for — the email first, then the socials, then the
-   way back into the site.
-
-   The canvas's own contact type is dimmed at the same time (see
-   stilledev-contact-mobile.css), because two contact layouts on one screen is
-   the same mistake in a different medium. */
-@media (max-width: 700px), (max-width: 900px) and (orientation: landscape) and (max-height: 500px) {
+    /* The column, tidied — not replaced.
+     *
+     * It stays where it has always been: pinned to the bottom left, above the
+     * footer, one stack of things. What changes is the stacking. It was a grid
+     * with a .4rem gap, which gives every child its own row and the same
+     * amount of air, so "Legal" and "Oliver Stille" sat as two lonely lines
+     * with a seam between them that read as a mistake rather than a list, and
+     * the email field below them started at a distance that matched neither.
+     *
+     * Block flow instead of grid, and the two links are inline elements again
+     * — which is what they are. They share a line, the way a footer's links do,
+     * and the difference between a pair and a paragraph stops having to be
+     * drawn. */
     .contact-directory--scene {
-        --sheet-line: rgb(147 222 208 / 20%);
-        position: fixed;
-        left: max(10px, env(safe-area-inset-left));
-        right: max(10px, env(safe-area-inset-right));
-        bottom: calc(max(12px, env(safe-area-inset-bottom)) + 58px);
-        width: auto;
-        max-height: calc(100dvh - 130px);
-        overflow-y: auto;
-        overscroll-behavior: contain;
-        -webkit-overflow-scrolling: touch;
-        box-sizing: border-box;
-        padding: 1.05rem 1.15rem 1.15rem;
-        gap: 0;
-        font-size: 13px;
-        border: 1px solid var(--sheet-line);
-        border-radius: 18px;
-        background:
-            linear-gradient(168deg, rgb(11 24 30 / 94%), rgb(6 14 19 / 97%));
-        box-shadow: 0 18px 60px rgb(0 0 0 / 62%);
-        -webkit-backdrop-filter: blur(18px) saturate(1.1);
-        backdrop-filter: blur(18px) saturate(1.1);
-        animation: contact-sheet-in .3s cubic-bezier(.2,.7,.2,1) backwards;
+        display: block;
+        left: max(20px, env(safe-area-inset-left));
+        bottom: max(78px, calc(env(safe-area-inset-bottom) + 70px));
+        font-size: 12px;
+        /* Long enough for the email field, so nothing in the column has to
+           wrap to a second line and break the left edge. */
+        max-width: min(19rem, calc(100vw - 40px));
     }
 
-    /* The one thing that matters most on a phone: a way to write. It leads,
-       and it is the only row with a rule under it. */
+    /* Icons first, on their own line, with the seam after them. */
+    .contact-directory--scene .contact-socials {
+        margin: 0 0 .55rem;
+        gap: .5rem;
+    }
+
+    /* Legal and Oliver Stille on one line. 12px text with room around it: the
+       two of them are a pair, and a pair that wraps is not a pair. */
+    .contact-directory--scene > a {
+        display: inline-block;
+        margin: 0 1.05rem 0 0;
+        padding: .18rem 0;
+        line-height: 1.5;
+        letter-spacing: .02em;
+        white-space: nowrap;
+    }
+
+    /* The field group, set off from the links above it by distance rather than
+       by a rule: the column has no borders anywhere else, so a line here would
+       be the only one on the screen. */
     .contact-directory--scene .contact-notify {
-        order: -3;
         width: 100%;
-        margin: 0 0 .85rem;
-        padding-bottom: .85rem;
-        border-bottom: 1px solid var(--sheet-line);
-        gap: .38rem;
+        margin: .9rem 0 .1rem;
+        gap: .34rem;
     }
 
     .contact-directory--scene .contact-notify-label {
-        font-size: 9.5px;
-        letter-spacing: .26em;
+        font-size: 9px;
+        letter-spacing: .22em;
     }
 
-    .contact-directory--scene .contact-notify-row { border-bottom-width: 1px; }
-
-    /* 16px keeps iOS from zooming the page when the field takes focus. 10.5px
-       is right on a desktop and unusable on a phone. */
+    /* 16px is the size iOS will not zoom for, and on a phone the field is the
+       thing most likely to be tapped. The desktop 10.5px is unusable here. */
     .contact-directory--scene .contact-notify-input {
         font-size: 16px;
-        min-height: 40px;
-        padding: .35rem 0;
+        min-height: 34px;
+        padding: .15rem 0;
     }
 
     .contact-directory--scene .contact-notify-submit {
-        font-size: 10px;
-        letter-spacing: .18em;
-        min-height: 40px;
-        padding-left: .9rem;
+        font-size: 9px;
+        letter-spacing: .16em;
+        padding-left: .7rem;
     }
 
-    .contact-directory--scene .contact-notify-note { font-size: 10px; }
-    .contact-directory--scene .contact-notify-message { font-size: 11px; }
-
-    /* Socials as a row of equal targets. 44px is the smallest thing a thumb
-       can hit reliably, and they were 36px. */
-    .contact-directory--scene .contact-socials {
-        order: -2;
-        gap: .4rem;
-        margin: 0 0 .75rem;
+    .contact-directory--scene .contact-notify-note {
+        font-size: 9.5px;
+        line-height: 1.45;
     }
 
-    .contact-directory--scene .contact-socials a {
-        width: 44px;
-        height: 44px;
-        border: 1px solid transparent;
-        border-radius: 12px;
-        opacity: .9;
-    }
-
-    .contact-directory--scene .contact-socials a:active {
-        background: rgb(183 239 232 / 9%);
-        border-color: var(--sheet-line);
-    }
-
-    .contact-directory--scene .contact-socials img { width: 21px; height: 21px; }
-
-    /* Legal and the profile, side by side as text links, with the rule between
-       them and the form rather than stacked on top of each other. */
-    .contact-directory--scene > a {
-        display: inline-block;
-        min-height: 44px;
-        padding: .6rem 0;
-        margin-right: 1.15rem;
-        font: 400 12px/1 nbarchitekt, monospace;
-        letter-spacing: .04em;
-    }
-
-    .contact-directory--scene > a:first-of-type { order: -1; }
-
+    /* "Copy email address" on one line, sitting under the field as the third
+       way to reach out rather than as a paragraph of its own. It used to wrap
+       to two lines at this width, which is why it read as loose text. */
     .contact-directory--scene .contact-copy {
-        order: 1;
-        margin-top: .15rem;
+        display: block;
+        margin: .85rem 0 0;
         font-size: 11px;
     }
 
     .contact-directory--scene .contact-copy button {
-        min-height: 44px;
         display: inline-flex;
         align-items: center;
+        min-height: 40px;
+        font-size: 11px;
+        white-space: nowrap;
     }
-
-    /* The email address too, at a size a phone can read. */
-    .contact-directory--scene { -webkit-text-size-adjust: 100%; }
-}
-
-/* A landscape phone has height to spare but none of it vertically: the sheet
-   becomes a short strip and the statement above it is dropped instead. */
-@media (max-width: 900px) and (orientation: landscape) and (max-height: 500px) {
-    .contact-directory--scene {
-        left: max(10px, env(safe-area-inset-left));
-        right: auto;
-        width: min(24rem, 58vw);
-        max-height: calc(100dvh - 74px);
-        bottom: calc(max(8px, env(safe-area-inset-bottom)) + 42px);
-        padding: .8rem .95rem .9rem;
-    }
-    .contact-directory--scene .contact-notify { margin-bottom: .55rem; padding-bottom: .55rem; }
-    .contact-directory--scene .contact-socials { margin-bottom: .45rem; }
-    .contact-directory--scene > a { padding: .35rem 0; min-height: 36px; }
-}
-
-@keyframes contact-sheet-in {
-    from { opacity: 0; transform: translateY(12px); }
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .contact-directory--scene { animation: none; }
 }
 
 .contact-brief-link {
@@ -373,43 +306,3 @@ body.stilledev-contact-open .stilledev-footer-links a { display: none; }
 .contact-brief-link:hover { color: #fff; }
 .contact-brief-link:focus-visible { outline: 1px solid currentColor; outline-offset: 3px; }
 .contact-card .contact-brief-link { margin-top: .2rem; }
-
-/* ---------- One contact layout, not two ----------
-
-   The scene draws its own contact view on the canvas: CONTACT US, the three
-   countries, the address, a QR code, two arrows and a globe. On a desktop that
-   sits in the middle of a wide screen with the HTML column down the left edge,
-   and the two read as one composition.
-
-   On a phone they land on top of each other. The canvas type is centred and
-   sized for a wide frame, so on 390px it fills the middle of the screen at the
-   exact place the sheet now occupies.
-
-   So while the contact view is open on a narrow screen, the canvas is pushed
-   back: dimmed and softened, not hidden. It stays as the backdrop the scene
-   already is, and the sheet becomes the only thing that is actually a contact
-   layout. Nothing is removed and nothing breaks if this rule never matches. */
-@media (max-width: 700px), (max-width: 900px) and (orientation: landscape) and (max-height: 500px) {
-    body.stilledev-contact-open #Stage canvas:not(.contact-directory--scene canvas) {
-        opacity: .34;
-        filter: saturate(.55) brightness(.72);
-        transition: opacity .38s ease, filter .38s ease;
-    }
-}
-
-@media (max-width: 700px) {
-    /* The footer is three lines on a phone. With the sheet above it, three
-       lines of chrome under a panel is the last thing the screen needs: keep
-       the three links, drop the credit and the notice for the duration. */
-    body.stilledev-contact-open .stilledev-site-footer {
-        grid-template-rows: auto;
-    }
-    body.stilledev-contact-open .stilledev-site-footer-credit,
-    body.stilledev-contact-open .stilledev-site-footer-copyright,
-    body.stilledev-contact-open .stilledev-site-footer-identity {
-        display: none;
-    }
-    /* And the statement above it: it is about the studio, not the contact
-       sheet, and it was pinned directly over the sheet's top edge. */
-    body.stilledev-contact-open .stilledev-home-intro { display: none; }
-}

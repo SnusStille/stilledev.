@@ -15,7 +15,7 @@
 //   delete-signup { id }        remove an address
 //   export        —             returns the list as CSV text
 
-import { verifySession, ROLE } from "../../lib/session.mjs";
+import { verifySession, ROLE, devToken } from "../../lib/session.mjs";
 import { db, isConfigured } from "../../lib/supabase.mjs";
 import { COOKIE } from "../../lib/release.mjs";
 import { releaseInfo } from "../../lib/release.mjs";
@@ -183,6 +183,86 @@ async function handler(request) {
                 const text = csv(Array.isArray(rows) ? rows : [], ["email", "created_at", "notified"]);
                 await db.insert("admin_events", { action: "export", detail: { count: Array.isArray(rows) ? rows.length : 0 } });
                 return json(200, { ok: true, csv: text });
+            }
+
+            /* Everything, in one file.
+             *
+             * "Export CSV" answers the visitor's question: who is on the list.
+             * It does not answer the owner's, which is what this deployment
+             * knows about itself — the grants, the activity, and the release
+             * configuration as it stood when the file was written. That is the
+             * difference between a mailing list and a backup, and until now
+             * there was no way to get the second one out of the panel at all.
+             *
+             * JSON rather than CSV, because the three tables have nothing in
+             * common: one file with three sections cannot be a table. */
+            if (action === "export-all") {
+                const [signupRows, devRows, eventRows] = await Promise.all([
+                    db.select("release_signups", "?select=*&order=created_at.asc"),
+                    db.select("dev_access", "?select=id,email,label,active,expires_at,last_used_at,use_count,created_at,revoked_at&order=created_at.asc"),
+                    db.select("admin_events", "?select=*&order=created_at.asc"),
+                ]);
+                // The grant tokens are deliberately absent. The file is a
+                // record of what was done, not a set of working keys.
+                const file = {
+                    exportedAt: new Date().toISOString(),
+                    release,
+                    counts: {
+                        signups: Array.isArray(signupRows) ? signupRows.length : 0,
+                        devs: Array.isArray(devRows) ? devRows.length : 0,
+                        events: Array.isArray(eventRows) ? eventRows.length : 0,
+                    },
+                    signups: Array.isArray(signupRows) ? signupRows : [],
+                    devs: Array.isArray(devRows) ? devRows : [],
+                    events: Array.isArray(eventRows) ? eventRows : [],
+                };
+                await db.insert("admin_events", {
+                    action: "export-all",
+                    detail: { signups: file.counts.signups, devs: file.counts.devs },
+                });
+                return json(200, { ok: true, json: JSON.stringify(file, null, 2) });
+            }
+
+            /* Re-issue the link for a grant that already exists.
+             *
+             * A grant's token is generated once, at grant time, and the panel
+             * shows it exactly once — after that it is null by design, because
+             * a token that can be read later is a token that can be leaked
+             * later. Which is correct, and which made the single most ordinary
+             * thing about a grant impossible: someone loses the email, and the
+             * only way to help them is to delete the grant and make a new one,
+             * losing its history.
+             *
+             * A new token on the same row keeps the history and rotates the
+             * secret, which is what "send me the link again" should have meant
+             * all along. */
+            if (action === "reissue-dev") {
+                const id = String(body.id || "");
+                if (!id) return json(400, { error: "missing_id" });
+
+                const found = await db.select(
+                    "dev_access",
+                    `?id=eq.${encodeURIComponent(id)}&select=id,email,expires_at&limit=1`,
+                );
+                const row = Array.isArray(found) ? found[0] : null;
+                if (!row) return json(404, { error: "not_found" });
+
+                const token = devToken();
+                await db.patch("dev_access", `?id=eq.${encodeURIComponent(id)}`, {
+                    token,
+                    active: true,
+                    revoked_at: null,
+                });
+                await db.insert("admin_events", {
+                    action: "reissue-dev",
+                    detail: { id },
+                });
+                return json(200, {
+                    ok: true,
+                    email: row.email,
+                    expires_at: row.expires_at,
+                    token,
+                });
             }
 
             return json(400, { error: "unknown_action" });

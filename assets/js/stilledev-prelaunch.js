@@ -89,6 +89,10 @@
     var state = {
         active: false,
         preview: false,
+        // The owner, on the real site, with Devmode on. Distinct from preview:
+        // preview is the owner asking to be treated as a visitor, this is the
+        // owner asking to be let in.
+        developer: false,
         releaseAt: 0,
         locked: false,
         running: false,
@@ -211,12 +215,25 @@
         if (state.locked) return;
         state.held = [];
         var targets = lockableScrollers();
+
+        // Pin the page at the offset it is already at before making the body
+        // fixed. Without this the document jumps to the top the instant the
+        // moment starts, which is a flash of white above a veil that is still
+        // fading in — and the glide that follows then has nothing left to
+        // glide, because it is already there.
+        var doc = document.scrollingElement || document.documentElement;
+        var offset = doc ? Math.max(0, doc.scrollTop || 0) : 0;
+        document.documentElement.style.setProperty("--prelaunch-hold-offset", (-offset) + "px");
+
         for (var i = 0; i < targets.length; i++) {
             state.held.push({ node: targets[i], overflow: targets[i].style.overflow });
             targets[i].style.overflow = "hidden";
         }
-        // The class the stylesheet uses for the fixed-position lock on iOS,
-        // where overflow:hidden on the body does not stop a touch drag.
+        // The flag the stylesheet uses for the fixed-position lock on iOS,
+        // where overflow:hidden on the body does not stop a touch drag. It is
+        // read by html[data-prelaunch-hold="true"] above; when it was set and
+        // not read, a fast flick still carried the next section out from under
+        // the veil.
         document.documentElement.setAttribute("data-prelaunch-hold", "true");
         state.locked = targets.length > 0;
     }
@@ -229,6 +246,10 @@
             // expects — writing a literal value there would outrank its rule.
             held[i].node.style.overflow = held[i].overflow || "";
         }
+        // The page is unpinned before the flag goes, so the browser does not
+        // paint one frame of a fixed body at the offset it was left at. The
+        // glide has already taken the scroll to zero by the time this runs.
+        document.documentElement.style.removeProperty("--prelaunch-hold-offset");
         document.documentElement.removeAttribute("data-prelaunch-hold");
         state.locked = false;
         state.held = [];
@@ -514,6 +535,28 @@
         veilTimer = 0;
     }
 
+    /* The scrim, on its own, with no date on it.
+     *
+     * Separated from revealDate() so the announcement can arrive after the
+     * travel instead of instead of it. The scrim is what hides the page; the
+     * date is what replaces it. Doing both at the end is what left the work
+     * section on screen for the whole return.
+     *
+     * It is idempotent: calling it when the scrim is already up leaves it
+     * there, so the short moment, which calls revealDate() directly, still
+     * gets a single fade rather than a double one. */
+    function raiseScrim(duration) {
+        var v = showVeil();
+        if (reduceMotion || !duration) {
+            v.scrim.style.transition = "none";
+            v.scrim.style.opacity = "1";
+            return wait(0);
+        }
+        v.scrim.style.transition = "opacity " + duration + "ms cubic-bezier(.22,.61,.36,1)";
+        v.scrim.style.opacity = "1";
+        return wait(duration);
+    }
+
     function revealDate(long) {
         var v = showVeil();
         // The announcement can arrive long after the scene was built, so the
@@ -521,6 +564,16 @@
         // into view and then filling in is a loading state nobody asked for.
         tickVeil();
         v.line.textContent = long ? COPY.headline : COPY.short;
+
+        // The short moment is the one a click produces: a visitor tapped a
+        // restricted link and is being told why. The stylesheet has had a rule
+        // for it since it was written — .prelaunch-reveal[data-variant="short"]
+        // shrinks the date and deepens the scrim — and nothing ever set the
+        // attribute, so the rule never matched and a tap on a footer link
+        // produced the same full-screen announcement as scrolling into the
+        // work section. Which is why the site felt like it shouted.
+        if (long) v.root.removeAttribute("data-variant");
+        else v.root.setAttribute("data-variant", "short");
 
         if (reduceMotion) {
             v.scrim.style.opacity = "1";
@@ -532,25 +585,47 @@
             return wait(1500).then(function () { stopVeilClock(); });
         }
 
-        v.scrim.style.transition = "opacity 620ms cubic-bezier(.22,.61,.36,1)";
-        v.scrim.style.opacity = "1";
+        // The long moment has already faded the scrim during the return; the
+        // short one has not, because it has no return to hide. Checking the
+        // computed value rather than a flag keeps the two call sites from
+        // having to agree on one.
+        if (v.scrim.style.opacity !== "1") {
+            v.scrim.style.transition = "opacity 620ms cubic-bezier(.22,.61,.36,1)";
+            v.scrim.style.opacity = "1";
+        }
 
         return wait(220).then(function () {
+            // The date settles into place rather than being switched on.
+            //
+            // Four properties move at once and they finish at different times,
+            // which is what makes it read as depth instead of a fade: the
+            // opacity lands first and the letter-spacing last, so the figures
+            // are already legible while the tracking is still closing up and
+            // the blur is still coming into focus. A single 1.1s fade — which
+            // is what this was — looks like a slide projector.
+            //
+            // The scale is small on purpose. Anything above a few percent on a
+            // typeface this size reads as a cartoon zoom; the point is that the
+            // date arrives from slightly behind the glass.
             v.date.style.transition = "none";
-            v.date.style.filter = "blur(18px)";
-            v.date.style.letterSpacing = "0.28em";
+            v.date.style.filter = "blur(22px)";
+            v.date.style.letterSpacing = "0.3em";
             v.date.style.opacity = "0";
+            v.date.style.transform = "scale(1.06)";
+            v.date.style.transformOrigin = "50% 50%";
 
             // Force the starting frame, then resolve.
             void v.date.offsetWidth;
 
             v.date.style.transition =
-                "opacity 1100ms cubic-bezier(.22,.61,.36,1)," +
-                " filter 1300ms cubic-bezier(.22,.61,.36,1)," +
-                " letter-spacing 1600ms cubic-bezier(.22,.61,.36,1)";
+                "opacity 900ms cubic-bezier(.16,.84,.24,1)," +
+                " filter 1250ms cubic-bezier(.16,.84,.24,1)," +
+                " letter-spacing 1700ms cubic-bezier(.16,.84,.24,1)," +
+                " transform 1500ms cubic-bezier(.16,.84,.24,1)";
             v.date.style.filter = "blur(0px)";
             v.date.style.letterSpacing = "0.06em";
             v.date.style.opacity = "1";
+            v.date.style.transform = "scale(1)";
 
             return wait(900).then(function () {
                 v.release.style.transition = "opacity 700ms ease-out";
@@ -587,6 +662,15 @@
         v.line.style.opacity = "0";
         return wait(900).then(function () {
             hideVeil();
+            // The moment is over and the element is hidden, but its last frame
+            // is still on it. Clearing here means the next moment starts from
+            // reset rather than from wherever this one stopped — otherwise the
+            // second announcement of a session fades in from a blur that is
+            // already gone and a scale that is already 1, and the animation
+            // people notice is only ever the first one.
+            v.date.style.transform = "";
+            v.date.style.filter = "";
+            v.date.style.letterSpacing = "";
         });
     }
 
@@ -602,8 +686,20 @@
         var promise = Promise.resolve();
 
         if (long) {
+            // The veil comes up *with* the glide, not after it.
+            //
+            // It used to run last: two seconds of the visitor being carried
+            // back up the page with the work section, the tree, the contact
+            // list and "Ask me anything" still fully visible and still legible.
+            // The moment was supposed to be a moment; it was a silent scroll
+            // followed by a lid. Nothing was missing — the ordering was wrong.
+            //
+            // So the scrim fades in across the first beat of the return, the
+            // page travels behind it, and the date arrives when the travel
+            // stops. That is the desktop sequence, which is what was asked for.
             promise = promise
-                .then(function () { return wait(reduceMotion ? 0 : 260); })
+                .then(function () { return raiseScrim(reduceMotion ? 0 : 420); })
+                .then(function () { return wait(reduceMotion ? 0 : 90); })
                 .then(function () { return glideToTop(reduceMotion ? 0 : 2100); });
         }
 
@@ -1256,14 +1352,39 @@
         state.preview = Boolean(stateData.preview);
         state.releaseAt = stateData.releaseAtMs || 0;
 
-        // A developer in public preview sees exactly what a visitor sees.
+        // Two different people, and they must not be treated the same:
         //
-        // This used to return early — cancelling the countdown and the boundary
-        // for anybody holding a valid session. That is the opposite of useful:
-        // the one person who needs to check those two things is the developer,
-        // and a session cookie quietly disabled them with nothing on the page
-        // to say so. A developer preview now behaves like a visitor view, which
-        // is what the name promised, rather than turning the layer off.
+        //   the owner with Devmode on   sees the whole site. Nothing here
+        //                               applies: no boundary, no veil, no
+        //                               shield over the mark, no swallowed
+        //                               clicks. This is the state Enter
+        //                               Devmode is supposed to produce, and it
+        //                               did not — the flag that says "this is
+        //                               the owner" was never sent to the
+        //                               client at all, so the page kept
+        //                               guarding itself against the one person
+        //                               it belonged to.
+        //
+        //   the owner in public preview sees exactly what a visitor sees. It
+        //                               is a visitor view on purpose, and the
+        //                               layer stays up so it can be checked.
+        //
+        // The distinction matters because the two used to be the same branch:
+        // any valid session cancelled the layer, so a developer could never
+        // verify the countdown or the boundary. That was fixed by making the
+        // layer run for everybody — which then made it run *for the owner on
+        // the real site*, which is this fault. The answer is not to run it
+        // for nobody or for everybody; it is to know which one this is.
+        state.developer = Boolean(stateData.authenticated) && !stateData.preview;
+
+        if (state.developer) {
+            trace("developer, full access — the layer stands down");
+            document.documentElement.removeAttribute("data-prelaunch-locked");
+            state.active = false;
+            return;
+        }
+
+        // A developer in public preview sees exactly what a visitor sees.
         if (stateData.authenticated && stateData.preview) {
             trace("developer, public preview — showing what a visitor sees");
         }
@@ -1350,6 +1471,58 @@
     // preview URL, indefinitely, with active:false and one trace line.
     var FETCH_TIMEOUT = 2500;
 
+    /* Who is looking at this page.
+     *
+     * /api/release is a clock and nothing else — scripts/test-release.mjs
+     * enforces that it never learns about cookies or sessions, and it is right
+     * to: a canary that imports half the codebase stops being a canary. So the
+     * question "am I the owner?" is asked of the endpoint that was built to
+     * answer it, /api/auth/session, which has been there the whole time and
+     * returns exactly { authenticated, preview, role }.
+     *
+     * It was simply never asked. The layer read `data.authenticated` off the
+     * release response, where the key does not exist, so the answer was
+     * `undefined` for everybody — the owner included. That single missing call
+     * is the entire Devmode fault: the server let the owner through correctly
+     * and the page kept guarding itself, because it had no way to know it was
+     * being looked at by the person who owns it.
+     *
+     * Failure is "a visitor". A 401, a timeout, an endpoint that is not there
+     * and a cached HTML page all resolve to the public view, which is the safe
+     * direction for something that only ever removes chrome. */
+    function fetchSession() {
+        return new Promise(function (resolve) {
+            var settled = false;
+            var timer = window.setTimeout(function () {
+                if (settled) return;
+                settled = true;
+                resolve({ authenticated: false, preview: false, role: null });
+            }, FETCH_TIMEOUT);
+
+            function answer(value) {
+                if (settled) return;
+                settled = true;
+                window.clearTimeout(timer);
+                resolve(value);
+            }
+
+            try {
+                fetch("/api/auth/session", { credentials: "same-origin", cache: "no-store" })
+                    .then(function (response) {
+                        if (!response.ok) return answer({ authenticated: false, preview: false, role: null });
+                        return response.json().then(answer, function () {
+                            answer({ authenticated: false, preview: false, role: null });
+                        });
+                    })
+                    .catch(function () {
+                        answer({ authenticated: false, preview: false, role: null });
+                    });
+            } catch (error) {
+                answer({ authenticated: false, preview: false, role: null });
+            }
+        });
+    }
+
     function fetchState() {
         return new Promise(function (resolve, reject) {
             var settled = false;
@@ -1405,10 +1578,11 @@
         var sections = document.querySelectorAll(SECTION_SELECTOR);
         var countdownNode = document.querySelector(".prelaunch-countdown");
         return {
-            version: "2026-12-11e",
+            version: "2026-12-11f",
             trace: (window.__stilledevTrace || []).slice(),
             active: state.active,
             preview: state.preview,
+            developer: state.developer,
             releaseAt: state.releaseAt,
             releaseAtAsDate: state.releaseAt ? new Date(state.releaseAt).toISOString() : null,
             daysLeft: state.releaseAt ? Math.round((state.releaseAt - Date.now()) / 86400000) : null,
@@ -1463,6 +1637,24 @@
                 trace(why, data);
                 if (state.active) {
                     // A correction, not a first render: the layer is already up.
+                    //
+                    // Except when the correction is "this is the owner". The
+                    // layer has already painted itself, so being told now that
+                    // it should never have appeared means taking it back down
+                    // — every listener, the shield, the veil, the lock on the
+                    // scroller — rather than quietly noting the fact.
+                    if (data.authenticated && !data.preview) {
+                        // The state has to be recorded before the teardown, not
+                        // after: destroy() only reverses what is there, it does
+                        // not decide who the visitor is. Leaving this line out
+                        // gave the owner an open page that still called itself
+                        // a visitor, which is the same confusion in a new place.
+                        state.developer = true;
+                        state.preview = false;
+                        trace("developer arrived after the layer started — tearing it down");
+                        destroy();
+                        return;
+                    }
                     if (data.releaseAtMs && data.releaseAtMs !== state.releaseAt) {
                         state.releaseAt = data.releaseAtMs;
                         trace("release time corrected", { to: state.releaseAt });
@@ -1475,6 +1667,7 @@
                 trace("applied", {
                     active: state.active,
                     releaseAt: state.releaseAt,
+                    developer: !!state.developer,
                     countdown: !!countdown,
                     scrollRoot: !!scrollRoot(),
                     source: data.source,
@@ -1488,15 +1681,24 @@
                 source: "compiled-in",
             }, "starting from the compiled-in date");
 
+            // Two questions, asked at the same time because neither needs the
+            // other's answer: where the clock is (/api/release) and who this
+            // is (/api/auth/session). Failing the first falls back to the
+            // compiled-in date; failing the second means "visitor".
+            var who = fetchSession();
+
             fetchState()
                 .then(function (data) {
-                    settle({
-                        releaseAtMs: data.releaseAtMs,
-                        preview: data.preview,
-                        preLaunch: data.preLaunch,
-                        authenticated: data.authenticated,
-                        source: "api",
-                    }, "api ok");
+                    return who.then(function (session) {
+                        settle({
+                            releaseAtMs: data.releaseAtMs,
+                            preview: Boolean(session && session.preview),
+                            preLaunch: data.preLaunch,
+                            authenticated: Boolean(session && session.authenticated),
+                            role: (session && session.role) || null,
+                            source: "api",
+                        }, "api ok");
+                    });
                 })
                 .catch(function (error) {
                     // Count to the date written into this file. If the real
@@ -1504,12 +1706,22 @@
                     // gate is still the thing that decides access, so a
                     // countdown that ends on the wrong day only looks wrong;
                     // it cannot let anybody in early.
+                    //
+                    // The session answer is still worth waiting for, and this
+                    // is the case it matters most in: /api/release is the
+                    // endpoint that times out first, and if the owner's page
+                    // fell back to "visitor" every time it did, Devmode would
+                    // work intermittently — which is worse than not at all.
                     var fallback = Date.parse(RELEASE_FALLBACK);
-                    settle({
-                        releaseAtMs: fallback,
-                        preview: false,
-                        source: "fallback",
-                    }, "api failed: " + String(error && error.message));
+                    return who.then(function (session) {
+                        settle({
+                            releaseAtMs: fallback,
+                            preview: Boolean(session && session.preview),
+                            authenticated: Boolean(session && session.authenticated),
+                            role: (session && session.role) || null,
+                            source: "fallback",
+                        }, "api failed: " + String(error && error.message));
+                    });
                 });
         } catch (error) {
             trace("boot threw", String(error && error.message));

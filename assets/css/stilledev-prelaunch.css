@@ -44,6 +44,78 @@
 html[data-prelaunch-veil="true"] body { pointer-events: none; }
 html[data-prelaunch-veil="true"] .prelaunch-reveal { pointer-events: auto; }
 
+/* ---------- The hold, and the reason it has to exist ----------
+
+   The script sets data-prelaunch-hold on the root for the length of the
+   moment. It was setting it and nothing read it: the comment next to it said
+   the stylesheet used it, and the stylesheet had no such rule. So the only
+   thing holding the page still was overflow:hidden on the scrollers, and that
+   is not a hold on iOS — a touch drag still moves the document while the
+   release moment is on screen, which is how the work section came to slide
+   out from under the veil while the veil was up.
+
+   Two mechanisms, because one is not enough:
+
+     position: fixed on the body   stops the drag itself on iOS, where
+                                   overflow:hidden is advisory at best
+     overflow: clip on the root    stops the page growing the scrollbar back
+
+   The body is pinned at its current offset so the page does not jump to the
+   top when it becomes fixed; the script already glides to zero underneath,
+   and taking both away at the same time is what produced the white flash. */
+html[data-prelaunch-hold="true"],
+html[data-prelaunch-hold="true"] body {
+    overflow: hidden !important;
+    overscroll-behavior: none;
+    touch-action: none;
+}
+
+html[data-prelaunch-hold="true"] body {
+    position: fixed;
+    inset: 0 auto auto 0;
+    width: 100%;
+    /* The script writes this in the same frame it sets the flag. */
+    top: var(--prelaunch-hold-offset, 0px);
+}
+
+/* ---------- What must not be seen while the moment runs ----------
+
+   The work section is drawn on the canvas, so nothing here can hide it; that
+   is the veil's job and the veil now arrives before the travel. But two pieces
+   of chrome are real DOM and they were sitting on top of the scene the whole
+   time the visitor was being carried back:
+
+     .ChatDOM        "Ask me anything…", and the prompt list above it
+     .stilledev-site-footer   three lines of studio, credit and copyright
+
+   Both are painted at z-index above the scene, so a scrim behind them does not
+   cover them — they float on it. The veil is 2147470000 and they are not, so
+   the veil does cover them once it is opaque; the fault was that they were
+   visible during the return, before it was.
+
+   This belt is not the fix for that (the ordering in runMoment is). It exists
+   because the moment is supposed to be one image, and a stray footer under a
+   half-faded scrim is the difference between a transition and a glitch.
+
+   The selector is structural on purpose. The chat panel is created inside the
+   engine's bundle with addTo:"Stage", where every element is given a generic
+   class — wrapper, messages, unnamed — so there is no name to write that will
+   not also match something else. What is unique to it is that it contains the
+   only textarea on the site, and that is something CSS can ask about.
+
+   :has() is used rather than a chain of child selectors because the depth is
+   the engine's business, not this file's. If the panel ever stops containing a
+   textarea, this rule stops matching and nothing breaks: the veil still covers
+   it, which is what actually hides it.
+
+   Only while the moment runs. Outside it the field is the point. */
+html:is([data-prelaunch-veil="true"], [data-prelaunch-hold="true"]) #Stage div:has(> textarea),
+html:is([data-prelaunch-veil="true"], [data-prelaunch-hold="true"]) .stilledev-site-footer {
+    opacity: 0 !important;
+    visibility: hidden;
+    transition: none;
+}
+
 .prelaunch-reveal[hidden] { display: none; }
 
 .prelaunch-reveal-scrim {

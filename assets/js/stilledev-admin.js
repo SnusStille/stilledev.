@@ -182,9 +182,17 @@
     }
 
     function setStatus(word) {
-        if (els.statusText) els.statusText.textContent = word;
-        else if (els.status) els.status.textContent = word;
-        if (els.status) els.status.setAttribute("data-state", word === "owner" ? "open" : "closed");
+        // The word is not the state's name. "owner" is what the panel calls a
+        // live session, but a lamp labelled "owner" reads as a person; "signed
+        // in" is what it means. Keeping the two apart means the status line can
+        // change its wording without the stylesheet and the state machine
+        // having to agree on the same vocabulary.
+        var words = { owner: "signed in", loading: "checking", error: "offline", locked: "locked" };
+        if (els.statusText) els.statusText.textContent = words[word] || word;
+        else if (els.status) els.status.textContent = words[word] || word;
+        if (!els.status) return;
+        var state = word === "owner" ? "open" : word === "loading" ? "loading" : word === "error" ? "error" : "closed";
+        els.status.setAttribute("data-state", state);
     }
 
     // The key is a secret the owner typed and is likely to mistype. Letting them
@@ -331,26 +339,64 @@
         });
     }
 
+    /* Is this grant still worth counting on?
+     *
+     * The server marks a row inactive when the owner revokes it, and sends
+     * `active: false` for that. But a grant with an expiry date in the past is
+     * also finished, and until now the table called it "active" because the
+     * database still said so — a lamp that says a person has access when the
+     * clock has already taken it away. Three states, not two. */
+    function devState(row) {
+        if (!row.active) return "revoked";
+        if (row.expires_at && new Date(row.expires_at).getTime() < Date.now()) return "expired";
+        return "active";
+    }
+
     function devs(rows) {
         var body = els.devs.querySelector("tbody");
         body.innerHTML = "";
         if (!rows.length) {
-            body.appendChild(el("tr", {}, [el("td", { colspan: "5", class: "admin-empty", text: "Nobody yet." })]));
+            body.appendChild(el("tr", {}, [el("td", { colspan: "5", class: "admin-empty", text: "Nobody yet. Grant Devmode above and the link appears here." })]));
             return;
         }
+
+        // Live grants first, then expired, then revoked; newest inside each
+        // group. The table is a worklist, and the rows that still matter
+        // belong at the top of it.
+        var rank = { active: 0, expired: 1, revoked: 2 };
+        rows = rows.slice().sort(function (a, b) {
+            var byState = rank[devState(a)] - rank[devState(b)];
+            if (byState !== 0) return byState;
+            return new Date(b.created_at || 0) - new Date(a.created_at || 0);
+        });
+
         rows.forEach(function (row) {
+            var state = devState(row);
             var tag = el("span", {
-                class: "admin-tag " + (row.active ? "admin-tag--on" : "admin-tag--off"),
-                text: row.active ? "active" : "revoked",
+                class: "admin-tag " + (state === "active" ? "admin-tag--on" : "admin-tag--off"),
+                text: state,
             });
             var actions = el("td");
-            if (row.active) {
+            if (state === "active") {
+                // Re-issue first: a grant that is working is far more often
+                // "send the link again" than "take it away", and the
+                // destructive action should not be the one nearest the thumb.
+                var again = el("button", { class: "admin-link", type: "button", text: "Send link" });
+                again.addEventListener("click", function () { reissue(row, again); });
+                actions.appendChild(again);
+                actions.appendChild(document.createTextNode(" "));
+
                 var revoke = el("button", { class: "admin-link", type: "button", text: "Revoke" });
-                revoke.addEventListener("click", function () { act("revoke-dev", { id: row.id }); });
+                revoke.addEventListener("click", function () { act("revoke-dev", { id: row.id }, revoke); });
                 actions.appendChild(revoke);
             } else {
-                var remove = el("button", { class: "admin-link", type: "button", text: "Delete" });
-                remove.addEventListener("click", function () { act("delete-dev", { id: row.id }); });
+                var remove = el("button", { class: "admin-link admin-link--danger", type: "button", text: "Delete" });
+                remove.addEventListener("click", function () {
+                    var tr = remove.closest("tr");
+                    confirmDelete(tr, "Delete this grant", function () {
+                        act("delete-dev", { id: row.id }, remove);
+                    });
+                });
                 actions.appendChild(remove);
             }
 
@@ -389,8 +435,13 @@
                 text: row.notified ? "told" : "waiting",
             });
             var actions = el("td");
-            var remove = el("button", { class: "admin-link", type: "button", text: "Delete" });
-            remove.addEventListener("click", function () { act("delete-signup", { id: row.id }); });
+            var remove = el("button", { class: "admin-link admin-link--danger", type: "button", text: "Delete" });
+            remove.addEventListener("click", function () {
+                var tr = remove.closest("tr");
+                confirmDelete(tr, "Remove this address", function () {
+                    act("delete-signup", { id: row.id }, remove);
+                });
+            });
             actions.appendChild(remove);
 
             body.appendChild(el("tr", {}, [
@@ -402,17 +453,52 @@
         });
     }
 
+    /* The log used to print the raw action name and nothing else: "set-notified",
+       "revoke-dev", "export". Those are the API's words, not an owner's, and the
+       detail column was empty even though every entry carries a jsonb payload
+       that says what happened — how many addresses, which grant, which export.
+       A log you have to decode in your head is a log you stop reading. */
+    var ACTION_WORDS = {
+        "revoke-dev": ["Revoked a grant", "off"],
+        "delete-dev": ["Deleted a grant", "off"],
+        "delete-signup": ["Removed an address", "off"],
+        "set-notified": ["Marked addresses as told", "on"],
+        "export": ["Exported the list", ""],
+        "grant": ["Granted Devmode", "on"],
+        "login": ["Signed in", ""],
+        "signout": ["Signed out", ""],
+    };
+
+    function describeEvent(row) {
+        var known = ACTION_WORDS[row.action];
+        var label = known ? known[0] : (row.action || "—");
+        var detail = row.detail || {};
+        var bits = [];
+        if (typeof detail.count === "number") bits.push(detail.count + (detail.count === 1 ? " item" : " items"));
+        if (typeof detail.email === "string") bits.push(detail.email);
+        if (typeof detail.days === "number") bits.push(detail.days + " days");
+        return { label: label, tone: known ? known[1] : "", detail: bits.join(" · ") };
+    }
+
     function events(rows) {
         var body = els.events.querySelector("tbody");
         body.innerHTML = "";
         if (!rows.length) {
-            body.appendChild(el("tr", {}, [el("td", { colspan: "2", class: "admin-empty", text: "Nothing yet." })]));
+            body.appendChild(el("tr", {}, [el("td", { colspan: "3", class: "admin-empty", text: "Nothing yet. Every change made here is written down." })]));
             return;
         }
         rows.forEach(function (row) {
+            var described = describeEvent(row);
+            var what = el("td");
+            if (described.tone) {
+                what.appendChild(el("span", { class: "admin-tag admin-tag--" + described.tone, text: described.label }));
+            } else {
+                what.appendChild(document.createTextNode(described.label));
+            }
             body.appendChild(el("tr", {}, [
-                el("td", { text: when(row.created_at) }),
-                el("td", { text: row.action || "—" }),
+                el("td", { class: "admin-dim", text: when(row.created_at) }),
+                what,
+                el("td", { class: "admin-dim", text: described.detail }),
             ]));
         });
     }
@@ -467,27 +553,132 @@
                     return;
                 }
                 setStatus("error");
-                toast("Could not load: " + error.message);
+
+                // A failed refresh must not erase a panel that is already
+                // showing something. Leaving the last good data on screen and
+                // saying that it is old is more useful than four tables of
+                // "Loading…" — and the owner can still read the addresses they
+                // came for. Only the first load has nothing to keep.
+                var stale = Boolean(state.data);
+                health(state.data || {});
+                if (stale && els.health) {
+                    els.health.hidden = false;
+                    els.health.insertBefore(
+                        el("p", {
+                            class: "admin-health-line",
+                            text: "Could not refresh. What is shown was read before this failure and may be out of date. " + describeFailure(error),
+                        }),
+                        els.health.firstChild,
+                    );
+                }
+                toast(stale ? "Showing the last data — refresh failed" : "Could not load: " + describeFailure(error));
             });
     }
 
-    function act(action, payload) {
-        if (state.busy) return;
+    /* Doing something, and saying what happened.
+     *
+     * Two things were wrong here. The confirmation was the action's own name
+     * with the hyphens taken out — "revoke dev", "set notified" — which is the
+     * API's vocabulary read back at the person who just pressed the button.
+     * And a failure said `error.message`, which for a network error is
+     * "Failed to fetch" and for a 500 is "failed": words that tell nobody
+     * anything they can act on.
+     *
+     * The button also goes quiet for the duration now. A request that takes
+     * two seconds and gives no sign of life is how a second click gets made,
+     * and a second click on "revoke" is a second request. */
+    var ACT_WORDS = {
+        "revoke-dev": "Access revoked",
+        "delete-dev": "Grant deleted",
+        "delete-signup": "Address removed",
+        "set-notified": "Marked as told",
+    };
+
+    function act(action, payload, button) {
+        if (state.busy) return Promise.resolve();
         state.busy = true;
+        if (button) {
+            button.disabled = true;
+            button.setAttribute("data-busy", "true");
+        }
+
         return request("/api/admin/data", {
             method: "POST",
             body: JSON.stringify(Object.assign({ action: action }, payload || {})),
         })
             .then(function () {
-                toast(action.replace(/-/g, " "));
+                toast(ACT_WORDS[action] || action.replace(/-/g, " "));
                 return load();
             })
             .catch(function (error) {
-                toast("Failed: " + error.message);
+                toast("Not done: " + describeFailure(error));
             })
             .then(function () {
                 state.busy = false;
+                if (button && button.isConnected) {
+                    button.disabled = false;
+                    button.removeAttribute("data-busy");
+                }
             });
+    }
+
+    /* Deleting an address cannot be undone, and the table has a Delete link on
+       every row at the far right of it — one slip away from the row above.
+       Revoking a grant is reversible (the row stays and can be re-granted);
+       deletion is not, so only deletion asks. Asking in the page rather than
+       with window.confirm keeps the question in the same typeface as the rest
+       of it. */
+    /* The link again, without touching the history.
+     *
+     * The API rotates the token on the existing row and answers with the new
+     * one, which the panel shows in the same reveal block a fresh grant uses —
+     * one place to copy from, whether the grant is three seconds old or three
+     * weeks. */
+    function reissue(row, button) {
+        if (state.busy) return;
+        state.busy = true;
+        button.disabled = true;
+
+        request("/api/admin/data", {
+            method: "POST",
+            body: JSON.stringify({ action: "reissue-dev", id: row.id }),
+        })
+            .then(function (data) {
+                var link = location.origin + "/api/admin/grant-dev?token=" + encodeURIComponent(data.token);
+                els.grantResult.hidden = false;
+                els.grantLink.textContent = link;
+                els.grantLink.setAttribute("data-link", link);
+                els.grantError.textContent = "";
+                toast("New link for " + data.email);
+                if (navigator.clipboard && navigator.clipboard.writeText) {
+                    navigator.clipboard.writeText(link).catch(function () { /* the field is right there */ });
+                }
+                return load();
+            })
+            .catch(function (error) {
+                toast("Could not re-issue: " + describeFailure(error));
+            })
+            .then(function () {
+                state.busy = false;
+                if (button.isConnected) button.disabled = false;
+            });
+    }
+
+    function confirmDelete(row, what, run) {
+        var line = row.querySelector("td:last-child");
+        if (!line) { run(); return; }
+        line.innerHTML = "";
+        var yes = el("button", { class: "admin-link admin-link--danger", type: "button", text: "Delete it" });
+        var no = el("button", { class: "admin-link", type: "button", text: "Keep" });
+        var ask = el("span", { class: "admin-hint", text: what + "?" });
+        line.appendChild(ask);
+        line.appendChild(document.createTextNode(" "));
+        line.appendChild(yes);
+        line.appendChild(document.createTextNode(" "));
+        line.appendChild(no);
+        yes.addEventListener("click", function () { yes.disabled = true; run(); });
+        no.addEventListener("click", function () { load(); });
+        no.focus();
     }
 
     /* ---------------------------------------------------------------- *
@@ -609,6 +800,29 @@
         toast("Select and copy from the hint");
     }
 
+    /* Everything the deployment knows, as one file. The CSV is the mailing
+       list; this is the backup, and the two are different things. */
+    function exportAll() {
+        request("/api/admin/data", {
+            method: "POST",
+            body: JSON.stringify({ action: "export-all" }),
+        })
+            .then(function (data) {
+                if (!data.json) throw new Error("empty");
+                var blob = new Blob([data.json], { type: "application/json;charset=utf-8" });
+                var url = URL.createObjectURL(blob);
+                var a = document.createElement("a");
+                a.href = url;
+                a.download = "stilledev-backup-" + new Date().toISOString().slice(0, 10) + ".json";
+                document.body.appendChild(a);
+                a.click();
+                a.remove();
+                setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+                toast("Backup downloaded");
+            })
+            .catch(function (error) { toast("Backup failed: " + describeFailure(error)); });
+    }
+
     function filterSignups() {
         if (!state.data) return;
         signups(visibleSignups());
@@ -641,6 +855,7 @@
         if (!release || !release.releaseAt) {
             els.releaseValue.textContent = "—";
             if (els.releaseNote) els.releaseNote.textContent = "";
+            if (els.releaseFill) els.releaseFill.style.width = "0%";
             return;
         }
         var at = new Date(release.releaseAt);
@@ -650,19 +865,53 @@
         }) + " · Europe/Stockholm";
 
         var note = "";
+        var progress = 0;
+
         if (release.preLaunch === false) {
             note = "The site is open. The gate is over and the countdown is gone.";
+            progress = 100;
         } else if (release.mode === "locked") {
-            note = "Held closed by hand: STILLEDEV_PRELAUNCH_MODE is \"locked\", so the date below is ignored.";
+            note = "Held closed by hand: STILLEDEV_PRELAUNCH_MODE is \"locked\", so the date is ignored.";
         } else {
             var left = new Date(release.releaseAt).getTime() - Date.now();
             if (left > 0) {
                 var days = Math.floor(left / 86400000);
                 var hours = Math.floor((left % 86400000) / 3600000);
-                note = "Opens by itself in " + days + " d " + hours + " h. Nothing has to be done.";
+                var minutes = Math.floor((left % 3600000) / 60000);
+                note = "Opens by itself in " + days + " d " + hours + " h " + minutes + " m. Nothing has to be done.";
+                progress = releaseProgress(release, left);
+            } else {
+                note = "The release instant has passed. The next request opens the site.";
+                progress = 100;
             }
         }
         if (els.releaseNote) els.releaseNote.textContent = note;
+        if (els.releaseFill) els.releaseFill.style.width = Math.max(0, Math.min(100, progress)) + "%";
+    }
+
+    /* How far along the wait is, as a fraction.
+     *
+     * There is no "started at" timestamp in the environment, so the bar cannot
+     * be a true percentage of the project. What it can be is the shape of the
+     * wait: a ninety-day window ending at the release, which is the honest way
+     * to draw a progress bar for something whose start nobody recorded. Past
+     * ninety days it reads as nearly empty, which is also true. */
+    var PROGRESS_WINDOW_MS = 90 * 24 * 60 * 60 * 1000;
+
+    function releaseProgress(release, leftMs) {
+        if (release.mode === "locked") return 0;
+        var fraction = 1 - (leftMs / PROGRESS_WINDOW_MS);
+        return Math.round(Math.max(2, Math.min(100, fraction * 100)));
+    }
+
+    /* A heartbeat: refresh the "in 12 d 4 h" line and the bar every minute, so
+       a panel left open overnight does not still claim yesterday's count. */
+    function startTicker() {
+        if (startTicker._timer) return;
+        startTicker._timer = window.setInterval(function () {
+            if (!state.data || !state.data.release) return;
+            renderReleaseBanner(state.data.release);
+        }, 60000);
     }
 
     function boot() {
@@ -690,6 +939,7 @@
         els.signupHint = $("[data-signup-hint]");
         els.health = $("[data-health]");
         els.signupSearch = $("[data-signup-search]");
+        els.releaseFill = $("[data-release-fill]");
 
         if (!els.gate || !els.panel) return;
 
@@ -699,6 +949,8 @@
         els.grantForm.addEventListener("submit", grant);
         $("[data-copy]").addEventListener("click", copyLink);
         $("[data-export]").addEventListener("click", exportCsv);
+        var all = $("[data-export-all]");
+        if (all) all.addEventListener("click", exportAll);
         $("[data-mark-all]").addEventListener("click", markAll);
         $("[data-copy-list]").addEventListener("click", copyList);
         if (els.signupSearch) {
@@ -709,7 +961,47 @@
         }
         if (els.reveal) els.reveal.addEventListener("click", toggleReveal);
 
+        shortcuts();
+        startTicker();
         check();
+    }
+
+    /* ---------------------------------------------------------------- *
+     * Keyboard
+     * ---------------------------------------------------------------- *
+     *
+     * A page used by one person, often, is worth learning. Two keys:
+     *
+     *   /   put the cursor in the release-list filter from anywhere
+     *   Esc leave whatever field you are in, or clear the filter
+     *
+     * Both are ignored while a modifier is held, so the browser's own
+     * shortcuts are untouched, and "/" is ignored inside a field — typing a
+     * slash in an email filter has to type a slash. */
+    function shortcuts() {
+        document.addEventListener("keydown", function (event) {
+            if (event.metaKey || event.ctrlKey || event.altKey) return;
+            var active = document.activeElement;
+            var typing = active && /^(INPUT|TEXTAREA|SELECT)$/.test(active.tagName);
+
+            if (event.key === "/" && !typing && els.signupSearch && !els.panel.hidden) {
+                event.preventDefault();
+                els.signupSearch.focus();
+                return;
+            }
+
+            if (event.key === "Escape") {
+                if (typing && active === els.signupSearch && active.value) {
+                    // First Esc empties the field, a second leaves it. Clearing
+                    // a filter is the thing that is wanted far more often.
+                    active.value = "";
+                    state.filter = "";
+                    filterSignups();
+                    return;
+                }
+                if (typing) active.blur();
+            }
+        });
     }
 
     if (document.readyState === "loading") {

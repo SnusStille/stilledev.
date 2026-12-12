@@ -157,5 +157,108 @@ check("sign out clears the preview cookie too", /COOKIE\.preview, "", \{ \.\.\.o
 check("preview refuses an anonymous caller", /action === "preview"[\s\S]{0,120}!authenticated/.test(session));
 check("every POST that is not one of the three is a 404", /return json\(404, \{ error: "not_found" \}\)/.test(session));
 
+
+/* ---------------------------------------------------------------- *
+ * The two additions
+ * ---------------------------------------------------------------- *
+ *
+ * Both are new surface on an owner-only endpoint, so both get the same two
+ * questions asked of them: can it be reached without a session, and does the
+ * thing it claims to do appear anywhere in it. The first is answered by the
+ * handler checking the owner before it reads the body at all — which is
+ * already asserted above — so what is checked here is the shape of what was
+ * added.
+ */
+
+console.log("\napi/admin/data.mjs");
+
+const data = read("api/admin/data.mjs");
+
+check("the full export exists",
+    /action === "export-all"/.test(data));
+
+// Anchored to the export block, not to the file. The GET handler selects * and
+// then nulls the token on the way out, which is safe and which a blanket regex
+// would wrongly flag. What matters is that the download cannot contain a
+// working key.
+{
+    const exportBlock = data.slice(
+        data.indexOf('action === "export-all"'),
+        data.indexOf('action === "reissue-dev"'),
+    );
+    // Only the dev_access call itself. A block-wide search also catches the
+    // events query, which is allowed to select everything — a log entry has no
+    // secret in it, and a table of grants does.
+    const grantCall = /db\.select\("dev_access",\s*"([^"]*)"\)/.exec(exportBlock);
+    check("the full export never queries every column of a grant",
+        Boolean(grantCall) && !/select=\*/.test(grantCall[1]),
+        grantCall ? grantCall[1].slice(0, 40) : "no dev_access query in the export");
+    check("the full export names the grant columns it wants",
+        /select=id,email,label,active,expires_at,last_used_at,use_count,created_at,revoked_at/.test(exportBlock));
+}
+
+check("the full export is recorded like every other action",
+    /action: "export-all"/.test(data));
+
+check("a grant can be re-issued without losing its history",
+    /action === "reissue-dev"/.test(data));
+
+check("re-issuing rotates the token rather than reading the old one",
+    /devToken\(\)/.test(data) && /token,\s*\n\s*active: true/.test(data),
+    "the stored token is unreachable by design; it has to be made again");
+
+check("re-issuing clears a previous revocation",
+    /revoked_at: null/.test(data),
+    "otherwise the new link is dead on arrival");
+
+check("the panel offers the link again on a live grant",
+    /"Send link"/.test(panel) && /reissue-dev/.test(panel));
+
+check("the panel can download a backup",
+    /data-export-all/.test(read("admin/index.html")) && /export-all/.test(panel));
+
+/* ---------------------------------------------------------------- *
+ * The panel's own improvements, which are only worth having if they are
+ * actually wired to something.
+ * ---------------------------------------------------------------- */
+
+console.log("\nadmin panel, the rest of it");
+
+check("a grant that has expired is not called active",
+    /function devState\(row\)/.test(panel) && /"expired"/.test(panel),
+    "the clock takes access away without writing to the database");
+
+check("live grants sort above dead ones",
+    /rank\[devState\(a\)\] - rank\[devState\(b\)\]/.test(panel));
+
+check("the activity log says what happened in words",
+    /ACTION_WORDS/.test(panel) && /describeEvent/.test(panel),
+    "the API's action names are not a sentence an owner reads");
+
+check("deleting an address asks first",
+    /function confirmDelete/.test(panel) && /confirmDelete\(tr/.test(panel),
+    "it is the one action here that cannot be undone");
+
+check("a destructive link is marked as one",
+    /admin-link--danger/.test(panel) && /admin-link--danger/.test(read("assets/css/stilledev-admin.css")));
+
+check("a failed refresh keeps the last data instead of erasing it",
+    /Showing the last data/.test(panel));
+
+check("the release countdown keeps ticking while the page is open",
+    /function startTicker/.test(panel));
+
+check("there are keyboard shortcuts, and they stay out of the way of typing",
+    /function shortcuts/.test(panel) && /typing/.test(panel),
+    "/ inside a field has to type a slash");
+
+check("the panel is printable",
+    /@media print/.test(read("assets/css/stilledev-admin.css")),
+    "a release list ends up on paper");
+
+check("the tables pin their action column on a phone",
+    /position: sticky/.test(read("assets/css/stilledev-admin.css")),
+    "otherwise the buttons are off-screen and nothing says so");
+
 console.log(`\n${passed} passed, ${failed} failed`);
 process.exit(failed === 0 ? 0 : 1);

@@ -48,6 +48,12 @@ node scripts/test-prelaunch-edge.mjs
 # silent; no other check would notice.
 node scripts/test-prelaunch-client.mjs
 
+# Devmode, as behaviour rather than as a pattern match. The fault this covers
+# was invisible to every other test in the suite: the source said the right
+# things and the page still guarded itself against its own owner. This runs the
+# real file against a stand-in browser and asks whether the page is still shut.
+node scripts/test-devmode-behaviour.mjs
+
 # The admin panel is owner-only, and Devmode is not owner access.
 node scripts/test-admin.mjs
 
@@ -83,6 +89,12 @@ node scripts/test-supabase-env.mjs
 # cookie in place and Devmode did nothing. Both are now served by one function
 # under two extra names, which is only correct if the handler can tell which
 # name it is answering.
+# The same contract, exercised rather than described: the two additions to
+# /api/admin/data run against a stand-in Supabase and are asked what they
+# answered. A handler can contain the right strings and still return the wrong
+# thing, which is how a 334-check suite once missed a page guarding itself.
+node scripts/test-admin-actions.mjs
+
 node scripts/test-admin-routes.mjs
 
 echo "Build complete: dist/ ($(du -sh dist | cut -f1))"
