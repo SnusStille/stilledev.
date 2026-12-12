@@ -48,6 +48,12 @@ node scripts/test-prelaunch-edge.mjs
 # silent; no other check would notice.
 node scripts/test-prelaunch-client.mjs
 
+# Devmode, as behaviour rather than as a pattern match. The fault this covers
+# was invisible to every other test in the suite: the source said the right
+# things and the page still guarded itself against its own owner. This runs the
+# real file against a stand-in browser and asks whether the page is still shut.
+node scripts/test-devmode-behaviour.mjs
+
 # The admin panel is owner-only, and Devmode is not owner access.
 node scripts/test-admin.mjs
 

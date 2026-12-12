@@ -89,6 +89,10 @@
     var state = {
         active: false,
         preview: false,
+        // The owner, on the real site, with Devmode on. Distinct from preview:
+        // preview is the owner asking to be treated as a visitor, this is the
+        // owner asking to be let in.
+        developer: false,
         releaseAt: 0,
         locked: false,
         running: false,
@@ -1256,14 +1260,39 @@
         state.preview = Boolean(stateData.preview);
         state.releaseAt = stateData.releaseAtMs || 0;
 
-        // A developer in public preview sees exactly what a visitor sees.
+        // Two different people, and they must not be treated the same:
         //
-        // This used to return early — cancelling the countdown and the boundary
-        // for anybody holding a valid session. That is the opposite of useful:
-        // the one person who needs to check those two things is the developer,
-        // and a session cookie quietly disabled them with nothing on the page
-        // to say so. A developer preview now behaves like a visitor view, which
-        // is what the name promised, rather than turning the layer off.
+        //   the owner with Devmode on   sees the whole site. Nothing here
+        //                               applies: no boundary, no veil, no
+        //                               shield over the mark, no swallowed
+        //                               clicks. This is the state Enter
+        //                               Devmode is supposed to produce, and it
+        //                               did not — the flag that says "this is
+        //                               the owner" was never sent to the
+        //                               client at all, so the page kept
+        //                               guarding itself against the one person
+        //                               it belonged to.
+        //
+        //   the owner in public preview sees exactly what a visitor sees. It
+        //                               is a visitor view on purpose, and the
+        //                               layer stays up so it can be checked.
+        //
+        // The distinction matters because the two used to be the same branch:
+        // any valid session cancelled the layer, so a developer could never
+        // verify the countdown or the boundary. That was fixed by making the
+        // layer run for everybody — which then made it run *for the owner on
+        // the real site*, which is this fault. The answer is not to run it
+        // for nobody or for everybody; it is to know which one this is.
+        state.developer = Boolean(stateData.authenticated) && !stateData.preview;
+
+        if (state.developer) {
+            trace("developer, full access — the layer stands down");
+            document.documentElement.removeAttribute("data-prelaunch-locked");
+            state.active = false;
+            return;
+        }
+
+        // A developer in public preview sees exactly what a visitor sees.
         if (stateData.authenticated && stateData.preview) {
             trace("developer, public preview — showing what a visitor sees");
         }
@@ -1350,6 +1379,58 @@
     // preview URL, indefinitely, with active:false and one trace line.
     var FETCH_TIMEOUT = 2500;
 
+    /* Who is looking at this page.
+     *
+     * /api/release is a clock and nothing else — scripts/test-release.mjs
+     * enforces that it never learns about cookies or sessions, and it is right
+     * to: a canary that imports half the codebase stops being a canary. So the
+     * question "am I the owner?" is asked of the endpoint that was built to
+     * answer it, /api/auth/session, which has been there the whole time and
+     * returns exactly { authenticated, preview, role }.
+     *
+     * It was simply never asked. The layer read `data.authenticated` off the
+     * release response, where the key does not exist, so the answer was
+     * `undefined` for everybody — the owner included. That single missing call
+     * is the entire Devmode fault: the server let the owner through correctly
+     * and the page kept guarding itself, because it had no way to know it was
+     * being looked at by the person who owns it.
+     *
+     * Failure is "a visitor". A 401, a timeout, an endpoint that is not there
+     * and a cached HTML page all resolve to the public view, which is the safe
+     * direction for something that only ever removes chrome. */
+    function fetchSession() {
+        return new Promise(function (resolve) {
+            var settled = false;
+            var timer = window.setTimeout(function () {
+                if (settled) return;
+                settled = true;
+                resolve({ authenticated: false, preview: false, role: null });
+            }, FETCH_TIMEOUT);
+
+            function answer(value) {
+                if (settled) return;
+                settled = true;
+                window.clearTimeout(timer);
+                resolve(value);
+            }
+
+            try {
+                fetch("/api/auth/session", { credentials: "same-origin", cache: "no-store" })
+                    .then(function (response) {
+                        if (!response.ok) return answer({ authenticated: false, preview: false, role: null });
+                        return response.json().then(answer, function () {
+                            answer({ authenticated: false, preview: false, role: null });
+                        });
+                    })
+                    .catch(function () {
+                        answer({ authenticated: false, preview: false, role: null });
+                    });
+            } catch (error) {
+                answer({ authenticated: false, preview: false, role: null });
+            }
+        });
+    }
+
     function fetchState() {
         return new Promise(function (resolve, reject) {
             var settled = false;
@@ -1405,10 +1486,11 @@
         var sections = document.querySelectorAll(SECTION_SELECTOR);
         var countdownNode = document.querySelector(".prelaunch-countdown");
         return {
-            version: "2026-12-11e",
+            version: "2026-12-11f",
             trace: (window.__stilledevTrace || []).slice(),
             active: state.active,
             preview: state.preview,
+            developer: state.developer,
             releaseAt: state.releaseAt,
             releaseAtAsDate: state.releaseAt ? new Date(state.releaseAt).toISOString() : null,
             daysLeft: state.releaseAt ? Math.round((state.releaseAt - Date.now()) / 86400000) : null,
@@ -1463,6 +1545,24 @@
                 trace(why, data);
                 if (state.active) {
                     // A correction, not a first render: the layer is already up.
+                    //
+                    // Except when the correction is "this is the owner". The
+                    // layer has already painted itself, so being told now that
+                    // it should never have appeared means taking it back down
+                    // — every listener, the shield, the veil, the lock on the
+                    // scroller — rather than quietly noting the fact.
+                    if (data.authenticated && !data.preview) {
+                        // The state has to be recorded before the teardown, not
+                        // after: destroy() only reverses what is there, it does
+                        // not decide who the visitor is. Leaving this line out
+                        // gave the owner an open page that still called itself
+                        // a visitor, which is the same confusion in a new place.
+                        state.developer = true;
+                        state.preview = false;
+                        trace("developer arrived after the layer started — tearing it down");
+                        destroy();
+                        return;
+                    }
                     if (data.releaseAtMs && data.releaseAtMs !== state.releaseAt) {
                         state.releaseAt = data.releaseAtMs;
                         trace("release time corrected", { to: state.releaseAt });
@@ -1475,6 +1575,7 @@
                 trace("applied", {
                     active: state.active,
                     releaseAt: state.releaseAt,
+                    developer: !!state.developer,
                     countdown: !!countdown,
                     scrollRoot: !!scrollRoot(),
                     source: data.source,
@@ -1488,15 +1589,24 @@
                 source: "compiled-in",
             }, "starting from the compiled-in date");
 
+            // Two questions, asked at the same time because neither needs the
+            // other's answer: where the clock is (/api/release) and who this
+            // is (/api/auth/session). Failing the first falls back to the
+            // compiled-in date; failing the second means "visitor".
+            var who = fetchSession();
+
             fetchState()
                 .then(function (data) {
-                    settle({
-                        releaseAtMs: data.releaseAtMs,
-                        preview: data.preview,
-                        preLaunch: data.preLaunch,
-                        authenticated: data.authenticated,
-                        source: "api",
-                    }, "api ok");
+                    return who.then(function (session) {
+                        settle({
+                            releaseAtMs: data.releaseAtMs,
+                            preview: Boolean(session && session.preview),
+                            preLaunch: data.preLaunch,
+                            authenticated: Boolean(session && session.authenticated),
+                            role: (session && session.role) || null,
+                            source: "api",
+                        }, "api ok");
+                    });
                 })
                 .catch(function (error) {
                     // Count to the date written into this file. If the real
@@ -1504,12 +1614,22 @@
                     // gate is still the thing that decides access, so a
                     // countdown that ends on the wrong day only looks wrong;
                     // it cannot let anybody in early.
+                    //
+                    // The session answer is still worth waiting for, and this
+                    // is the case it matters most in: /api/release is the
+                    // endpoint that times out first, and if the owner's page
+                    // fell back to "visitor" every time it did, Devmode would
+                    // work intermittently — which is worse than not at all.
                     var fallback = Date.parse(RELEASE_FALLBACK);
-                    settle({
-                        releaseAtMs: fallback,
-                        preview: false,
-                        source: "fallback",
-                    }, "api failed: " + String(error && error.message));
+                    return who.then(function (session) {
+                        settle({
+                            releaseAtMs: fallback,
+                            preview: Boolean(session && session.preview),
+                            authenticated: Boolean(session && session.authenticated),
+                            role: (session && session.role) || null,
+                            source: "fallback",
+                        }, "api failed: " + String(error && error.message));
+                    });
                 });
         } catch (error) {
             trace("boot threw", String(error && error.message));

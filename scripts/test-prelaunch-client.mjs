@@ -379,8 +379,14 @@ function check(name, condition, detail) {
     // that fetch failed — a preview behind SSO, a blocked request, a slow edge
     // — the visitor got neither, and nothing on the page said why. The
     // countdown knows its own date; the boundary is a scroll listener.
+    // Anchored to fetchState() rather than to the first `.catch` in the file.
+    // It used to match the first one anywhere, so adding an earlier catch —
+    // the session fetch — made this fail while the behaviour it describes was
+    // still correct. A test that reports a fault in the wrong function is
+    // worse than no test.
+    const releaseCall = script.slice(script.indexOf("fetchState()"));
     check("a failed release call still applies the layer",
-        /\.catch\(function \(error\) \{[\s\S]{0,900}?settle\(/.test(script),
+        /\.catch\(function \(error\) \{[\s\S]{0,1600}?settle\(/.test(releaseCall),
         "the catch must call settle, not return");
     check("there is a compiled-in release date to fall back to",
         /RELEASE_FALLBACK/.test(script) && /Date\.parse\(RELEASE_FALLBACK\)/.test(script));
@@ -395,19 +401,54 @@ function check(name, condition, detail) {
  * ------------------------------------------------------------------ */
 
 {
-    // apply() returned early for any authenticated session that was not in
-    // public preview. That cancelled the countdown and the boundary for the
-    // one person who has to be able to check them — the developer — and said
-    // nothing on the page. Both checks below failed against that version.
-    check("apply() does not return early for a developer",
+    // The history here is two wrong answers in a row, and the check is written
+    // so that neither can come back.
+    //
+    // First answer: a valid session cancelled the layer entirely, for owner and
+    // guest alike. The one person who has to be able to check the countdown and
+    // the boundary could not, and nothing on the page said why.
+    //
+    // Second answer: the layer ran for everybody. That fixed the developer's
+    // view of the visitor view and broke the developer's own view of the site:
+    // Devmode cleared the preview cookie, the gate let the owner through, and
+    // the page still painted the countdown, held the scroll boundary and
+    // swallowed clicks on the mark.
+    //
+    // The answer that is actually right is that the two states are different
+    // and must be distinguished: the owner with Devmode on gets no layer at
+    // all; the owner in public preview gets exactly the visitor's layer.
+    check("apply() does not switch the layer off for every session",
         !/if \(stateData\.authenticated && !stateData\.preview\) return;/.test(script));
-    check("the release call passes the session flag through",
-        /authenticated: data\.authenticated/.test(script),
-        "without it the preview branch can never be reached");
+
+    check("a developer with Devmode on gets no layer at all",
+        /state\.developer = Boolean\(stateData\.authenticated\) && !stateData\.preview/.test(script),
+        "this is the state Enter Devmode must produce");
+
+    check("apply() stands down for that developer",
+        /if \(state\.developer\) \{/.test(script) && /the layer stands down/.test(script));
+
+    check("a developer in public preview still gets the visitor layer",
+        /developer, public preview/.test(script));
+
+    // The fault itself: the flag was read off the release response, where the
+    // key has never existed, so it was undefined for everybody including the
+    // owner. /api/auth/session is the endpoint built to answer it.
+    check("the session is asked for by calling /api/auth/session",
+        /fetch\("\/api\/auth\/session"/.test(script),
+        "the release endpoint is a clock and must stay one");
+    check("the layer no longer reads a session flag off the release response",
+        !/authenticated: data\.authenticated/.test(script),
+        "that key does not exist there; it was the whole bug");
+    check("the session answer survives the release endpoint failing",
+        /return who\.then/.test(script),
+        "otherwise Devmode works only when /api/release happens to answer");
+
     check("the report is reachable from the console",
         /__stilledevPrelaunch\.report = function/.test(script));
     check("the report names the layer's version",
         /version: "/.test(script));
+    check("the report says whether this is a developer",
+        /developer: state\.developer/.test(script));
 }
 
 /* ------------------------------------------------------------------ *
