@@ -1,13 +1,16 @@
 
 Smoke: https://www.stilledev.se
 
-  ok    the home page answers 200 — status 200 in 711ms
-  ok    /admin answers 200 — status 200 in 74ms
+  ok    the home page answers 200 — status 200 in 372ms
+  ok    /admin answers 200 — status 200 in 203ms
   ok    /admin serves the sign-in gate
-  FAIL  /api/auth/session answers 200 — status 0 in 15002ms
-  FAIL  /api/auth/session answered at all — no answer in 15002ms
-  FAIL  /api/release answers 200 — status 0 in 15000ms
-  FAIL  a wrong key is refused with 401 — status 0
+  ok    /api/auth/session answers 200 — status 200 in 185ms
+  ok    /api/auth/session answers JSON, not the site — ok
+  ok    an anonymous visitor is not authenticated
+  ok    the session answer has the expected shape
+  ok    /api/release answers 200 — status 200 in 163ms
+  ok    a wrong key is refused with 401 — status 401
+  ok    the login endpoint answers JSON, not the site
 
-4 check(s) failed.
+All checks passed.
 
