@@ -1138,6 +1138,85 @@
      * diverted, and only while the gate is on.
      * ------------------------------------------------------------------ */
 
+    /* ------------------------------------------------------------------ *
+     * Makes the gate visible
+     *
+     * Until now the gate was entirely behavioural: a click on a restricted
+     * link was intercepted and answered with the short moment, and the link
+     * itself looked exactly like a working one. The visitor was told "you're a
+     * little early" by a page that had just offered them the thing.
+     *
+     * This marks the elements instead of hiding the set. It walks the document
+     * once, then keeps watching, because two of the links it needs to mark are
+     * written by other scripts after this one runs — the conversation dialog is
+     * injected from a template, and the chrome reveal swaps the contact column
+     * in. A one-shot query on DOMContentLoaded would miss both and leave them
+     * looking live, which is the exact fault being fixed.
+     *
+     * Read-only apart from an attribute: it does not move, wrap or clone
+     * anything, so when the gate lifts, removeAttribute puts the page back
+     * byte for byte.
+     * ------------------------------------------------------------------ */
+
+    var markedSelector = "a[href], [data-restricted]";
+
+    function markOne(node) {
+        if (!node || node.nodeType !== 1) return;
+        if (!node.hasAttribute("href")) return;
+        var href = node.getAttribute("href");
+        if (!href || href.charAt(0) === "#") return;
+        // isPublicHref is the single definition of "open" on this site: legal,
+        // mailto, tel, off-site and the contact deep link. Anything else is a
+        // destination that does not exist yet.
+        if (isPublicHref(href)) {
+            node.classList.remove("is-restricted");
+            node.removeAttribute("data-restricted");
+        } else {
+            node.classList.add("is-restricted");
+            node.setAttribute("data-restricted", "");
+        }
+    }
+
+    function markRestrictedLinks() {
+        function sweep(root) {
+            if (!root || !root.querySelectorAll) return;
+            var found = root.querySelectorAll(markedSelector);
+            for (var i = 0; i < found.length; i++) markOne(found[i]);
+            if (root.nodeType === 1 && root.matches && root.matches(markedSelector)) markOne(root);
+        }
+
+        sweep(document);
+
+        // The conversation dialog and the chrome reveal both write links after
+        // this file has run, so the sweep repeats on any mutation. It is
+        // attribute writes on a handful of anchors, not a re-render.
+        var observer = new MutationObserver(function (records) {
+            for (var i = 0; i < records.length; i++) {
+                var added = records[i].addedNodes;
+                for (var j = 0; j < added.length; j++) sweep(added[j]);
+            }
+        });
+
+        if (document.body) {
+            observer.observe(document.body, { childList: true, subtree: true });
+        } else {
+            on(document, "DOMContentLoaded", function () {
+                observer.observe(document.body, { childList: true, subtree: true });
+            });
+        }
+
+        state.teardown.push(function () {
+            observer.disconnect();
+            var marked = document.querySelectorAll(".is-restricted, [data-restricted]");
+            for (var i = 0; i < marked.length; i++) {
+                marked[i].classList.remove("is-restricted");
+                marked[i].removeAttribute("data-restricted");
+            }
+        });
+
+        trace("restricted links marked", document.querySelectorAll(".is-restricted").length);
+    }
+
     function installNavigationGuard() {
         var real = window.location;
         var frame = document.createElement("iframe");
@@ -1397,7 +1476,7 @@
         // layer from applying — that is exactly what happened once: a property
         // defined twice threw, apply() aborted, and the gate silently stayed
         // off.
-        [installInteractionGuard, installNavigationGuard].forEach(function (install) {
+        [installInteractionGuard, installNavigationGuard, markRestrictedLinks].forEach(function (install) {
             try {
                 install();
             } catch (error) {

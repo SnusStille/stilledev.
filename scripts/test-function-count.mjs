@@ -55,6 +55,7 @@ check(`the deployment stays under the Hobby function limit (${count} of ${CEILIN
 // site or the panel actually calls. A file added "just to see" is how the
 // limit was reached.
 const routes = [
+    "/api/visit",
     "/api/auth/session",
     "/api/auth/login",
     "/api/admin/login",

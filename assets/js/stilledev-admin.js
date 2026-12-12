@@ -524,6 +524,214 @@
         });
     }
 
+    /* ------------------------------------------------------------------ *
+     * Visitors
+     * ------------------------------------------------------------------ *
+     *
+     * Four numbers, two lists and a table. The shape is the API's — this draws
+     * what lib/visits.mjs computed rather than recomputing it, so the panel and
+     * the endpoint cannot disagree about how many people came.
+     *
+     * Three states, and they are genuinely three:
+     *
+     *   null           there is no visits table yet. Say so, and name the file
+     *                  that creates it. An empty chart here would be a lie:
+     *                  nobody has visited and nobody can be counted look
+     *                  identical on a screen and mean opposite things.
+     *   zero rows      the table exists and is empty. The site has had no
+     *                  visitors since this was deployed, which for a pre-launch
+     *                  site is normal and worth saying plainly.
+     *   rows           draw it.
+     */
+
+    function visits(data) {
+        var report = data && data.visits;
+        var empty = els.visitEmpty;
+        var grid = els.visitGrid;
+        var paths = els.visitPathsWrap;
+
+        function showEmpty(text, sql) {
+            if (empty) empty.hidden = false;
+            if (els.visitEmptyText) els.visitEmptyText.textContent = text;
+            if (els.visitSql) els.visitSql.hidden = !sql;
+            if (grid) grid.hidden = true;
+            if (paths) paths.hidden = true;
+            ["today", "month", "avg", "unique"].forEach(function (key) {
+                if (els["visit" + key.charAt(0).toUpperCase() + key.slice(1)]) {
+                    els["visit" + key.charAt(0).toUpperCase() + key.slice(1)].textContent = "—";
+                }
+            });
+        }
+
+        if (!report) {
+            showEmpty(
+                "No table to read yet. Run supabase/visits.sql in Supabase once and this fills itself.",
+                true,
+            );
+            return;
+        }
+
+        var totals = report.totals || {};
+        var days = report.days || [];
+
+        if (els.visitToday) els.visitToday.textContent = String(days[0] && days[0].day === utcToday() ? days[0].views : 0);
+        if (els.visitMonth) els.visitMonth.textContent = String(totals.views || 0);
+        if (els.visitAvg) els.visitAvg.textContent = String(totals.perDay || 0);
+        if (els.visitUnique) {
+            els.visitUnique.textContent = String(
+                days[0] && days[0].day === utcToday() ? days[0].visitors : 0,
+            );
+        }
+
+        if (!totals.views) {
+            showEmpty(
+                "The table is there and nothing has been counted yet. This is what a pre-launch site looks like before anyone has found it.",
+                false,
+            );
+            return;
+        }
+
+        if (empty) empty.hidden = true;
+        if (grid) grid.hidden = false;
+        if (paths) paths.hidden = false;
+
+        // Channels. A bar per row, scaled to the largest, because the question
+        // is "which one matters" and not "what fraction of 100 is this".
+        if (els.visitSources) {
+            els.visitSources.innerHTML = "";
+            var top = Math.max.apply(null, report.sources.map(function (row) { return row.views; }).concat([1]));
+            report.sources.forEach(function (row) {
+                els.visitSources.appendChild(el("li", { class: "admin-source" }, [
+                    el("span", { class: "admin-source-name", text: sourceName(row.source) }),
+                    el("span", { class: "admin-source-bar", "aria-hidden": "true" }, [
+                        el("span", { style: "width:" + Math.round((row.views / top) * 100) + "%" }),
+                    ]),
+                    el("span", { class: "admin-source-count", text: String(row.views) }),
+                    el("span", { class: "admin-source-share admin-dim", text: row.share + "%" }),
+                ]));
+            });
+        }
+
+        // Days, newest first, as text. Not a sparkline: thirty labelled rows
+        // survive printing, selecting and a screen reader, and they show a zero
+        // day as a zero instead of as nothing.
+        if (els.visitDays) {
+            els.visitDays.innerHTML = "";
+            var peak = Math.max.apply(null, report.days.map(function (row) { return row.views; }).concat([1]));
+            report.days.slice(0, 14).forEach(function (row) {
+                els.visitDays.appendChild(el("li", { class: "admin-day" }, [
+                    el("span", { class: "admin-day-date admin-dim", text: shortDate(row.day) }),
+                    el("span", { class: "admin-day-bar", "aria-hidden": "true" }, [
+                        el("span", {
+                            style: "width:" + Math.max(2, Math.round((row.views / peak) * 100)) + "%",
+                        }),
+                    ]),
+                    el("span", { class: "admin-day-count", text: String(row.views) }),
+                    el("span", {
+                        class: "admin-day-unique admin-dim",
+                        text: row.visitors + (row.visitors === 1 ? " person" : " people"),
+                    }),
+                ]));
+            });
+        }
+
+        if (els.visitPaths) {
+            var body = els.visitPaths.querySelector("tbody");
+            body.innerHTML = "";
+            (report.paths || []).forEach(function (row) {
+                body.appendChild(el("tr", {}, [
+                    el("td", { text: row.path }),
+                    el("td", { class: "admin-dim", text: String(row.views) }),
+                ]));
+            });
+        }
+    }
+
+    /* ------------------------------------------------------------------ *
+     * Seeing the site the way everybody else sees it
+     * ------------------------------------------------------------------ *
+     *
+     * The problem this solves: the owner is always in devmode, because the
+     * owner is always signed in, and the pre-launch layer stands down for a
+     * developer. So the one thing the panel could never do was answer "what
+     * does a visitor actually see" — the question it exists to help with.
+     * Checking meant a second browser or a private window, and remembering to
+     * go back.
+     *
+     * /api/auth/preview already existed and always did: it sets a cookie that
+     * makes a signed-in developer read as a visitor, without destroying the
+     * session. Nothing was using it. This is the switch.
+     *
+     * It is a cookie, not a mode in this page, so it survives navigation and
+     * applies to every tab. The button that turns it off is on the same line
+     * and appears only when it is on.
+     */
+
+    function setPreview(enabled) {
+        return request("/api/auth/preview", {
+            method: "POST",
+            body: JSON.stringify({ preview: enabled }),
+        })
+            .then(function () {
+                state.preview = enabled;
+                renderViewAs(enabled);
+                toast(enabled ? "You are now seeing the visitor’s site" : "Full access restored");
+                return request("/api/auth/session").catch(function () { return null; });
+            })
+            .catch(function (error) {
+                toast("Could not switch: " + describeFailure(error));
+            });
+    }
+
+    function renderViewAs(preview) {
+        if (!els.viewAsLine) return;
+        if (preview) {
+            els.viewAsLine.textContent =
+                "You are reading as a visitor. The gate is on for this browser, exactly as it is for everybody else.";
+            els.viewAsLine.setAttribute("data-active", "true");
+        } else {
+            els.viewAsLine.textContent =
+                "Reading this panel as the owner. Everything is unlocked, which is why the site you see is not the site a visitor sees.";
+            els.viewAsLine.removeAttribute("data-active");
+        }
+        if (els.viewAsOff) els.viewAsOff.hidden = !preview;
+        if (els.viewAsLink) els.viewAsLink.hidden = preview;
+    }
+
+    /** The channel names are the API's; these are how they read. */
+    function sourceName(source) {
+        var names = {
+            direct: "Typed or bookmarked",
+            internal: "From this site",
+            other: "Somewhere else",
+            x: "X",
+            tiktok: "TikTok",
+            bluesky: "Bluesky",
+            linkedin: "LinkedIn",
+            instagram: "Instagram",
+            google: "Google",
+            bing: "Bing",
+            duckduckgo: "DuckDuckGo",
+            facebook: "Facebook",
+            github: "GitHub",
+            youtube: "YouTube",
+            dribbble: "Dribbble",
+            behance: "Behance",
+            notion: "Notion",
+        };
+        return names[source] || source;
+    }
+
+    function utcToday() {
+        return new Date().toISOString().slice(0, 10);
+    }
+
+    function shortDate(day) {
+        var parts = String(day).split("-");
+        if (parts.length !== 3) return String(day);
+        return parts[2] + "/" + parts[1];
+    }
+
     function load() {
         setStatus("loading");
         return request("/api/admin/data")
@@ -535,6 +743,7 @@
                 devs(data.devs || []);
                 signups(visibleSignups());
                 events(data.events || []);
+                visits(data);
                 release(data.release);
                 setStatus("owner");
                 if (els.signupHint) {
@@ -545,7 +754,18 @@
                         : "";
                 }
                 renderReleaseBanner(data.release);
-                return request("/api/release").catch(function () { return null; });
+                return request("/api/release")
+                    .then(function (release) {
+                        // Whether this browser is currently reading as a
+                        // visitor is the session's answer, not this page's.
+                        return request("/api/auth/session")
+                            .then(function (session) {
+                                renderViewAs(Boolean(session && session.preview));
+                            })
+                            .catch(function () { renderViewAs(false); })
+                            .then(function () { return release; });
+                    })
+                    .catch(function () { return null; });
             })
             .catch(function (error) {
                 if (error.status === 401) {
@@ -941,11 +1161,45 @@
         els.signupSearch = $("[data-signup-search]");
         els.releaseFill = $("[data-release-fill]");
 
+        // Visitors
+        els.visitEmpty = $("[data-visit-empty]");
+        els.visitEmptyText = $("[data-visit-empty-text]");
+        els.visitSql = $("[data-visit-sql]");
+        els.visitGrid = $("[data-visit-grid]");
+        els.visitSources = $("[data-visit-sources]");
+        els.visitDays = $("[data-visit-days]");
+        els.visitPaths = $("[data-visit-paths]");
+        els.visitPathsWrap = $("[data-visit-paths-wrap]");
+        els.visitToday = $("[data-visit-today]");
+        els.visitMonth = $("[data-visit-month]");
+        els.visitAvg = $("[data-visit-avg]");
+        els.visitUnique = $("[data-visit-unique]");
+
+        // Seeing the site the way a visitor does
+        els.viewAsLine = $("[data-viewas-line]");
+        els.viewAsLink = $("[data-viewas-link]");
+        els.viewAsOff = $("[data-viewas-off]");
+
         if (!els.gate || !els.panel) return;
 
         els.loginForm.addEventListener("submit", login);
         els.signout.addEventListener("click", signout);
         $("[data-devmode]").addEventListener("click", devmode);
+
+        // Seeing the visitor's site, and coming back from it.
+        if (els.viewAsLink) {
+            els.viewAsLink.addEventListener("click", function () {
+                // Set the cookie before the tab opens, so the new tab reads as
+                // a visitor from its first request rather than showing the
+                // owner the unlocked site and then correcting itself.
+                setPreview(true);
+            });
+        }
+        if (els.viewAsOff) {
+            els.viewAsOff.addEventListener("click", function () {
+                setPreview(false);
+            });
+        }
         els.grantForm.addEventListener("submit", grant);
         $("[data-copy]").addEventListener("click", copyLink);
         $("[data-export]").addEventListener("click", exportCsv);
