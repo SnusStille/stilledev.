@@ -93,6 +93,18 @@ node scripts/test-supabase-env.mjs
 # /api/admin/data run against a stand-in Supabase and are asked what they
 # answered. A handler can contain the right strings and still return the wrong
 # thing, which is how a 334-check suite once missed a page guarding itself.
+# The visitor report, computed rather than described. Uniques and channels are
+# the two numbers a dashboard is most likely to be quietly wrong about.
+# The owner must be able to leave devmode. The panel switches a cookie the
+# gate already reads; these checks prove the two halves still meet.
+node scripts/test-view-as-visitor.mjs
+
+node scripts/test-visits.mjs
+
+# Does the gate actually hide anything? The site once shipped a flag that no
+# stylesheet mentioned, and a comment that said it did.
+node scripts/test-gate-visible.mjs
+
 node scripts/test-admin-actions.mjs
 
 node scripts/test-admin-routes.mjs

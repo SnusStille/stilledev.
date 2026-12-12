@@ -8,8 +8,8 @@
 <meta name="color-scheme" content="dark">
 <title>Stilledev · Admin</title>
 <link rel="icon" type="image/png" sizes="32x32" href="/assets/meta/favicon-32x32.png?v=6">
-<link rel="stylesheet" href="/assets/css/stilledev-prelaunch.css?v=5">
-<link rel="stylesheet" href="/assets/css/stilledev-admin.css?v=4">
+<link rel="stylesheet" href="/assets/css/stilledev-prelaunch.css?v=6">
+<link rel="stylesheet" href="/assets/css/stilledev-admin.css?v=5">
 </head>
 <body class="admin" data-admin>
 <div class="admin-shell">
@@ -17,6 +17,7 @@
   <header class="admin-head">
     <p class="admin-mark">Stilledev <span>/</span> Admin</p>
     <nav class="admin-head-nav">
+      <a class="admin-quiet-link" href="#visitors">Visitors</a>
       <a class="admin-quiet-link" href="#devmode">Devmode</a>
       <a class="admin-quiet-link" href="#release-list">List</a>
       <a class="admin-quiet-link" href="#activity">Activity</a>
@@ -73,9 +74,59 @@
       <div class="admin-release-bar" aria-hidden="true"><span data-release-fill></span></div>
     </section>
 
+    <!-- Visitors ---------------------------------------------------------
+         The one section that is not about administrating anything. It answers
+         the question the owner actually asks: is anybody reading this, and
+         where did they come from.
+
+         The chart is a list of days rather than a canvas: thirty rows of two
+         numbers each is readable, printable, selectable and works with a
+         screen reader, and it is honest about zero. A sparkline would be
+         prettier and would hide the day the site was broken. -->
+    <section class="admin-section" id="visitors">
+      <h2 class="admin-h"><span class="admin-h-num">01</span>Visitors</h2>
+      <p class="admin-note">
+        Page views per day, and the channel each visitor arrived from. No IP
+        addresses, no cookies, no per-person history: a visit is a row with a
+        day, a page and a channel.
+      </p>
+
+      <div class="admin-visit-totals" data-visit-totals>
+        <div class="admin-visit-total"><span class="admin-dim">Today</span><strong data-visit-today>—</strong></div>
+        <div class="admin-visit-total"><span class="admin-dim">Last 30 days</span><strong data-visit-month>—</strong></div>
+        <div class="admin-visit-total"><span class="admin-dim">Per day</span><strong data-visit-avg>—</strong></div>
+        <div class="admin-visit-total"><span class="admin-dim">Unique, today</span><strong data-visit-unique>—</strong></div>
+      </div>
+
+      <!-- Rendered by the script. Nothing here is static, because an empty
+           chart that is built into the HTML looks like a real zero. -->
+      <div class="admin-visit-empty" data-visit-empty hidden>
+        <p class="admin-note" data-visit-empty-text></p>
+        <code class="admin-sql" data-visit-sql hidden>supabase/visits.sql</code>
+      </div>
+
+      <div class="admin-visit-grid" data-visit-grid hidden>
+        <div class="admin-visit-panel">
+          <h3 class="admin-h3">Where they came from</h3>
+          <ol class="admin-sources" data-visit-sources></ol>
+        </div>
+        <div class="admin-visit-panel">
+          <h3 class="admin-h3">Days</h3>
+          <ol class="admin-days" data-visit-days></ol>
+        </div>
+      </div>
+
+      <div class="admin-table-wrap" data-visit-paths-wrap hidden>
+        <table class="admin-table" data-visit-paths>
+          <thead><tr><th>Page</th><th>Views</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
     <!-- Devmode --------------------------------------------------------- -->
     <section class="admin-section" id="devmode">
-      <h2 class="admin-h"><span class="admin-h-num">01</span>Devmode</h2>
+      <h2 class="admin-h"><span class="admin-h-num">02</span>Devmode</h2>
       <p class="admin-note">
         Open the site with everything unlocked, exactly as it will be at release.
         Grant it to somebody else and they receive a link; revoking takes effect
@@ -84,7 +135,20 @@
 
       <div class="admin-row">
         <button class="admin-btn" type="button" data-devmode>Enter Devmode</button>
+        <button class="admin-btn admin-btn--quiet" type="button" data-devmode-off hidden>Leave Devmode</button>
         <span class="admin-hint" data-devmode-hint></span>
+      </div>
+
+      <!-- What the gate looks like from the outside -----------------------
+           The owner could not see their own pre-launch site without a second
+           browser, which meant the one thing they most needed to check — does
+           a visitor see what I think they see — was the one thing the panel
+           could not answer. This states the current mode in one sentence and
+           offers the switch. -->
+      <div class="admin-viewas" data-viewas>
+        <p class="admin-viewas-line" data-viewas-line>Reading this panel as the owner.</p>
+        <a class="admin-btn admin-btn--quiet" data-viewas-link href="/?preview=1" target="_blank" rel="noopener">See it as a visitor ↗</a>
+        <button class="admin-btn admin-btn--quiet" type="button" data-viewas-off hidden>Back to full access</button>
       </div>
 
       <form class="admin-form admin-form--inline" data-grant autocomplete="off">
@@ -117,7 +181,7 @@
 
     <!-- Release list ---------------------------------------------------- -->
     <section class="admin-section" id="release-list">
-      <h2 class="admin-h"><span class="admin-h-num">02</span>Release list</h2>
+      <h2 class="admin-h"><span class="admin-h-num">03</span>Release list</h2>
       <p class="admin-note">
         Addresses captured by the release notice. They are stored in Supabase and
         shown here only; nothing is sent automatically.
@@ -146,7 +210,7 @@
 
     <!-- Activity -------------------------------------------------------- -->
     <section class="admin-section" id="activity">
-      <h2 class="admin-h"><span class="admin-h-num">03</span>Activity</h2>
+      <h2 class="admin-h"><span class="admin-h-num">04</span>Activity</h2>
       <p class="admin-note">
         Everything done from this panel, newest first. It is written by the API
         after each change succeeds, so it is a record rather than a plan.
@@ -161,7 +225,7 @@
 
     <!-- Release --------------------------------------------------------- -->
     <section class="admin-section" id="release">
-      <h2 class="admin-h"><span class="admin-h-num">04</span>Release</h2>
+      <h2 class="admin-h"><span class="admin-h-num">05</span>Release</h2>
       <p class="admin-note">
         How the gate is configured right now. The same values the server reads on
         every request, so what is here is what a visitor gets.
@@ -181,6 +245,6 @@
   </footer>
 </div>
 
-<script src="/assets/js/stilledev-admin.js?v=5" defer></script>
+<script src="/assets/js/stilledev-admin.js?v=6" defer></script>
 </body>
 </html>

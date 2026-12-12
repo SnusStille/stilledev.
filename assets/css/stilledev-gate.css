@@ -1,0 +1,134 @@
+/* © 2026 Stilledev. All rights reserved.
+
+   The gate, as a visible state.
+
+   This file exists because of one fault, repeated: a flag was set on the root
+   and nothing read it. data-prelaunch-hold was set and had no rule, so the page
+   scrolled during the release moment. data-prelaunch-locked was set — and
+   stilledev-prelaunch.css *said* in a comment that "the existing chrome reads
+   it to dim restricted destinations" — and no stylesheet on the site contained
+   a single selector that mentioned it. A comment describing a rule is not a
+   rule. The result was a pre-launch site where every restricted destination
+   was fully visible, fully legible and, on the canvas targets, clickable.
+
+   Everything here is gated on html[data-prelaunch-locked="true"], which the
+   pre-launch layer sets only for a visitor — never for the owner, never for a
+   developer in full access, and never after the release instant. Outside that
+   state not one of these rules applies. Nothing is deleted and nothing is
+   restructured: the elements stay in the document, keep their markup and keep
+   their place, and come back exactly as they were when the gate lifts.
+
+   The rule of the file is simple: if a visitor is not allowed to see it, it
+   must not be visible; and if a visitor is not allowed to open it, it must not
+   be reachable — by pointer, by keyboard, or by focus. */
+
+/* ------------------------------------------------------------------ *
+ * 1. The conversation — "Ask me anything", the two channels, the
+ *    prompt list, and the whole private/BudAI form behind them.
+ *
+ *    The dialog is injected into every page from templates/conversation.html
+ *    and it is the most visible promise on the site: two cards, four
+ *    suggestions and a keyboard hint, all of which describe something that
+ *    cannot happen yet. Two suggestions ("Start with a project brief",
+ *    "Try an example with BudAI") take a visitor straight into a form that
+ *    ends in an email.
+ *
+ *    Hidden, not disabled: display:none takes it out of the tab order, the
+ *    accessibility tree and hit-testing in one declaration, which is what
+ *    "cannot click it" actually requires. visibility:hidden on its own still
+ *    leaves focusable descendants on some engines; aria-hidden alone changes
+ *    nothing about the pointer. All three, on the same element, is the only
+ *    version that is true in every browser.
+ * ------------------------------------------------------------------ */
+
+html[data-prelaunch-locked="true"] #stilledev-conversation,
+html[data-prelaunch-locked="true"] .stilledev-conversation {
+    display: none !important;
+}
+
+/* The engine's chat panel — the one built inside the bundle with a textarea in
+   it, which has no name of its own. While the gate is on it is neither visible
+   nor clickable; the veil rules already hide it during the moment, this hides
+   it for the whole pre-launch, which is the correct scope. */
+html[data-prelaunch-locked="true"] #Stage div:has(> textarea) {
+    display: none !important;
+}
+
+/* ------------------------------------------------------------------ *
+ * 2. Destinations that do not exist yet
+ *
+ *    Everything below is a link to a page a visitor cannot have: the profile,
+ *    the work section, the labs door. They keep their exact appearance — same
+ *    type, same tracking, same place in the column — and lose only the
+ *    ability to be activated. .is-restricted is set by the script on the
+ *    elements it finds, so this rule never guesses which links are restricted;
+ *    it styles the ones the gate has already decided about.
+ *
+ *    pointer-events: none is the part that matters. The click handlers already
+ *    divert these to the short moment, and a handler is not a lock — a middle
+ *    click, a long press or a "open in new tab" goes around it. With the
+ *    pointer gone there is nothing to go around, and the link under it shows
+ *    the default cursor for a dead target rather than the hand for a live one.
+ * ------------------------------------------------------------------ */
+
+html[data-prelaunch-locked="true"] a.is-restricted,
+html[data-prelaunch-locked="true"] [data-restricted] {
+    pointer-events: none !important;
+    cursor: default;
+    /* Still legible, and still obviously part of the column: a restricted
+       destination that disappears from the list is a missing feature, one at
+       reduced presence reads as "not yet". */
+    opacity: 0.42;
+    text-decoration: none;
+}
+
+/* The footer's Studio link points at the page you are already on, so it is not
+   restricted; the other two are. Kept explicit rather than inferred so the
+   intent survives someone editing the footer. */
+html[data-prelaunch-locked="true"] .stilledev-site-footer-nav a[href="/oliver-stille"],
+html[data-prelaunch-locked="true"] .stilledev-site-footer-nav a[href="/legal"] {
+    pointer-events: none !important;
+    opacity: 0.42;
+}
+
+/* ------------------------------------------------------------------ *
+ * 3. Chrome that is only chrome
+ *
+ *    The contact column is a real, working feature: the email field writes to
+ *    Supabase and the social links go to real profiles. It is therefore NOT
+ *    hidden — a visitor who wants to be told when this opens, or to look at the
+ *    studio's Instagram, is being served, not teased.
+ *
+ *    What is hidden is the one row inside it that leads somewhere that does not
+ *    exist yet. Same reasoning as the footer: the Studio page is this page.
+ * ------------------------------------------------------------------ */
+
+html[data-prelaunch-locked="true"] .contact-directory > a[href="/oliver-stille"],
+html[data-prelaunch-locked="true"] .contact-directory > a[href="/legal"].is-restricted {
+    pointer-events: none !important;
+    opacity: 0.42;
+}
+
+/* ------------------------------------------------------------------ *
+ * 4. The owner's own way in
+ *
+ *    /admin is reachable by typing it and by the keyboard shortcut, and both
+ *    keep working — the owner has to be able to reach the panel that turns the
+ *    gate off. This rule does not hide the door; it only makes sure no visible
+ *    affordance to it is painted into the public page while the gate is on.
+ * ------------------------------------------------------------------ */
+
+html[data-prelaunch-locked="true"] [data-admin-door] {
+    display: none !important;
+}
+
+/* ------------------------------------------------------------------ *
+ * 5. What the gate must never do
+ *
+ *    It must not hide the way to contact the studio, the announcement itself,
+ *    the email field or the cookie decision. Those are the difference between a
+ *    pre-launch page and a closed shop. Stated here as a comment because a
+ *    selector cannot express "do not write a rule hiding this" — but the test
+ *    suite asks the question directly, and it is the question worth asking
+ *    before any future addition to this file.
+ * ------------------------------------------------------------------ */

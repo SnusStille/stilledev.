@@ -16,6 +16,7 @@
 //   export        —             returns the list as CSV text
 
 import { verifySession, ROLE, devToken } from "../../lib/session.mjs";
+import { report as visitReport, today } from "../../lib/visits.mjs";
 import { db, isConfigured } from "../../lib/supabase.mjs";
 import { COOKIE } from "../../lib/release.mjs";
 import { releaseInfo } from "../../lib/release.mjs";
@@ -32,6 +33,37 @@ function json(status, body) {
             Vary: "Cookie",
         },
     });
+}
+
+/**
+ * Page views since a day, or null when there is no table to read.
+ *
+ * The distinction is the whole reason this is a function. A missing table and
+ * an empty table produce the same empty array from PostgREST, and the panel
+ * has to say two different things about them: "no one has visited yet" is a
+ * fact about the site, "run this SQL" is a fact about the deploy. Swallowing
+ * the error into an empty list would turn the second into the first, and the
+ * owner would conclude the site had no visitors.
+ *
+ * 404 is PostgREST's answer for a table that does not exist (PGRST205). Any
+ * other failure is a real one and is re-thrown, because guessing that a broken
+ * query means "no data" is how a report quietly lies.
+ */
+async function visits(from, days) {
+    const since = new Date(`${from}T00:00:00Z`);
+    since.setUTCDate(since.getUTCDate() - (days - 1));
+    const query =
+        `?select=day,path,source,visitor&day=gte.${since.toISOString().slice(0, 10)}` +
+        "&order=day.asc&limit=20000";
+    try {
+        const rows = await db.select("visits", query);
+        return Array.isArray(rows) ? rows : [];
+    } catch (error) {
+        if (error?.status === 404 || /PGRST205|does not exist|schema cache/i.test(String(error?.message || ""))) {
+            return null;
+        }
+        throw error;
+    }
 }
 
 const readBody = readJsonBody;
@@ -98,10 +130,15 @@ async function handler(request) {
 
     try {
         if (request.method === "GET") {
-            const [signups, devs, events] = await Promise.all([
+            const [signups, devs, events, visitRows] = await Promise.all([
                 db.select("release_signups", "?select=*&order=created_at.desc&limit=2000"),
                 db.select("dev_access", "?select=*&order=created_at.desc&limit=500"),
                 db.select("admin_events", "?select=*&order=created_at.desc&limit=100"),
+                // The last sixty days, which is what the chart shows plus the
+                // month before it. Older rows stay in the table and are counted
+                // by nothing — a report that reads the whole table gets slower
+                // every week for a chart that never gets wider.
+                visits(today(), 60),
             ]);
 
             const list = Array.isArray(signups) ? signups : [];
@@ -132,6 +169,11 @@ async function handler(request) {
                     token: null,
                 })),
                 events: Array.isArray(events) ? events : [],
+                // null means "there is no visits table yet", which the panel
+                // renders as one sentence naming the SQL to run. An empty
+                // report and a missing table look identical in a chart and
+                // mean completely different things.
+                visits: visitRows === null ? null : visitReport(visitRows, { days: 30 }),
             });
         }
 
