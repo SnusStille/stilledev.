@@ -47,9 +47,9 @@ globalThis.fetch = async (url, options = {}) => {
     });
 };
 
-const { createSession } = await import("/home/user/stilledev./lib/session.mjs");
+const { createSession } = await import("../lib/session.mjs");
 const token = createSession();
-const mod = (await import("/home/user/stilledev./api/admin/data.mjs")).default;
+const mod = (await import("../api/admin/data.mjs")).default;
 
 function post(action, extra = {}) {
     return mod(new Request("https://x/api/admin/data", {
