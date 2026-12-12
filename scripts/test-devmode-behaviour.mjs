@@ -255,6 +255,11 @@ console.log("Devmode, as behaviour");
     // correct: the preview cookie is cleared and the gate lets an owner through
     // to every restricted path. It is only the page that must stop guarding
     // itself, and "stop guarding itself" is exactly what gets asserted here.
+    // The session now has to say devmode, not merely "signed in". The owner
+    // is signed in for thirty days at a stretch, so the old reading meant the
+    // owner's own browser could never show them the pre-launch site — and the
+    // button that was supposed to switch modes could not, because it only
+    // cleared the preview cookie.
     const browser = await run({
         "/api/release": RELEASE,
         "/api/auth/session": {
@@ -262,6 +267,7 @@ console.log("Devmode, as behaviour");
             role: "owner",
             subject: "owner",
             preview: false,
+            devmode: true,
             daysLeft: 30,
         },
     });
@@ -270,7 +276,7 @@ console.log("Devmode, as behaviour");
         browser.fetchCalls.join(", ") || "no calls");
 
     const report = browser.window.__stilledevPrelaunch.report();
-    check("the owner is recognised as a developer", report.developer === true, String(report.developer));
+    check("the owner who asked for devmode is recognised as a developer", report.developer === true, String(report.developer));
     check("the layer is not active for the owner", report.active === false, String(report.active));
 
     const locked = browser.documentElement.getAttribute("data-prelaunch-locked");
@@ -372,6 +378,11 @@ console.log("Devmode, as behaviour");
             role: "owner",
             subject: "owner",
             preview: false,
+            // The session has to say devmode as well as "signed in". Without
+            // this field the layer correctly decides it is looking at a
+            // visitor — which is the state the owner was stuck in, and the
+            // reason the field exists.
+            devmode: true,
             daysLeft: 30,
         },
     });
@@ -380,6 +391,73 @@ console.log("Devmode, as behaviour");
     check("Devmode works even when the clock does not answer",
         report.developer === true, String(report.developer));
     check("and the page is open in that state", report.active === false, String(report.active));
+}
+
+/* ------------------------------------------------------------------ *
+ * 5b. The owner who has NOT asked for devmode
+ * ------------------------------------------------------------------ *
+ *
+ * This is the case that made the feature useless. The owner is signed in for
+ * thirty days at a time. Under the old rule — "signed in, therefore show
+ * everything" — that meant the owner's own browser could never display the
+ * pre-launch site, and the button labelled Enter Devmode could not give it
+ * back, because it only cleared the preview cookie and the preview cookie was
+ * never what decided this.
+ *
+ * So the assertion is the inverse of the one above: an owner with no devmode
+ * cookie must get the visitor's page, with the lock ON and the conversation
+ * hidden. If this ever fails, the owner is once again unable to see their own
+ * work.
+ */
+
+{
+    const browser = await run({
+        "/api/release": RELEASE,
+        "/api/auth/session": {
+            authenticated: true,
+            role: "owner",
+            subject: "owner",
+            preview: false,
+            devmode: false,
+            daysLeft: 30,
+        },
+    });
+
+    const report = browser.window.__stilledevPrelaunch.report();
+    check("an owner without devmode is not treated as a developer",
+        report.developer === false, String(report.developer));
+    check("and the layer stays up for them", report.active === true, String(report.active));
+    check("so the document is marked locked",
+        browser.documentElement.getAttribute("data-prelaunch-locked") === "true",
+        String(browser.documentElement.getAttribute("data-prelaunch-locked")));
+}
+
+/* ------------------------------------------------------------------ *
+ * 5c. A guest with a grant, and no panel to press anything in
+ * ------------------------------------------------------------------ *
+ *
+ * The owner hands out grant URLs. A guest who opens one holds a session token
+ * and nothing else — there is no admin panel in their browser and no switch.
+ * Their token IS the permission, so they keep the old reading.
+ */
+
+{
+    const browser = await run({
+        "/api/release": RELEASE,
+        "/api/auth/session": {
+            authenticated: true,
+            role: "dev",
+            subject: "guest@example.com",
+            preview: false,
+            devmode: false,
+            daysLeft: 14,
+        },
+    });
+
+    const report = browser.window.__stilledevPrelaunch.report();
+    check("a guest holding a grant gets the full site",
+        report.developer === true, String(report.developer));
+    check("without needing a devmode cookie", report.active === false, String(report.active));
 }
 
 /* ------------------------------------------------------------------ *

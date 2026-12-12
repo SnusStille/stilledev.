@@ -1013,3 +1013,157 @@
 @media print {
     .admin-viewas { display: none; }
 }
+
+/* ============================================================
+   One sentence about the deployment
+   ============================================================
+
+   The first thing on the page and the only prose on it. Everything below is
+   a tool; this is the answer to "is anything wrong right now", which is the
+   question the panel is opened with and the one it could not previously
+   answer without being read in five places. */
+
+.admin-now {
+    display: grid;
+    gap: 0.4rem;
+    margin: 0 0 clamp(1.2rem, 3vw, 2rem);
+    padding: 0 0 clamp(1rem, 2.4vw, 1.4rem);
+    border-bottom: 1px solid rgb(147 164 171 / 14%);
+}
+
+.admin-now-main {
+    margin: 0;
+    font-size: clamp(1rem, 2.6vw, 1.28rem);
+    line-height: 1.35;
+    letter-spacing: -0.005em;
+    color: #eef4f5;
+    max-width: 40ch;
+}
+
+.admin-now-main[data-tone="warn"] { color: #d9a26a; }
+
+.admin-now-sub {
+    margin: 0;
+    font-size: 11px;
+    line-height: 1.7;
+    letter-spacing: 0.01em;
+    color: #7e8c93;
+    max-width: 66ch;
+}
+
+/* ============================================================
+   The palette
+   ============================================================
+
+   Fourteen commands over five sections and one scroll position. This is the
+   answer to "where is the thing", and it is built to the same restraint as
+   the rest of the panel: a dimmed field, a list, no shadow, no rounded
+   corners, no bounce. It sits above everything and it is gone the moment it
+   is not wanted. */
+
+.admin-palette {
+    position: fixed;
+    inset: 0;
+    z-index: 40;
+    display: grid;
+    place-items: start center;
+    padding: 12vh 1.1rem 1.1rem;
+    background: rgb(4 10 13 / 78%);
+    /* The backdrop is the panel's own ink, not black: a black scrim on a page
+       this dark reads as a hole. */
+    backdrop-filter: blur(3px);
+    -webkit-backdrop-filter: blur(3px);
+}
+
+.admin-palette[hidden] { display: none; }
+
+.admin-palette-panel {
+    width: min(34rem, 100%);
+    border: 1px solid rgb(147 164 171 / 24%);
+    background: #081116;
+}
+
+.admin-palette-input {
+    width: 100%;
+    padding: 0.95rem 1.05rem;
+    border: 0;
+    border-bottom: 1px solid rgb(147 164 171 / 18%);
+    background: transparent;
+    color: #eef4f5;
+    /* 16px, because on a phone iOS zooms any field smaller than that and the
+       palette would open into a magnified page. */
+    font: 400 16px/1.4 nbarchitekt, ui-monospace, monospace;
+    letter-spacing: 0.01em;
+    outline: none;
+}
+
+.admin-palette-input::placeholder { color: #4a565d; }
+
+.admin-palette-list {
+    display: grid;
+    gap: 1px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    max-height: min(22rem, 55vh);
+    overflow-y: auto;
+}
+
+.admin-palette-item {
+    padding: 0.62rem 1.05rem;
+    font-size: 12px;
+    line-height: 1.45;
+    letter-spacing: 0.01em;
+    color: #a9b5ba;
+    cursor: pointer;
+    /* A left rule that appears on the active row, rather than a highlight
+       block: the panel has no filled surfaces anywhere and a filled row here
+       would be the loudest thing on the page. */
+    border-left: 2px solid transparent;
+    transition: background 0.12s ease, color 0.12s ease;
+}
+
+.admin-palette-item[data-active="true"] {
+    background: rgb(159 232 220 / 6%);
+    border-left-color: #9fe8dc;
+    color: #eef4f5;
+}
+
+.admin-palette-empty {
+    padding: 1rem 1.05rem;
+    font-size: 11px;
+    color: #5d676d;
+}
+
+.admin-palette-foot {
+    margin: 0;
+    padding: 0.55rem 1.05rem;
+    border-top: 1px solid rgb(147 164 171 / 14%);
+    font-size: 9px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: #4f5b62;
+}
+
+.admin-palette-foot kbd {
+    display: inline-block;
+    margin: 0 0.15em 0 0;
+    padding: 0.1em 0.32em;
+    border: 1px solid rgb(147 164 171 / 22%);
+    font: inherit;
+    font-size: 9px;
+    color: #6f7d84;
+}
+
+@media (max-width: 34rem) {
+    .admin-palette { padding-top: 6vh; }
+    .admin-palette-list { max-height: 58vh; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .admin-palette-item { transition: none; }
+}
+
+@media print {
+    .admin-palette { display: none; }
+}

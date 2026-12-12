@@ -97,6 +97,10 @@ node scripts/test-supabase-env.mjs
 # the two numbers a dashboard is most likely to be quietly wrong about.
 # The owner must be able to leave devmode. The panel switches a cookie the
 # gate already reads; these checks prove the two halves still meet.
+# The palette, wired end to end: every command it offers must reach something
+# the page actually has.
+node scripts/test-admin-palette.mjs
+
 node scripts/test-view-as-visitor.mjs
 
 node scripts/test-visits.mjs
