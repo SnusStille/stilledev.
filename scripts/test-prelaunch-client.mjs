@@ -532,6 +532,31 @@ function check(name, condition, detail) {
         /noteTouchTravel/.test(script));
 }
 
+/* ------------------------------------------------------------------ *
+ * The stage: scene at rest, dark while moving
+ * ------------------------------------------------------------------ *
+ *
+ * A blanket #Stage rule hid the released site correctly and turned the
+ * entry screen into a black void — the scene is the gate's own face. The
+ * contract: the script owns the scroll flag (set while the page is away
+ * from the top, cleared in home and at teardown), the stylesheet asks for
+ * both flags, and a throw while reading the position must not take the
+ * layer down with it.
+ */
+
+{
+    check("scrollpositionen styr scrolled-flaggan (vila = borttagen)",
+        /function noteScrollPosition\(\)/.test(script) &&
+        /setAttribute\("data-prelaunch-scrolled", "true"\)/.test(script));
+    check("flaggan tas bort både i vila och vid destroy",
+        (script.match(/removeAttribute\("data-prelaunch-scrolled"\)/g) || []).length >= 2);
+    check("flaggan installeras av lagret självt vid apply",
+        /on\(document, "scroll", noteScrollPosition/.test(script) &&
+        /noteScrollPosition\(\);\s*\n\s*startCountdown/.test(script));
+    check("en oläsbar scrollposition kastar inte ner lagret",
+        /catch \(error\) \{\s*trace\("scroll position unreadable"/.test(script));
+}
+
 /* ------------------------------------------------------------------ */
 
 if (failures.length) {

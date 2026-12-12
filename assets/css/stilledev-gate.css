@@ -65,20 +65,27 @@ html[data-prelaunch-locked="true"] #Stage div:has(> textarea) {
  * had no rule at all. So a visitor on a phone could scroll and watch the
  * whole released site move past: the canvas is the site.
  *
- * The answer is not a list of things to hide, it is one flag on one
- * element. visibility rather than display, because the sections must keep
- * their boxes: the boundary that announces the release is measured from
- * them, and a display:none would collapse the page to nothing and the
- * announcement could never be reached. Layout preserved, pixels gone,
+ * The answer is not a list of things to hide, it is the flag on one
+ * element — plus, now, the second half of the same question: the stage is
+ * the scene while the page rests, and dark the moment it moves. A blanket
+ * hide was correct about the released site and wrong about the gate: the
+ * scene IS what a visitor meets on arrival, and with it gone the entry
+ * screen was a black void. The engine paints nav, sections and the prompt
+ * list into the same canvas only once the scroll leaves the top, so the
+ * script sets data-prelaunch-scrolled while the page is away from home
+ * and this rule asks for both flags. Dark rather than display:none,
+ * because the sections must keep their boxes: the boundary that announces
+ * the release is measured from them. Layout preserved, pixels gone,
  * hit-testing gone with them.
  *
  * Two things inside Stage must survive it. The consent banner is a decision
  * the visitor gets to make and the gate may not take it away. And nothing
  * else in here is a control: what remains outside Stage — the contact
- * column, the footer, the home line — was already outside, and stays.
+ * column and the home line — was already outside, and stays; the footer
+ * has a rule of its own below.
  * ------------------------------------------------------------------ */
 
-html[data-prelaunch-locked="true"] #Stage {
+html[data-prelaunch-locked="true"][data-prelaunch-scrolled="true"] #Stage {
     visibility: hidden !important;
 }
 
@@ -144,6 +151,25 @@ html[data-prelaunch-locked="true"] .contact-directory > a[href="/oliver-stille"]
 html[data-prelaunch-locked="true"] .contact-directory > a[href="/legal"].is-restricted {
     pointer-events: none !important;
     opacity: 0.42;
+}
+
+/* ------------------------------------------------------------------ *
+ * 3b. The site footer, until the first
+ *
+ *    Identity, the three links, the credit, the copyright — the released
+ *    site's own chrome. The owner's requirement is that none of it is
+ *    visible before the 1st, the same as the engine's output above, so it
+ *    goes with the gate. The contact column stays: it is how a visitor
+ *    reaches the studio, and so do the home line and the email field —
+ *    those are the gate's own furniture, not the site's.
+ *
+ *    visibility rather than display:none, for the same reason as #Stage:
+ *    the markup keeps its place in the document and is painted again the
+ *    moment the gate lifts, with nothing to reflow.
+ * ------------------------------------------------------------------ */
+
+html[data-prelaunch-locked="true"] .stilledev-site-footer {
+    visibility: hidden !important;
 }
 
 /* ------------------------------------------------------------------ *

@@ -60,14 +60,25 @@ check("varje regel är gated på flaggan (annars gäller den för alla, alltid)"
   ungated.length === 0,
   ungated.slice(0, 3).join(" | "));
 
-// 4b. Motorns output: hela #Stage döljs när flaggan står på. Det är den
-// enda regeln som kan nå canvasen — nav-pilen, loggan, prompt-listan ritas
-// där och har inga egna selektorer — och den måste vara gated precis som
-// alla andra.
-check("motorns output (#Stage) döljs när flaggan är satt",
-  /html\[data-prelaunch-locked="true"\]\s+#Stage\s*\{[^}]*visibility:\s*hidden/.test(css));
+// 4b. Motorns output: hela #Stage döljs när flaggan står på OCH sidan har
+// börjat röra sig. Det är den enda regeln som kan nå canvasen — nav-pilen,
+// loggan, prompt-listan ritas där och har inga egna selektorer — och den
+// måste vara gated precis som alla andra. Båda flaggorna krävs: en blanket-
+// regel utan scrollflaggan gjorde entrén till en svart håla, för scenen är
+// gates ansikte och motorn målar först släppt innehåll i canvasen när
+// sidan lämnar toppen.
+check("motorns output (#Stage) döljs när flaggan är satt och sidan rör sig",
+  /html\[data-prelaunch-locked="true"\]\[data-prelaunch-scrolled="true"\]\s+#Stage\s*\{[^}]*visibility:\s*hidden/.test(css));
+check("scenen syns i vila (ingen villkorslös döljning av Stage)",
+  !/html\[data-prelaunch-locked="true"\]\s+#Stage\s*\{[^}]*visibility:\s*hidden/.test(css));
 check("samtyckespanelen inuti Stage får ändå synas",
   /html\[data-prelaunch-locked="true"\]\s+#Stage div:has\(> p a\[href="\/legal\/privacy"\]\)[^{]*\{[^}]*visibility:\s*visible/.test(css));
+
+// 4c. Footern är släpptets chrome och döljs tills den första — samma krav
+// som motorns output. visibility, inte display:none: markeringen behåller
+// sin plats och målas om när porten lyfts.
+check("footern döljs tills den första",
+  /html\[data-prelaunch-locked="true"\]\s+\.stilledev-site-footer\s*\{[^}]*visibility:\s*hidden/.test(css));
 
 // 5. Den får inte gömma contact-fältet eller cookiedialogen — då är det en stängd butik.
 const mustStay = ["contact-notify", "cookie", "stilledev-site-footer-credit", "home-intro"];
