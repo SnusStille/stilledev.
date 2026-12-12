@@ -13,15 +13,16 @@
  *   1. Asks /api/release whether the site is still pre-launch. The answer is
  *      the server's, never the browser clock's: the countdown is decoration,
  *      the endpoint is authority.
- *   2. Holds the visitor at the Projects boundary. On the studio page that
- *      boundary is the "work" section of the WebGL scroll, not a DOM element,
- *      so it is found by measuring the real scroll container.
- *   3. On crossing, plays the return: the scene dims, the page glides home,
- *      01-01-27 resolves out of a blur, then everything gives way again.
- *   4. Counts down, in the corner, until the release instant and then stops.
- *   5. Intercepts restricted navigation in the capture phase, so a restricted
+ *   2. Lets every visitor scroll the whole page. Restriction lives at the
+ *      click, not at the scroll: a tap on the scene and a restricted link
+ *      both answer with the short moment — "a little bit too early" and the
+ *      figures — while the projects themselves stay on screen behind it.
+ *   3. Keeps a small clock at the top of the page: the date and a countdown,
+ *      behind the scene, visible only while the page is at the top. Scroll
+ *      down and it is gone.
+ *   4. Intercepts restricted navigation in the capture phase, so a restricted
  *      link answers with the short moment instead of a page it cannot have.
- *   6. Provides the private access panel (Cmd/Ctrl+Shift+L).
+ *   5. Provides the private access panel (Cmd/Ctrl+Shift+L).
  *
  * Everything is reversed by destroy(). There is no state left behind.
  */
@@ -68,12 +69,11 @@
     var COPY = {
         date: "01-01-27",
         headline: "THE NEXT CHAPTER BEGINS.",
-        short: "You’re a little early.",
+        short: "You’re a little bit too early.",
         release: "Release date",
-        // The units live on the moment now, not on the page. A permanent
-        // readout that ticks is a clock; four figures behind a veil, seen once,
-        // is an announcement. Same numbers, and the announcement is the only
-        // place they belong.
+        // The units belong to the announcement — four figures behind a veil,
+        // seen once. The standing clock at the top of the page draws the same
+        // numbers from remainingParts() in one compact line of its own.
         units: [
             { key: "days", name: "Days" },
             { key: "hours", name: "Hours" },
@@ -508,7 +508,7 @@
     }
 
     // Countdown arithmetic, one place. Called by the veil's own interval and
-    // nowhere else — the page has no clock on it any more.
+    // by the standing clock's — nowhere else.
     function remainingParts() {
         var remaining = Math.max(0, state.releaseAt - Date.now());
         var total = Math.floor(remaining / 1000);
@@ -1034,6 +1034,10 @@
         if (href.charAt(0) === "#") return true;
         if (href.indexOf("mailto:") === 0) return true;
         if (href.indexOf("tel:") === 0) return true;
+        // The footer's Studio link points at the page the visitor is already
+        // on, so it is not restricted; clicking it simply lands on this page
+        // again. Legal is public in full, on the server and here.
+        if (href === "/") return true;
         if (href.indexOf("/legal") === 0) return true;
         if (href.indexOf("/?contact=1") === 0) return true;
         if (href.indexOf("http") === 0) {
@@ -1159,6 +1163,41 @@
             event.stopImmediatePropagation();
         }
 
+        // A tap, and only a tap. pointerdown remembers where and when;
+        // pointerup decides. The distance moved separates a decision from the
+        // tail of a scroll — a flick that ends over the scene must not raise
+        // anything — and the scroll reading keeps "the page was still moving
+        // under the finger" out of it too. When it is a tap, the scene answers
+        // with the short moment: the projects stay visible behind the scrim,
+        // and the answer to touching one is the announcement, not the
+        // project. This is the click the owner asked to be turned into a
+        // barrier.
+        var tapStart = null;
+
+        function armTap(event) {
+            if (!state.active || event.button !== 0) return;
+            if (!pointInMark(event)) return;
+            tapStart = { x: event.clientX, y: event.clientY, at: Date.now() };
+            trace("canvas click swallowed");
+            event.preventDefault();
+            event.stopImmediatePropagation();
+        }
+
+        function releaseTap(event) {
+            if (!tapStart) return;
+            var tap = tapStart;
+            tapStart = null;
+            if (!state.active) return;
+            var moved = Math.abs(event.clientX - tap.x) + Math.abs(event.clientY - tap.y);
+            if (moved > 10 || Date.now() - tap.at > 900) return;
+            if (Date.now() - state.lastScrollInput < 1000) return;
+            if (!pointInMark(event)) return;
+            event.preventDefault();
+            event.stopImmediatePropagation();
+            trace("canvas tap: the barrier");
+            runMoment({ long: false });
+        }
+
         // Capture on the window, so it runs before the scene's own listeners,
         // which are attached to the stage element.
         // A second, unconditional swallow while the veil is up. The veil is
@@ -1173,12 +1212,14 @@
         }
 
         window.addEventListener("click", swallow, true);
-        window.addEventListener("pointerdown", swallow, true);
+        window.addEventListener("pointerdown", armTap, true);
+        window.addEventListener("pointerup", releaseTap, true);
         window.addEventListener("click", swallowWhileVeiled, true);
         window.addEventListener("pointerdown", swallowWhileVeiled, true);
         state.teardown.push(function () {
             window.removeEventListener("click", swallow, true);
-            window.removeEventListener("pointerdown", swallow, true);
+            window.removeEventListener("pointerdown", armTap, true);
+            window.removeEventListener("pointerup", releaseTap, true);
             window.removeEventListener("click", swallowWhileVeiled, true);
             window.removeEventListener("pointerdown", swallowWhileVeiled, true);
         });
@@ -1452,11 +1493,17 @@
     }
 
     /* ------------------------------------------------------------------ *
-     * The countdown
+     * The standing clock
      *
-     * One repaint per second at most, paused while the tab is hidden, and it
-     * stops at zero rather than counting into negatives. It never gates
-     * anything: the release endpoint does.
+     * The owner's requirement: the date and a small countdown in the
+     * background of everything, visible only while the page is at the top —
+     * scroll down and they are gone. So it sits fixed at the top of the
+     * viewport at z-index 1, under the canvas (the mark is drawn on alpha, so
+     * the figures read through it), pointer-events: none, and it is built only
+     * when the gate is on: a devmode session or an open site never gets one.
+     *
+     * One repaint per second at most; it stops with the layer, and it never
+     * gates anything — the release endpoint does that.
      * ------------------------------------------------------------------ */
 
     var countdown = null;
@@ -1468,34 +1515,67 @@
         return text;
     }
 
-    // The countdown is the scene's backdrop, not a widget in a corner.
-    //
-    // It sits behind the S: the mark is a WebGL canvas at z-index 2, so this
-    // lives at z-index 1, in the same column, sized to the mark rather than to
-    // the viewport. Because it is behind, the S occludes the middle of it and
-    // the figures read as depth rather than as an overlay — which is the whole
-    // idea. It is pointer-events: none and aria-hidden is not set, so a screen
-    // reader still gets the release date read out once.
-    /* ------------------------------------------------------------------ *
-     * The page has no clock on it
-     *
-     * A permanent countdown sat above the mark for a while. It was the first
-     * thing a visitor saw and it made the site look like a holding page with a
-     * product behind it, which is the opposite of the intent. The figures live
-     * in the announcement — the one moment that is actually about the date —
-     * and nowhere else.
-     *
-     * These two functions remain because the release plumbing calls them: the
-     * countdown is part of how the layer hands the site over at zero.
-     * ------------------------------------------------------------------ */
+    function buildCountdown() {
+        if (countdown) return;
+        var root = document.createElement("div");
+        root.className = "prelaunch-countdown";
+        // CSS holds it at opacity 0 until it carries data-visible="true" —
+        // the exact shape of the bug this file once shipped — so the
+        // attribute is set on the node before anything else looks at it, and
+        // the first frame decides whether it shows.
+        root.setAttribute("data-visible", "false");
+        var date = document.createElement("span");
+        date.className = "prelaunch-countdown-date";
+        date.textContent = COPY.date;
+        var figures = document.createElement("span");
+        figures.className = "prelaunch-countdown-figures";
+        root.appendChild(date);
+        root.appendChild(figures);
+        document.body.appendChild(root);
+        countdown = { root: root, date: date, figures: figures };
+    }
+
+    function tickCountdown() {
+        if (!countdown) return;
+        var parts = remainingParts();
+        countdown.figures.textContent =
+            pad(parts.days, 2) + "d " +
+            pad(parts.hours, 2) + ":" +
+            pad(parts.minutes, 2) + ":" +
+            pad(parts.seconds, 2);
+    }
+
+    // The clock is fixed at the top of the viewport, so the only way it
+    // leaves is being told the page has moved. The same reading keeps the
+    // link guard's scroll-suppression honest: a tap that lands while the page
+    // is moving is a scroll's side-effect, not a decision — which is what the
+    // boundary's listener used to provide, and the clock provides now that
+    // the boundary is gone.
+    function onPageScroll() {
+        state.lastScrollInput = Date.now();
+        if (!countdown) return;
+        var away = scrollPosition() > 48;
+        countdown.root.setAttribute("data-visible", away ? "false" : "true");
+    }
 
     function startCountdown() {
-        // Nothing to build, and nothing to reveal. The handover is scheduled on
-        // its own, and the figures belong to the veil.
+        if (countdownTimer) return;
+        buildCountdown();
+        tickCountdown();
+        onPageScroll();
+        countdownTimer = window.setInterval(tickCountdown, 1000);
+        on(window, "scroll", onPageScroll, true);
     }
 
     function stopCountdown() {
-        // Kept for the handover's sake. There is no node to remove.
+        if (countdownTimer) {
+            window.clearInterval(countdownTimer);
+            countdownTimer = 0;
+        }
+        if (countdown && countdown.root.parentNode) {
+            countdown.root.parentNode.removeChild(countdown.root);
+        }
+        countdown = null;
     }
 
     /* ------------------------------------------------------------------ *
@@ -1594,7 +1674,13 @@
         // site only by asking for it.
         document.documentElement.setAttribute("data-prelaunch-locked", "true");
 
-        installBoundary();
+        // The scroll boundary is gone by the owner's own decision: every
+        // visitor scrolls the whole page, and restriction happens at the
+        // click — a tap on the scene and a restricted link both raise the
+        // short moment. installBoundary() and everything it would have
+        // attached stay in the file, unattached; nothing listens for a
+        // boundary any more.
+        //
         // Each of these is isolated. A guard that throws must not stop the
         // layer from applying — that is exactly what happened once: a property
         // defined twice threw, apply() aborted, and the gate silently stayed
@@ -1780,7 +1866,7 @@
         var sections = document.querySelectorAll(SECTION_SELECTOR);
         var countdownNode = document.querySelector(".prelaunch-countdown");
         return {
-            version: "2026-12-11f",
+            version: "2026-12-12a",
             trace: (window.__stilledevTrace || []).slice(),
             active: state.active,
             preview: state.preview,

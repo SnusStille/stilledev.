@@ -337,8 +337,15 @@ console.log("Devmode, as behaviour");
         browser.documentElement.getAttribute("data-prelaunch-locked") === "true");
 
     const scrollHandlers = browser.listeners.get("scroll") || [];
-    check("a stranger's boundary is listening", scrollHandlers.length > 0,
+    // The boundary is gone by the owner's decision: a stranger's page scrolls
+    // freely, and the only scroll listener left is the standing clock hiding
+    // itself — the same listener that keeps the tap suppression honest.
+    check("a stranger's page listens only for its own clock",
+        scrollHandlers.length === 1,
         `${scrollHandlers.length} listener(s)`);
+    check("no boundary listens for the stranger",
+        scrollHandlers.every((handler) => !String(handler).includes("checkBoundary")),
+        "restriction happens at the click, not at the scroll");
 }
 
 /* ------------------------------------------------------------------ *
