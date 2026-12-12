@@ -1025,6 +1025,13 @@
         })
             .then(function () {
                 state.devmode = enabled;
+                // The server clears the preview cookie when devmode turns on
+                // (see the devmode action in api/auth/session.mjs), so the
+                // page's own copy of the state has to follow it here — or the
+                // panel would keep describing a preview that no longer exists
+                // and, worse, the next render would still believe this
+                // browser is reading as a visitor.
+                if (enabled && state.preview) state.preview = false;
                 renderMode();
                 // Leaving devmode also ends preview: both are ways of looking,
                 // and having two of them on at once is a state nobody asked

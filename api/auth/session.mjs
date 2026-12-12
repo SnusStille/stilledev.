@@ -113,11 +113,19 @@ async function handler(request) {
         } catch {
             enabled = false;
         }
-        return json(
-            200,
-            { ok: true, devmode: enabled },
-            [serializeCookie(COOKIE.devmode, enabled ? "1" : "", enabled ? options : { ...options, maxAge: 0 })],
-        );
+        const cookies = [
+            serializeCookie(COOKIE.devmode, enabled ? "1" : "", enabled ? options : { ...options, maxAge: 0 }),
+        ];
+        // Turning devmode ON also ends public preview. The layer reads the
+        // two as a conjunction — devmode opens it, preview shuts it — so a
+        // browser holding both stayed gated while the panel said "the site
+        // is open in this browser". That is exactly the fault the owner
+        // reported: Enter Devmode, open the site, still the gate. One state
+        // of looking at a time, and this is the direction that widens
+        // access, so it wins and the narrower one is cleared in the same
+        // response — no second round trip to get wrong.
+        if (enabled) cookies.push(serializeCookie(COOKIE.preview, "", { ...options, maxAge: 0 }));
+        return json(200, { ok: true, devmode: enabled }, cookies);
     }
 
     if (action === "preview") {
