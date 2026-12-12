@@ -72,5 +72,6 @@ node scripts/test-legal-layout.mjs
 # a change that breaks the limit looks exactly like a change that did nothing.
 # This failed once and cost a day of measuring the wrong build.
 node scripts/test-function-count.mjs
+node scripts/test-release.mjs
 
 echo "Build complete: dist/ ($(du -sh dist | cut -f1))"
