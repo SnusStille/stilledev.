@@ -73,5 +73,6 @@ node scripts/test-legal-layout.mjs
 # This failed once and cost a day of measuring the wrong build.
 node scripts/test-function-count.mjs
 node scripts/test-release.mjs
+node scripts/test-supabase-env.mjs
 
 echo "Build complete: dist/ ($(du -sh dist | cut -f1))"

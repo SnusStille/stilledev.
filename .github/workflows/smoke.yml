@@ -14,10 +14,17 @@ on:
   deployment_status:
   workflow_dispatch:
   push:
-    branches: [arena/efbe3af6-stilledev]
+    # main, because that is what production serves. The working branch used to
+    # be listed here instead, which meant every report described a preview
+    # while the claim was about production.
+    branches: [main]
   schedule:
     # Every morning, so a silent breakage does not wait for the next push.
     - cron: "17 5 * * *"
+  # A deploy with no commit — a redeploy, a rollback, a variable change applied
+  # from the dashboard — would otherwise change production with no report.
+  repository_dispatch:
+    types: [deploy-check]
 
 permissions:
   # Write, because the report is committed back so it can be read from

@@ -131,3 +131,28 @@ En frisk körning ser ut så här:
   ok    /api/release answers 200
   ok    a wrong key is refused with 401
 ```
+
+## Checklista när Supabase-värdena är ifyllda
+
+Två variabler, i Vercel → Settings → Environment Variables:
+
+| Variabel | Var | Format |
+| --- | --- | --- |
+| `SUPABASE_URL` | Settings → API → Project URL | `https://<ref>.supabase.co` |
+| `SUPABASE_SERVICE_ROLE_KEY` | Settings → API Keys → **Secret keys** | `sb_secret_…` eller legacy `eyJ…` |
+
+Ta **Secret key**, inte Publishable. En `sb_publishable_…` nekas med 401, och
+`anon`-nyckeln kan inte läsa tabellerna när RLS är på.
+
+Sedan: **Settings → Environment Variables → Deployments**, eller kör
+`gh workflow run smoke.yml` i stället för att wippa produktion i onödan.
+
+Kvitto på att det fungerar: logga in på `/admin`. Panelens tabeller listar
+signups, devmode-grants och aktivitetsloggen. Står det `supabase_not_configured`
+läses variablerna inte alls — då är de satta på fel miljö, eller så har deployen
+inte körts om efter att de lades till.
+
+Mellanslag och radbrytningar i värdena städas automatiskt (`lib/supabase.mjs`
+och `middleware.js`), eftersom det annars är den vanligaste orsaken till att
+"det ser ifyllt ut men fungerar inte". `scripts/test-supabase-env.mjs` håller
+det på plats.
