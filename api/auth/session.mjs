@@ -54,7 +54,30 @@ function actionOf(request) {
 }
 
 async function handler(request) {
-    const action = actionOf(request);
+    let action = actionOf(request);
+
+    /* The action the panel states in the JSON body — { action: "devmode" }
+     * is exactly what Enter Devmode sends — and the dispatcher above can
+     * never see it: this path's own URL says "session", the forwarded-path
+     * header (when the platform sets one at all) says "session", and the
+     * action cookie is only set around sign out. Every devmode POST thus
+     * landed on the GET-only session branch, answered 405, and the cookie
+     * that opens the site was never written — Enter Devmode could not
+     * work. The body is read once, here; naming an action from it is all
+     * it can do, because every branch below still runs its own checks. */
+    let body = null;
+    if (request.method === "POST") {
+        try {
+            body = await readJsonBody(request);
+        } catch {
+            body = null;
+        }
+        const named = body && typeof body.action === "string" ? body.action : "";
+        if (action === "session" && (named === "devmode" || named === "preview" || named === "logout")) {
+            action = named;
+        }
+    }
+
     const session = verifySession(readCookie(request, COOKIE.session));
     const authenticated = session !== null;
     const issuedAt = session ? session.issuedAt : 0;
@@ -108,11 +131,8 @@ async function handler(request) {
     if (action === "devmode") {
         if (!authenticated || session.role !== "owner") return json(403, { error: "owner_only" });
         let enabled = false;
-        try {
-            const body = await readJsonBody(request);
+        if (body) {
             enabled = body.devmode === true || body.enabled === true;
-        } catch {
-            enabled = false;
         }
         // `serialize` is this file's own — the same shape as lib/session.mjs's
         // serializeCookie, which is NOT imported here. Calling an undefined
@@ -137,13 +157,10 @@ async function handler(request) {
     if (action === "preview") {
         if (!authenticated) return json(401, { error: "not_authenticated" });
         let enabled = false;
-        try {
-            const body = await readJsonBody(request);
+        if (body) {
             // Accept either shape: { preview: bool } is what the admin panel
             // sends, { enabled: bool } is what the older client sent.
             enabled = body.preview === true || body.enabled === true;
-        } catch {
-            enabled = false;
         }
         // Preview is not a privilege escalation — it only ever narrows access —
         // so it does not need its own signature. It is still a cookie the

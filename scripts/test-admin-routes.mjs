@@ -175,6 +175,13 @@ check("the session route only calls the serializer it defines",
     !/serializeCookie\(/.test(session),
     "serializeCookie is not defined in this file — the devmode POST answered 500 and the cookie was never written");
 check("every POST that is not one of the three is a 404", /return json\(404, \{ error: "not_found" \}\)/.test(session));
+check("the body the panel sends is where the action now comes from",
+    /const named = body && typeof body\.action === "string"/.test(session) &&
+    /action = named/.test(session),
+    "the dispatcher can only ever answer \"session\" for this path — Enter Devmode died on the 405");
+check("the body is read once, at the top",
+    (session.match(/readJsonBody\(/g) || []).length === 1,
+    "every branch uses the same parsed body");
 
 
 /* ---------------------------------------------------------------- *
@@ -302,6 +309,83 @@ check("the tables pin their action column on a phone",
     check("no test imports from an absolute path",
         absolute.length === 0,
         absolute.join(" · ") || "the builder has no /home/user");
+}
+
+/* ------------------------------------------------------------------ *
+ * The devmode switch, live: the handler itself, not its source
+ * ------------------------------------------------------------------ *
+ *
+ * The panel sends { action: "devmode" } in the JSON body, and the
+ * dispatcher can never see it — this path's URL says "session", and so
+ * does any forwarded-path header. Every devmode POST therefore used to
+ * answer 405 and the cookie that opens the site was never written: Enter
+ * Devmode could not work. These calls are the whole fault, executed.
+ */
+
+console.log("\nthe devmode switch, end to end");
+
+process.env.STILLEDEV_SESSION_SECRET = "test-secret-for-the-devmode-dispatch-0123456789";
+
+const { default: sessionHandler } = await import("../api/auth/session.mjs");
+const { createSession } = await import("../lib/session.mjs");
+
+function postToSession(body, cookieHeader) {
+    return sessionHandler({
+        method: "POST",
+        url: "/api/auth/session",
+        headers: {
+            get(name) {
+                if (name === "cookie") return cookieHeader || "";
+                if (name === "content-type") return "application/json";
+                if (name === "host") return "stilledev.se";
+                return null;
+            },
+        },
+        json: async () => body,
+    }, {});
+}
+
+{
+    const answer = await postToSession({ action: "devmode", devmode: true }, "");
+    check("Enter Devmode reaches its own branch instead of a 405",
+        Boolean(answer) && answer.status === 403,
+        answer ? `status ${answer.status} (owner_only means the branch ran)` : "no answer");
+}
+
+{
+    const token = createSession(Date.now(), { subject: "owner", role: "owner" });
+    const answer = await postToSession(
+        { action: "devmode", devmode: true },
+        `stilledev_dev=${encodeURIComponent(token)}`,
+    );
+    const lines = answer && typeof answer.headers.getSetCookie === "function"
+        ? answer.headers.getSetCookie()
+        : [];
+    const raw = answer ? await answer.text() : "";
+    check("the owner's devmode POST writes the cookie that opens the site",
+        Boolean(answer) && answer.status === 200 &&
+        lines.some((line) => line.indexOf("stilledev_devmode=1") === 0) &&
+        raw.indexOf('"devmode":true') !== -1,
+        `status ${answer && answer.status}, cookie: ${lines[0] || "ingen"}`);
+}
+
+{
+    const answer = await postToSession({ preview: false }, "");
+    check("a POST that names no action is still refused",
+        Boolean(answer) && answer.status === 405,
+        answer ? `status ${answer.status}` : "no answer");
+}
+
+{
+    const answer = await sessionHandler({
+        method: "GET",
+        url: "/api/auth/session",
+        headers: { get: () => null },
+    }, {});
+    const raw = answer ? await answer.text() : "";
+    check("GET still answers who is looking",
+        Boolean(answer) && answer.status === 200 && raw.indexOf('"authenticated":false') !== -1,
+        `status ${answer && answer.status}`);
 }
 
 console.log(`\n${passed} passed, ${failed} failed`);

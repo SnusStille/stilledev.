@@ -689,7 +689,7 @@
     function setPreview(enabled) {
         return request("/api/auth/preview", {
             method: "POST",
-            body: JSON.stringify({ preview: enabled }),
+            body: JSON.stringify({ action: "preview", preview: enabled }),
         })
             .then(function () {
                 state.preview = enabled;
