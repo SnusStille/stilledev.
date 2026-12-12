@@ -14,12 +14,14 @@
 //   set-notified  { ids: [] }   mark addresses as having been told
 //   delete-signup { id }        remove an address
 //   export        —             returns the list as CSV text
+//   set-release   { mode?, releaseAt?, reset? }
+//                               the panel's override of the release
+//   send-release-email —        the opening email, to the un-notified
 
 import { verifySession, ROLE, devToken } from "../../lib/session.mjs";
 import { report as visitReport, today } from "../../lib/visits.mjs";
 import { db, isConfigured } from "../../lib/supabase.mjs";
-import { COOKIE } from "../../lib/release.mjs";
-import { releaseInfo } from "../../lib/release.mjs";
+import { COOKIE, releaseInfo, effectiveRelease, rowsToOverride } from "../../lib/release.mjs";
 import readJsonBody from "../../lib/body.mjs";
 import { cookie as readCookie } from "../../lib/request.mjs";
 import { writeTo, isNodeResponse } from "../../lib/respond.mjs";
@@ -130,10 +132,13 @@ async function handler(request) {
 
     try {
         if (request.method === "GET") {
-            const [signups, devs, events, visitRows] = await Promise.all([
+            const [signups, devs, events, configRows, visitRows] = await Promise.all([
                 db.select("release_signups", "?select=*&order=created_at.desc&limit=2000"),
                 db.select("dev_access", "?select=*&order=created_at.desc&limit=500"),
                 db.select("admin_events", "?select=*&order=created_at.desc&limit=100"),
+                // The panel's release override, when the table exists — the
+                // panel edits it, the gate and the visitor's clock read it.
+                db.select("site_config", "?select=key,value&limit=20").catch(() => null),
                 // The last sixty days, which is what the chart shows plus the
                 // month before it. Older rows stay in the table and are counted
                 // by nothing — a report that reads the whole table gets slower
@@ -147,7 +152,9 @@ async function handler(request) {
             return json(200, {
                 ok: true,
                 supabase: "ok",
-                release,
+                // What the site is actually running: the deploy's values
+                // unless a site_config row here says otherwise.
+                release: effectiveRelease(rowsToOverride(configRows)),
                 counts: {
                     signups: list.length,
                     notified: list.filter(row => row.notified).length,
@@ -305,6 +312,142 @@ async function handler(request) {
                     expires_at: row.expires_at,
                     token,
                 });
+            }
+
+            /* The panel's word about the release, stored as site_config rows
+             * that the gate, /api/config and the visitor's clock all read.
+             *
+             * A value equal to the deploy's environment deletes its row
+             * instead of storing it: writing the status quo back would freeze
+             * it against every future deploy, and "overridden" would stop
+             * meaning anything. { reset: true } clears both rows outright. */
+            if (action === "set-release") {
+                const envMode = (process.env.STILLEDEV_PRELAUNCH_MODE || "auto").trim().toLowerCase();
+                const envAt = process.env.STILLEDEV_RELEASE_AT || "2027-01-01T00:00:00+01:00";
+                const desired = {};
+
+                if (body.reset) {
+                    desired.mode = null;
+                    desired.release_at = null;
+                } else {
+                    if (body.mode !== undefined) {
+                        const mode = String(body.mode).trim().toLowerCase();
+                        if (!["auto", "locked", "live"].includes(mode)) {
+                            return json(400, { error: "bad_mode" });
+                        }
+                        desired.mode = mode;
+                    }
+                    if (body.releaseAt !== undefined) {
+                        let raw = String(body.releaseAt).trim();
+                        if (!raw) return json(400, { error: "bad_date" });
+                        // A datetime-local value carries no offset, and
+                        // Date.parse would read it as UTC — an hour (or a
+                        // whole day, for a midnight release) adrift. The
+                        // release is a wall-clock date in the site's own
+                        // zone, so the offset of the value being replaced is
+                        // appended before anything parses it.
+                        if (!/(?:Z|[+-]\d{2}:?\d{2})$/.test(raw)) {
+                            const tail = /(?:Z|[+-]\d{2}:?\d{2})$/.exec(envAt);
+                            raw += tail ? tail[0] : "+01:00";
+                        }
+                        if (Number.isNaN(Date.parse(raw))) return json(400, { error: "bad_date" });
+                        desired.release_at = raw;
+                    }
+                }
+
+                for (const key of ["mode", "release_at"]) {
+                    if (!(key in desired)) continue;
+                    const value = desired[key];
+                    const envValue = key === "mode" ? envMode : envAt;
+                    const shouldBeSet = value !== null && value !== envValue;
+                    await db.remove("site_config", `?key=eq.${key}`).catch(() => {});
+                    if (shouldBeSet) await db.insert("site_config", { key, value });
+                }
+
+                await db.insert("admin_events", {
+                    action: "set-release",
+                    detail: {
+                        mode: body.mode ?? null,
+                        releaseAt: body.releaseAt ?? null,
+                        reset: Boolean(body.reset),
+                    },
+                });
+                return json(200, { ok: true });
+            }
+
+            /* The opening email, to everyone still marked un-notified.
+             *
+             * One address at a time through Resend — the same transport the
+             * contact form uses — capped at two hundred per call so a long
+             * list cannot spend the function's whole time budget in one go;
+             * the panel says how many went out and how many are left, and
+             * pressing the button again continues where it stopped. Every
+             * successful send is marked, so a retry never doubles up: the
+             * promise is one email, and a resend of the same news to the
+             * same inbox is how that promise breaks. */
+            if (action === "send-release-email") {
+                const key = process.env.RESEND_API_KEY;
+                const from = process.env.CONTACT_FROM_EMAIL;
+                if (!key || !from) return json(503, { error: "email_not_configured" });
+
+                const rows = await db.select(
+                    "release_signups",
+                    "?select=id,email&notified=eq.false&order=created_at.asc&limit=200",
+                );
+                const list = Array.isArray(rows) ? rows : [];
+                if (!list.length) return json(200, { ok: true, sent: 0, failed: 0, note: "nobody_left" });
+
+                const configRows = await db.select("site_config", "?select=key,value&limit=20").catch(() => null);
+                const effective = effectiveRelease(rowsToOverride(configRows));
+                const date = String(effective.releaseAt || "").slice(0, 10);
+                const subject = date ? `Stilledev opens ${date}` : "Stilledev opens";
+                const text = [
+                    date ? `Stilledev opens on ${date}.` : "Stilledev opens soon.",
+                    "",
+                    "The site opens by itself at that moment — there is nothing to do.",
+                    "",
+                    "— Stilledev",
+                    "https://stilledev.se",
+                ].join("\n");
+
+                const delivered = [];
+                let sent = 0;
+                for (let i = 0; i < list.length; i += 8) {
+                    const batch = list.slice(i, i + 8);
+                    await Promise.all(batch.map(async row => {
+                        try {
+                            const answer = await fetch("https://api.resend.com/emails", {
+                                method: "POST",
+                                headers: {
+                                    Authorization: `Bearer ${key}`,
+                                    "Content-Type": "application/json",
+                                },
+                                body: JSON.stringify({ from, to: [row.email], subject, text }),
+                                signal: typeof AbortSignal !== "undefined" && AbortSignal.timeout
+                                    ? AbortSignal.timeout(8000)
+                                    : undefined,
+                            });
+                            if (answer.ok) {
+                                sent += 1;
+                                delivered.push(row.id);
+                            }
+                        } catch {
+                            /* counted as failed below; the address stays un-notified */
+                        }
+                    }));
+                }
+
+                if (delivered.length) {
+                    const filter = delivered.map(id => `"${id.replace(/"/g, "")}"`).join(",");
+                    await db.patch("release_signups", `?id=in.(${encodeURIComponent(filter)})`, {
+                        notified: true,
+                        notified_at: new Date().toISOString(),
+                    });
+                }
+
+                const failed = list.length - sent;
+                await db.insert("admin_events", { action: "send-release-email", detail: { sent, failed } });
+                return json(200, { ok: true, sent, failed, remaining: failed });
             }
 
             return json(400, { error: "unknown_action" });

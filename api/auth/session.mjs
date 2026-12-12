@@ -7,7 +7,7 @@
 // GET  /api/auth/session — tells the client where it stands.
 
 import { COOKIE } from "../../lib/release.mjs";
-import { verifySession, cookieOptions } from "../../lib/session.mjs";
+import { verifySession, cookieOptionsFor } from "../../lib/session.mjs";
 import { cookie as readCookie } from "../../lib/request.mjs";
 import { endpointName } from "../../lib/endpoint.mjs";
 import readJsonBody from "../../lib/body.mjs";
@@ -17,6 +17,7 @@ function serialize(name, value, options) {
     const parts = [`${name}=${encodeURIComponent(value)}`];
     if (options.maxAge !== undefined) parts.push(`Max-Age=${options.maxAge}`);
     parts.push(`Path=${options.path || "/"}`);
+    if (options.domain) parts.push(`Domain=${options.domain}`);
     if (options.httpOnly) parts.push("HttpOnly");
     if (options.secure) parts.push("Secure");
     if (options.sameSite) parts.push(`SameSite=${options.sameSite === "lax" ? "Lax" : options.sameSite}`);
@@ -57,7 +58,7 @@ async function handler(request) {
     const session = verifySession(readCookie(request, COOKIE.session));
     const authenticated = session !== null;
     const issuedAt = session ? session.issuedAt : 0;
-    const options = cookieOptions();
+    const options = cookieOptionsFor(request);
 
     if (action === "session") {
         if (request.method !== "GET") return json(405, { error: "method_not_allowed" });

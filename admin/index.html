@@ -8,7 +8,7 @@
 <meta name="color-scheme" content="dark">
 <title>Stilledev · Admin</title>
 <link rel="icon" type="image/png" sizes="32x32" href="/assets/meta/favicon-32x32.png?v=6">
-<link rel="stylesheet" href="/assets/css/stilledev-prelaunch.css?v=6">
+<link rel="stylesheet" href="/assets/css/stilledev-prelaunch.css?v=17">
 <link rel="stylesheet" href="/assets/css/stilledev-admin.css?v=6">
 </head>
 <body class="admin" data-admin>
@@ -21,6 +21,7 @@
       <a class="admin-quiet-link" href="#devmode">Devmode</a>
       <a class="admin-quiet-link" href="#release-list">List</a>
       <a class="admin-quiet-link" href="#activity">Activity</a>
+      <a class="admin-quiet-link" href="#release">Release</a>
       <a class="admin-quiet-link" href="/" target="_blank" rel="noopener">View site ↗</a>
       <span class="admin-status" data-status><span class="admin-dot" aria-hidden="true"></span><span data-status-text>locked</span></span>
       <button class="admin-btn admin-btn--quiet" type="button" data-signout hidden>Sign out</button>
@@ -206,7 +207,10 @@
         <button class="admin-btn admin-btn--quiet" type="button" data-copy-list>Copy all</button>
         <button class="admin-btn admin-btn--quiet" type="button" data-export-all title="Everything this deployment knows: the list, the grants and the activity, as JSON">Backup all</button>
         <button class="admin-btn admin-btn--quiet" type="button" data-mark-all>Mark all as notified</button>
+        <button class="admin-btn" type="button" data-send-email
+                title="Email everyone still marked un-notified — one message each, and only to those who have not had it">Send the opening email</button>
         <span class="admin-hint" data-signup-hint></span>
+        <span class="admin-hint" data-send-hint></span>
       </div>
 
       <div class="admin-table-wrap">
@@ -246,6 +250,31 @@
           <tbody><tr><td class="admin-empty">Loading…</td></tr></tbody>
         </table>
       </div>
+
+      <!-- The override ---------------------------------------------------
+           The gate reads this before the deploy's environment, so what is
+           saved here is what every visitor request gets until it is reset.
+           Saving a value identical to the environment removes the override
+           rather than storing it — the point of "overridden" is that it
+           means something. -->
+      <form class="admin-form admin-form--inline" data-release-form autocomplete="off">
+        <p class="admin-note" data-release-source>Following the deploy's environment.</p>
+        <div class="admin-row">
+          <label class="admin-label" for="release-mode">Gate</label>
+          <select class="admin-input" id="release-mode" name="mode" data-release-mode>
+            <option value="auto">Auto — opens when the date arrives</option>
+            <option value="locked">Locked — keep the gate on, whatever the date says</option>
+            <option value="live">Live — open the site now</option>
+          </select>
+          <label class="admin-label" for="release-date">Opens</label>
+          <input class="admin-input" id="release-date" name="releaseAt" type="datetime-local" data-release-date>
+          <button class="admin-btn" type="submit" data-release-save>Save release settings</button>
+          <button class="admin-btn admin-btn--quiet" type="button" data-release-reset hidden
+                  title="Clear the override and follow the deploy's environment again">Reset to the deploy</button>
+          <span class="admin-hint" data-release-hint></span>
+        </div>
+        <p class="admin-error" data-release-error role="alert"></p>
+      </form>
     </section>
 
   </div>
@@ -270,6 +299,6 @@
   </footer>
 </div>
 
-<script src="/assets/js/stilledev-admin.js?v=8" defer></script>
+<script src="/assets/js/stilledev-admin.js?v=9" defer></script>
 </body>
 </html>

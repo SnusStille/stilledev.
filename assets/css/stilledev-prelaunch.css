@@ -55,24 +55,97 @@ html[data-prelaunch-locked="true"] .prelaunch-countdown[data-visible="true"] {
 
 .prelaunch-countdown-label {
     /* The words the announcement already carries ("Release date"), so the
-       standing clock says the same thing the veil says. */
-    letter-spacing: .3em;
-    color: rgb(226 232 240 / 44%);
+       standing clock says the same thing the veil says — warm now, to sit
+       under the gold rather than beside it. */
+    letter-spacing: .34em;
+    color: rgb(246 231 193 / 55%);
 }
 
+/* The date carries the whole clock now: the owner took the countdown off it
+   and asked for the season instead. Champagne gold over the pill, a slow
+   shimmer across it, a spark either side — New Year's Eve on a page, not a
+   stopwatch. The value is the release's own date, so a date changed in the
+   panel shows here too. */
 .prelaunch-countdown-date {
-    /* A shade larger than the label — the owner's "lite lite större". */
-    font-size: 1.2em;
-    letter-spacing: .26em;
+    position: relative;
+    font-size: 1.9em;
+    font-weight: 400;
+    letter-spacing: .2em;
+    background-image: linear-gradient(
+        100deg,
+        #f7e9c4 0%,
+        #e6c878 26%,
+        #fff6dd 46%,
+        #d9a441 62%,
+        #f3e2b3 82%,
+        #e9cd85 100%
+    );
+    background-size: 220% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    filter:
+        drop-shadow(0 0 14px rgb(230 200 120 / 38%))
+        drop-shadow(0 1px 0 rgb(0 0 0 / 35%));
+    animation: prelaunch-clock-shimmer 7s ease-in-out infinite;
 }
 
-.prelaunch-countdown-figures {
-    /* One line, tabular figures, so the seconds tick without the row
-       jittering. */
-    font-size: 1.2em;
-    font-variant-numeric: tabular-nums;
-    letter-spacing: .12em;
-    color: rgb(226 232 240 / 72%);
+.prelaunch-countdown-date::before,
+.prelaunch-countdown-date::after {
+    content: "✦";
+    font-size: .36em;
+    letter-spacing: 0;
+    margin: 0 .6em;
+    vertical-align: .6em;
+    opacity: .85;
+}
+
+/* A halo of the same gold behind the pill, and a hairline under it — quiet
+   enough to read as light rather than decoration. */
+.prelaunch-countdown::before {
+    content: "";
+    position: absolute;
+    inset: -16px -30px;
+    z-index: -1;
+    pointer-events: none;
+    background: radial-gradient(
+        ellipse at center,
+        rgb(230 200 120 / 12%),
+        transparent 70%
+    );
+}
+
+.prelaunch-countdown::after {
+    content: "";
+    position: absolute;
+    left: 14%;
+    right: 14%;
+    bottom: -1px;
+    height: 1px;
+    pointer-events: none;
+    background: linear-gradient(
+        90deg,
+        transparent,
+        rgb(230 200 120 / 45%),
+        transparent
+    );
+}
+
+@keyframes prelaunch-clock-shimmer {
+    0%,
+    100% {
+        background-position: 0% 50%;
+    }
+
+    50% {
+        background-position: 100% 50%;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .prelaunch-countdown-date {
+        animation: none;
+    }
 }
 
 /* ---------- The veil and the date ---------- */

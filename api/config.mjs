@@ -1,0 +1,60 @@
+// © 2026 Stilledev. All rights reserved.
+//
+// GET    /api/config    the release as the site is actually running it
+//
+// /api/release is the canary: a clock that reads only the deploy's
+// environment, tested to stay that way, so something always answers even
+// when the database is gone. This endpoint is its counterpart for the
+// panel's benefit — the same answer unless the owner has changed the
+// release from the admin panel, in which case the panel's value wins.
+//
+// The visitor's clock reads this so a date changed at the panel shows on
+// the page, and the server-side gate reads the same rows, so the page and
+// the gate can never disagree about when the site opens. Nothing here is
+// secret: mode and date are printed on the page itself.
+
+import { effectiveRelease, rowsToOverride } from "../lib/release.mjs";
+import { db, isConfigured } from "../lib/supabase.mjs";
+import { writeTo, isNodeResponse } from "../lib/respond.mjs";
+
+async function override() {
+    if (!isConfigured()) return null;
+    try {
+        return rowsToOverride(await db.select("site_config", "?select=key,value&limit=20"));
+    } catch {
+        // No table yet, or the database is unreachable: the deploy's
+        // environment stands, which is exactly what this answered before.
+        return null;
+    }
+}
+
+async function handler() {
+    const release = effectiveRelease(await override());
+    return new Response(JSON.stringify(release), {
+        status: 200,
+        headers: {
+            "Content-Type": "application/json; charset=utf-8",
+            // Five seconds: long enough that a handful of refreshes costs
+            // nothing, short enough that a panel change shows up while the
+            // owner is still looking at the page.
+            "Cache-Control": "public, max-age=5",
+        },
+    });
+}
+
+// The shape Vercel's Node runtime accepts: a plain function taking
+// (request, response) that writes for itself. A Response is still returned
+// untouched on a Web runtime, where there is no response to write to.
+// See lib/respond.mjs for why this is not optional on this project.
+export default function exported(request, response) {
+    const result = handler(request, response);
+    if (!isNodeResponse(response)) return result;
+    Promise.resolve(result).then(function (answer) {
+        if (answer instanceof Response) writeTo(response, answer);
+    }).catch(function (error) {
+        if (response.writableEnded || response.headersSent) return;
+        response.statusCode = 500;
+        response.setHeader("Content-Type", "application/json; charset=utf-8");
+        response.end(JSON.stringify({ error: "handler_failed", detail: String(error && error.message).slice(0, 160) }));
+    });
+}

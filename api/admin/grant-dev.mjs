@@ -12,7 +12,7 @@
 // The token is stored in dev_access so middleware can re-check it on every
 // document request. Revoking the row ends the access immediately.
 
-import { createSession, verifySession, devToken, ROLE, cookieOptions, serializeCookie } from "../../lib/session.mjs";
+import { createSession, verifySession, devToken, ROLE, cookieOptionsFor, serializeCookie } from "../../lib/session.mjs";
 import { db, isConfigured } from "../../lib/supabase.mjs";
 import { COOKIE } from "../../lib/release.mjs";
 import readJsonBody from "../../lib/body.mjs";
@@ -70,7 +70,7 @@ async function handler(request) {
         }).catch(() => {});
 
         const headers = new Headers({ "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" });
-        headers.append("Set-Cookie", serializeCookie(COOKIE.session, grant, cookieOptions()));
+        headers.append("Set-Cookie", serializeCookie(COOKIE.session, grant, cookieOptionsFor(request)));
 
         return new Response(
             `<!doctype html><meta charset="utf-8"><title>Stilledev · access</title>` +

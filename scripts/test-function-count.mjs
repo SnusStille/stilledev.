@@ -13,8 +13,9 @@
 // pushed the count up, and once it passed twelve, each deployment silently
 // measured the old code.
 //
-// Twelve is the ceiling, so this fails at ten: two spare slots for a real
-// endpoint, and no room to grow into the wall by accident.
+// Twelve is the ceiling and ten is the enforced limit. Ten handlers now
+// fill it exactly — /api/config took the last spare slot — and one more
+// fails here rather than growing into the wall by accident.
 //
 // Run: node scripts/test-function-count.mjs
 
@@ -62,6 +63,7 @@ const routes = [
     "/api/admin/data",
     "/api/admin/grant-dev",
     "/api/release",
+    "/api/config",
     "/api/signup",
     "/api/conversation",
 ];
