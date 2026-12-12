@@ -103,6 +103,27 @@ alter table public.admin_events enable row level security;
 -- Again: no policies. Service role only.
 
 -- ---------------------------------------------------------------------------
+-- The panel's word about the release (mode and date overrides)
+-- ---------------------------------------------------------------------------
+--
+-- One row per overridden value: key = "mode" | "release_at". The gate on the
+-- edge, /api/config and the visitor's clock all read these rows before the
+-- deploy's environment, so what the panel saves is what every visitor gets.
+-- A value equal to the environment deletes its row instead of storing it —
+-- see api/admin/data.mjs, the set-release action.
+
+create table if not exists public.site_config (
+    key        text primary key,
+    value      text not null,
+    updated_at timestamptz not null default now()
+);
+
+alter table public.site_config enable row level security;
+-- Deliberately no policies at all: service role only, exactly like
+-- dev_access and admin_events. Nothing in the browser ever writes here —
+-- the panel goes through /api/admin/*, which checks the owner session.
+
+-- ---------------------------------------------------------------------------
 -- Optional: keep the list tidy
 -- ---------------------------------------------------------------------------
 
