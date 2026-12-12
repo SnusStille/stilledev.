@@ -164,6 +164,13 @@ const session = read("api/auth/session.mjs");
 check("sign out clears the session cookie", /COOKIE\.session, "", \{ \.\.\.options, maxAge: 0 \}/.test(session));
 check("sign out clears the preview cookie too", /COOKIE\.preview, "", \{ \.\.\.options, maxAge: 0 \}/.test(session));
 check("preview refuses an anonymous caller", /action === "preview"[\s\S]{0,120}!authenticated/.test(session));
+// Devmode and preview are read as a conjunction: devmode opens the layer,
+// preview shuts it. A browser holding both stayed gated while the panel
+// said the site was open. Turning devmode on now clears preview in the
+// same response.
+check("entering devmode also ends the public preview",
+    /if \(enabled\) cookies\.push\(serializeCookie\(COOKIE\.preview/.test(session),
+    "devmode + preview = fortfarande gata, trots att panelen säger öppet");
 check("every POST that is not one of the three is a 404", /return json\(404, \{ error: "not_found" \}\)/.test(session));
 
 
