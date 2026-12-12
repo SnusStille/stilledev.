@@ -113,8 +113,13 @@ async function handler(request) {
         } catch {
             enabled = false;
         }
+        // `serialize` is this file's own — the same shape as lib/session.mjs's
+        // serializeCookie, which is NOT imported here. Calling an undefined
+        // name threw a ReferenceError on every devmode POST, the wrapper
+        // answered 500, and the panel reported "the site is open" while the
+        // cookie was never written: Enter Devmode did nothing.
         const cookies = [
-            serializeCookie(COOKIE.devmode, enabled ? "1" : "", enabled ? options : { ...options, maxAge: 0 }),
+            serialize(COOKIE.devmode, enabled ? "1" : "", enabled ? options : { ...options, maxAge: 0 }),
         ];
         // Turning devmode ON also ends public preview. The layer reads the
         // two as a conjunction — devmode opens it, preview shuts it — so a
@@ -124,7 +129,7 @@ async function handler(request) {
         // of looking at a time, and this is the direction that widens
         // access, so it wins and the narrower one is cleared in the same
         // response — no second round trip to get wrong.
-        if (enabled) cookies.push(serializeCookie(COOKIE.preview, "", { ...options, maxAge: 0 }));
+        if (enabled) cookies.push(serialize(COOKIE.preview, "", { ...options, maxAge: 0 }));
         return json(200, { ok: true, devmode: enabled }, cookies);
     }
 
