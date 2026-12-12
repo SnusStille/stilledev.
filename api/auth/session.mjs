@@ -70,6 +70,9 @@ async function handler(request) {
             // "preview" means a signed-in developer is looking at the site as a
             // visitor would.
             preview: authenticated && readCookie(request, COOKIE.preview) === "1",
+            // The one state that widens access. Only an owner can set it, and
+            // it is cleared by logout along with everything else.
+            devmode: authenticated && session.role === "owner" && readCookie(request, COOKIE.devmode) === "1",
             daysLeft: authenticated ? Math.max(0, 30 - Math.floor((Date.now() - issuedAt) / 86400000)) : 0,
         });
     }
@@ -85,7 +88,35 @@ async function handler(request) {
             [
                 serialize(COOKIE.session, "", { ...options, maxAge: 0 }),
                 serialize(COOKIE.preview, "", { ...options, maxAge: 0 }),
+                serialize(COOKIE.devmode, "", { ...options, maxAge: 0 }),
             ],
+        );
+    }
+
+    /* Turn the released site on for this browser, or off again.
+     *
+     * This is the switch the panel was missing. "Enter Devmode" used to clear
+     * the preview cookie, which does nothing for an owner — an owner is always
+     * signed in as owner, and the pre-launch layer has always treated "signed
+     * in" as "this is the owner, stand down". So the button was a no-op and the
+     * owner could not leave devmode because they were never in a mode that
+     * could be left.
+     *
+     * The gate now opens only when this cookie is present. Absent is the
+     * visitor's view, which is what the owner should see by default. */
+    if (action === "devmode") {
+        if (!authenticated || session.role !== "owner") return json(403, { error: "owner_only" });
+        let enabled = false;
+        try {
+            const body = await readJsonBody(request);
+            enabled = body.devmode === true || body.enabled === true;
+        } catch {
+            enabled = false;
+        }
+        return json(
+            200,
+            { ok: true, devmode: enabled },
+            [serializeCookie(COOKIE.devmode, enabled ? "1" : "", enabled ? options : { ...options, maxAge: 0 })],
         );
     }
 

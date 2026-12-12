@@ -420,9 +420,25 @@ function check(name, condition, detail) {
     check("apply() does not switch the layer off for every session",
         !/if \(stateData\.authenticated && !stateData\.preview\) return;/.test(script));
 
-    check("a developer with Devmode on gets no layer at all",
-        /state\.developer = Boolean\(stateData\.authenticated\) && !stateData\.preview/.test(script),
-        "this is the state Enter Devmode must produce");
+    // Third answer, and the one that holds: "signed in" is not "wants the
+    // full site". The owner is signed in for thirty days at a time, so reading
+    // the session as consent meant the owner could never see their own
+    // pre-launch site, and the button labelled Enter Devmode could not give it
+    // back to them because it only cleared the preview cookie.
+    //
+    // Devmode is now a cookie the panel sets. Absent is the visitor's view,
+    // which is the correct default for everybody, the owner included.
+    check("devmode is decided by an explicit flag, not by being signed in",
+        /stateData\.devmode === true/.test(script),
+        "being signed in is not the same as asking for the full site");
+
+    check("a guest developer's session still counts as the grant",
+        /isOwner \? stateData\.devmode === true : true/.test(script),
+        "they hold a token the owner handed them, and have no panel to press");
+
+    check("the same reading is used when the session arrives late",
+        /var correctiveOwner = data\.role === "owner" \? data\.devmode === true : true/.test(script),
+        "otherwise the layer is torn down again the moment the session answers");
 
     check("apply() stands down for that developer",
         /if \(state\.developer\) \{/.test(script) && /the layer stands down/.test(script));

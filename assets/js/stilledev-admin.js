@@ -683,19 +683,50 @@
             });
     }
 
-    function renderViewAs(preview) {
-        if (!els.viewAsLine) return;
-        if (preview) {
-            els.viewAsLine.textContent =
-                "You are reading as a visitor. The gate is on for this browser, exactly as it is for everybody else.";
-            els.viewAsLine.setAttribute("data-active", "true");
-        } else {
-            els.viewAsLine.textContent =
-                "Reading this panel as the owner. Everything is unlocked, which is why the site you see is not the site a visitor sees.";
-            els.viewAsLine.removeAttribute("data-active");
+    /* Which of the three states this browser is in, said plainly.
+     *
+     * The panel spent its whole life unable to answer this question, which is
+     * why the owner kept reporting "it still shows everything": they had no way
+     * to tell a broken gate from a gate that had been switched off for them. A
+     * control surface that does not show its own state is a control surface you
+     * cannot trust. */
+    function renderMode() {
+        var devmode = state.devmode === true;
+        var preview = state.preview === true;
+
+        if (els.viewAsLine) {
+            if (devmode) {
+                els.viewAsLine.textContent =
+                    "Devmode is ON in this browser. The site is fully open — which is not what a visitor sees.";
+                els.viewAsLine.setAttribute("data-active", "true");
+            } else if (preview) {
+                els.viewAsLine.textContent =
+                    "Devmode is OFF. The site is gated for this browser, exactly as it is for everybody else.";
+                els.viewAsLine.removeAttribute("data-active");
+            } else {
+                els.viewAsLine.textContent =
+                    "Devmode is OFF. The site is gated for this browser, exactly as it is for everybody else.";
+                els.viewAsLine.removeAttribute("data-active");
+            }
         }
-        if (els.viewAsOff) els.viewAsOff.hidden = !preview;
-        if (els.viewAsLink) els.viewAsLink.hidden = preview;
+
+        if (els.viewAsOff) els.viewAsOff.hidden = !(devmode || preview);
+        if (els.viewAsLink) els.viewAsLink.hidden = devmode || preview;
+        if (els.devmodeOff) els.devmodeOff.hidden = !devmode;
+
+        var on = $("[data-devmode]");
+        if (on) {
+            on.textContent = devmode ? "Open the site ↗" : "Enter Devmode";
+        }
+
+        // The sentence at the top depends on this too.
+        if (state.data) now(state.data);
+    }
+
+    function renderViewAs(preview) {
+        state.preview = preview;
+        renderMode();
+        if (state.data) now(state.data);
     }
 
     /** The channel names are the API's; these are how they read. */
@@ -720,6 +751,71 @@
             notion: "Notion",
         };
         return names[source] || source;
+    }
+
+    /* ------------------------------------------------------------------ *
+     * One sentence about the deployment
+     * ------------------------------------------------------------------ *
+     *
+     * The panel had every fact and no answer. Mode lived in one table, the
+     * database's health in a banner that only appeared when it was broken, the
+     * countdown in a card, the signup total in another. So opening the panel
+     * meant reading five places to work out whether the site was fine — and
+     * when something was wrong, the panel's own way of saying so was to have
+     * one section look different from the rest.
+     *
+     * This is the sentence. It is the first thing on the page and it is the
+     * only thing on the page that is prose.
+     */
+    function now(data) {
+        var main = els.nowMain;
+        var sub = els.nowSub;
+        if (!main) return;
+
+        var release = data.release || null;
+        var counts = data.counts || {};
+        var configured = data.supabase !== "missing";
+        var preLaunch = release ? release.preLaunch !== false : null;
+        var daysLeft = release && release.releaseAtMs
+            ? Math.max(0, Math.ceil((release.releaseAtMs - Date.now()) / 86400000))
+            : null;
+
+        var mode = state.devmode ? "devmode" : (state.preview ? "preview" : "visitor");
+
+        if (!configured) {
+            main.textContent = "The database is not reachable, so nothing below can be written.";
+            main.setAttribute("data-tone", "warn");
+            sub.textContent = "The site still serves. The release list, the grants and the statistics are empty until SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY are set.";
+            return;
+        }
+
+        if (preLaunch === false) {
+            main.textContent = "The site is open to everybody.";
+            main.removeAttribute("data-tone");
+            sub.textContent = counts.signups
+                ? counts.signups + " addresses on the release list, " + counts.pending + " of them not yet told."
+                : "Nobody is on the release list yet.";
+            return;
+        }
+
+        main.textContent = "The site is held back until " + (release && release.releaseAt ? fmtDate(release.releaseAt) : "the release date") +
+            (daysLeft === null ? "." : " — " + daysLeft + (daysLeft === 1 ? " day" : " days") + " to go.");
+        main.removeAttribute("data-tone");
+
+        var parts = [];
+        if (mode === "devmode") parts.push("You are in devmode: this browser sees the released site, everybody else sees the gate.");
+        else if (mode === "preview") parts.push("You are reading as a visitor.");
+        else parts.push("You are seeing what a visitor sees.");
+
+        if (counts.signups) {
+            parts.push(counts.signups + (counts.signups === 1 ? " address" : " addresses") + " waiting" +
+                (counts.pending ? ", " + counts.pending + " not yet told" : ", all told") + ".");
+        } else {
+            parts.push("Nobody has left an address yet.");
+        }
+        if (counts.activeDevs) parts.push(counts.activeDevs + " devmode grant" + (counts.activeDevs === 1 ? "" : "s") + " live.");
+
+        sub.textContent = parts.join(" ");
     }
 
     function utcToday() {
@@ -754,13 +850,16 @@
                         : "";
                 }
                 renderReleaseBanner(data.release);
+                now(data);
                 return request("/api/release")
                     .then(function (release) {
                         // Whether this browser is currently reading as a
                         // visitor is the session's answer, not this page's.
                         return request("/api/auth/session")
                             .then(function (session) {
-                                renderViewAs(Boolean(session && session.preview));
+                                state.preview = Boolean(session && session.preview);
+                                state.devmode = Boolean(session && session.devmode);
+                                renderMode();
                             })
                             .catch(function () { renderViewAs(false); })
                             .then(function () { return release; });
@@ -905,30 +1004,59 @@
      * Actions
      * ---------------------------------------------------------------- */
 
-    function devmode() {
-        // Public preview is the state where the owner sees exactly what a
-        // visitor sees, which is not what this button is for. Clearing it is
-        // what unlocks the real site.
-        if (els.devmodeHint) els.devmodeHint.textContent = "Opening…";
-        withAction("preview", function () {
-            return request("/api/auth/preview", {
-                method: "POST",
-                body: JSON.stringify({ preview: false }),
-            });
+    /* Devmode, both directions.
+     *
+     * This used to only clear the preview cookie and open a tab. It could not
+     * do anything, because the thing that decided whether the owner saw the
+     * full site was "is this browser signed in" — and the owner is always
+     * signed in. So the button was a no-op that looked like it worked, which is
+     * the worst kind of control.
+     *
+     * It now sets a cookie that the pre-launch layer actually reads. Onward is
+     * one click; back is another; both are on this page, and the page says
+     * which state the browser is in while you are looking at it.
+     */
+    function setDevmode(enabled) {
+        if (els.devmodeHint) els.devmodeHint.textContent = enabled ? "Opening…" : "Closing…";
+        return request("/api/auth/session", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ action: "devmode", devmode: enabled }),
         })
             .then(function () {
-                if (els.devmodeHint) els.devmodeHint.textContent = "Devmode on. Opening the site.";
-                toast("Devmode on");
-                var opened = window.open("/", "_blank", "noopener");
-                // A popup blocker is the common case for a click handler that
-                // awaits first. Say so instead of silently doing nothing.
-                if (!opened && els.devmodeHint) {
-                    els.devmodeHint.textContent = "Devmode on. Your browser blocked the new tab — open the site from the header.";
-                }
+                state.devmode = enabled;
+                renderMode();
+                // Leaving devmode also ends preview: both are ways of looking,
+                // and having two of them on at once is a state nobody asked
+                // for.
+                if (!enabled && state.preview) { setPreview(false); }
+                toast(enabled ? "Devmode on — the site is open in this browser" : "Devmode off — you are seeing the pre-launch site");
+                return request("/api/auth/session").catch(function () { return null; });
             })
             .catch(function (error) {
                 if (els.devmodeHint) els.devmodeHint.textContent = "Failed: " + describeFailure(error);
+                toast("Could not switch: " + describeFailure(error));
             });
+    }
+
+    function devmode() {
+        if (els.devmodeHint) els.devmodeHint.textContent = "Opening…";
+        setDevmode(true).then(function () {
+            if (els.devmodeHint) els.devmodeHint.textContent = "Devmode on. Opening the site.";
+            var opened = window.open("/", "_blank", "noopener");
+            // A popup blocker is the common case for a click handler that
+            // awaits first. Say so instead of silently doing nothing.
+            if (!opened && els.devmodeHint) {
+                els.devmodeHint.textContent = "Devmode on. Your browser blocked the new tab — open the site from the header.";
+            }
+        });
+    }
+
+    function leaveDevmode() {
+        if (els.devmodeHint) els.devmodeHint.textContent = "Switching back…";
+        setDevmode(false).then(function () {
+            if (els.devmodeHint) els.devmodeHint.textContent = "Devmode off. Open the site from the header to see what a visitor sees.";
+        });
     }
 
     function grant(event) {
@@ -1179,6 +1307,14 @@
         els.viewAsLine = $("[data-viewas-line]");
         els.viewAsLink = $("[data-viewas-link]");
         els.viewAsOff = $("[data-viewas-off]");
+        els.devmodeOff = $("[data-devmode-off]");
+
+        els.nowMain = $("[data-now-main]");
+        els.nowSub = $("[data-now-sub]");
+
+        els.palette = $("[data-palette]");
+        els.paletteInput = $("[data-palette-input]");
+        els.paletteList = $("[data-palette-list]");
 
         if (!els.gate || !els.panel) return;
 
@@ -1197,7 +1333,30 @@
         }
         if (els.viewAsOff) {
             els.viewAsOff.addEventListener("click", function () {
+                // Back to the visitor's view, whichever widening was on.
+                if (state.devmode) { leaveDevmode(); return; }
                 setPreview(false);
+            });
+        }
+
+        if (els.devmodeOff) {
+            els.devmodeOff.addEventListener("click", leaveDevmode);
+        }
+
+        // The palette's own input. Typing re-filters; the keyboard handlers
+        // above own the arrows and Enter.
+        if (els.paletteInput) {
+            els.paletteInput.addEventListener("input", function () {
+                palette.index = 0;
+                renderPalette(els.paletteInput.value);
+            });
+        }
+
+        // Clicking the dimmed backdrop closes it, which is what every palette
+        // does and what the hand reaches for.
+        if (els.palette) {
+            els.palette.addEventListener("mousedown", function (event) {
+                if (event.target === els.palette) closePalette();
             });
         }
         els.grantForm.addEventListener("submit", grant);
@@ -1232,11 +1391,183 @@
      * Both are ignored while a modifier is held, so the browser's own
      * shortcuts are untouched, and "/" is ignored inside a field — typing a
      * slash in an email filter has to type a slash. */
+    /* ------------------------------------------------------------------ *
+     * The palette
+     * ------------------------------------------------------------------ *
+     *
+     * Eleven things the panel can do, five sections, one scroll position. The
+     * palette is not a feature for its own sake — it is the answer to "where
+     * is the thing", and the thing is different every time.
+     *
+     * It is deliberately small. No fuzzy scoring, no plugins, no history: a
+     * substring match over a fixed list of twelve entries. Everything it can
+     * do is also a button, so nothing is only reachable from here, and an
+     * owner who never opens it loses nothing.
+     */
+
+    var commands = [
+        { id: "devmode-on", label: "Enter Devmode — see the released site", run: function () { devmode(); } },
+        { id: "devmode-off", label: "Leave Devmode — see the gate", run: function () { leaveDevmode(); } },
+        { id: "see-visitor", label: "See the site as a visitor", run: function () { setPreview(true); window.open("/", "_blank", "noopener"); } },
+        { id: "refresh", label: "Refresh everything", run: function () { load(); toast("Refreshing"); } },
+        { id: "export-csv", label: "Export the release list as CSV", run: function () { $("[data-export]").click(); } },
+        { id: "copy-all", label: "Copy every address", run: function () { $("[data-copy-list]").click(); } },
+        { id: "backup", label: "Back up everything as JSON", run: function () { exportAll(); } },
+        { id: "mark-all", label: "Mark every address as notified", run: function () { $("[data-mark-all]").click(); } },
+        { id: "grant", label: "Grant Devmode to somebody", run: function () { goTo("#devmode"); var f = $("#grant-email"); if (f) f.focus(); } },
+        { id: "go-visitors", label: "Go to Visitors", run: function () { goTo("#visitors"); } },
+        { id: "go-list", label: "Go to the release list", run: function () { goTo("#release-list"); } },
+        { id: "go-activity", label: "Go to Activity", run: function () { goTo("#activity"); } },
+        { id: "go-release", label: "Go to Release", run: function () { goTo("#release"); } },
+        { id: "signout", label: "Sign out", run: function () { var b = $("[data-signout]"); if (b) b.click(); } },
+    ];
+
+    function goTo(hash) {
+        var target = document.querySelector(hash);
+        if (!target) return;
+        target.scrollIntoView({ behavior: "smooth", block: "start" });
+        // The anchor is the page's own, so the URL stays honest and a reload
+        // lands in the same place.
+        if (history.replaceState) history.replaceState(null, "", hash);
+        else location.hash = hash;
+    }
+
+    var palette = { open: false, index: 0, shown: [] };
+
+    function openPalette() {
+        if (!els.palette || els.panel.hidden) return;
+        palette.open = true;
+        els.palette.hidden = false;
+        if (els.paletteInput) {
+            els.paletteInput.value = "";
+            els.paletteInput.focus();
+        }
+        renderPalette("");
+    }
+
+    function closePalette() {
+        palette.open = false;
+        if (els.palette) els.palette.hidden = true;
+    }
+
+    function renderPalette(query) {
+        if (!els.paletteList) return;
+        var needle = String(query || "").trim().toLowerCase();
+
+        // Add the grants by email, because "grant til anna" is a thing the
+        // owner types. Each entry toggles that person's access.
+        var extra = [];
+        var devs = (state.data && state.data.devs) || [];
+        if (needle.length > 1) {
+            devs.forEach(function (row) {
+                if (String(row.email || "").toLowerCase().indexOf(needle) === -1) return;
+                extra.push({
+                    id: "grant-" + row.id,
+                    label: "Revoke Devmode for " + row.email,
+                    run: function () { act("revoke-dev", { id: row.id }); },
+                });
+            });
+        }
+
+        var pool = commands.concat(extra);
+        palette.shown = needle
+            ? pool.filter(function (c) { return c.label.toLowerCase().indexOf(needle) !== -1; })
+            : commands;
+
+        if (palette.index >= palette.shown.length) palette.index = 0;
+
+        els.paletteList.innerHTML = "";
+        if (!palette.shown.length) {
+            els.paletteList.appendChild(el("li", { class: "admin-palette-empty", text: "Nothing matches." }));
+            return;
+        }
+
+        palette.shown.forEach(function (command, i) {
+            var item = el("li", {
+                class: "admin-palette-item",
+                role: "option",
+                "aria-selected": i === palette.index ? "true" : "false",
+                "data-active": i === palette.index ? "true" : "false",
+                text: command.label,
+            });
+            item.addEventListener("mousedown", function (event) {
+                event.preventDefault();
+                runCommand(command);
+            });
+            item.addEventListener("mousemove", function () {
+                if (palette.index === i) return;
+                palette.index = i;
+                renderPalette(els.paletteInput.value);
+            });
+            els.paletteList.appendChild(item);
+        });
+
+        if (els.paletteInput) {
+            var active = palette.shown[palette.index];
+            els.paletteInput.setAttribute("aria-activedescendant", active ? "palette-" + active.id : "");
+        }
+    }
+
+    function runCommand(command) {
+        if (!command) return;
+        closePalette();
+        try {
+            command.run();
+        } catch (error) {
+            toast("That did not work: " + describeFailure(error));
+        }
+    }
+
     function shortcuts() {
         document.addEventListener("keydown", function (event) {
-            if (event.metaKey || event.ctrlKey || event.altKey) return;
             var active = document.activeElement;
             var typing = active && /^(INPUT|TEXTAREA|SELECT)$/.test(active.tagName);
+
+            // The palette answers to Cmd/Ctrl+K from anywhere, including from
+            // inside a field — that is what makes it a command palette rather
+            // than another search box. Esc closes it before anything else gets
+            // a chance to.
+            var accel = (event.metaKey || event.ctrlKey) && String(event.key).toLowerCase() === "k";
+            if (accel) {
+                event.preventDefault();
+                if (palette.open) closePalette();
+                else openPalette();
+                return;
+            }
+
+            if (palette.open) {
+                if (event.key === "Escape") {
+                    event.preventDefault();
+                    closePalette();
+                    return;
+                }
+                if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+                    event.preventDefault();
+                    var step = event.key === "ArrowDown" ? 1 : -1;
+                    var next = palette.index + step;
+                    if (next < 0) next = palette.shown.length - 1;
+                    if (next >= palette.shown.length) next = 0;
+                    palette.index = next;
+                    renderPalette(els.paletteInput.value);
+                    var activeItem = els.paletteList.querySelectorAll("[data-active=\"true\"]")[0];
+                    if (activeItem && activeItem.scrollIntoView) activeItem.scrollIntoView({ block: "nearest" });
+                    return;
+                }
+                if (event.key === "Enter") {
+                    event.preventDefault();
+                    runCommand(palette.shown[palette.index]);
+                    return;
+                }
+            }
+
+            if (event.metaKey || event.ctrlKey || event.altKey) return;
+
+            // A plain K opens it too, but never while typing — "k" is a letter.
+            if (!typing && String(event.key).toLowerCase() === "k" && !els.panel.hidden) {
+                event.preventDefault();
+                openPalette();
+                return;
+            }
 
             if (event.key === "/" && !typing && els.signupSearch && !els.panel.hidden) {
                 event.preventDefault();

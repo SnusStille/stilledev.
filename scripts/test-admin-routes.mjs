@@ -143,7 +143,16 @@ check(
 console.log("\nadmin panel");
 check("the panel uses the same cookie name as the server", panel.includes('"stilledev_auth_action"'));
 check("sign out states its action", /withAction\("logout"/.test(panel));
-check("devmode states its action", /withAction\("preview"/.test(panel));
+// The panel used to reach for the preview action, which could not turn
+// devmode on for anybody: an owner was already treated as a developer by
+// virtue of being signed in, and clearing a cookie nobody read changed
+// nothing. It now writes the devmode cookie the layer actually reads.
+check("devmode writes the flag the layer reads",
+    /action: "devmode"/.test(panel) && /devmode: enabled/.test(panel),
+    "clearing the preview cookie was a no-op for an owner");
+check("devmode can be turned off again", /function leaveDevmode/.test(panel));
+check("the panel says which mode the browser is in",
+    /function renderMode/.test(panel) && /Devmode is ON/.test(panel));
 check("the marker is cleared on the way out, success or failure",
     /function \(error\) \{ clear\(\); throw error; \}/.test(panel));
 check("a failed sign-out does not claim it worked",

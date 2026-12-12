@@ -652,15 +652,35 @@
             hideVeil();
             return Promise.resolve();
         }
-        v.scrim.style.transition = "opacity 900ms ease-in-out";
-        v.date.style.transition = "opacity 700ms ease-in-out";
-        v.line.style.transition = "opacity 700ms ease-in-out";
+        // The way out, and it is deliberately not the way in reversed.
+        //
+        // Everything used to fade at the same rate, which reads as the power
+        // being cut — four things stopping at once. It goes in layers instead,
+        // from the outside in: the scrim gives way first so the scene shows
+        // through, the figures follow, and the date leaves last and alone. The
+        // date also drifts up very slightly as it goes, which is the difference
+        // between something being taken away and something being let go.
+        //
+        // The easing is ease-in rather than ease-out: a departure that
+        // decelerates looks like it is being caught. This one accelerates away,
+        // which is what leaving looks like.
+        v.scrim.style.transition = "opacity 780ms cubic-bezier(.4,0,.7,.2)";
+        v.countdown.style.transition = "opacity 520ms cubic-bezier(.4,0,.7,.2)";
+        v.release.style.transition = "opacity 520ms cubic-bezier(.4,0,.7,.2)";
+        v.line.style.transition = "opacity 520ms cubic-bezier(.4,0,.7,.2)";
+        v.date.style.transition =
+            "opacity 640ms cubic-bezier(.4,0,.7,.2) 120ms," +
+            " transform 640ms cubic-bezier(.4,0,.7,.2) 120ms";
+
         v.scrim.style.opacity = "0";
-        v.date.style.opacity = "0";
-        v.release.style.opacity = "0";
         v.countdown.style.opacity = "0";
+        v.release.style.opacity = "0";
         v.line.style.opacity = "0";
-        return wait(900).then(function () {
+        v.date.style.opacity = "0";
+        // A short lift, in the direction the moment is already leaving.
+        v.date.style.transform = "translateY(-0.16em) scale(0.985)";
+
+        return wait(820).then(function () {
             hideVeil();
             // The moment is over and the element is hidden, but its last frame
             // is still on it. Clearing here means the next moment starts from
@@ -697,10 +717,28 @@
             // So the scrim fades in across the first beat of the return, the
             // page travels behind it, and the date arrives when the travel
             // stops. That is the desktop sequence, which is what was asked for.
+            // Three beats, and the middle one is the one that was missing.
+            //
+            //   1. the scrim, fast enough to feel like a reaction to the scroll
+            //      and slow enough not to be a blackout
+            //   2. a hold of about a fifth of a second where nothing moves.
+            //      This is the beat that makes a transition read as deliberate
+            //      rather than as a scroll with a fade over it. Without it the
+            //      page is already travelling before the visitor has registered
+            //      that something began, and the whole thing feels like a
+            //      glitch rather than a moment.
+            //   3. the travel, easing out rather than in, so it arrives
+            //      rather than stops.
+            //
+            // On a phone the travel is shorter and the hold is longer: the
+            // gesture that triggered this was a thumb, and a thumb dragging a
+            // page that abruptly reverses under it is disorienting. The pause
+            // is long enough to feel like the page took the gesture seriously.
+            var compact = window.matchMedia("(max-width: 780px)").matches;
             promise = promise
-                .then(function () { return raiseScrim(reduceMotion ? 0 : 420); })
-                .then(function () { return wait(reduceMotion ? 0 : 90); })
-                .then(function () { return glideToTop(reduceMotion ? 0 : 2100); });
+                .then(function () { return raiseScrim(reduceMotion ? 0 : 380); })
+                .then(function () { return wait(reduceMotion ? 0 : (compact ? 240 : 150)); })
+                .then(function () { return glideToTop(reduceMotion ? 0 : (compact ? 1500 : 2100)); });
         }
 
         return promise
@@ -1454,7 +1492,31 @@
         // layer run for everybody — which then made it run *for the owner on
         // the real site*, which is this fault. The answer is not to run it
         // for nobody or for everybody; it is to know which one this is.
-        state.developer = Boolean(stateData.authenticated) && !stateData.preview;
+        // WHOSE eyes, and this is the line that was wrong for the whole
+        // feature's life.
+        //
+        // It used to be `authenticated && !preview` — "signed in, therefore
+        // the owner, therefore show everything". But the owner is ALWAYS
+        // signed in. They sign in once and the session lasts thirty days, so
+        // from that moment on they could never see their own pre-launch site,
+        // and no amount of pressing "Enter Devmode" could fix it, because the
+        // button only cleared the preview cookie and the preview cookie was
+        // never what decided this.
+        //
+        // The truthful question is not "is somebody signed in" but "did this
+        // browser ask to be in devmode". That is now a cookie the panel sets,
+        // and it is absent by default — so the default state of the owner's
+        // own browser is the visitor's view, which is the only state they can
+        // check their work in.
+        //
+        // A guest developer's session token IS the grant: holding one means
+        // the owner handed you a URL that opens the site. That case keeps the
+        // old reading, because there is no panel for them to press a button
+        // in.
+        var isOwner = stateData.role === "owner";
+        state.developer = Boolean(stateData.authenticated) &&
+            (isOwner ? stateData.devmode === true : true) &&
+            !stateData.preview;
 
         if (state.developer) {
             trace("developer, full access — the layer stands down");
@@ -1469,6 +1531,12 @@
         }
 
         state.active = true;
+        // Set on the root before anything else in this function runs, and left
+        // there until the release instant or the gate is lifted. The stylesheet
+        // hides the conversation and kills the pointer on restricted links from
+        // this attribute alone, so it is the single switch for "a visitor must
+        // not see this" — including for the owner, who now reaches the full
+        // site only by asking for it.
         document.documentElement.setAttribute("data-prelaunch-locked", "true");
 
         installBoundary();
@@ -1722,7 +1790,15 @@
                     // it should never have appeared means taking it back down
                     // — every listener, the shield, the veil, the lock on the
                     // scroller — rather than quietly noting the fact.
-                    if (data.authenticated && !data.preview) {
+                    // The same three-way reading as apply(): a signed-in
+                    // visitor is not automatically a developer any more. Only
+                    // an owner who asked for devmode, or a guest holding a
+                    // grant, counts — otherwise this correction tore the layer
+                    // back down the moment the session answered, which is
+                    // precisely how the owner ended up seeing everything with
+                    // no way to stop it.
+                    var correctiveOwner = data.role === "owner" ? data.devmode === true : true;
+                    if (data.authenticated && correctiveOwner && !data.preview) {
                         // The state has to be recorded before the teardown, not
                         // after: destroy() only reverses what is there, it does
                         // not decide who the visitor is. Leaving this line out
@@ -1775,6 +1851,12 @@
                             preLaunch: data.preLaunch,
                             authenticated: Boolean(session && session.authenticated),
                             role: (session && session.role) || null,
+                            // devmode has to survive the trip, or the whole
+                            // switch is decorative: apply() reads it and would
+                            // see undefined, which reads as "off", which reads
+                            // as "a visitor" — the exact state the owner
+                            // reported being stuck in.
+                            devmode: Boolean(session && session.devmode),
                             source: "api",
                         }, "api ok");
                     });
@@ -1798,6 +1880,7 @@
                             preview: Boolean(session && session.preview),
                             authenticated: Boolean(session && session.authenticated),
                             role: (session && session.role) || null,
+                            devmode: Boolean(session && session.devmode),
                             source: "fallback",
                         }, "api failed: " + String(error && error.message));
                     });

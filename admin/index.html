@@ -9,7 +9,7 @@
 <title>Stilledev · Admin</title>
 <link rel="icon" type="image/png" sizes="32x32" href="/assets/meta/favicon-32x32.png?v=6">
 <link rel="stylesheet" href="/assets/css/stilledev-prelaunch.css?v=6">
-<link rel="stylesheet" href="/assets/css/stilledev-admin.css?v=5">
+<link rel="stylesheet" href="/assets/css/stilledev-admin.css?v=6">
 </head>
 <body class="admin" data-admin>
 <div class="admin-shell">
@@ -63,6 +63,17 @@
 
     <!-- What to fix, if anything ------------------------------------------ -->
     <section class="admin-health" data-health hidden aria-live="polite"></section>
+
+    <!-- The state of the deployment, in one sentence ---------------------
+         Every other section is a tool. This is the answer to "is anything
+         wrong right now", which is the question the panel is opened with. It
+         states the mode the site is serving, whether the database answered,
+         and how long is left — three facts that are each in a different place
+         below, which is why nobody could see them together. -->
+    <section class="admin-now" data-now aria-live="polite">
+      <p class="admin-now-main" data-now-main>Reading…</p>
+      <p class="admin-now-sub" data-now-sub></p>
+    </section>
 
     <!-- The numbers, first: they are the reason to open this page --------- -->
     <section class="admin-cards" data-cards aria-label="Summary"></section>
@@ -239,12 +250,26 @@
 
   </div>
 
+  <!-- The palette ---------------------------------------------------------
+       Opened with Cmd/Ctrl+K or just K. Everything the panel can do is a
+       command, and the panel had eleven of them spread over five sections with
+       no way to reach any of them without scrolling. A tool you use every
+       morning should not require remembering where things are. -->
+  <div class="admin-palette" data-palette hidden role="dialog" aria-modal="true" aria-label="Commands">
+    <div class="admin-palette-panel">
+      <input class="admin-palette-input" data-palette-input type="text" autocomplete="off"
+             spellcheck="false" placeholder="Jump to, or run…" aria-label="Command" aria-controls="admin-palette-list">
+      <ul class="admin-palette-list" id="admin-palette-list" data-palette-list role="listbox"></ul>
+      <p class="admin-palette-foot"><kbd>↑</kbd><kbd>↓</kbd> choose <kbd>↵</kbd> run <kbd>esc</kbd> close</p>
+    </div>
+  </div>
+
   <footer class="admin-foot">
     <p class="admin-foot-line">Stilledev EF · Gothenburg</p>
     <p class="admin-foot-line admin-foot-dim">This page holds no data of its own. Everything on it arrives from <code>/api/admin/*</code>, which answers the owner alone.</p>
   </footer>
 </div>
 
-<script src="/assets/js/stilledev-admin.js?v=6" defer></script>
+<script src="/assets/js/stilledev-admin.js?v=7" defer></script>
 </body>
 </html>
