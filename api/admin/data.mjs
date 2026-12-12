@@ -60,10 +60,6 @@ async function handler(request) {
         return json(401, { error: "unauthorized" });
     }
 
-    if (!isConfigured()) {
-        return json(503, { error: "supabase_not_configured" });
-    }
-
     const release = (() => {
         try {
             return releaseInfo();
@@ -71,6 +67,34 @@ async function handler(request) {
             return null;
         }
     })();
+
+    /* Without Supabase the panel is not useless — sign-in works, the release
+     * clock works, the deploy works — so it must not be blank. It used to
+     * answer 503 before anything else was read, which left a signed-in owner
+     * looking at four empty tables and one line saying the server was not
+     * configured, with no way to tell which of the two variables was missing
+     * or whether either had been seen at all.
+     *
+     * A GET now always answers with what it does have, and names what it does
+     * not: `supabase: "missing"` is a fact the panel can render as an
+     * instruction. A POST still refuses, because a write is the one thing that
+     * genuinely cannot happen without a database. */
+    const configured = isConfigured();
+    if (!configured && request.method !== "GET") {
+        return json(503, { error: "supabase_not_configured" });
+    }
+
+    if (!configured) {
+        return json(200, {
+            ok: true,
+            supabase: "missing",
+            release,
+            counts: { signups: 0, notified: 0, pending: 0, devs: 0, activeDevs: 0 },
+            signups: [],
+            devs: [],
+            events: [],
+        });
+    }
 
     try {
         if (request.method === "GET") {
@@ -85,6 +109,7 @@ async function handler(request) {
 
             return json(200, {
                 ok: true,
+                supabase: "ok",
                 release,
                 counts: {
                     signups: list.length,
@@ -166,6 +191,30 @@ async function handler(request) {
         return json(405, { error: "method_not_allowed" });
     } catch (error) {
         console.error("[admin] data failed:", String(error.message || "").slice(0, 200));
+
+        // A failed read is not the same as a failed request. The panel can do
+        // nothing with a 500 except print a sentence, and that sentence used to
+        // be "the server is not configured" even when it was configured and
+        // Supabase had simply answered 401. Answering 200 with what is known
+        // plus the reason lets the panel say which of those it is.
+        if (request.method === "GET") {
+            const cause = error && error.status === 401
+                ? "unauthorized"
+                : error && error.status === 404
+                    ? "missing_table"
+                    : "failed";
+            return json(200, {
+                ok: true,
+                supabase: "error",
+                supabaseReason: cause,
+                supabaseMessage: String(error && error.message || "").slice(0, 200),
+                release,
+                counts: { signups: 0, notified: 0, pending: 0, devs: 0, activeDevs: 0 },
+                signups: [],
+                devs: [],
+                events: [],
+            });
+        }
         return json(500, { error: "failed" });
     }
 }

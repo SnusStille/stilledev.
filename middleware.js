@@ -292,8 +292,10 @@ async function hasDeveloperSession(request, pathname) {
  * owner is unaffected, because the owner never reaches this function.
  */
 async function guestStillAllowed(request, pathname) {
-    var base = process.env.SUPABASE_URL;
-    var key = process.env.SUPABASE_SERVICE_ROLE_KEY;
+    // Trimmed here too: a dashboard paste that kept its trailing newline would
+    // otherwise make every guest look signed out, with nothing to point at.
+    var base = (process.env.SUPABASE_URL || "").trim().replace(/\/+$/, "");
+    var key = (process.env.SUPABASE_SERVICE_ROLE_KEY || "").trim();
     if (!base || !key) return false;
 
     // Only documents pay for this. Asset requests for a guest reuse the answer
@@ -306,7 +308,7 @@ async function guestStillAllowed(request, pathname) {
     if (!token) return false;
 
     try {
-        var url = base.replace(/\/$/, "") +
+        var url = base +
             "/rest/v1/dev_access?token=eq." + encodeURIComponent(token) +
             "&active=eq.true&select=id,expires_at&limit=1";
 

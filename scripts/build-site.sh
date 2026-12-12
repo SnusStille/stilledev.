@@ -74,4 +74,15 @@ node scripts/test-legal-layout.mjs
 node scripts/test-function-count.mjs
 node scripts/test-release.mjs
 
+# A value pasted into a dashboard often keeps a trailing newline, and a SUPABASE
+# URL with one in it looks configured while every request goes to a host that
+# does not exist. The trimming is code; this is the proof it is still there.
+node scripts/test-supabase-env.mjs
+
+# Two buttons in /admin called endpoints that did not exist: Sign out left the
+# cookie in place and Devmode did nothing. Both are now served by one function
+# under two extra names, which is only correct if the handler can tell which
+# name it is answering.
+node scripts/test-admin-routes.mjs
+
 echo "Build complete: dist/ ($(du -sh dist | cut -f1))"

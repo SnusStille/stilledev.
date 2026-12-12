@@ -13,14 +13,36 @@
 
 /* ---------- The veil and the date ---------- */
 
+/* ---------- The veil ----------
+
+   The layer must sit above every piece of chrome, because while it is up there
+   is nothing on this page the visitor is allowed to see or touch: the footer,
+   the contact sheet, the statement, the signature, the admin door.
+
+   It used to be 999994. The footer is 999997 and the contact sheet 999998, so
+   the veil was drawn underneath both — the scrim dimmed the scene and the
+   footer and the contact column floated on top of it in full brightness. On a
+   phone, where the contact sheet is bottom-anchored and the footer is three
+   lines under it, that is most of the screen.
+
+   2147470000 is below the maximum a 32-bit signed integer can hold, so it does
+   not overflow on any engine, and above every other layer on the site. */
 .prelaunch-reveal {
     position: fixed;
     inset: 0;
-    z-index: 999994;
+    z-index: 2147470000;
     display: grid;
     place-items: center;
     pointer-events: none;
+    /* Its own stacking and containment: nothing inside it may be pulled out,
+       and nothing outside it may paint over it. */
+    isolation: isolate;
 }
+
+/* The veil is up: the page below stops taking pointer events entirely, so a
+   fast scroll cannot reach a link that is about to be covered. */
+html[data-prelaunch-veil="true"] body { pointer-events: none; }
+html[data-prelaunch-veil="true"] .prelaunch-reveal { pointer-events: auto; }
 
 .prelaunch-reveal[hidden] { display: none; }
 

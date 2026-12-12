@@ -584,3 +584,51 @@
     /* A table wider than the screen must scroll rather than force the page. */
     .admin-table { min-width: 30rem; }
 }
+
+/* ---------- What to fix ----------
+
+   One strip, above the counters, only when there is something to say. It is
+   not an error banner: it is the panel telling the owner which variable is
+   missing and what to do about it, because "could not load" is not a sentence
+   anyone can act on. */
+
+.admin-health {
+    display: grid;
+    gap: 0.55rem;
+    margin: 0 0 clamp(1rem, 2.4vw, 1.6rem);
+    padding: 0.9rem 1.1rem;
+    border: 1px solid rgb(217 162 106 / 30%);
+    border-left: 2px solid #d9a26a;
+    background: rgb(217 162 106 / 6%);
+}
+
+.admin-health[hidden] { display: none; }
+
+.admin-health-line {
+    margin: 0;
+    font-size: 11px;
+    line-height: 1.65;
+    letter-spacing: 0.01em;
+    color: #d8c7b4;
+    max-width: 74ch;
+}
+
+/* ---------- The filter ---------- */
+
+.admin-input--search {
+    flex: 1 1 12rem;
+    min-width: 0;
+    max-width: 20rem;
+    font-size: 11px;
+}
+
+/* A search field on a dark page gets the browser's default clear button, which
+   is a white box. Asking for the dark rendering is one line and it is the
+   difference between a field and a hole in the page. */
+.admin-input--search::-webkit-search-cancel-button { filter: invert(1) opacity(0.55); }
+.admin-input--search:focus { outline: 1px solid rgb(183 239 232 / 45%); outline-offset: 1px; }
+
+@media (max-width: 620px) {
+    .admin-input--search { max-width: none; }
+    .admin-health { padding: 0.75rem 0.85rem; }
+}

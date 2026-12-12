@@ -125,3 +125,34 @@ alter table public.admin_events enable row level security;
 --   delete   → should affect zero rows
 --
 -- If select returns anything, RLS is not enabled and the list is exposed.
+
+-- ---------------------------------------------------------------------------
+-- Verifiering: kör det här efteråt och läs svaret
+-- ---------------------------------------------------------------------------
+--
+-- Tre rader, en per tabell. `rls` ska vara true på alla tre, och `policies`
+-- ska vara 1 för release_signups och 0 för de andra två. Är rls false på
+-- någon av dem är tabellen läsbar med den publika nyckeln — kör om filen.
+--
+--   select
+--     c.relname                              as tabell,
+--     c.relrowsecurity                       as rls,
+--     (select count(*) from pg_policies p
+--       where p.schemaname = 'public' and p.tablename = c.relname) as policies
+--   from pg_class c
+--   join pg_namespace n on n.oid = c.relnamespace
+--   where n.nspname = 'public'
+--     and c.relname in ('release_signups', 'dev_access', 'admin_events')
+--   order by c.relname;
+--
+-- Kolumnerna panelen läser, för den som vill se dem:
+--
+--   release_signups  id, email, locale, referrer, source, notified,
+--                    notified_at, created_at
+--   dev_access       id, email, label, token, active, expires_at,
+--                    last_used_at, use_count, created_at, revoked_at
+--   admin_events     id, action, detail, created_at
+--
+-- Allt ovan skapas av filen ovan. Om en tabell redan finns med ett annat
+-- utseende ändrar `create table if not exists` ingenting — då får man lägga
+-- till de kolumner som saknas själv, eller släppa tabellen om den är tom.

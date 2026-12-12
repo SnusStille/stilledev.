@@ -9,6 +9,7 @@
 import { COOKIE } from "../../lib/release.mjs";
 import { verifySession, cookieOptions } from "../../lib/session.mjs";
 import { cookie as readCookie } from "../../lib/request.mjs";
+import { endpointName } from "../../lib/endpoint.mjs";
 import readJsonBody from "../../lib/body.mjs";
 import { writeTo, isNodeResponse } from "../../lib/respond.mjs";
 
@@ -41,11 +42,14 @@ function json(status, body, cookies = []) {
  * ("/api/auth/session"), not an absolute URL — so it cannot be handed to
  * `new URL()`. Splitting the path is all this endpoint ever needed, and it
  * works on either runtime.
+ *
+ * Which of the three this one is comes from lib/endpoint.mjs, because the URL
+ * alone cannot say it. See that file: the answer depends on how the request
+ * reached the function, and getting it wrong is how Sign out came to answer
+ * 405 while the cookie stayed exactly where it was.
  */
 function actionOf(request) {
-    const url = String((request && request.url) || "");
-    const path = url.split("?")[0];
-    return path.split("/").filter(Boolean).pop() || "";
+    return endpointName(request);
 }
 
 async function handler(request) {
