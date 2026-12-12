@@ -215,12 +215,25 @@
         if (state.locked) return;
         state.held = [];
         var targets = lockableScrollers();
+
+        // Pin the page at the offset it is already at before making the body
+        // fixed. Without this the document jumps to the top the instant the
+        // moment starts, which is a flash of white above a veil that is still
+        // fading in — and the glide that follows then has nothing left to
+        // glide, because it is already there.
+        var doc = document.scrollingElement || document.documentElement;
+        var offset = doc ? Math.max(0, doc.scrollTop || 0) : 0;
+        document.documentElement.style.setProperty("--prelaunch-hold-offset", (-offset) + "px");
+
         for (var i = 0; i < targets.length; i++) {
             state.held.push({ node: targets[i], overflow: targets[i].style.overflow });
             targets[i].style.overflow = "hidden";
         }
-        // The class the stylesheet uses for the fixed-position lock on iOS,
-        // where overflow:hidden on the body does not stop a touch drag.
+        // The flag the stylesheet uses for the fixed-position lock on iOS,
+        // where overflow:hidden on the body does not stop a touch drag. It is
+        // read by html[data-prelaunch-hold="true"] above; when it was set and
+        // not read, a fast flick still carried the next section out from under
+        // the veil.
         document.documentElement.setAttribute("data-prelaunch-hold", "true");
         state.locked = targets.length > 0;
     }
@@ -233,6 +246,10 @@
             // expects — writing a literal value there would outrank its rule.
             held[i].node.style.overflow = held[i].overflow || "";
         }
+        // The page is unpinned before the flag goes, so the browser does not
+        // paint one frame of a fixed body at the offset it was left at. The
+        // glide has already taken the scroll to zero by the time this runs.
+        document.documentElement.style.removeProperty("--prelaunch-hold-offset");
         document.documentElement.removeAttribute("data-prelaunch-hold");
         state.locked = false;
         state.held = [];
@@ -518,6 +535,28 @@
         veilTimer = 0;
     }
 
+    /* The scrim, on its own, with no date on it.
+     *
+     * Separated from revealDate() so the announcement can arrive after the
+     * travel instead of instead of it. The scrim is what hides the page; the
+     * date is what replaces it. Doing both at the end is what left the work
+     * section on screen for the whole return.
+     *
+     * It is idempotent: calling it when the scrim is already up leaves it
+     * there, so the short moment, which calls revealDate() directly, still
+     * gets a single fade rather than a double one. */
+    function raiseScrim(duration) {
+        var v = showVeil();
+        if (reduceMotion || !duration) {
+            v.scrim.style.transition = "none";
+            v.scrim.style.opacity = "1";
+            return wait(0);
+        }
+        v.scrim.style.transition = "opacity " + duration + "ms cubic-bezier(.22,.61,.36,1)";
+        v.scrim.style.opacity = "1";
+        return wait(duration);
+    }
+
     function revealDate(long) {
         var v = showVeil();
         // The announcement can arrive long after the scene was built, so the
@@ -536,8 +575,14 @@
             return wait(1500).then(function () { stopVeilClock(); });
         }
 
-        v.scrim.style.transition = "opacity 620ms cubic-bezier(.22,.61,.36,1)";
-        v.scrim.style.opacity = "1";
+        // The long moment has already faded the scrim during the return; the
+        // short one has not, because it has no return to hide. Checking the
+        // computed value rather than a flag keeps the two call sites from
+        // having to agree on one.
+        if (v.scrim.style.opacity !== "1") {
+            v.scrim.style.transition = "opacity 620ms cubic-bezier(.22,.61,.36,1)";
+            v.scrim.style.opacity = "1";
+        }
 
         return wait(220).then(function () {
             v.date.style.transition = "none";
@@ -606,8 +651,20 @@
         var promise = Promise.resolve();
 
         if (long) {
+            // The veil comes up *with* the glide, not after it.
+            //
+            // It used to run last: two seconds of the visitor being carried
+            // back up the page with the work section, the tree, the contact
+            // list and "Ask me anything" still fully visible and still legible.
+            // The moment was supposed to be a moment; it was a silent scroll
+            // followed by a lid. Nothing was missing — the ordering was wrong.
+            //
+            // So the scrim fades in across the first beat of the return, the
+            // page travels behind it, and the date arrives when the travel
+            // stops. That is the desktop sequence, which is what was asked for.
             promise = promise
-                .then(function () { return wait(reduceMotion ? 0 : 260); })
+                .then(function () { return raiseScrim(reduceMotion ? 0 : 420); })
+                .then(function () { return wait(reduceMotion ? 0 : 90); })
                 .then(function () { return glideToTop(reduceMotion ? 0 : 2100); });
         }
 

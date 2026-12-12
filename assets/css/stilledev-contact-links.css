@@ -199,13 +199,95 @@ body.stilledev-contact-open .stilledev-footer-links a { display: none; }
 
 @media (max-width: 700px) {
     .contact-copy button { min-height: 44px; }
-    /* The footer is three short lines on a phone now, so the column starts
-       above it rather than on top of it. */
+
+    /* The column, tidied — not replaced.
+     *
+     * It stays where it has always been: pinned to the bottom left, above the
+     * footer, one stack of things. What changes is the stacking. It was a grid
+     * with a .4rem gap, which gives every child its own row and the same
+     * amount of air, so "Legal" and "Oliver Stille" sat as two lonely lines
+     * with a seam between them that read as a mistake rather than a list, and
+     * the email field below them started at a distance that matched neither.
+     *
+     * Block flow instead of grid, and the two links are inline elements again
+     * — which is what they are. They share a line, the way a footer's links do,
+     * and the difference between a pair and a paragraph stops having to be
+     * drawn. */
     .contact-directory--scene {
+        display: block;
         left: max(20px, env(safe-area-inset-left));
         bottom: max(78px, calc(env(safe-area-inset-bottom) + 70px));
         font-size: 12px;
-        gap: .4rem;
+        /* Long enough for the email field, so nothing in the column has to
+           wrap to a second line and break the left edge. */
+        max-width: min(19rem, calc(100vw - 40px));
+    }
+
+    /* Icons first, on their own line, with the seam after them. */
+    .contact-directory--scene .contact-socials {
+        margin: 0 0 .55rem;
+        gap: .5rem;
+    }
+
+    /* Legal and Oliver Stille on one line. 12px text with room around it: the
+       two of them are a pair, and a pair that wraps is not a pair. */
+    .contact-directory--scene > a {
+        display: inline-block;
+        margin: 0 1.05rem 0 0;
+        padding: .18rem 0;
+        line-height: 1.5;
+        letter-spacing: .02em;
+        white-space: nowrap;
+    }
+
+    /* The field group, set off from the links above it by distance rather than
+       by a rule: the column has no borders anywhere else, so a line here would
+       be the only one on the screen. */
+    .contact-directory--scene .contact-notify {
+        width: 100%;
+        margin: .9rem 0 .1rem;
+        gap: .34rem;
+    }
+
+    .contact-directory--scene .contact-notify-label {
+        font-size: 9px;
+        letter-spacing: .22em;
+    }
+
+    /* 16px is the size iOS will not zoom for, and on a phone the field is the
+       thing most likely to be tapped. The desktop 10.5px is unusable here. */
+    .contact-directory--scene .contact-notify-input {
+        font-size: 16px;
+        min-height: 34px;
+        padding: .15rem 0;
+    }
+
+    .contact-directory--scene .contact-notify-submit {
+        font-size: 9px;
+        letter-spacing: .16em;
+        padding-left: .7rem;
+    }
+
+    .contact-directory--scene .contact-notify-note {
+        font-size: 9.5px;
+        line-height: 1.45;
+    }
+
+    /* "Copy email address" on one line, sitting under the field as the third
+       way to reach out rather than as a paragraph of its own. It used to wrap
+       to two lines at this width, which is why it read as loose text. */
+    .contact-directory--scene .contact-copy {
+        display: block;
+        margin: .85rem 0 0;
+        font-size: 11px;
+    }
+
+    .contact-directory--scene .contact-copy button {
+        display: inline-flex;
+        align-items: center;
+        min-height: 40px;
+        font-size: 11px;
+        white-space: nowrap;
     }
 }
 

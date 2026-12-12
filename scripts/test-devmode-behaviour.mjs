@@ -382,5 +382,106 @@ console.log("Devmode, as behaviour");
     check("and the page is open in that state", report.active === false, String(report.active));
 }
 
+/* ------------------------------------------------------------------ *
+ * 6. The moment covers the page before it moves it
+ * ------------------------------------------------------------------ *
+ *
+ * The owner's report was "you can still see Ask me anything and the rest on
+ * the phone, and sometimes on desktop". Nothing was missing: the veil arrived
+ * after the return instead of before it, so the whole flight back up the page
+ * happened in plain view with the work section, the chat field and the footer
+ * all still legible.
+ *
+ * Order is the whole fix, and order is exactly what a source-level assertion
+ * can pin. If these ever swap back, the fault returns exactly as it was.
+ */
+
+{
+    const moment = source.slice(source.indexOf("function runMoment"));
+    const at = (needle) => moment.indexOf(needle);
+
+    check("the scrim is raised before the page is carried back",
+        at("raiseScrim(") !== -1 && at("raiseScrim(") < at("glideToTop("),
+        "the return must happen behind the veil, not in front of it");
+
+    check("the date still arrives after the travel",
+        at("glideToTop(") < at("revealDate("),
+        "the announcement is the destination, not the journey");
+
+    check("the moment is released last",
+        at("revealDate(") < at("releaseVeil("));
+
+    check("the scrim can be raised without the date",
+        /function raiseScrim\(/.test(source),
+        "otherwise covering and announcing cannot be separated");
+
+    check("the scrim is not faded in twice on the short moment",
+        source.includes('v.scrim.style.opacity !== "1"'),
+        "the short moment calls revealDate directly and has no return to hide");
+}
+
+/* ------------------------------------------------------------------ *
+ * 7. The hold is real
+ * ------------------------------------------------------------------ *
+ *
+ * lockScroll() set data-prelaunch-hold and the stylesheet had no rule for it.
+ * The comment beside the line said the stylesheet used it, which is why nobody
+ * looked. On iOS overflow:hidden does not stop a touch drag, so a fast flick
+ * still carried the next section out from under the veil — the leak the owner
+ * described twice.
+ */
+
+{
+    const css = readFileSync(join(root, "assets/css/stilledev-prelaunch.css"), "utf8");
+
+    check("the hold flag has a stylesheet rule",
+        /\[data-prelaunch-hold="true"\]/.test(css),
+        "a flag nobody reads is not a lock");
+
+    check("the hold pins the body, which is what iOS needs",
+        /body\s*\{[^}]*position:\s*fixed/.test(css.replace(/\n/g, " ")) ||
+        /data-prelaunch-hold="true"\] body[\s\S]{0,400}?position:\s*fixed/.test(css),
+        "overflow:hidden alone is advisory on iOS");
+
+    check("the hold stops touch scrolling outright",
+        /\[data-prelaunch-hold="true"\][\s\S]{0,300}?touch-action:\s*none/.test(css));
+
+    check("the pin keeps the page at its current offset",
+        /--prelaunch-hold-offset/.test(source) && /--prelaunch-hold-offset/.test(css),
+        "without it the page jumps to the top as the lock engages");
+
+    check("the offset is cleared again on release",
+        /removeProperty\("--prelaunch-hold-offset"\)/.test(source));
+}
+
+/* ------------------------------------------------------------------ *
+ * 8. Chrome that floats above the scene is put away
+ * ------------------------------------------------------------------ *
+ *
+ * The chat field and the footer are real DOM at a z-index above the canvas, so
+ * a scrim behind them does not cover them. They are hidden by name for the
+ * length of the moment.
+ */
+
+{
+    const css = readFileSync(join(root, "assets/css/stilledev-prelaunch.css"), "utf8");
+
+    check("the footer is hidden while the moment runs",
+        /data-prelaunch-(?:veil|hold)="true"[\s\S]{0,200}?\.stilledev-site-footer/.test(css) ||
+        /\.stilledev-site-footer[\s\S]{0,200}?visibility:\s*hidden/.test(css));
+
+    check("the chat field is hidden too, by structure rather than by name",
+        /#Stage div:has\(> textarea\)/.test(css),
+        "the engine gives it a generic class, so there is no name to use");
+
+    // The panel is inserted with addTo:"Stage", so it sits under #Stage and not
+    // under <body>. Written as `body > div:has(textarea)` this matched nothing,
+    // which is the same failure mode as the hold flag itself: a rule that looks
+    // right and is attached to an element that does not exist.
+    check("the chat selector is anchored to the container it is actually in",
+        !/body\s*>\s*div:has\(textarea\)/.test(css),
+        "#Stage, not body — the engine's own addTo target");
+}
+
 console.log(`\n${passed} passed, ${failed} failed`);
 process.exit(failed === 0 ? 0 : 1);
