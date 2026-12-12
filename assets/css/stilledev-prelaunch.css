@@ -258,13 +258,11 @@ html:is([data-prelaunch-veil="true"], [data-prelaunch-hold="true"]) .stilledev-s
 .prelaunch-reveal-scrim {
     position: absolute;
     inset: 0;
-    /* Not black. The scene's own dark teal, deepened, so the veil reads as the
-       environment dimming rather than a sheet of ink dropped on top. */
-    background:
-        radial-gradient(ellipse at 50% 45%, rgb(10 26 32 / 74%), rgb(6 14 19 / 92%) 62%),
-        #060e13;
+    /* Black, and only black. The owner's instruction for what a visitor who
+       clicks a locked thing should get: a black screen with three lines on
+       it — not the scene dimming, not a sheet of ink with teal in it. */
+    background: #000;
     opacity: 0;
-    will-change: opacity;
 }
 
 .prelaunch-reveal-inner {
@@ -341,6 +339,36 @@ html:is([data-prelaunch-veil="true"], [data-prelaunch-hold="true"]) .stilledev-s
     text-indent: 0.34em;
     text-transform: uppercase;
     color: #93a4ab;
+}
+
+/* The development screen's lines. Plain, centred, monospace — the owner
+   asked for text, not a design: what the site is, when it opens, how long
+   to wait, and how to get out. */
+.prelaunch-reveal-devlead {
+    margin: 0;
+    font: 400 clamp(0.95rem, 2.6vw, 1.25rem) / 1.6 nbarchitekt, ui-monospace, monospace;
+    letter-spacing: 0.18em;
+    text-indent: 0.18em;
+    text-transform: uppercase;
+    color: #e6ecee;
+}
+
+.prelaunch-reveal-devline {
+    margin: 0;
+    font: 400 clamp(0.8rem, 2.1vw, 1.02rem) / 1.7 nbarchitekt, ui-monospace, monospace;
+    letter-spacing: 0.22em;
+    text-indent: 0.22em;
+    text-transform: uppercase;
+    color: #9fb0b7;
+}
+
+.prelaunch-reveal-devhint {
+    margin: 0.6rem 0 0;
+    font: 400 clamp(0.58rem, 1.4vw, 0.72rem) / 1.5 nbarchitekt, ui-monospace, monospace;
+    letter-spacing: 0.3em;
+    text-indent: 0.3em;
+    text-transform: uppercase;
+    color: #55666d;
 }
 
 /* The short version — a clicked restricted link — keeps the same type at a

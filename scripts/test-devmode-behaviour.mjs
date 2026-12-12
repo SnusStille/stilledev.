@@ -468,70 +468,80 @@ console.log("Devmode, as behaviour");
 }
 
 /* ------------------------------------------------------------------ *
- * 6. The moment covers the page before it moves it
+ * 6. The development screen
  * ------------------------------------------------------------------ *
  *
- * The owner's report was "you can still see Ask me anything and the rest on
- * the phone, and sometimes on desktop". Nothing was missing: the veil arrived
- * after the return instead of before it, so the whole flight back up the page
- * happened in plain view with the work section, the chat field and the footer
- * all still legible.
+ * The owner's verdict on the announcement — "the screen where you're a
+ * little too early, I don't like it at all" — and what he wants instead:
+ * a black screen with three lines on it (development mode, the release
+ * date, how long to wait) when something locked is clicked without
+ * Devmode. No choreography, no figures, nothing that moves, nothing that
+ * closes itself.
  *
- * Order is the whole fix, and order is exactly what a source-level assertion
- * can pin. If these ever swap back, the fault returns exactly as it was.
+ * What runMoment does is exactly that, and exactly nothing else: these
+ * checks fail if the glide, the reveal or the timed release ever find
+ * their way back into it.
  */
 
 {
     const moment = source.slice(source.indexOf("function runMoment"));
-    const at = (needle) => moment.indexOf(needle);
 
-    check("the scrim is raised before the page is carried back",
-        at("raiseScrim(") !== -1 && at("raiseScrim(") < at("glideToTop("),
-        "the return must happen behind the veil, not in front of it");
+    check("the moment is the black screen, up in one frame",
+        /showVeil\(\)/.test(moment) &&
+        !/raiseScrim\(/.test(moment) &&
+        !/glideToTop\(/.test(moment) &&
+        !/revealDate\(/.test(moment) &&
+        !/releaseVeil\(/.test(moment),
+        "the owner's ask: no choreography, no glide, no announcement");
 
-    check("the date still arrives after the travel",
-        at("glideToTop(") < at("revealDate("),
-        "the announcement is the destination, not the journey");
+    check("the screen says what the site is and when it opens",
+        /This website is in development mode\./.test(source) &&
+        /The release is set to /.test(source) &&
+        /Please try again in /.test(source),
+        "the three lines, in his words");
 
-    check("the moment is released last",
-        at("revealDate(") < at("releaseVeil("));
+    check("the wait is counted in days, or hours when only hours are left",
+        /function tryPhrase\(\)/.test(source) &&
+        /days === 1 \? " day"/.test(source) &&
+        /hours === 1 \? " hour"/.test(source));
 
-    check("the scrim can be raised without the date",
-        /function raiseScrim\(/.test(source),
-        "otherwise covering and announcing cannot be separated");
+    check("the screen closes on the next click and on Escape",
+        /function closeDevScreen\(\)/.test(source) &&
+        /closeDevScreen\(\);[\s\S]{0,120}canvas click swallowed/.test(source) &&
+        /event\.key === "Escape"/.test(source));
 
-    check("the scrim is not faded in twice on the short moment",
-        source.includes('v.scrim.style.opacity !== "1"'),
-        "the short moment calls revealDate directly and has no return to hide");
+    check("the click that raised the screen cannot also close it",
+        /state\.screenShownAt \|\| 0\) > 350/.test(source),
+        "the trailing click of the gesture that opened it arrives within a few hundred milliseconds");
 }
 
 /* ------------------------------------------------------------------ *
- * 6b. The short moment is short
+ * 6b. Nothing on the screen ticks or times itself out
  * ------------------------------------------------------------------ *
  *
- * A click on a restricted link produces the short announcement. The
- * stylesheet has had a rule for it from the beginning —
- * .prelaunch-reveal[data-variant="short"] — and nothing ever set the
- * attribute, so the rule never applied and every tap produced the same
- * full-screen date as scrolling into the work section.
+ * The old announcement closed itself after a few seconds and its figures
+ * counted down while it was up. The new screen waits for the owner of the
+ * click: no interval starts inside the moment, and no scheduled release
+ * is hiding in it.
  */
 
 {
-    check("the short moment is labelled as one",
-        /setAttribute\("data-variant", "short"\)/.test(source),
-        "the stylesheet has a rule for it that was never reachable");
+    // The function body only: the slice after runMoment also holds the
+    // boundary's dead machinery, which has intervals of its own.
+    const start = source.indexOf("function runMoment");
+    const boundary = source.indexOf("The boundary", start);
+    const body = source.slice(start, boundary === -1 ? undefined : boundary);
 
-    check("the long moment is not",
-        /removeAttribute\("data-variant"\)/.test(source),
-        "otherwise the second long moment inherits the short one's sizes");
+    check("no clock starts inside the moment",
+        !/setInterval\(/.test(body) && !/startVeilClock/.test(body));
 
-    check("the date settles rather than fading in flat",
-        /transform 1500ms/.test(source) && /scale\(1\.06\)/.test(source),
-        "one fade at a time reads as a slide projector");
+    check("nothing closes it on a timer",
+        !/wait\(\d+\)/.test(body) && !/releaseVeil\(/.test(body),
+        "it stays until the next click or Escape");
 
-    check("the veil is reset after every moment",
-        /v\.date\.style\.transform = ""/.test(source),
-        "otherwise only the first announcement animates");
+    check("it cannot open for a developer",
+        /state\.developer \|\| !state\.active/.test(body),
+        "Devmode is the owner's way around it, and it must stay one");
 }
 
 /* ------------------------------------------------------------------ *
