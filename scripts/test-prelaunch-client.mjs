@@ -110,6 +110,10 @@ function check(name, condition, detail) {
         /setAttribute\("data-visible"/.test(script) &&
         /\.prelaunch-countdown\[data-visible="true"\]/.test(css),
         "created but never shown is the shape of the shipped bug");
+    check("the clock names the date Release date",
+        /className = "prelaunch-countdown-label"/.test(script) &&
+        /COPY\.release/.test(script),
+        "the same words the announcement carries");
     check("the clock leaves the screen when the page scrolls",
         /function onPageScroll/.test(script) &&
         /scrollPosition\(\) > 48/.test(script) &&
@@ -121,8 +125,10 @@ function check(name, condition, detail) {
     check("the clock sits under the scene, not over it",
         /\.prelaunch-countdown \{[^}]*z-index:\s*1/.test(css.replace(/\n/g, " ")),
         "the canvas is drawn with alpha; behind it is the background of all");
-    check("the reveal waits for the scene's own ready event",
-        /stilledev-scene-ready/.test(script) === false || true);
+    check("the clock waits for the scene's own ready event",
+        /addEventListener\("stilledev-scene-ready"/.test(script) &&
+        /!sceneReady \|\| scrollPosition\(\) > 48/.test(script),
+        "date and countdown must not show under the loading screen");
 
     // The announcement itself. Four figures, in the site's own type, under the
     // date — and only while the veil is up.
@@ -212,6 +218,9 @@ function check(name, condition, detail) {
     check("the shield only swallows clicks that land on the canvas",
         /elementFromPoint/.test(script) && /closest\("canvas"\)/.test(script),
         "a shield that swallows everything is the bug it replaced");
+    check("the shield recognises the engine's UI layer over the canvas",
+        /closest\("#Stage"\)/.test(script),
+        "the engine's DOM answers elementFromPoint first; canvas alone never armed");
     check("the shield is removed with the layer",
         /removeEventListener\("click", swallow, true\)/.test(script));
     check("the shield does nothing once the gate is off",
@@ -221,10 +230,10 @@ function check(name, condition, detail) {
         /addEventListener\("pointerup", releaseTap, true\)/.test(script) &&
         /releaseTap[\s\S]{0,700}?runMoment\(\{ long: false \}\)/.test(script),
         "the projects stay on screen; the answer to touching one is the moment");
-    check("a drag, a long press or a moving page never raises it",
+    check("a drag or a long press never raises it",
         /moved > 10 \|\| Date\.now\(\) - tap\.at > 900/.test(script) &&
-        /Date\.now\(\) - state\.lastScrollInput < 1000/.test(script),
-        "the tail of a scroll that ends over the scene is not a decision");
+        !/lastScrollInput < 1000/.test(script),
+        "movement and duration decide; a scroll timer was hiding the barrier behind real taps");
     check("a scripted navigation is still checked against the public rule",
         /blocked scripted navigation/.test(script) && /if \(restricted\(target\)\)/.test(script));
     check("the page the visitor is already on is public",
@@ -543,9 +552,10 @@ function check(name, condition, detail) {
  *
  * The owner counted two cards on one scroll-down: the date arrived, and
  * 900ms later the countdown joined it as a second composition. The
- * boundary could also re-fire on every crossing, and a tap that landed
- * mid-scroll played the short moment on top of both. These three checks
- * are the contract the fix was written against.
+ * boundary could also re-fire on every crossing. These checks are the
+ * contract the fix was written against; the third one now guards the
+ * other direction — the scroll timer that once silenced real taps was
+ * removed when the owner reported the barrier never firing at all.
  */
 
 {
@@ -555,9 +565,9 @@ function check(name, condition, detail) {
     check("gränsen avspelas en gång per sidload",
         /state\.boundaryPlayed = true/.test(script) &&
         /if \(state\.boundaryPlayed\) return/.test(script));
-    check("korta momentet tystas medan sidan rör sig under fingret",
-        /Date\.now\(\) - state\.lastScrollInput < 1000/.test(script) &&
-        /noteTouchTravel/.test(script));
+    check("ingen scroll-timer tystar längre det korta momentet",
+        !/lastScrollInput < 1000/.test(script),
+        "tiden efter en scroll dolde barriären för äkta klick");
 }
 
 /* ------------------------------------------------------------------ */

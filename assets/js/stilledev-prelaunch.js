@@ -102,9 +102,10 @@
         // precise: two cards on one scroll-down. One crossing, one card.
         boundaryPlayed: false,
         // The last time the page actually moved under a finger or a wheel.
-        // A tap that arrives within this window is part of a scroll, not a
-        // decision to open a restricted link, and must not produce the short
-        // moment in the middle of the passage.
+        // Kept as a reading of the page, no longer as a gate: movement and
+        // duration in releaseTap decide what a gesture was, because the
+        // timer that once ran from this reading was hiding the barrier
+        // behind real taps.
         lastScrollInput: 0,
         teardown: [],
         readyAt: null,
@@ -1148,11 +1149,19 @@
             var y = event.clientY;
             if (x === undefined || y === undefined) return false;
 
-            // The mark is the canvas. If the pointer is over the canvas and the
-            // gate is on, the click belongs to the scene.
             var el = document.elementFromPoint(x, y);
             if (!el) return false;
-            return el.tagName === "CANVAS" || Boolean(el.closest && el.closest("canvas"));
+
+            // The real controls keep working — the cookie banner, the chat,
+            // the nav chrome: anything the visitor is meant to operate.
+            if (el.closest && el.closest("a,button,input,textarea,select,[contenteditable]")) return false;
+
+            // Everything else over the stage belongs to the scene: the canvas
+            // itself, and the engine's own DOM layer that answers
+            // elementFromPoint first. Accepting only CANVAS meant that layer
+            // always won, the shield never armed, and a tap on a project
+            // opened it.
+            return Boolean(el.closest && (el.closest("canvas") || el.closest("#Stage")));
         }
 
         function swallow(event) {
@@ -1166,21 +1175,20 @@
         // A tap, and only a tap. pointerdown remembers where and when;
         // pointerup decides. The distance moved separates a decision from the
         // tail of a scroll — a flick that ends over the scene must not raise
-        // anything — and the scroll reading keeps "the page was still moving
-        // under the finger" out of it too. When it is a tap, the scene answers
-        // with the short moment: the projects stay visible behind the scrim,
-        // and the answer to touching one is the announcement, not the
-        // project. This is the click the owner asked to be turned into a
-        // barrier.
+        // anything. When it is a tap, the scene answers with the short
+        // moment: the projects stay visible behind the scrim, and the answer
+        // to touching one is the announcement, not the project. This is the
+        // click the owner asked to be turned into a barrier.
         var tapStart = null;
 
         function armTap(event) {
             if (!state.active || event.button !== 0) return;
             if (!pointInMark(event)) return;
+            // Record only — never stop the down event. A drag and a tap
+            // start identically, and swallowing the down muted every gesture
+            // the engine begins with it, touch scrolling above all. The
+            // decision belongs to the way up, where movement can be measured.
             tapStart = { x: event.clientX, y: event.clientY, at: Date.now() };
-            trace("canvas click swallowed");
-            event.preventDefault();
-            event.stopImmediatePropagation();
         }
 
         function releaseTap(event) {
@@ -1190,7 +1198,6 @@
             if (!state.active) return;
             var moved = Math.abs(event.clientX - tap.x) + Math.abs(event.clientY - tap.y);
             if (moved > 10 || Date.now() - tap.at > 900) return;
-            if (Date.now() - state.lastScrollInput < 1000) return;
             if (!pointInMark(event)) return;
             event.preventDefault();
             event.stopImmediatePropagation();
@@ -1481,14 +1488,6 @@
         if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
         if (event.button !== 0) return;
 
-        // A click that lands while the page is still moving under the finger
-        // is a scroll's side-effect, not a decision: the anchor stays dead
-        // (it was stopped above), but the short moment does not play. This is
-        // what used to put a card on screen in the middle of the passage to
-        // the boundary — the visitor then met the real announcement a moment
-        // later and saw two cards where one was asked for.
-        if (Date.now() - state.lastScrollInput < 1000) return;
-
         runMoment({ long: false });
     }
 
@@ -1515,6 +1514,17 @@
         return text;
     }
 
+    // The clock belongs to the page, not to the load. The engine paints its
+    // loading screen while the scene does not exist yet, and the date and
+    // the countdown must not be the first thing a visitor reads on a black
+    // screen. The scene announces itself the same way the contact layer
+    // already waits for it, so the clock waits for that too.
+    var sceneReady = Boolean(window.StilledevContact);
+    window.addEventListener("stilledev-scene-ready", function () {
+        sceneReady = true;
+        if (countdown) onPageScroll();
+    }, { once: true });
+
     function buildCountdown() {
         if (countdown) return;
         var root = document.createElement("div");
@@ -1524,11 +1534,15 @@
         // attribute is set on the node before anything else looks at it, and
         // the first frame decides whether it shows.
         root.setAttribute("data-visible", "false");
+        var label = document.createElement("span");
+        label.className = "prelaunch-countdown-label";
+        label.textContent = COPY.release;
         var date = document.createElement("span");
         date.className = "prelaunch-countdown-date";
         date.textContent = COPY.date;
         var figures = document.createElement("span");
         figures.className = "prelaunch-countdown-figures";
+        root.appendChild(label);
         root.appendChild(date);
         root.appendChild(figures);
         document.body.appendChild(root);
@@ -1554,7 +1568,7 @@
     function onPageScroll() {
         state.lastScrollInput = Date.now();
         if (!countdown) return;
-        var away = scrollPosition() > 48;
+        var away = !sceneReady || scrollPosition() > 48;
         countdown.root.setAttribute("data-visible", away ? "false" : "true");
     }
 
@@ -1866,7 +1880,7 @@
         var sections = document.querySelectorAll(SECTION_SELECTOR);
         var countdownNode = document.querySelector(".prelaunch-countdown");
         return {
-            version: "2026-12-12a",
+            version: "2026-12-12b",
             trace: (window.__stilledevTrace || []).slice(),
             active: state.active,
             preview: state.preview,

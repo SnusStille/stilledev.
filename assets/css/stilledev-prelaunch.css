@@ -53,13 +53,23 @@ html[data-prelaunch-locked="true"] .prelaunch-countdown[data-visible="true"] {
     opacity: 1;
 }
 
+.prelaunch-countdown-label {
+    /* The words the announcement already carries ("Release date"), so the
+       standing clock says the same thing the veil says. */
+    letter-spacing: .3em;
+    color: rgb(226 232 240 / 44%);
+}
+
 .prelaunch-countdown-date {
+    /* A shade larger than the label — the owner's "lite lite större". */
+    font-size: 1.2em;
     letter-spacing: .26em;
 }
 
 .prelaunch-countdown-figures {
     /* One line, tabular figures, so the seconds tick without the row
        jittering. */
+    font-size: 1.2em;
     font-variant-numeric: tabular-nums;
     letter-spacing: .12em;
     color: rgb(226 232 240 / 72%);

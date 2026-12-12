@@ -193,7 +193,7 @@ async function run(pathname, options = {}) {
     if (res instanceof Response) {
         const body = await res.text();
         check("  …and the fallback names the release rather than an error",
-            /Opening 01-01-27/.test(body) && !/gate error/i.test(body));
+            /Release date 01-01-27/.test(body) && !/gate error/i.test(body));
         check("  …and is still never cached",
             (res.headers.get("cache-control") || "").includes("no-store"));
         check("  …and is still never indexed",

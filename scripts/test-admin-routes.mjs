@@ -169,8 +169,11 @@ check("preview refuses an anonymous caller", /action === "preview"[\s\S]{0,120}!
 // said the site was open. Turning devmode on now clears preview in the
 // same response.
 check("entering devmode also ends the public preview",
-    /if \(enabled\) cookies\.push\(serializeCookie\(COOKIE\.preview/.test(session),
+    /if \(enabled\) cookies\.push\(serialize\(COOKIE\.preview/.test(session),
     "devmode + preview = fortfarande gata, trots att panelen säger öppet");
+check("the session route only calls the serializer it defines",
+    !/serializeCookie\(/.test(session),
+    "serializeCookie is not defined in this file — the devmode POST answered 500 and the cookie was never written");
 check("every POST that is not one of the three is a 404", /return json\(404, \{ error: "not_found" \}\)/.test(session));
 
 

@@ -200,6 +200,10 @@ body.stilledev-contact-open .stilledev-footer-links a { display: none; }
 @media (max-width: 700px) {
     .contact-copy button { min-height: 44px; }
 
+    /* The owner's ask: the Discord door goes on a phone. Instagram and
+       LinkedIn stay; the column keeps its rhythm with one fewer row. */
+    .contact-socials a[href*="discord"] { display: none; }
+
     /* ---------- The column, on a phone ----------
      *
      * Same elements, same place, same copy. What changes is that it stops

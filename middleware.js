@@ -379,7 +379,7 @@ async function restrictedAnswer(request) {
                 "<body style=\"margin:0;background:#000;color:#8b9aa1;" +
                 "font:12px/1.6 ui-monospace,monospace;display:grid;place-items:center;" +
                 "min-height:100vh;text-align:center\">" +
-                "<p>Opening 01-01-27<br><a href=\"/\" style=\"color:#9fe8dc\">Stilledev</a></p>",
+                "<p>Release date 01-01-27<br><a href=\"/\" style=\"color:#9fe8dc\">Stilledev</a></p>",
                 {
                     status: 200,
                     headers: {
