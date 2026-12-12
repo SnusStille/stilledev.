@@ -8,22 +8,25 @@
 <meta name="color-scheme" content="dark">
 <title>Stilledev · Admin</title>
 <link rel="icon" type="image/png" sizes="32x32" href="/assets/meta/favicon-32x32.png?v=6">
-<link rel="stylesheet" href="/assets/css/stilledev-prelaunch.css?v=20">
-<link rel="stylesheet" href="/assets/css/stilledev-admin.css?v=7">
+<link rel="stylesheet" href="/assets/css/stilledev-prelaunch.css?v=21">
+<link rel="stylesheet" href="/assets/css/stilledev-admin.css?v=8">
 </head>
 <body class="admin" data-admin>
 <div class="admin-shell">
 
   <header class="admin-head">
     <p class="admin-mark">Stilledev <span>/</span> Admin</p>
-    <nav class="admin-head-nav">
-      <a class="admin-quiet-link" href="#visitors">Visitors</a>
-      <a class="admin-quiet-link" href="#devmode">Devmode</a>
-      <a class="admin-quiet-link" href="#release-list">List</a>
-      <a class="admin-quiet-link" href="#activity">Activity</a>
-      <a class="admin-quiet-link" href="#release">Release</a>
+    <nav class="admin-head-nav" data-head-nav aria-label="Sections">
+      <a class="admin-quiet-link" href="#visitors" data-spy="visitors"><i>01</i>Visitors</a>
+      <a class="admin-quiet-link" href="#devmode" data-spy="devmode"><i>02</i>Devmode</a>
+      <a class="admin-quiet-link" href="#release-list" data-spy="release-list"><i>03</i>List</a>
+      <a class="admin-quiet-link" href="#activity" data-spy="activity"><i>04</i>Activity</a>
+      <a class="admin-quiet-link" href="#release" data-spy="release"><i>05</i>Release</a>
+      <span class="admin-head-count" data-head-count hidden>opens in <b data-head-count-value>—</b></span>
+      <button class="admin-head-kbd" type="button" data-palette-open aria-label="Open the command palette"><kbd>K</kbd></button>
       <a class="admin-quiet-link" href="/" target="_blank" rel="noopener">View site ↗</a>
       <span class="admin-status" data-status><span class="admin-dot" aria-hidden="true"></span><span data-status-text>locked</span></span>
+      <button class="admin-btn admin-btn--tiny" type="button" data-devmode-quick hidden>Devmode</button>
       <button class="admin-btn admin-btn--quiet" type="button" data-signout hidden>Sign out</button>
     </nav>
   </header>
@@ -304,6 +307,6 @@
   </footer>
 </div>
 
-<script src="/assets/js/stilledev-admin.js?v=11" defer></script>
+<script src="/assets/js/stilledev-admin.js?v=12" defer></script>
 </body>
 </html>

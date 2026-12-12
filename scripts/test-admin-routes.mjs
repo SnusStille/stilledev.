@@ -56,6 +56,17 @@ check(
     bySource.get("/api/auth/preview") === "/api/auth/session",
     bySource.get("/api/auth/preview") || "saknas",
 );
+// The owner typed /admin and got the landing page: the catch-all rewrite
+// matched it, and a panel nobody can reach is a panel with no sign-in. The
+// rule must sit in front of the catch-all, not merely exist somewhere.
+check(
+    "the panel has a route of its own, before the catch-all",
+    bySource.get("/admin") === "/admin/index.html" &&
+        bySource.get("/admin/") === "/admin/index.html" &&
+        rewrites.findIndex((rule) => rule.source === "/admin") <
+            rewrites.findIndex((rule) => String(rule.source).indexOf("(?") !== -1),
+    bySource.get("/admin") || "saknas",
+);
 check("there are still no legacy routes", config.routes === undefined);
 // The catch-all that serves the scene is /((?!api/).*) — it is allowed to
 // point at index.html precisely because the negative lookahead means it can
@@ -273,6 +284,23 @@ check("a failed refresh keeps the last data instead of erasing it",
 
 check("the release countdown keeps ticking while the page is open",
     /function startTicker/.test(panel));
+
+check("the menu lights up the section you are in",
+    /data-spy/.test(read("admin/index.html")) &&
+        /function installScrollspy/.test(panel) &&
+        /IntersectionObserver/.test(panel),
+    "five numbered anchors are a map only when one of them is lit");
+
+check("the header counts the wait and can switch devmode",
+    /data-head-count/.test(read("admin/index.html")) &&
+        /els\.headCountValue/.test(panel) &&
+        /data-devmode-quick/.test(read("admin/index.html")) &&
+        /els\.devmodeQuick/.test(panel),
+    "the two things the owner checks most, without scrolling to section 02");
+
+check("the palette is reachable from the header",
+    /data-palette-open/.test(read("admin/index.html")) &&
+        /paletteOpen\.addEventListener\("click", openPalette\)/.test(panel));
 
 check("there are keyboard shortcuts, and they stay out of the way of typing",
     /function shortcuts/.test(panel) && /typing/.test(panel),

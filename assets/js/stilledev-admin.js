@@ -169,6 +169,7 @@
         els.gate.hidden = false;
         els.panel.hidden = true;
         els.signout.hidden = true;
+        if (els.devmodeQuick) els.devmodeQuick.hidden = true;
         setStatus("locked");
         if (message) els.loginError.textContent = message;
     }
@@ -177,6 +178,8 @@
         els.gate.hidden = true;
         els.panel.hidden = false;
         els.signout.hidden = false;
+        if (els.devmodeQuick) els.devmodeQuick.hidden = false;
+        installScrollspy();
         setStatus("owner");
         els.loginError.textContent = "";
     }
@@ -738,6 +741,13 @@
             on.textContent = devmode ? "Open the site ↗" : "Enter Devmode";
         }
 
+        // The header's own switch, kept in step with the section below.
+        if (els.devmodeQuick) {
+            els.devmodeQuick.textContent = devmode ? "Devmode · on" : "Devmode";
+            els.devmodeQuick.setAttribute("data-active", devmode ? "true" : "false");
+            els.devmodeQuick.setAttribute("aria-pressed", devmode ? "true" : "false");
+        }
+
         // The sentence at the top depends on this too.
         if (state.data) now(state.data);
     }
@@ -1280,6 +1290,53 @@
             modes[mi].setAttribute("data-active", on ? "true" : "false");
             modes[mi].setAttribute("aria-pressed", on ? "true" : "false");
         }
+
+        // The header's own reading of the same clock: days and hours in
+        // one chip, so the wait is visible from any section of the page.
+        if (els.headCount && els.headCountValue) {
+            var headLeft = release.preLaunch !== false && release.releaseAt
+                ? new Date(release.releaseAt).getTime() - Date.now()
+                : -1;
+            if (headLeft > 0) {
+                var headTotal = Math.floor(headLeft / 1000);
+                var headDays = Math.floor(headTotal / 86400);
+                var headHours = Math.floor((headTotal % 86400) / 3600);
+                els.headCountValue.textContent =
+                    headDays + "d " + (headHours < 10 ? "0" : "") + headHours + "h";
+                els.headCount.hidden = false;
+            } else {
+                els.headCount.hidden = true;
+            }
+        }
+    }
+
+    /* Which section is under the eye. The header's numbers light up as the
+       page moves, so the menu is a map rather than a list of anchors. The
+       observer is installed once per page load and only when the panel is
+       actually shown — a sign-in form has no sections to spy on. */
+    var scrollspyInstalled = false;
+
+    function installScrollspy() {
+        if (scrollspyInstalled) return;
+        if (!("IntersectionObserver" in window)) return;
+        var links = document.querySelectorAll("[data-spy]");
+        if (!links.length) return;
+        scrollspyInstalled = true;
+        var byId = {};
+        for (var i = 0; i < links.length; i++) {
+            byId[links[i].getAttribute("data-spy")] = links[i];
+        }
+        var observer = new IntersectionObserver(function (entries) {
+            for (var e = 0; e < entries.length; e++) {
+                if (!entries[e].isIntersecting) continue;
+                var id = entries[e].target.id;
+                for (var key in byId) {
+                    byId[key].setAttribute("data-active", key === id ? "true" : "false");
+                }
+            }
+        }, { rootMargin: "-20% 0px -65% 0px" });
+        var sections = document.querySelectorAll("section.admin-section[id]");
+        for (var s = 0; s < sections.length; s++) observer.observe(sections[s]);
     }
 
     /* How far along the wait is, as a fraction.
@@ -1334,6 +1391,9 @@
         els.health = $("[data-health]");
         els.signupSearch = $("[data-signup-search]");
         els.releaseFill = $("[data-release-fill]");
+        els.headCount = $("[data-head-count]");
+        els.headCountValue = $("[data-head-count-value]");
+        els.devmodeQuick = $("[data-devmode-quick]");
 
         // The release override, and the opening email
         els.releaseForm = $("[data-release-form]");
@@ -1428,6 +1488,19 @@
                 act("set-release", { mode: button.getAttribute("data-mode") }, button);
             });
         }
+
+        // The header's devmode switch: the same two actions as section 02,
+        // where the hand already is when the panel opens.
+        if (els.devmodeQuick) {
+            els.devmodeQuick.addEventListener("click", function () {
+                if (state.devmode) leaveDevmode();
+                else devmode();
+            });
+        }
+
+        // The palette, one key away from anywhere on the page.
+        var paletteOpen = $("[data-palette-open]");
+        if (paletteOpen) paletteOpen.addEventListener("click", openPalette);
         $("[data-copy]").addEventListener("click", copyLink);
         $("[data-export]").addEventListener("click", exportCsv);
         var all = $("[data-export-all]");

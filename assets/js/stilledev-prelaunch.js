@@ -1925,6 +1925,33 @@
     }
 
     /* ------------------------------------------------------------------ *
+     * The devmode badge
+     * ------------------------------------------------------------------ *
+     *
+     * Only a devmode browser ever sees this: a small chip, bottom left,
+     * naming the mode it is in and opening the panel. It is the answer to
+     * "is this cookie actually working" — the question behind both bugs
+     * this file was asked to fix — and it costs a visitor nothing, because
+     * the node is never created for one.
+     */
+    var devBadge = null;
+
+    function buildDevBadge() {
+        if (devBadge || !state.developer || !document.body) return;
+        devBadge = document.createElement("a");
+        devBadge.className = "prelaunch-devbadge";
+        devBadge.href = "/admin";
+        devBadge.title = "Open the panel";
+        devBadge.textContent = "Devmode";
+        document.body.appendChild(devBadge);
+    }
+
+    function stopDevBadge() {
+        if (devBadge && devBadge.parentNode) devBadge.parentNode.removeChild(devBadge);
+        devBadge = null;
+    }
+
+    /* ------------------------------------------------------------------ *
      * Developer access
      *
      * There is no longer a keyboard shortcut. Owner access and Devmode live at
@@ -2002,6 +2029,7 @@
 
         if (state.developer) {
             trace("developer, full access — the layer stands down");
+            buildDevBadge();
             document.documentElement.removeAttribute("data-prelaunch-locked");
             state.active = false;
             return;
@@ -2012,6 +2040,7 @@
             trace("developer, public preview — showing what a visitor sees");
         }
 
+        stopDevBadge();
         state.active = true;
         // Set on the root before anything else in this function runs, and left
         // there until the release instant or the gate is lifted. The stylesheet
@@ -2227,7 +2256,7 @@
         var sections = document.querySelectorAll(SECTION_SELECTOR);
         var countdownNode = document.querySelector(".prelaunch-countdown");
         return {
-            version: "2026-12-12h",
+            version: "2026-12-12i",
             trace: (window.__stilledevTrace || []).slice(),
             active: state.active,
             preview: state.preview,
@@ -2317,6 +2346,7 @@
                         // a visitor, which is the same confusion in a new place.
                         state.developer = true;
                         state.preview = false;
+                        buildDevBadge();
                         trace("developer arrived after the layer started — tearing it down");
                         destroy();
                         // Not into silence — but only when Devmode actually

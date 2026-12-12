@@ -1203,3 +1203,84 @@
     background: #9fe8dc;
     border-color: #9fe8dc;
 }
+
+/* ---------- The header, as a menu ----------
+   Five numbered links that light up with the section under the eye, the
+   clock in one chip, the palette one key away, and the devmode switch
+   where the hand already rests. The panel is a tool used many times a
+   day; its menu should say where you are without a scroll. */
+.admin-quiet-link i {
+    font-style: normal;
+    font-size: .85em;
+    letter-spacing: .1em;
+    color: #3f4a50;
+    margin-right: .5em;
+    transition: color 0.2s ease;
+}
+
+.admin-quiet-link[data-active="true"] {
+    color: #9fe8dc;
+    border-bottom-color: #9fe8dc;
+}
+
+.admin-quiet-link[data-active="true"] i {
+    color: #9fe8dc;
+}
+
+.admin-head-count {
+    font-size: 9px;
+    letter-spacing: .2em;
+    text-transform: uppercase;
+    color: #5d676d;
+    white-space: nowrap;
+}
+
+.admin-head-count b {
+    font-weight: 400;
+    color: #9fe8dc;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: .14em;
+}
+
+.admin-head-count[hidden] { display: none; }
+
+.admin-head-kbd {
+    display: inline-flex;
+    align-items: center;
+    border: 1px solid #2c3a41;
+    border-radius: 5px;
+    background: transparent;
+    padding: .25em .55em .2em;
+    cursor: pointer;
+    transition: border-color 0.2s ease;
+}
+
+.admin-head-kbd kbd {
+    font: inherit;
+    font-size: 9px;
+    letter-spacing: .12em;
+    color: #7e8c93;
+}
+
+.admin-head-kbd:hover,
+.admin-head-kbd:focus-visible {
+    border-color: #527b7f;
+}
+
+.admin-btn--tiny {
+    font-size: 9px;
+    padding: .38em .85em .32em;
+    letter-spacing: .16em;
+    text-transform: uppercase;
+}
+
+.admin-btn--tiny[data-active="true"] {
+    background: #9fe8dc;
+    border-color: #9fe8dc;
+    color: #06231f;
+}
+
+@media (max-width: 1180px) {
+    .admin-head { flex-wrap: wrap; row-gap: .7rem; }
+    .admin-mark { flex: 1 1 100%; }
+}

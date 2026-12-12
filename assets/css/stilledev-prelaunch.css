@@ -399,3 +399,33 @@ html:is([data-prelaunch-veil="true"], [data-prelaunch-hold="true"]) .stilledev-s
     .prelaunch-reveal-date { will-change: auto; }
 }
 
+
+/* ---------- The devmode badge ----------
+
+   A chip only a devmode browser ever receives: proof the cookie works,
+   and one click back to the panel. It sits above the footer and below
+   every screen — the black moment still gets the last word — and a
+   visitor's page never creates the node at all. */
+.prelaunch-devbadge {
+    position: fixed;
+    left: 14px;
+    bottom: 14px;
+    z-index: 999999;
+    font: 400 9px/1 nbarchitekt, monospace;
+    letter-spacing: .26em;
+    text-transform: uppercase;
+    text-decoration: none;
+    color: rgb(159 232 220 / 62%);
+    border: 1px solid rgb(159 232 220 / 22%);
+    border-radius: 999px;
+    padding: .5em .9em .45em;
+    background: rgb(3 7 8 / 55%);
+    backdrop-filter: blur(6px);
+    transition: color .2s ease, border-color .2s ease;
+}
+
+.prelaunch-devbadge:hover,
+.prelaunch-devbadge:focus-visible {
+    color: rgb(159 232 220 / 95%);
+    border-color: rgb(159 232 220 / 55%);
+}

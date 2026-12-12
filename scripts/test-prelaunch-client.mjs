@@ -126,6 +126,13 @@ function check(name, condition, detail) {
         /setInterval\(tickCountdown, 1000\)/.test(script) &&
         /clearInterval\(countdown\.timer\)/.test(script),
         "the owner asked for the countdown back — under the date, ticking, stopped with the clock");
+    check("devmode carries its own badge, and visitors never get the node",
+        /className = "prelaunch-devbadge"/.test(script) &&
+        /if \(devBadge \|\| !state\.developer \|\| !document\.body\) return;/.test(script) &&
+        /buildDevBadge\(\)/.test(script) &&
+        /stopDevBadge\(\)/.test(script) &&
+        /\.prelaunch-devbadge/.test(css),
+        "proof the cookie works, one click back to the panel, zero cost to a visitor");
     check("the clock stops with the layer",
         /function stopCountdown\(\) \{[\s\S]{0,260}?countdown\.root\.parentNode\.removeChild\(/.test(script));
     check("the clock sits under the scene, not over it",
