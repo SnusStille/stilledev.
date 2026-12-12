@@ -14,7 +14,7 @@
 // 2. The panel's own description of a failure has to match what it will
 //    actually see, because the owner reads that sentence and acts on it.
 
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 
@@ -259,6 +259,31 @@ check("the panel is printable",
 check("the tables pin their action column on a phone",
     /position: sticky/.test(read("assets/css/stilledev-admin.css")),
     "otherwise the buttons are off-screen and nothing says so");
+
+/* ------------------------------------------------------------------ *
+ * The build has to run somewhere that is not this machine
+ * ------------------------------------------------------------------ *
+ *
+ * A deployment failed with module_not_found because a test imported its
+ * sibling modules by absolute path — the path of the sandbox it was written
+ * in. Everything passed here. Nothing passed in the builder, which has no
+ * /home/user. The suite that proves the build is sound has to be sound in the
+ * build, and it is the one place nobody looks for a hard-coded directory.
+ */
+
+{
+    const scripts = readdirSync("scripts").filter((f) => f.endsWith(".mjs"));
+    const absolute = [];
+    for (const file of scripts) {
+        const text = read(`scripts/${file}`);
+        // import("..."), from "...", require("...") — any of them, absolute.
+        const hits = text.match(/(?:from|import|require)\s*\(?\s*["'](\/(?:home|Users|root|tmp)\/[^"']*)["']/g);
+        if (hits) absolute.push(`${file}: ${hits[0].slice(0, 60)}`);
+    }
+    check("no test imports from an absolute path",
+        absolute.length === 0,
+        absolute.join(" · ") || "the builder has no /home/user");
+}
 
 console.log(`\n${passed} passed, ${failed} failed`);
 process.exit(failed === 0 ? 0 : 1);
