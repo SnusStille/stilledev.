@@ -7,8 +7,8 @@
 <meta name="robots" content="noindex, nofollow, noarchive">
 <title>Stilledev · Admin</title>
 <link rel="icon" type="image/png" sizes="32x32" href="/assets/meta/favicon-32x32.png?v=6">
-<link rel="stylesheet" href="/assets/css/stilledev-prelaunch.css?v=4">
-<link rel="stylesheet" href="/assets/css/stilledev-admin.css?v=2">
+<link rel="stylesheet" href="/assets/css/stilledev-prelaunch.css?v=5">
+<link rel="stylesheet" href="/assets/css/stilledev-admin.css?v=3">
 </head>
 <body class="admin" data-admin>
 <div class="admin-shell">
@@ -51,6 +51,12 @@
 
   <!-- The panel ----------------------------------------------------------- -->
   <div class="admin-body" data-panel hidden>
+
+    <!-- What to fix, if anything ------------------------------------------
+         A panel that says "could not load" leaves the owner guessing which of
+         six things is wrong. This strip names them. It is hidden when
+         everything is in order, which is the common case. -->
+    <section class="admin-health" data-health hidden aria-live="polite"></section>
 
     <section class="admin-cards" data-cards></section>
 
@@ -111,7 +117,11 @@
       </p>
 
       <div class="admin-row">
+        <input class="admin-input admin-input--search" type="search" data-signup-search
+               placeholder="Filter by address" aria-label="Filter the release list by address"
+               autocomplete="off" spellcheck="false">
         <button class="admin-btn admin-btn--quiet" type="button" data-export>Export CSV</button>
+        <button class="admin-btn admin-btn--quiet" type="button" data-copy-list>Copy all</button>
         <button class="admin-btn admin-btn--quiet" type="button" data-mark-all>Mark all as notified</button>
         <span class="admin-hint" data-signup-hint></span>
       </div>
@@ -154,6 +164,6 @@
   </footer>
 </div>
 
-<script src="/assets/js/stilledev-admin.js?v=3" defer></script>
+<script src="/assets/js/stilledev-admin.js?v=4" defer></script>
 </body>
 </html>

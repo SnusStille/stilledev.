@@ -25,7 +25,8 @@ import { fileURLToPath } from "node:url";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
-const script = readFileSync(path.join(root, "assets/js/stilledev-prelaunch.js"), "utf8")
+const read = (relative) => readFileSync(path.join(root, relative), "utf8");
+const script = read("assets/js/stilledev-prelaunch.js")
     .replace(/\/\*[\s\S]*?\*\//g, "");
 const css = readFileSync(path.join(root, "assets/css/stilledev-prelaunch.css"), "utf8");
 
@@ -257,17 +258,116 @@ function check(name, condition, detail) {
     check("readiness requires two agreeing measurements",
         /readyAt/.test(script) && /Math\.abs\(at - state\.readyAt\)/.test(script));
     check("a boundary of zero can never fire",
-        /at < window\.innerHeight\) return/.test(script));
+        /at < window\.innerHeight \* 0\.5\) return/.test(script));
     check("readiness gives up rather than polling forever",
         /attempt > 300/.test(script));
 
-    check("the scroll lock remembers what it overwrote",
-        /previousOverflow/.test(script));
+    // The lock has to cover every element that can scroll, and hand each one
+    // back exactly what it took. A single remembered value was enough while
+    // there was a single element; on a phone there are three, and restoring
+    // one of them is how a "held" page came back still held.
+    check("the scroll lock remembers what it overwrote, per element",
+        /state\.held\.push\(\{ node:/.test(script));
     check("unlocking restores the engine's own overflow",
-        /root\.style\.overflow = state\.previousOverflow/.test(script),
+        /held\[i\]\.node\.style\.overflow = held\[i\]\.overflow \|\| ""/.test(script),
         'writing "" removes the stylesheet rule the scene scrolls with');
+    check("the lock names the document, not only the container",
+        /lockableScrollers/.test(script) && /document\.scrollingElement/.test(script));
     check("there is a cooldown between reveals",
         /state\.cooldown = false/.test(script));
+}
+
+/* ------------------------------------------------------------------ *
+ * The phone scrolls a different element
+ * ------------------------------------------------------------------ *
+ *
+ * hydra's mobile path sets HYDRA_MOBILE_SCROLL, and when it is on the engine
+ * stops scrolling its own container and lets the document scroll. .FXScroll is
+ * still in the DOM and still passes every "is this a scroller?" test, but its
+ * scrollTop stays at zero — so a boundary check that read it never fired at the
+ * boundary on a phone, and the work section was readable before anything
+ * stopped the visitor. That is the bug the owner described.
+ */
+
+{
+    check("the scroll position is read from whichever element carries it",
+        /function scrollPosition\(\)/.test(script));
+    check("the document is a candidate, not just the container",
+        /documentScroller\(\)/.test(script) && /document\.scrollingElement/.test(script));
+    check("the boundary is measured in the same space as the position",
+        /function boundaryInScrollSpace\(\)/.test(script));
+    check("the largest offset wins, so moving between elements cannot reset it",
+        /if \(doc && doc\.scrollTop > best\) best = doc\.scrollTop/.test(script));
+    check("the document's own scroll event is listened to",
+        /if \(doc\) on\(doc, "scroll"/.test(script));
+    check("a gesture is watched, because momentum scroll does not report",
+        /function startGestureWatch/.test(script) && /setInterval\(checkBoundary, 60\)/.test(script));
+    check("the gesture watch stops itself",
+        /function stopGestureWatch/.test(script) && /touchend/.test(script));
+    check("a phone does not wait for a scroller class that never comes",
+        /if \(doc\) \{[\s\S]{0,220}callback\(scrollRoot\(\) \|\| doc\)/.test(script));
+    check("the glide home moves whichever element is actually scrolled",
+        /targets = lockableScrollers\(\)\.filter/.test(script));
+}
+
+/* ------------------------------------------------------------------ *
+ * Nothing on the page may be reachable while the veil is up
+ * ------------------------------------------------------------------ *
+ *
+ * This was the leak. The veil sat at z-index 999994 and the footer at 999997,
+ * the contact sheet at 999998 and the signature at 999999 — so the scrim dimmed
+ * the scene and everything else floated on top of it in full brightness. On a
+ * phone the contact sheet is bottom-anchored and the footer is three lines
+ * under it, which is most of the screen. The visitor was looking at, and could
+ * tap, the whole page while it was supposed to be gone.
+ */
+
+{
+    const css = read("assets/css/stilledev-prelaunch.css");
+
+    const zOf = (text, selector) => {
+        const block = new RegExp(selector + "\\s*\\{([^}]*)\\}").exec(text);
+        const z = block && /z-index:\s*(\d+)/.exec(block[1]);
+        return z ? Number(z[1]) : null;
+    };
+
+    const veilZ = zOf(css, "\\.prelaunch-reveal");
+    check("the veil has a z-index", veilZ !== null, String(veilZ));
+
+    // Every layer the site puts on top of the scene, with the ceiling it must
+    // stay under. Kept as a list rather than a regex over all CSS because the
+    // point is that these specific pieces of chrome were above it.
+    const chrome = [
+        ["assets/css/stilledev-site-footer.css", "\\.stilledev-site-footer", "the footer"],
+        ["assets/css/stilledev-contact-links.css", "\\.contact-directory--scene", "the contact sheet"],
+        ["assets/css/stilledev-policy-scene.css", "\\[data-policy-open[^]]*\\]|\\.stilledev-policy-scene", "the policy scene"],
+    ];
+
+    for (const [file, selector, label] of chrome) {
+        const z = zOf(read(file), selector);
+        check(
+            `${label} sits under the veil`,
+            z === null || (veilZ !== null && z < veilZ),
+            z === null ? "ingen z-index" : `${z} < ${veilZ}`,
+        );
+    }
+
+    check("the signature and the footer links from index.html are under it too",
+        veilZ !== null && veilZ > 999999,
+        "the inline styles in index.html use 999999");
+    check("the veil fits in a signed 32-bit integer", veilZ !== null && veilZ < 2147483647, String(veilZ));
+
+    // Painted above is half of it. The other half is not accepting input.
+    check("the page under the veil takes no pointer events",
+        /html\[data-prelaunch-veil="true"\] body \{ pointer-events: none; \}/.test(css));
+    check("the veil itself still does",
+        /html\[data-prelaunch-veil="true"\] \.prelaunch-reveal \{ pointer-events: auto; \}/.test(css));
+    check("the flag is set and cleared with the veil",
+        /function markVeilUp/.test(script) &&
+        /markVeilUp\(true\)/.test(script) &&
+        /markVeilUp\(false\)/.test(script));
+    check("a click during the moment cannot reach anything",
+        /if \(state\.running\) \{[\s\S]{0,200}?stopImmediatePropagation/.test(script));
 }
 
 /* ------------------------------------------------------------------ *

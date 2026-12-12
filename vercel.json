@@ -124,6 +124,14 @@
   ],
   "rewrites": [
     {
+      "source": "/api/auth/logout",
+      "destination": "/api/auth/session"
+    },
+    {
+      "source": "/api/auth/preview",
+      "destination": "/api/auth/session"
+    },
+    {
       "source": "/geo",
       "destination": "/cdn/us-central1-at-services.cloudfunctions.net/geo"
     },

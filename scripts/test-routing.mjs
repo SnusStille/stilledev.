@@ -14,7 +14,11 @@
 //
 // Run: node scripts/test-routing.mjs
 
-import { readFileSync } from "node:fs";
+import { readFileSync, existsSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import { dirname, join } from "node:path";
+
+const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 
 let passed = 0;
 let failed = 0;
@@ -44,7 +48,21 @@ const config = JSON.parse(readFileSync(new URL("../vercel.json", import.meta.url
     check("rewrites are used instead",
         Array.isArray(config.rewrites) && config.rewrites.length > 0);
 
+    /* An API path may be rewritten — but only onto another API path.
+     *
+     * The rule this check exists for is the one that cost a day: a legacy
+     * `routes` entry sent /api/* to index.html, so every endpoint answered with
+     * the site and the panel reported "could not reach the server" while the
+     * functions were fine. What must never happen is an /api/ path landing on
+     * the site.
+     *
+     * What must be allowed is one function answering several names, which is
+     * how Sign out and Devmode exist at all without a ninth serverless function
+     * — the Hobby plan's ceiling is twelve and this project keeps a margin
+     * under it. /api/auth/logout -> /api/auth/session is a reverse proxy to a
+     * function, not a swallow. */
     let swallowsApi = null;
+    let proxiesApi = [];
     for (const rule of config.rewrites || []) {
         let re;
         try {
@@ -66,12 +84,26 @@ const config = JSON.parse(readFileSync(new URL("../vercel.json", import.meta.url
             "/api/signup",
             "/api/conversation",
         ]) {
-            if (re.test(path)) swallowsApi = `${rule.source} -> ${rule.destination} matches ${path}`;
+            if (!re.test(path)) continue;
+            if (String(rule.destination).startsWith("/api/")) {
+                proxiesApi.push(`${rule.source} -> ${rule.destination}`);
+            } else {
+                swallowsApi = `${rule.source} -> ${rule.destination} matches ${path}`;
+            }
         }
     }
-    check("no rewrite matches an API path",
+    check("no rewrite sends an API path to the site",
         swallowsApi === null,
         swallowsApi || "");
+    check("an API path may only be proxied to another API path",
+        proxiesApi.every((line) => line.includes("-> /api/")),
+        proxiesApi.join(", ") || "inga");
+    check("the proxy targets a file that exists",
+        proxiesApi.every((line) => {
+            const destination = line.split("-> ")[1];
+            return existsSync(join(root, `${destination}.mjs`));
+        }),
+        proxiesApi.join(", ") || "inga");
 
     // The catch-all still has to catch: a deep link must reach the scene, which
     // is a single-page application behind /index.html.

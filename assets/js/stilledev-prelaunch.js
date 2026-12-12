@@ -95,7 +95,7 @@
         cooldown: false,
         teardown: [],
         readyAt: null,
-        previousOverflow: null
+        held: []
     };
 
     var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -188,23 +188,50 @@
     // engine's own rule as well as this one, and the page stops scrolling for
     // good. The previous inline value is what gets put back — usually empty,
     // meaning "whatever the stylesheet said".
-    function lockScroll() {
+    /* The lock has to name every element that can scroll, not one.
+     *
+     * On a desktop that is the container. On a phone it is the document, and
+     * on iOS it is also the body, because Safari gives the body its own scroll
+     * offset when it feels like it. Locking only the container left the
+     * document free, so "held" pages still scrolled under a finger — which is
+     * precisely how a visitor walked through the gate on a phone: the moment
+     * repeated while the page was still moving.
+     */
+    function lockableScrollers() {
+        var found = [];
         var root = scrollRoot();
-        if (!root || state.locked) return;
-        state.previousOverflow = root.style.overflow;
-        root.style.overflow = "hidden";
-        state.locked = true;
+        if (root) found.push(root);
+        var doc = document.scrollingElement || document.documentElement;
+        if (doc && found.indexOf(doc) === -1) found.push(doc);
+        if (document.body && found.indexOf(document.body) === -1) found.push(document.body);
+        return found;
+    }
+
+    function lockScroll() {
+        if (state.locked) return;
+        state.held = [];
+        var targets = lockableScrollers();
+        for (var i = 0; i < targets.length; i++) {
+            state.held.push({ node: targets[i], overflow: targets[i].style.overflow });
+            targets[i].style.overflow = "hidden";
+        }
+        // The class the stylesheet uses for the fixed-position lock on iOS,
+        // where overflow:hidden on the body does not stop a touch drag.
+        document.documentElement.setAttribute("data-prelaunch-hold", "true");
+        state.locked = targets.length > 0;
     }
 
     function unlockScroll() {
-        var root = scrollRoot();
-        if (!root || !state.locked) return;
-        root.style.overflow = state.previousOverflow || "";
-
-        // Only fall back to the stylesheet's own behaviour if nothing is left,
-        // which is what the engine expects.
+        if (!state.locked) return;
+        var held = state.held || [];
+        for (var i = 0; i < held.length; i++) {
+            // "" means "whatever the stylesheet said", which is what the engine
+            // expects — writing a literal value there would outrank its rule.
+            held[i].node.style.overflow = held[i].overflow || "";
+        }
+        document.documentElement.removeAttribute("data-prelaunch-hold");
         state.locked = false;
-        state.previousOverflow = null;
+        state.held = [];
     }
 
     /* Where the projects section begins, in scrollTop pixels, measured from the
@@ -289,14 +316,36 @@
         return veil;
     }
 
+    // While the veil is visible the root carries a flag, and the stylesheet
+    // uses it to turn the page underneath inert. Both halves are needed: the
+    // veil is painted above the chrome, and the chrome is no longer clickable
+    // through it. Setting one without the other is how a fast tap ended up
+    // opening a link that was, visually, already covered.
+    function markVeilUp(up) {
+        var root = document.documentElement;
+        if (up) root.setAttribute("data-prelaunch-veil", "true");
+        else root.removeAttribute("data-prelaunch-veil");
+    }
+
     function showVeil() {
         var v = buildVeil();
-        v.root.removeAttribute("hidden");
+        // A hidden attribute is not the same as a paint that has happened. The
+        // veil is unhidden here and its scrim is set to zero, so the order of
+        // events is always: visible, then fade — never a jump from nothing to
+        // full.
+        if (v.root.hasAttribute("hidden")) {
+            v.scrim.style.transition = "none";
+            v.scrim.style.opacity = "0";
+            v.root.removeAttribute("hidden");
+            void v.scrim.offsetWidth;
+        }
+        markVeilUp(true);
         return v;
     }
 
     function hideVeil() {
         if (!veil) return;
+        markVeilUp(false);
         veil.root.setAttribute("hidden", "");
         veil.scrim.style.opacity = "0";
         veil.date.style.opacity = "0";
@@ -394,21 +443,30 @@
 
     function glideToTop(duration) {
         return new Promise(function (resolve) {
-            var root = scrollRoot();
-            if (!root) return resolve();
-            var from = root.scrollTop;
-            if (from <= 0) return resolve();
+            // Both candidates are tweened, not just one. On a phone the
+            // document is the one that moves; on a desktop it is the
+            // container. Writing zero to an element that was already at zero
+            // costs nothing, and writing to the wrong one used to mean the
+            // page did not move at all while the veil came down over it.
+            var targets = lockableScrollers().filter(function (node) {
+                return node.scrollTop > 0;
+            });
+            if (!targets.length) return resolve();
 
             if (reduceMotion) {
-                root.scrollTop = 0;
+                targets.forEach(function (node) { node.scrollTop = 0; });
                 return resolve();
             }
 
+            var from = targets.map(function (node) { return node.scrollTop; });
             var start = null;
             function step(now) {
                 if (start === null) start = now;
                 var t = clamp((now - start) / duration, 0, 1);
-                root.scrollTop = from * (1 - easeInOutCubic(t));
+                var keep = 1 - easeInOutCubic(t);
+                for (var i = 0; i < targets.length; i++) {
+                    targets[i].scrollTop = from[i] * keep;
+                }
                 if (t < 1) {
                     window.requestAnimationFrame(step);
                 } else {
@@ -566,23 +624,83 @@
      * The boundary
      * ------------------------------------------------------------------ */
 
+    /* ------------------------------------------------------------------ *
+     * Where the scroll actually is
+     *
+     * The old check read one element's scrollTop and believed it. That works
+     * on a desktop, where the scene scrolls a div. It is wrong on a phone, and
+     * the wrongness is not subtle: hydra's mobile path sets a flag called
+     * HYDRA_MOBILE_SCROLL, and when it is on the engine stops scrolling its
+     * own container and lets the document scroll instead. `.FXScroll` is still
+     * in the DOM and still looks like a scroller — it has overflow and
+     * content — so every "is this the scroller?" test this file owns answers
+     * yes, and its scrollTop stays at zero forever.
+     *
+     * The consequence was exactly what the owner described: on a phone the
+     * boundary never fired at the boundary, because the number it compared
+     * never moved. It fired late, or not at all, and the visitor saw the work
+     * section before anything stopped them.
+     *
+     * So the reading is now "how far has the visitor scrolled", from whichever
+     * element is carrying it: the document on mobile, the container on
+     * desktop. Both are cheap; neither assumes.
+     * ------------------------------------------------------------------ */
+
+    function documentScroller() {
+        var el = document.scrollingElement || document.documentElement;
+        return el && el.scrollHeight > el.clientHeight + 8 ? el : null;
+    }
+
+    // The furthest any candidate has been scrolled. Taking the largest rather
+    // than the first non-zero means a stage that moves the scroll from one
+    // element to another mid-visit cannot make the number fall back to zero.
+    function scrollPosition() {
+        var best = 0;
+        var doc = documentScroller();
+        if (doc && doc.scrollTop > best) best = doc.scrollTop;
+        var root = scrollRoot();
+        if (root && root.scrollTop > best) best = root.scrollTop;
+        return best;
+    }
+
+    // The boundary as a position in that same coordinate space.
+    function boundaryInScrollSpace() {
+        var doc = documentScroller();
+        if (doc) {
+            var section = document.querySelector(SECTION_SELECTOR);
+            if (section) {
+                var box = section.getBoundingClientRect();
+                if (box.height > 0) {
+                    // Document space: where the section's top sits minus the
+                    // 5vh of sections above it — but those are inside the same
+                    // flow, so the section's own offset is the boundary.
+                    return Math.max(0, box.top + doc.scrollTop);
+                }
+            }
+        }
+        return boundaryOffset();
+    }
+
     function checkBoundary() {
         if (!state.active || state.running || state.cooldown) return;
-        var root = scrollRoot();
-        if (!root) return;
 
-        var at = boundaryOffset();
-        if (at === null) return;
+        var position = scrollPosition();
+        var at = boundaryInScrollSpace();
 
         // Refuse to fire on a boundary that cannot be a real one. A zero here
         // means the scene is still being built, not that the visitor has
         // arrived at the projects.
-        if (at < window.innerHeight) return;
+        if (at === null || at < window.innerHeight * 0.5) return;
 
-        var position = root.scrollTop;
         var trigger = at * BOUNDARY_TRIGGER;
 
-        state.lastCheck = { position: Math.round(position), boundary: Math.round(at), trigger: Math.round(trigger) };
+        state.lastCheck = {
+            position: Math.round(position),
+            boundary: Math.round(at),
+            trigger: Math.round(trigger),
+            doc: Boolean(documentScroller()),
+        };
+
         if (position >= trigger) {
             trace("boundary crossed", state.lastCheck);
             runMoment({ long: true });
@@ -595,6 +713,21 @@
     // be silently absent. So wait for the scene instead of assuming it is here.
     function whenSceneReady(callback, attempt) {
         attempt = attempt || 0;
+        // A phone has the scene as a tall document rather than a scrolling
+        // container, so there is nothing to wait for here: the sections are in
+        // normal flow and their offsets are readable the moment they exist.
+        // Waiting for looksLikeScroller() on that layout is waiting forever,
+        // and that is why the gate on a phone behaved differently from the
+        // gate on a desktop.
+        var doc = documentScroller();
+        if (doc) {
+            var sections = document.querySelectorAll(SECTION_SELECTOR);
+            if (sections.length) {
+                callback(scrollRoot() || doc);
+                return;
+            }
+        }
+
         var root = scrollRoot();
 
         // A scroller existing is not enough. The engine grows the scene in
@@ -626,6 +759,24 @@
         whenSceneReady(attachBoundary);
     }
 
+    var gestureTimer = 0;
+
+    // A short, self-limiting watch. It runs only while a finger is down, so it
+    // costs nothing at rest, and it is what catches the case the owner
+    // described: a fast flick that crosses the boundary between two scroll
+    // events, before any single event shows the visitor on the far side.
+    function startGestureWatch() {
+        if (gestureTimer) return;
+        gestureTimer = window.setInterval(checkBoundary, 60);
+        window.setTimeout(stopGestureWatch, 4000);
+    }
+
+    function stopGestureWatch() {
+        if (!gestureTimer) return;
+        window.clearInterval(gestureTimer);
+        gestureTimer = 0;
+    }
+
     function attachBoundary(root) {
         if (!state.active) return;
         trace("boundary attached", { root: root.className, scrollHeight: root.scrollHeight });
@@ -638,8 +789,24 @@
         on(document, "scroll", checkBoundary, { passive: true, capture: true });
         on(document, "wheel", checkBoundary, { passive: true, capture: true });
         on(document, "touchmove", checkBoundary, { passive: true, capture: true });
+        on(document, "touchstart", checkBoundary, { passive: true, capture: true });
         on(root, "scroll", checkBoundary, { passive: true });
         on(root, "wheel", checkBoundary, { passive: true });
+
+        // On a phone the document is the scroll container, and the events that
+        // arrive on the way to it are the only warning before the section is
+        // already on screen. touchmove fires before the frame that would draw
+        // the next section, so checking there means the moment begins while
+        // the section is still one step away, not after it has been read.
+        var doc = document.scrollingElement || document.documentElement;
+        if (doc) on(doc, "scroll", checkBoundary, { passive: true });
+
+        // Momentum scrolling on iOS does not deliver a usable stream of
+        // touchmove events. A short interval during an active gesture is the
+        // only reliable way to notice that the boundary was passed at speed.
+        on(window, "touchstart", startGestureWatch, { passive: true });
+        on(window, "touchend", stopGestureWatch, { passive: true });
+        on(window, "touchcancel", stopGestureWatch, { passive: true });
 
         // The URL is the engine's own statement of which section is active.
         // This is a second, independent reading of the same fact: the engine
@@ -654,11 +821,11 @@
             if (!state.active || state.running || state.cooldown) return;
             var keys = { PageDown: 1, ArrowDown: 1, End: 1, " ": 1 };
             if (!keys[event.key]) return;
-            var root = scrollRoot();
-            if (!root) return;
-            var at = boundaryOffset();
-            if (at === null) return;
-            if (root.scrollTop < at * 0.55) return;
+            // The same reading the scroll listener uses. It used to read one
+            // element's scrollTop, which is zero on any layout where the
+            // document carries the scroll — so the keyboard check never fired
+            // there, and PageDown walked straight past the boundary.
+            if (scrollPosition() < (boundaryInScrollSpace() || 0) * 0.55) return;
             event.preventDefault();
             runMoment({ long: true });
         }, { passive: false });
@@ -813,11 +980,26 @@
 
         // Capture on the window, so it runs before the scene's own listeners,
         // which are attached to the stage element.
+        // A second, unconditional swallow while the veil is up. The veil is
+        // painted above the chrome and the page is inert underneath it, so
+        // this only has to catch the gap between "the moment started" and "the
+        // scrim has finished fading in".
+        function swallowWhileVeiled(event) {
+            if (!state.running) return;
+            event.preventDefault();
+            event.stopImmediatePropagation();
+            event.stopPropagation();
+        }
+
         window.addEventListener("click", swallow, true);
         window.addEventListener("pointerdown", swallow, true);
+        window.addEventListener("click", swallowWhileVeiled, true);
+        window.addEventListener("pointerdown", swallowWhileVeiled, true);
         state.teardown.push(function () {
             window.removeEventListener("click", swallow, true);
             window.removeEventListener("pointerdown", swallow, true);
+            window.removeEventListener("click", swallowWhileVeiled, true);
+            window.removeEventListener("pointerdown", swallowWhileVeiled, true);
         });
     }
 
@@ -966,6 +1148,18 @@
 
     function onDocumentClick(event) {
         if (!state.active) return;
+
+        // While the veil is up nothing on the page is available, including
+        // things that are not links: the scene's canvas hit targets, the
+        // contact sheet, the footer. A visitor who scrolled fast enough to be
+        // mid-gesture when the moment began must not be able to tap a control
+        // that is already covered.
+        if (state.running) {
+            event.preventDefault();
+            event.stopImmediatePropagation();
+            event.stopPropagation();
+            return;
+        }
 
         var anchor = findRestrictedAnchor(event.target);
         if (!anchor) return;

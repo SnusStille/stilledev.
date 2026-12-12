@@ -16,7 +16,7 @@
     window.__stilledevAdmin = { loaded: true };
 
     var els = {};
-    var state = { data: null, busy: false };
+    var state = { data: null, busy: false, filter: "" };
 
     function $(selector, root) {
         return (root || document).querySelector(selector);
@@ -108,13 +108,55 @@
         });
     }
 
+    /* ---------------------------------------------------------------- *
+     * Telling the server which action this is
+     * ---------------------------------------------------------------- *
+     *
+     * /api/auth/logout and /api/auth/preview are the same function as
+     * /api/auth/session, reached through a rewrite. A rewrite is a reverse
+     * proxy, so by the time the function runs the URL is the destination and
+     * no longer says which of the three the browser asked for. The cookie is
+     * how the client states it. See lib/endpoint.mjs for why that is a cookie
+     * and not a header.
+     *
+     * Set immediately before the request, cleared immediately after: it must
+     * never be present on a later call by accident.
+     */
+    var ACTION_COOKIE = "stilledev_auth_action";
+
+    function withAction(name, run) {
+        document.cookie = ACTION_COOKIE + "=" + encodeURIComponent(name) + "; Path=/; SameSite=Strict";
+        var clear = function () {
+            document.cookie = ACTION_COOKIE + "=; Path=/; Max-Age=0; SameSite=Strict";
+        };
+        var result;
+        try {
+            result = run();
+        } catch (error) {
+            clear();
+            throw error;
+        }
+        return Promise.resolve(result).then(
+            function (value) { clear(); return value; },
+            function (error) { clear(); throw error; },
+        );
+    }
+
     function describeFailure(error) {
         if (error && error.notJson) {
             return "The API answered with a page instead of data — the deploy's routing is sending /api/* to the site. Deploy from main.";
         }
         if (error && error.status === 429) return "Too many attempts. Wait fifteen minutes.";
+        if (error && error.status === 503) {
+            if (error.message === "supabase_not_configured") {
+                return "Supabase is not configured. SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY must both be set on this environment, and the deploy must run after they are added.";
+            }
+            return "The server is missing something it needs. Check the environment variables.";
+        }
         if (error && error.status === 500) return "The server is not configured. Check the environment variables.";
         if (error && error.status === 401) return "Wrong access key.";
+        if (error && error.status === 403) return "That session is not allowed to do this.";
+        if (error && error.status === 404) return "The API endpoint is not there. The deploy's routes are out of date.";
         if (error && error.status) return "The server answered " + error.status + ".";
         return "Could not reach the server.";
     }
@@ -207,14 +249,69 @@
     }
 
     function signout() {
-        request("/api/auth/logout", { method: "POST" })
-            .catch(function () { /* the cookie is cleared server-side either way */ })
-            .then(function () { showGate("Signed out."); });
+        withAction("logout", function () {
+            return request("/api/auth/logout", { method: "POST" });
+        })
+            .then(function () {
+                state.data = null;
+                state.filter = "";
+                if (els.signupSearch) els.signupSearch.value = "";
+                if (els.health) els.health.hidden = true;
+                showGate("Signed out.");
+            })
+            .catch(function (error) {
+                // Saying "signed out" when the request failed is a lie that
+                // leaves the owner signed in and believing otherwise.
+                els.loginError.textContent = "Could not sign out: " + describeFailure(error);
+            });
     }
 
     /* ---------------------------------------------------------------- *
      * Rendering
      * ---------------------------------------------------------------- */
+
+    /* ---------------------------------------------------------------- *
+     * What is wrong, if anything
+     *
+     * The panel can be open and useful with Supabase unset — sign-in works, the
+     * release table works — but the two data tables cannot. Saying so in one
+     * place, in words that name the variable and the fix, is the difference
+     * between "it's broken" and a thing you can do something about.
+     * ---------------------------------------------------------------- */
+
+    function health(data) {
+        if (!els.health) return;
+        var notes = [];
+
+        if (data && data.supabase === "missing") {
+            notes.push(
+                "Supabase is not configured, so the release list, Devmode grants and activity are unavailable. " +
+                "Set SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY in Vercel for Production and Preview, then redeploy. " +
+                "The key must be the Secret key, not the publishable one — a publishable key answers 401.",
+            );
+        } else if (data && data.supabase === "error") {
+            notes.push(
+                "Supabase answered with an error. The values are set but not usable: check the project URL, " +
+                "that the key is the Secret key, and that supabase/schema.sql has been run.",
+            );
+        }
+
+        if (data && data.release && data.release.mode === "locked") {
+            notes.push("The site is held closed by hand: STILLEDEV_PRELAUNCH_MODE is \"locked\", so the release date is ignored.");
+        }
+
+        if (!notes.length) {
+            els.health.hidden = true;
+            els.health.innerHTML = "";
+            return;
+        }
+
+        els.health.hidden = false;
+        els.health.innerHTML = "";
+        notes.forEach(function (text) {
+            els.health.appendChild(el("p", { class: "admin-health-line", text: text }));
+        });
+    }
 
     function cards(counts, release) {
         els.cards.innerHTML = "";
@@ -267,11 +364,23 @@
         });
     }
 
+    function visibleSignups() {
+        var rows = (state.data && state.data.signups) || [];
+        var filter = state.filter.trim().toLowerCase();
+        if (!filter) return rows;
+        return rows.filter(function (row) {
+            return String(row.email || "").toLowerCase().indexOf(filter) !== -1;
+        });
+    }
+
     function signups(rows) {
         var body = els.signups.querySelector("tbody");
         body.innerHTML = "";
         if (!rows.length) {
-            body.appendChild(el("tr", {}, [el("td", { colspan: "4", class: "admin-empty", text: "Nobody yet." })]));
+            var none = state.filter.trim()
+                ? "Nothing matches " + state.filter.trim() + "."
+                : "Nobody yet.";
+            body.appendChild(el("tr", {}, [el("td", { colspan: "4", class: "admin-empty", text: none })]));
             return;
         }
         rows.forEach(function (row) {
@@ -335,12 +444,20 @@
             .then(function (data) {
                 if (!data || !data.ok) throw Object.assign(new Error("failed"), { status: 401 });
                 state.data = data;
-                cards(data.counts, data.release);
-                devs(data.devs);
-                signups(data.signups);
-                events(data.events);
+                health(data);
+                cards(data.counts || {}, data.release);
+                devs(data.devs || []);
+                signups(visibleSignups());
+                events(data.events || []);
                 release(data.release);
                 setStatus("owner");
+                if (els.signupHint) {
+                    var total = (data.signups || []).length;
+                    var shown = visibleSignups().length;
+                    els.signupHint.textContent = total && shown !== total
+                        ? shown + " of " + total
+                        : "";
+                }
                 renderReleaseBanner(data.release);
                 return request("/api/release").catch(function () { return null; });
             })
@@ -381,16 +498,25 @@
         // Public preview is the state where the owner sees exactly what a
         // visitor sees, which is not what this button is for. Clearing it is
         // what unlocks the real site.
-        request("/api/auth/preview", {
-            method: "POST",
-            body: JSON.stringify({ preview: false }),
+        if (els.devmodeHint) els.devmodeHint.textContent = "Opening…";
+        withAction("preview", function () {
+            return request("/api/auth/preview", {
+                method: "POST",
+                body: JSON.stringify({ preview: false }),
+            });
         })
             .then(function () {
+                if (els.devmodeHint) els.devmodeHint.textContent = "Devmode on. Opening the site.";
                 toast("Devmode on");
-                setTimeout(function () { window.open("/", "_blank", "noopener"); }, 240);
+                var opened = window.open("/", "_blank", "noopener");
+                // A popup blocker is the common case for a click handler that
+                // awaits first. Say so instead of silently doing nothing.
+                if (!opened && els.devmodeHint) {
+                    els.devmodeHint.textContent = "Devmode on. Your browser blocked the new tab — open the site from the header.";
+                }
             })
             .catch(function (error) {
-                els.devmodeHint.textContent = "Failed: " + error.message;
+                if (els.devmodeHint) els.devmodeHint.textContent = "Failed: " + describeFailure(error);
             });
     }
 
@@ -464,12 +590,43 @@
             .catch(function (error) { toast("Export failed: " + error.message); });
     }
 
+    /* The two things an owner actually does with this table: read it, and get
+       the addresses out of it. Copy-all exists because exporting a CSV to then
+       open it to then copy a column is three steps for one. */
+    function copyList() {
+        var rows = visibleSignups();
+        if (!rows.length) { toast("Nothing to copy"); return; }
+        var text = rows.map(function (row) { return row.email; }).join("\n");
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text)
+                .then(function () { toast("Copied " + rows.length + " address" + (rows.length === 1 ? "" : "es")); })
+                .catch(function () { toast("Could not copy"); });
+            return;
+        }
+        // No clipboard API (an insecure origin, an old browser): show it instead
+        // of pretending it worked.
+        els.signupHint.textContent = text.slice(0, 120) + (text.length > 120 ? "…" : "");
+        toast("Select and copy from the hint");
+    }
+
+    function filterSignups() {
+        if (!state.data) return;
+        signups(visibleSignups());
+        var total = (state.data.signups || []).length;
+        var shown = visibleSignups().length;
+        if (els.signupHint) {
+            els.signupHint.textContent = state.filter.trim()
+                ? (total && shown !== total ? shown + " of " + total : "")
+                : "";
+        }
+    }
+
     function markAll() {
         if (!state.data || !state.data.signups) return;
         var ids = state.data.signups.filter(function (row) { return !row.notified; }).map(function (row) { return row.id; });
         if (!ids.length) { toast("Nothing waiting"); return; }
         act("set-notified", { ids: ids }).then(function () {
-            els.signupHint.textContent = "Marked " + ids.length + ".";
+            if (els.signupHint) els.signupHint.textContent = "Marked " + ids.length + ".";
         });
     }
 
@@ -531,6 +688,8 @@
         els.grantLink = $("[data-grant-link]");
         els.devmodeHint = $("[data-devmode-hint]");
         els.signupHint = $("[data-signup-hint]");
+        els.health = $("[data-health]");
+        els.signupSearch = $("[data-signup-search]");
 
         if (!els.gate || !els.panel) return;
 
@@ -541,6 +700,13 @@
         $("[data-copy]").addEventListener("click", copyLink);
         $("[data-export]").addEventListener("click", exportCsv);
         $("[data-mark-all]").addEventListener("click", markAll);
+        $("[data-copy-list]").addEventListener("click", copyList);
+        if (els.signupSearch) {
+            els.signupSearch.addEventListener("input", function () {
+                state.filter = els.signupSearch.value || "";
+                filterSignups();
+            });
+        }
         if (els.reveal) els.reveal.addEventListener("click", toggleReveal);
 
         check();
