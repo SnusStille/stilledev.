@@ -82,11 +82,11 @@ html[data-prelaunch-locked="true"] [data-restricted] {
     text-decoration: none;
 }
 
-/* The footer's Studio link points at the page you are already on, so it is not
-   restricted; the other two are. Kept explicit rather than inferred so the
+/* The footer's Studio link points at the page you are already on, and Legal
+   is public in full on the server — both stay live. Only the profile, now
+   called Labs, does not exist yet. Kept explicit rather than inferred so the
    intent survives someone editing the footer. */
-html[data-prelaunch-locked="true"] .stilledev-site-footer-nav a[href="/oliver-stille"],
-html[data-prelaunch-locked="true"] .stilledev-site-footer-nav a[href="/legal"] {
+html[data-prelaunch-locked="true"] .stilledev-site-footer-nav a[href="/oliver-stille"] {
     pointer-events: none !important;
     opacity: 0.42;
 }
@@ -100,11 +100,11 @@ html[data-prelaunch-locked="true"] .stilledev-site-footer-nav a[href="/legal"] {
  *    studio's Instagram, is being served, not teased.
  *
  *    What is hidden is the one row inside it that leads somewhere that does not
- *    exist yet. Same reasoning as the footer: the Studio page is this page.
+ *    exist yet — Labs. Legal next to it is public in full and stays live, for
+ *    the same reason the footer's Legal does.
  * ------------------------------------------------------------------ */
 
-html[data-prelaunch-locked="true"] .contact-directory > a[href="/oliver-stille"],
-html[data-prelaunch-locked="true"] .contact-directory > a[href="/legal"].is-restricted {
+html[data-prelaunch-locked="true"] .contact-directory > a[href="/oliver-stille"] {
     pointer-events: none !important;
     opacity: 0.42;
 }

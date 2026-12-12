@@ -243,9 +243,12 @@ for (const pathname of ["/legal", "/legal/privacy", "/legal/terms", "/legal/cook
     // prevent — so the client layer must stop at the release instant rather
     // than counting into negatives.
     const client = readFileSync(new URL("../assets/js/stilledev-prelaunch.js", import.meta.url), "utf8");
-    // The page no longer carries a countdown, so the old assertions about
-    // removing the node are gone. What still has to be true is that the layer
-    // hands over at zero instead of counting into negatives.
+    // The page carries a standing clock again, so two things have to be true:
+    // it stops with the layer (destroy() tears it down before anything else),
+    // and the layer hands over at zero instead of counting into negatives.
+    check("the clock leaves with the layer",
+        /function destroy\(\) \{[\s\S]{0,160}?stopCountdown\(\)/.test(client) &&
+        /function stopCountdown\(\) \{[\s\S]{0,400}?removeChild/.test(client));
     check("the layer hands over at zero rather than counting negatives",
         /Math\.max\(0,\s*state\.releaseAt - Date\.now\(\)\)/.test(client) ||
         /remaining <= 0/.test(client));

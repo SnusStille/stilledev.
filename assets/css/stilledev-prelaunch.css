@@ -11,6 +11,60 @@
    accent the rest of the site uses, only at lower volume. The date is the one
    element allowed to be large. */
 
+/* ---------- The standing clock ----------
+
+   The owner's requirement: the date and a small countdown in the background
+   of everything, visible only while the page is at the top — scroll down and
+   they are gone.
+
+   So: fixed at the top of the viewport, and at z-index 1 — under the canvas,
+   which the scene draws with alpha, so the figures read through it as
+   depth rather than sitting on top of the mark. pointer-events: none, so it
+   never steals a tap from the scene beneath. Low volume on purpose: it is a
+   clock in the background, not an announcement; the announcement belongs to
+   the veil.
+
+   Built only while the gate is on (a devmode session or an open site never
+   gets one), hidden by the script through data-visible the moment the page
+   scrolls, and removed with the layer. */
+
+html[data-prelaunch-locked="true"] .prelaunch-countdown {
+    position: fixed;
+    /* Below the nav pill, which the scene owns at the top right on every
+       viewport: 88px clears it on a phone and on a desktop alike. */
+    top: 88px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 1;
+    display: flex;
+    align-items: baseline;
+    gap: .85em;
+    margin: 0;
+    pointer-events: none;
+    font: 400 10px/1.4 nbarchitekt, monospace;
+    letter-spacing: .18em;
+    text-transform: uppercase;
+    color: rgb(226 232 240 / 52%);
+    opacity: 0;
+    transition: opacity .55s ease;
+}
+
+html[data-prelaunch-locked="true"] .prelaunch-countdown[data-visible="true"] {
+    opacity: 1;
+}
+
+.prelaunch-countdown-date {
+    letter-spacing: .26em;
+}
+
+.prelaunch-countdown-figures {
+    /* One line, tabular figures, so the seconds tick without the row
+       jittering. */
+    font-variant-numeric: tabular-nums;
+    letter-spacing: .12em;
+    color: rgb(226 232 240 / 72%);
+}
+
 /* ---------- The veil and the date ---------- */
 
 /* ---------- The veil ----------

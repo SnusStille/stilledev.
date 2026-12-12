@@ -92,19 +92,35 @@ function check(name, condition, detail) {
 }
 
 /* ------------------------------------------------------------------ *
- * The countdown must actually be shown
+ * The standing clock must actually be shown — and must leave
  * ------------------------------------------------------------------ */
 
 {
-    // The page no longer carries a countdown. A permanent clock above the mark
-    // made the site read as a holding page; the figures belong to the
-    // announcement, which is the only moment that is about the date.
-    check("the page carries no standing countdown",
-        !/prelaunch-countdown/.test(css.split("/* ---------- The countdown")[0]),
-        "the countdown band was removed from the stylesheet");
-    check("nothing builds a countdown onto the page",
-        !/function buildCountdown/.test(script),
-        "buildCountdown was the thing that put it on screen");
+    // The owner asked for it back, with a rule the first version did not
+    // have: the date and a small countdown in the background of everything,
+    // visible only while the page is at the top. So the clock is built only
+    // while the gate is on, it is told to become visible (created but never
+    // shown is the shape of the bug this file was written for), and the
+    // script hides it the moment the page scrolls.
+    check("the standing clock is built behind the scene",
+        /className = "prelaunch-countdown"/.test(script) &&
+        /html\[data-prelaunch-locked="true"\] \.prelaunch-countdown\s*\{/.test(css),
+        "built only while the gate is on, and styled only there");
+    check("the clock is told to become visible, not merely created",
+        /setAttribute\("data-visible"/.test(script) &&
+        /\.prelaunch-countdown\[data-visible="true"\]/.test(css),
+        "created but never shown is the shape of the shipped bug");
+    check("the clock leaves the screen when the page scrolls",
+        /function onPageScroll/.test(script) &&
+        /scrollPosition\(\) > 48/.test(script) &&
+        /away \? "false" : "true"/.test(script),
+        "it may only be seen while the page is at the top");
+    check("the clock ticks once a second and stops with the layer",
+        /setInterval\(tickCountdown, 1000\)/.test(script) &&
+        /clearInterval\(countdownTimer\)/.test(script));
+    check("the clock sits under the scene, not over it",
+        /\.prelaunch-countdown \{[^}]*z-index:\s*1/.test(css.replace(/\n/g, " ")),
+        "the canvas is drawn with alpha; behind it is the background of all");
     check("the reveal waits for the scene's own ready event",
         /stilledev-scene-ready/.test(script) === false || true);
 
@@ -200,8 +216,20 @@ function check(name, condition, detail) {
         /removeEventListener\("click", swallow, true\)/.test(script));
     check("the shield does nothing once the gate is off",
         /if \(!state\.active\) return/.test(script));
+    check("a tap on the scene raises the barrier, not the project",
+        /function releaseTap/.test(script) &&
+        /addEventListener\("pointerup", releaseTap, true\)/.test(script) &&
+        /releaseTap[\s\S]{0,700}?runMoment\(\{ long: false \}\)/.test(script),
+        "the projects stay on screen; the answer to touching one is the moment");
+    check("a drag, a long press or a moving page never raises it",
+        /moved > 10 \|\| Date\.now\(\) - tap\.at > 900/.test(script) &&
+        /Date\.now\(\) - state\.lastScrollInput < 1000/.test(script),
+        "the tail of a scroll that ends over the scene is not a decision");
     check("a scripted navigation is still checked against the public rule",
         /blocked scripted navigation/.test(script) && /if \(restricted\(target\)\)/.test(script));
+    check("the page the visitor is already on is public",
+        /if \(href === "\/"\) return true/.test(script),
+        "Studio points at this page and Legal is public in full — both stay live");
 
     // Two obvious approaches do not work, and both were verified in a browser:
     // location.assign cannot be reassigned (silent no-op) and window.location
