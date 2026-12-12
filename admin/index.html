@@ -8,8 +8,8 @@
 <meta name="color-scheme" content="dark">
 <title>Stilledev · Admin</title>
 <link rel="icon" type="image/png" sizes="32x32" href="/assets/meta/favicon-32x32.png?v=6">
-<link rel="stylesheet" href="/assets/css/stilledev-prelaunch.css?v=19">
-<link rel="stylesheet" href="/assets/css/stilledev-admin.css?v=6">
+<link rel="stylesheet" href="/assets/css/stilledev-prelaunch.css?v=20">
+<link rel="stylesheet" href="/assets/css/stilledev-admin.css?v=7">
 </head>
 <body class="admin" data-admin>
 <div class="admin-shell">
@@ -84,6 +84,11 @@
       <p class="admin-release-value" data-release-value>—</p>
       <p class="admin-release-note" data-release-note></p>
       <div class="admin-release-bar" aria-hidden="true"><span data-release-fill></span></div>
+      <div class="admin-release-modes" data-release-modes role="group" aria-label="Gate mode">
+        <button class="admin-release-mode" type="button" data-mode="auto">Auto</button>
+        <button class="admin-release-mode" type="button" data-mode="locked">Locked</button>
+        <button class="admin-release-mode" type="button" data-mode="live">Live</button>
+      </div>
     </section>
 
     <!-- Visitors ---------------------------------------------------------
@@ -299,6 +304,6 @@
   </footer>
 </div>
 
-<script src="/assets/js/stilledev-admin.js?v=10" defer></script>
+<script src="/assets/js/stilledev-admin.js?v=11" defer></script>
 </body>
 </html>

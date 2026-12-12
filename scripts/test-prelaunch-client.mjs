@@ -119,11 +119,13 @@ function check(name, condition, detail) {
         /scrollPosition\(\) > 48/.test(script) &&
         /away \? "false" : "true"/.test(script),
         "it may only be seen while the page is at the top");
-    check("the standing clock keeps only the date — no figures, no timer",
+    check("the clock carries the date and a live countdown under it",
         /function renderCountdown\(\) \{[\s\S]{0,160}?countdown\.date\.textContent = dateFromISO\(/.test(script) &&
-        !/prelaunch-countdown-figures/.test(script) &&
-        !/setInterval\(tickCountdown/.test(script),
-        "the owner took the countdown off the page clock");
+        /className = "prelaunch-countdown-timer"/.test(script) &&
+        /function tickCountdown\(/.test(script) &&
+        /setInterval\(tickCountdown, 1000\)/.test(script) &&
+        /clearInterval\(countdown\.timer\)/.test(script),
+        "the owner asked for the countdown back — under the date, ticking, stopped with the clock");
     check("the clock stops with the layer",
         /function stopCountdown\(\) \{[\s\S]{0,260}?countdown\.root\.parentNode\.removeChild\(/.test(script));
     check("the clock sits under the scene, not over it",
@@ -229,12 +231,19 @@ function check(name, condition, detail) {
         /removeEventListener\("click", swallow, true\)/.test(script));
     check("the shield does nothing once the gate is off",
         /if \(!state\.active\) return/.test(script));
-    check("a tap on a project in Work is eaten in silence — like Labs, nothing comes up",
+    check("a tap on a project in Work is answered with one small line — nothing else",
         /function releaseTap/.test(script) &&
         /addEventListener\("pointerup", releaseTap, true\)/.test(script) &&
-        /trace\("canvas tap swallowed", \{ work: atWorkSection\(\) \}\)/.test(script) &&
-        !/if \(atWorkSection\(\)\) \{[\s\S]{0,160}?runMoment\(\{ long: false \}\)/.test(script),
-        "the owner's word: no screen, no text, the project never opens");
+        /if \(atWorkSection\(\)\) \{\s*showProjectNotice\(projectAtPoint\(event\.clientX, event\.clientY\)\);?\s*trace\("canvas tap swallowed", \{ work: true \}\)/.test(script) &&
+        !/if \(atWorkSection\(\)\) \{[\s\S]{0,200}?runMoment\(\{ long: false \}\)/.test(script),
+        "like Labs: the project never opens — and the only thing that may come up is the release date");
+    check("the answer names the project and the date it opens",
+        /function showProjectNotice\(/.test(script) &&
+        /"Opens to the public on " \+ dateFromISO\(state\.releaseAtISO\)/.test(script) &&
+        /pad\(found\.index \+ 1, 2\)/.test(script) &&
+        /window\.CMS_DATA && window\.CMS_DATA\.projects/.test(script) &&
+        /function projectFromPath\(pathname\)/.test(script),
+        "01, 02, 03 … in the scene's own order, and the release date");
     check("a project that opens anyway is closed by the route itself, silently",
         /function denyProject\(\)/.test(script) &&
         /history\.back\(\)/.test(script) &&

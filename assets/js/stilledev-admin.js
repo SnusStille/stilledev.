@@ -187,11 +187,11 @@
         // in" is what it means. Keeping the two apart means the status line can
         // change its wording without the stylesheet and the state machine
         // having to agree on the same vocabulary.
-        var words = { owner: "signed in", loading: "checking", error: "offline", locked: "locked" };
+        var words = { owner: "signed in", devmode: "devmode", loading: "checking", error: "offline", locked: "locked" };
         if (els.statusText) els.statusText.textContent = words[word] || word;
         else if (els.status) els.status.textContent = words[word] || word;
         if (!els.status) return;
-        var state = word === "owner" ? "open" : word === "loading" ? "loading" : word === "error" ? "error" : "closed";
+        var state = word === "owner" || word === "devmode" ? "open" : word === "loading" ? "loading" : word === "error" ? "error" : "closed";
         els.status.setAttribute("data-state", state);
     }
 
@@ -879,6 +879,7 @@
                                 state.preview = Boolean(session && session.preview);
                                 state.devmode = Boolean(session && session.devmode);
                                 renderMode();
+                                setStatus(state.devmode ? "devmode" : "owner");
                             })
                             .catch(function () { renderViewAs(false); })
                             .then(function () { return release; });
@@ -1057,6 +1058,7 @@
                 // browser is reading as a visitor.
                 if (enabled && state.preview) state.preview = false;
                 renderMode();
+                setStatus(enabled ? "devmode" : "owner");
                 // Leaving devmode also ends preview: both are ways of looking,
                 // and having two of them on at once is a state nobody asked
                 // for.
@@ -1254,10 +1256,13 @@
         } else {
             var left = new Date(release.releaseAt).getTime() - Date.now();
             if (left > 0) {
-                var days = Math.floor(left / 86400000);
-                var hours = Math.floor((left % 86400000) / 3600000);
-                var minutes = Math.floor((left % 3600000) / 60000);
-                note = "Opens by itself in " + days + " d " + hours + " h " + minutes + " m. Nothing has to be done.";
+                var total = Math.floor(left / 1000);
+                var days = Math.floor(total / 86400);
+                var hours = Math.floor((total % 86400) / 3600);
+                var minutes = Math.floor((total % 3600) / 60);
+                var seconds = total % 60;
+                var pad2 = function (n) { return n < 10 ? "0" + n : String(n); };
+                note = "Opens by itself in " + days + " d " + pad2(hours) + " h " + pad2(minutes) + " m " + pad2(seconds) + " s. Nothing has to be done.";
                 progress = releaseProgress(release, left);
             } else {
                 note = "The release instant has passed. The next request opens the site.";
@@ -1266,6 +1271,15 @@
         }
         if (els.releaseNote) els.releaseNote.textContent = note;
         if (els.releaseFill) els.releaseFill.style.width = Math.max(0, Math.min(100, progress)) + "%";
+
+        // The three words the banner can be switched with, lit to match
+        // the mode the server is actually holding.
+        var modes = document.querySelectorAll("[data-release-modes] [data-mode]");
+        for (var mi = 0; mi < modes.length; mi++) {
+            var on = modes[mi].getAttribute("data-mode") === release.mode;
+            modes[mi].setAttribute("data-active", on ? "true" : "false");
+            modes[mi].setAttribute("aria-pressed", on ? "true" : "false");
+        }
     }
 
     /* How far along the wait is, as a fraction.
@@ -1283,14 +1297,15 @@
         return Math.round(Math.max(2, Math.min(100, fraction * 100)));
     }
 
-    /* A heartbeat: refresh the "in 12 d 4 h" line and the bar every minute, so
-       a panel left open overnight does not still claim yesterday's count. */
+    /* A heartbeat: refresh the seconds line and the bar every second, so a
+       panel left open overnight does not still claim yesterday's count —
+       and so the wait visibly moves while the owner watches it. */
     function startTicker() {
         if (startTicker._timer) return;
         startTicker._timer = window.setInterval(function () {
             if (!state.data || !state.data.release) return;
             renderReleaseBanner(state.data.release);
-        }, 60000);
+        }, 1000);
     }
 
     function boot() {
@@ -1401,6 +1416,18 @@
             });
         }
         els.grantForm.addEventListener("submit", grant);
+
+        // The banner's own switch: Auto, Locked, Live — one click, no trip
+        // down to the form, because this is the button that gets pressed
+        // the day the site opens (and the day it has to close again).
+        var modeGroup = $("[data-release-modes]");
+        if (modeGroup) {
+            modeGroup.addEventListener("click", function (event) {
+                var button = event.target && event.target.closest ? event.target.closest("[data-mode]") : null;
+                if (!button) return;
+                act("set-release", { mode: button.getAttribute("data-mode") }, button);
+            });
+        }
         $("[data-copy]").addEventListener("click", copyLink);
         $("[data-export]").addEventListener("click", exportCsv);
         var all = $("[data-export-all]");

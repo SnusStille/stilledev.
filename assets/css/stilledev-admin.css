@@ -1167,3 +1167,39 @@
 @media print {
     .admin-palette { display: none; }
 }
+
+/* ---------- The gate, one click from the banner ----------
+
+   Auto, Locked, Live — the same three words the Release form uses, so
+   the panel never keeps two vocabularies for one switch. The active one
+   fills with the panel's teal; the rest stay hairline ghosts until a
+   hand reaches for them. */
+.admin-release-modes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem;
+    margin-top: .9rem;
+}
+
+.admin-release-mode {
+    border: 1px solid #2c3a41;
+    border-radius: 999px;
+    padding: .35rem .95rem;
+    background: transparent;
+    color: #7e8c93;
+    font: inherit;
+    letter-spacing: .08em;
+    cursor: pointer;
+    transition: color .2s ease, border-color .2s ease, background .2s ease;
+}
+
+.admin-release-mode:hover {
+    color: #eef4f5;
+    border-color: #527b7f;
+}
+
+.admin-release-mode[data-active="true"] {
+    color: #06231f;
+    background: #9fe8dc;
+    border-color: #9fe8dc;
+}
