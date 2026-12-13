@@ -254,9 +254,17 @@ function check(name, condition, detail) {
     check("a tap on a project in Work is answered with one small line — nothing else",
         /function releaseTap/.test(script) &&
         /addEventListener\("pointerup", releaseTap, true\)/.test(script) &&
-        /if \(atWorkSection\(\)\) \{\s*showProjectNotice\(projectAtPoint\(event\.clientX, event\.clientY\)\);?\s*trace\("canvas tap swallowed", \{ work: true \}\)/.test(script) &&
-        !/if \(atWorkSection\(\)\) \{[\s\S]{0,200}?runMoment\(\{ long: false, target: window\.location\.href \}\)/.test(script),
+        /if \(atWorkSection\(\)\) \{[\s\S]{0,900}?var found = projectAtPoint\(event\.clientX, event\.clientY\);\s*if \(found\) showProjectNotice\(found\);\s*else hideProjectNotice\(\);/.test(script) &&
+        !/if \(atWorkSection\(\)\) \{[\s\S]{0,900}?runMoment\(\{ long: false, target: window\.location\.href \}\)/.test(script) &&
+        !/showProjectNotice\(projectAtPoint\(/.test(script),
         "like Labs: the project never opens — and the only thing that may come up is the release date");
+    check("a project hit is a leaf's exact name, not an ancestor's text",
+        /function projectAtPoint\(x, y\)/.test(script) &&
+        /if \(!node\.children \|\| node\.children\.length === 0\)/.test(script) &&
+        /matchProject\(list, text, true\)/.test(script) &&
+        !/var text = node\.textContent[\s\S]{0,120}?matchProject\(list, text\);/.test(script),
+        "a wrapper around several labels made every tap find a project");
+
     check("the answer is a card: which project, and where all of them open",
         /function showProjectNotice\(/.test(script) &&
         /"All projects open here to the public on " \+ dateFromISO\(state\.releaseAtISO\) \+ "\."/.test(script) &&

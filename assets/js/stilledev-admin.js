@@ -16,7 +16,7 @@
     window.__stilledevAdmin = { loaded: true };
 
     var els = {};
-    var state = { data: null, busy: false, filter: "" };
+    var state = { data: null, busy: false, filter: "", liveSamples: [], lastLive: null };
 
     function $(selector, root) {
         return (root || document).querySelector(selector);
@@ -180,6 +180,7 @@
         els.signout.hidden = false;
         if (els.devmodeQuick) els.devmodeQuick.hidden = false;
         installScrollspy();
+        startLive();
         setStatus("owner");
         els.loginError.textContent = "";
     }
@@ -869,6 +870,280 @@
         return parts[2] + "/" + parts[1];
     }
 
+    /* ---------------------------------------------------------------- *
+     * Live presence
+     * ---------------------------------------------------------------- *
+     *
+     * The panel is open while the owner is doing something else, so the one
+     * number worth updating by itself is how many people are reading the site.
+     * The poll is separate from load(): a full refresh re-renders six tables,
+     * moves the scroll position and would fight whatever field is focused.
+     * This reads one small object every ten seconds and paints three
+     * lines.
+     */
+
+    function adminVisitorId() {
+        var key = "stilledev:presence";
+        var value = "";
+        try { value = sessionStorage.getItem(key) || ""; } catch (error) { value = ""; }
+        if (/^[A-Za-z0-9_-]{8,80}$/.test(value)) return value;
+        value = "admin-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 10);
+        try { sessionStorage.setItem(key, value); } catch (error) { /* fine */ }
+        return value;
+    }
+
+    function beat() {
+        if (els.panel && els.panel.hidden) return;
+        try {
+            fetch("/api/visit", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                credentials: "same-origin",
+                keepalive: true,
+                body: JSON.stringify({
+                    presence: true,
+                    staff: true,
+                    visitor: adminVisitorId(),
+                    path: "/admin",
+                    referrer: "",
+                }),
+            }).catch(function () { /* heartbeat is best effort */ });
+        } catch (error) { /* heartbeat is best effort */ }
+    }
+
+    function minutesText(minutes) {
+        var value = Number(minutes);
+        if (!isFinite(value) || value < 0) return "—";
+        if (value < 1) return "under a minute";
+        if (value < 60) return Math.round(value) + " min";
+        var hours = value / 60;
+        if (hours < 24) return (hours < 10 ? Math.round(hours * 10) / 10 : Math.round(hours)) + " h";
+        var days = hours / 24;
+        return (days < 10 ? Math.round(days * 10) / 10 : Math.round(days)) + " d";
+    }
+
+    function drawSpark() {
+        var canvas = els.liveSpark;
+        if (!canvas) return;
+        var width = canvas.clientWidth || 240;
+        var height = 36;
+        var ratio = Math.min(window.devicePixelRatio || 1, 2);
+        if (canvas.width !== Math.round(width * ratio) || canvas.height !== Math.round(height * ratio)) {
+            canvas.width = Math.round(width * ratio);
+            canvas.height = Math.round(height * ratio);
+        }
+        var ctx = canvas.getContext("2d");
+        if (!ctx) return;
+        ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+        ctx.clearRect(0, 0, width, height);
+
+        var samples = state.liveSamples;
+        var max = Math.max.apply(null, samples.concat([1]));
+        ctx.strokeStyle = "rgba(147,164,171,.14)";
+        ctx.lineWidth = 1;
+        [0.25, 0.75].forEach(function (at) {
+            ctx.beginPath();
+            ctx.moveTo(0, Math.round(height * at) + 0.5);
+            ctx.lineTo(width, Math.round(height * at) + 0.5);
+            ctx.stroke();
+        });
+        if (!samples.length) return;
+
+        var step = samples.length > 1 ? width / (samples.length - 1) : width;
+        var points = samples.map(function (value, index) {
+            return {
+                x: index * step,
+                y: height - 2 - (value / max) * (height - 6),
+            };
+        });
+
+        ctx.beginPath();
+        points.forEach(function (point, index) {
+            if (index === 0) ctx.moveTo(point.x, point.y);
+            else ctx.lineTo(point.x, point.y);
+        });
+        ctx.lineTo(width, height);
+        ctx.lineTo(0, height);
+        ctx.closePath();
+        ctx.fillStyle = "rgba(126,226,196,.10)";
+        ctx.fill();
+
+        ctx.beginPath();
+        points.forEach(function (point, index) {
+            if (index === 0) ctx.moveTo(point.x, point.y);
+            else ctx.lineTo(point.x, point.y);
+        });
+        ctx.strokeStyle = "#7ee2c4";
+        ctx.lineWidth = 1.4;
+        ctx.stroke();
+
+        var last = points[points.length - 1];
+        ctx.beginPath();
+        ctx.arc(last.x, last.y, 2.2, 0, Math.PI * 2);
+        ctx.fillStyle = "#e8fbf6";
+        ctx.fill();
+    }
+
+    function live(presence) {
+        if (!presence || !els.live) return;
+        var available = presence.available !== false;
+        var online = Number(presence.online) || 0;
+        var idle = Number(presence.idle) || 0;
+        var total = online + idle;
+        var staff = (presence.staff && presence.staff.state) || "unknown";
+
+        if (els.liveDot) els.liveDot.setAttribute("data-state", available ? staff : "unknown");
+        if (els.liveCount) els.liveCount.textContent = available ? String(online) : "—";
+        if (els.liveLabel) {
+            els.liveLabel.textContent = online === 1 ? "person on the site now" : "people on the site now";
+        }
+        if (els.liveStaff) {
+            els.liveStaff.textContent = !available
+                ? "studio unknown"
+                : staff === "online" ? "studio online"
+                    : staff === "idle" ? "studio idle"
+                        : "studio offline";
+        }
+
+        if (!available) {
+            if (els.liveMeta) {
+                els.liveMeta.textContent = presence.supabase === "presence_missing"
+                    ? "Live count needs the presence table. Run supabase/presence.sql in Supabase once."
+                    : "Live count is not reachable right now.";
+            }
+            if (els.liveSpark) els.liveSpark.hidden = true;
+            return;
+        }
+        if (els.liveSpark) els.liveSpark.hidden = false;
+
+        var previous = state.lastLive;
+        state.lastLive = online;
+        state.liveSamples.push(online);
+        if (state.liveSamples.length > 48) state.liveSamples.shift();
+        drawSpark();
+
+        if (previous !== null && online > previous && els.live) {
+            els.live.classList.add("is-rising");
+            window.clearTimeout(live._timer);
+            live._timer = window.setTimeout(function () { els.live.classList.remove("is-rising"); }, 1400);
+        }
+
+        if (!els.liveMeta) return;
+        els.liveMeta.innerHTML = "";
+        if (previous !== null && online > previous) {
+            els.liveMeta.appendChild(el("span", {
+                class: "admin-live-note",
+                text: online === 1 ? "Someone just arrived." : (online - previous) + " just arrived.",
+            }));
+            els.liveMeta.appendChild(document.createTextNode(" "));
+        }
+        els.liveMeta.appendChild(document.createTextNode(
+            (idle ? idle + " idle · " : "") +
+            total + " in the last five minutes" +
+            (presence.paths && presence.paths.length ? " · " + presence.paths.map(function (row) {
+                return row.path + " (" + row.count + ")";
+            }).join(", ") : ""),
+        ));
+    }
+
+    function pollLive() {
+        if (!els.panel || els.panel.hidden) return;
+        beat();
+        request("/api/admin/data?live=1")
+            .then(function (data) {
+                if (data && data.ok) live(data.presence);
+            })
+            .catch(function (error) {
+                if (error.status === 401) showGate("Your session has expired. Sign in again.");
+            });
+    }
+
+    function startLive() {
+        if (startLive._timer) return;
+        startLive._timer = window.setInterval(pollLive, 10000);
+        pollLive();
+    }
+
+    /* ---------------------------------------------------------------- *
+     * Messages
+     * ---------------------------------------------------------------- */
+
+    function renderMessages(rows, reply) {
+        var stats = reply || {};
+        if (els.replyAverage) els.replyAverage.textContent = stats.averageMinutes === null || stats.averageMinutes === undefined
+            ? "—"
+            : minutesText(stats.averageMinutes);
+        if (els.replyPending) els.replyPending.textContent = String(stats.pending || 0);
+        if (els.replyAnswered) els.replyAnswered.textContent = String(stats.answered || 0);
+
+        if (!els.messages || !els.messagesWrap || !els.messagesEmpty) return;
+        var body = els.messages.querySelector("tbody");
+        body.innerHTML = "";
+
+        if (rows === null) {
+            els.messagesWrap.hidden = true;
+            els.messagesEmpty.hidden = false;
+            if (els.messagesEmptyText) {
+                els.messagesEmptyText.textContent = "No messages table yet. Run supabase/presence.sql in Supabase once and private messages will be kept here.";
+            }
+            if (els.messagesSql) els.messagesSql.hidden = false;
+            return;
+        }
+
+        if (!rows.length) {
+            els.messagesWrap.hidden = true;
+            els.messagesEmpty.hidden = false;
+            if (els.messagesEmptyText) {
+                els.messagesEmptyText.textContent = "No private messages yet. The first one will appear here with the time it arrived.";
+            }
+            if (els.messagesSql) els.messagesSql.hidden = true;
+            return;
+        }
+
+        els.messagesEmpty.hidden = true;
+        els.messagesWrap.hidden = false;
+
+        rows.forEach(function (row) {
+            var answered = Boolean(row.answered_at);
+            var actions = el("td");
+            if (!answered) {
+                var button = el("button", { class: "admin-link", type: "button", text: "Answered" });
+                button.addEventListener("click", function () { act("mark-answered", { id: row.id }, button); });
+                actions.appendChild(button);
+            } else {
+                actions.appendChild(el("span", {
+                    class: "admin-tag admin-tag--on admin-message-answered",
+                    text: "answered " + when(row.answered_at),
+                }));
+            }
+            actions.appendChild(document.createTextNode(" "));
+            var remove = el("button", { class: "admin-link admin-link--danger", type: "button", text: "Delete" });
+            remove.addEventListener("click", function () {
+                var tr = remove.closest("tr");
+                confirmDelete(tr, "Delete this message", function () {
+                    act("delete-message", { id: row.id }, remove);
+                });
+            });
+            actions.appendChild(remove);
+
+            var preview = String(row.body || "");
+            if (preview.length > 220) preview = preview.slice(0, 217).trimEnd() + "…";
+            body.appendChild(el("tr", {}, [
+                el("td", { text: when(row.created_at) }),
+                el("td", {}, [
+                    el("span", { class: "admin-message-from", text: row.name || "—" }),
+                    el("a", {
+                        class: "admin-message-email",
+                        href: "mailto:" + String(row.email || ""),
+                        text: row.email || "",
+                    }),
+                ]),
+                el("td", { class: "admin-message-body", text: preview, title: String(row.body || "") }),
+                actions,
+            ]));
+        });
+    }
+
     function load() {
         setStatus("loading");
         return request("/api/admin/data")
@@ -881,6 +1156,8 @@
                 signups(visibleSignups());
                 events(data.events || []);
                 visits(data);
+                live(data.presence);
+                renderMessages(data.messages, data.reply);
                 release(data.release);
                 setStatus("owner");
                 if (els.signupHint) {
@@ -950,6 +1227,8 @@
         "set-notified": "Marked as told",
         "set-release": "Release settings saved",
         "send-release-email": "Opening email sent",
+        "mark-answered": "Marked as answered",
+        "delete-message": "Message deleted",
     };
 
     function act(action, payload, button) {
@@ -1415,6 +1694,25 @@
         els.visitAvg = $("[data-visit-avg]");
         els.visitUnique = $("[data-visit-unique]");
 
+        // Live presence
+        els.live = $("[data-live]");
+        els.liveDot = $("[data-live-dot]");
+        els.liveCount = $("[data-live-count]");
+        els.liveLabel = $("[data-live-label]");
+        els.liveStaff = $("[data-live-staff]");
+        els.liveMeta = $("[data-live-meta]");
+        els.liveSpark = $("[data-live-spark]");
+
+        // Messages
+        els.messages = $("[data-messages]");
+        els.messagesWrap = $("[data-messages-wrap]");
+        els.messagesEmpty = $("[data-messages-empty]");
+        els.messagesEmptyText = $("[data-messages-empty-text]");
+        els.messagesSql = $("[data-messages-sql]");
+        els.replyAverage = $("[data-reply-average]");
+        els.replyPending = $("[data-reply-pending]");
+        els.replyAnswered = $("[data-reply-answered]");
+
         // Seeing the site the way a visitor does
         els.viewAsLine = $("[data-viewas-line]");
         els.viewAsLink = $("[data-viewas-link]");
@@ -1579,7 +1877,7 @@
      * The palette
      * ------------------------------------------------------------------ *
      *
-     * Eleven things the panel can do, five sections, one scroll position. The
+     * Eleven things the panel can do, six sections, one scroll position. The
      * palette is not a feature for its own sake — it is the answer to "where
      * is the thing", and the thing is different every time.
      *
@@ -1600,6 +1898,7 @@
         { id: "mark-all", label: "Mark every address as notified", run: function () { $("[data-mark-all]").click(); } },
         { id: "grant", label: "Grant Devmode to somebody", run: function () { goTo("#devmode"); var f = $("#grant-email"); if (f) f.focus(); } },
         { id: "go-visitors", label: "Go to Visitors", run: function () { goTo("#visitors"); } },
+        { id: "go-messages", label: "Go to Messages", run: function () { goTo("#messages"); } },
         { id: "go-list", label: "Go to the release list", run: function () { goTo("#release-list"); } },
         { id: "go-activity", label: "Go to Activity", run: function () { goTo("#activity"); } },
         { id: "go-release", label: "Go to Release", run: function () { goTo("#release"); } },

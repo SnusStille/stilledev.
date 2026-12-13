@@ -1,8 +1,8 @@
 {
   "about": "Über mich",
-  "about-intro": "Labs ist das experimentelle Studio von Stilledev EF in Göteborg, Schweden.<br />Seit 2019 entstehen hier interaktive Websites, Design und Bewegung.",
+  "about-intro": "Stilledev ist das experimentelle Studio von Stilledev EF in Göteborg, Schweden.<br />Seit 2019 entstehen hier interaktive Websites, Design und Bewegung.",
   "about-tagline": "Kreative Entwicklung, interaktive Websites und Animation.",
-  "profile-bio": "Labs ist der Spielplatz von Stilledev EF. In Göteborg entstehen interaktive Websites und Experimente mit Licht, Bewegung und Code.",
+  "profile-bio": "Stilledev ist der Spielplatz von Stilledev EF. In Göteborg entstehen interaktive Websites und Experimente mit Licht, Bewegung und Code.",
   "back-to-home": "Zurück zur Startseite",
   "original-concept-by": "Ursprünglich erstellt von",
   "contact": "Kontakt",
@@ -11,7 +11,6 @@
   "description": "Beschreibung",
   "disable-sounds": "Sounds deaktivieren",
   "enable-sounds": "Sounds aktivieren",
-  "explore-projects": "Projekte entdecken",
   "get-in-touch": "Schreib mir",
   "go-to": "Gehe zu",
   "job-title": "Kreatives Labor",
@@ -33,7 +32,6 @@
   "location-value": "Göteborg, Schweden",
   "stilledev-home": "Stilledev Startseite",
   "profile-since": "Labor seit 2019",
-  "profile-cta": "Projekt starten",
   "skill-development": "Kreative Entwicklung",
   "skill-webgl": "WebGL & 3D",
   "skill-motion": "Motion Design"

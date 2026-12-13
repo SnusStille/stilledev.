@@ -106,7 +106,7 @@ const handleTimelineCreated = (timeline: gsap.core.Timeline, delay: number) => {
         <div class="box-details-group">
           <div class="box-details-title">
             <AppearingText
-              text="Labs"
+              text="Stilledev"
               :steps="1"
               :duration="0.35"
               @timeline:created="(tl: gsap.core.Timeline) => handleTimelineCreated(tl, 0)"

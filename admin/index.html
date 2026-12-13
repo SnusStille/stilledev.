@@ -9,7 +9,7 @@
 <title>Stilledev · Admin</title>
 <link rel="icon" type="image/png" sizes="32x32" href="/assets/meta/favicon-32x32.png?v=6">
 <link rel="stylesheet" href="/assets/css/stilledev-prelaunch.css?v=27">
-<link rel="stylesheet" href="/assets/css/stilledev-admin.css?v=8">
+<link rel="stylesheet" href="/assets/css/stilledev-admin.css?v=9">
 </head>
 <body class="admin" data-admin>
 <div class="admin-shell">
@@ -18,10 +18,11 @@
     <p class="admin-mark">Stilledev <span>/</span> Admin</p>
     <nav class="admin-head-nav" data-head-nav aria-label="Sections">
       <a class="admin-quiet-link" href="#visitors" data-spy="visitors"><i>01</i>Visitors</a>
-      <a class="admin-quiet-link" href="#devmode" data-spy="devmode"><i>02</i>Devmode</a>
-      <a class="admin-quiet-link" href="#release-list" data-spy="release-list"><i>03</i>List</a>
-      <a class="admin-quiet-link" href="#activity" data-spy="activity"><i>04</i>Activity</a>
-      <a class="admin-quiet-link" href="#release" data-spy="release"><i>05</i>Release</a>
+      <a class="admin-quiet-link" href="#messages" data-spy="messages"><i>02</i>Messages</a>
+      <a class="admin-quiet-link" href="#devmode" data-spy="devmode"><i>03</i>Devmode</a>
+      <a class="admin-quiet-link" href="#release-list" data-spy="release-list"><i>04</i>List</a>
+      <a class="admin-quiet-link" href="#activity" data-spy="activity"><i>05</i>Activity</a>
+      <a class="admin-quiet-link" href="#release" data-spy="release"><i>06</i>Release</a>
       <span class="admin-head-count" data-head-count hidden>opens in <b data-head-count-value>—</b></span>
       <button class="admin-head-kbd" type="button" data-palette-open aria-label="Open the command palette"><kbd>K</kbd></button>
       <a class="admin-quiet-link" href="/" target="_blank" rel="noopener">View site ↗</a>
@@ -108,8 +109,21 @@
       <p class="admin-note">
         Page views per day, and the channel each visitor arrived from. No IP
         addresses, no cookies, no per-person history: a visit is a row with a
-        day, a page and a channel.
+        day, a page and a channel. The live line above is a separate, smaller
+        thing — a random tab id that stops existing when the tab closes.
       </p>
+
+      <!-- The room, right now. The count is guests only: the owner reading
+           their own panel is not a visitor looking at the site. -->
+      <div class="admin-live" data-live>
+        <div class="admin-live-head">
+          <span class="admin-live-dot" data-live-dot data-state="unknown" aria-hidden="true"></span>
+          <p class="admin-live-count"><strong data-live-count>—</strong> <span data-live-label>on the site now</span></p>
+          <span class="admin-live-staff" data-live-staff>studio unknown</span>
+        </div>
+        <canvas class="admin-live-spark" data-live-spark width="240" height="36" aria-hidden="true"></canvas>
+        <p class="admin-live-meta" data-live-meta>Reading the room…</p>
+      </div>
 
       <div class="admin-visit-totals" data-visit-totals>
         <div class="admin-visit-total"><span class="admin-dim">Today</span><strong data-visit-today>—</strong></div>
@@ -144,9 +158,40 @@
       </div>
     </section>
 
+    <!-- Messages ---------------------------------------------------------
+         The private messages only ever existed in an inbox. Keeping a copy
+         here is what makes "average reply" a measurement instead of a claim:
+         the interval from arrival to the owner pressing Answered. -->
+    <section class="admin-section" id="messages">
+      <h2 class="admin-h"><span class="admin-h-num">02</span>Messages</h2>
+      <p class="admin-note">
+        Private messages sent from the contact form, newest first. Reply from
+        your own mail client, then press Answered. The average is the mean of
+        those intervals, and the public contact column shows it.
+      </p>
+
+      <div class="admin-visit-totals">
+        <div class="admin-visit-total"><span class="admin-dim">Average reply</span><strong data-reply-average>—</strong></div>
+        <div class="admin-visit-total"><span class="admin-dim">Waiting</span><strong data-reply-pending>—</strong></div>
+        <div class="admin-visit-total"><span class="admin-dim">Answered</span><strong data-reply-answered>—</strong></div>
+      </div>
+
+      <div class="admin-visit-empty" data-messages-empty hidden>
+        <p class="admin-note" data-messages-empty-text></p>
+        <code class="admin-sql" data-messages-sql hidden>supabase/presence.sql</code>
+      </div>
+
+      <div class="admin-table-wrap" data-messages-wrap hidden>
+        <table class="admin-table" data-messages>
+          <thead><tr><th>When</th><th>From</th><th>Message</th><th></th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
     <!-- Devmode --------------------------------------------------------- -->
     <section class="admin-section" id="devmode">
-      <h2 class="admin-h"><span class="admin-h-num">02</span>Devmode</h2>
+      <h2 class="admin-h"><span class="admin-h-num">03</span>Devmode</h2>
       <p class="admin-note">
         Open the site with everything unlocked, exactly as it will be at release.
         Grant it to somebody else and they receive a link; revoking takes effect
@@ -155,7 +200,7 @@
 
       <div class="admin-row">
         <button class="admin-btn" type="button" data-devmode>Enter Devmode</button>
-        <a class="admin-btn admin-btn--quiet" href="/oliver-stille" data-open-labs hidden>Open Labs ↗</a>
+        <a class="admin-btn admin-btn--quiet" href="/oliver-stille" data-open-labs hidden>Open Stilledev. ↗</a>
         <button class="admin-btn admin-btn--quiet" type="button" data-devmode-off hidden>Leave Devmode</button>
         <span class="admin-hint" data-devmode-hint></span>
       </div>
@@ -202,7 +247,7 @@
 
     <!-- Release list ---------------------------------------------------- -->
     <section class="admin-section" id="release-list">
-      <h2 class="admin-h"><span class="admin-h-num">03</span>Release list</h2>
+      <h2 class="admin-h"><span class="admin-h-num">04</span>Release list</h2>
       <p class="admin-note">
         Addresses captured by the release notice. They are stored in Supabase and
         shown here only; nothing is sent automatically.
@@ -234,7 +279,7 @@
 
     <!-- Activity -------------------------------------------------------- -->
     <section class="admin-section" id="activity">
-      <h2 class="admin-h"><span class="admin-h-num">04</span>Activity</h2>
+      <h2 class="admin-h"><span class="admin-h-num">05</span>Activity</h2>
       <p class="admin-note">
         Everything done from this panel, newest first. It is written by the API
         after each change succeeds, so it is a record rather than a plan.
@@ -249,7 +294,7 @@
 
     <!-- Release --------------------------------------------------------- -->
     <section class="admin-section" id="release">
-      <h2 class="admin-h"><span class="admin-h-num">05</span>Release</h2>
+      <h2 class="admin-h"><span class="admin-h-num">06</span>Release</h2>
       <p class="admin-note">
         How the gate is configured right now. The same values the server reads on
         every request, so what is here is what a visitor gets.
@@ -308,6 +353,6 @@
   </footer>
 </div>
 
-<script src="/assets/js/stilledev-admin.js?v=13" defer></script>
+<script src="/assets/js/stilledev-admin.js?v=14" defer></script>
 </body>
 </html>

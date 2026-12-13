@@ -124,6 +124,42 @@ alter table public.site_config enable row level security;
 -- the panel goes through /api/admin/*, which checks the owner session.
 
 -- ---------------------------------------------------------------------------
+-- Live presence and the message inbox
+-- ---------------------------------------------------------------------------
+-- The standalone file is supabase/presence.sql; the same two tables are
+-- repeated here so a fresh project gets everything from one run.
+--
+-- presence is one row per open tab, no IP and no cookie, deleted within
+-- fifteen minutes. messages keeps private contact messages so the panel can
+-- measure reply time; answered_at is set by the owner in the panel.
+
+create table if not exists public.presence (
+    visitor    text primary key,
+    last_seen  timestamptz not null default now(),
+    path       text,
+    source     text,
+    staff      boolean not null default false
+);
+
+create index if not exists presence_last_seen_idx on public.presence (last_seen desc);
+create index if not exists presence_staff_seen_idx on public.presence (staff, last_seen desc);
+alter table public.presence enable row level security;
+
+create table if not exists public.messages (
+    id           uuid primary key default gen_random_uuid(),
+    created_at   timestamptz not null default now(),
+    answered_at  timestamptz,
+    name         text not null,
+    email        text not null,
+    body         text not null,
+    request_id   text unique
+);
+
+create index if not exists messages_created_idx on public.messages (created_at desc);
+create index if not exists messages_answered_idx on public.messages (answered_at desc);
+alter table public.messages enable row level security;
+
+-- ---------------------------------------------------------------------------
 -- Optional: keep the list tidy
 -- ---------------------------------------------------------------------------
 

@@ -20,10 +20,11 @@
 
 import { verifySession, ROLE, devToken } from "../../lib/session.mjs";
 import { report as visitReport, today } from "../../lib/visits.mjs";
+import { snapshot as presenceSnapshot, replyStats } from "../../lib/presence.mjs";
 import { db, isConfigured } from "../../lib/supabase.mjs";
 import { COOKIE, releaseInfo, effectiveRelease, rowsToOverride } from "../../lib/release.mjs";
 import readJsonBody from "../../lib/body.mjs";
-import { cookie as readCookie } from "../../lib/request.mjs";
+import { cookie as readCookie, query as readQuery } from "../../lib/request.mjs";
 import { writeTo, isNodeResponse } from "../../lib/respond.mjs";
 
 function json(status, body) {
@@ -123,16 +124,27 @@ async function handler(request) {
             ok: true,
             supabase: "missing",
             release,
-            counts: { signups: 0, notified: 0, pending: 0, devs: 0, activeDevs: 0 },
+            counts: { signups: 0, notified: 0, pending: 0, devs: 0, activeDevs: 0, messagesPending: 0, messagesAnswered: 0 },
             signups: [],
             devs: [],
             events: [],
+            messages: null,
+            reply: replyStats([]),
+            presence: { available: false, supabase: "missing", online: 0, idle: 0, paths: [], staff: { state: "unknown" }, reply: replyStats([]) },
         });
     }
 
     try {
+        /* The live poll. The panel asks for this every ten seconds while
+         * it is open, so it must not read the six tables the full snapshot
+         * reads. One presence query, one reply average, no visitor lists. */
+        if (request.method === "GET" && readQuery(request, "live") === "1") {
+            const presence = await presenceSnapshot();
+            return json(200, { ok: true, presence });
+        }
+
         if (request.method === "GET") {
-            const [signups, devs, events, configRows, visitRows] = await Promise.all([
+            const [signups, devs, events, configRows, visitRows, messageRows, presence] = await Promise.all([
                 db.select("release_signups", "?select=*&order=created_at.desc&limit=2000"),
                 db.select("dev_access", "?select=*&order=created_at.desc&limit=500"),
                 db.select("admin_events", "?select=*&order=created_at.desc&limit=100"),
@@ -144,10 +156,24 @@ async function handler(request) {
                 // by nothing — a report that reads the whole table gets slower
                 // every week for a chart that never gets wider.
                 visits(today(), 60),
+                // Private messages, for the reply-time average and the
+                // "waiting" list. A missing table is null, not an empty list,
+                // for the same reason a missing visits table is.
+                db.select("messages", "?select=id,name,email,body,created_at,answered_at&order=created_at.desc&limit=300")
+                    .catch(function (error) {
+                        if (error?.status === 404 || /PGRST205|does not exist|schema cache/i.test(String(error?.message || ""))) return null;
+                        throw error;
+                    }),
+                // The live picture rides along on a full refresh so the panel
+                // does not open with an empty "on the site now" for fifteen
+                // seconds. The poll keeps it current afterwards.
+                presenceSnapshot(),
             ]);
 
             const list = Array.isArray(signups) ? signups : [];
             const guests = Array.isArray(devs) ? devs : [];
+            const messages = Array.isArray(messageRows) ? messageRows : null;
+            const reply = replyStats(messages || []);
 
             return json(200, {
                 ok: true,
@@ -161,6 +187,8 @@ async function handler(request) {
                     pending: list.filter(row => !row.notified).length,
                     devs: guests.length,
                     activeDevs: guests.filter(row => row.active && !row.revoked_at).length,
+                    messagesPending: reply.pending,
+                    messagesAnswered: reply.answered,
                 },
                 signups: list,
                 devs: guests.map(row => ({
@@ -181,6 +209,9 @@ async function handler(request) {
                 // report and a missing table look identical in a chart and
                 // mean completely different things.
                 visits: visitRows === null ? null : visitReport(visitRows, { days: 30 }),
+                messages,
+                reply,
+                presence,
             });
         }
 
@@ -225,6 +256,28 @@ async function handler(request) {
                 });
                 await db.insert("admin_events", { action: "set-notified", detail: { count: ids.length } });
                 return json(200, { ok: true, count: ids.length });
+            }
+
+            /* A message has been answered, in the owner's own mail client.
+             * The panel cannot see that inbox, so the owner says so with one
+             * click; the interval it records is the only honest way to know
+             * how long a reply took. */
+            if (action === "mark-answered") {
+                const id = String(body.id || "");
+                if (!id) return json(400, { error: "missing_id" });
+                await db.patch("messages", `?id=eq.${encodeURIComponent(id)}`, {
+                    answered_at: new Date().toISOString(),
+                });
+                await db.insert("admin_events", { action: "mark-answered", detail: { id } });
+                return json(200, { ok: true });
+            }
+
+            if (action === "delete-message") {
+                const id = String(body.id || "");
+                if (!id) return json(400, { error: "missing_id" });
+                await db.remove("messages", `?id=eq.${encodeURIComponent(id)}`);
+                await db.insert("admin_events", { action: "delete-message", detail: { id } });
+                return json(200, { ok: true });
             }
 
             if (action === "export") {

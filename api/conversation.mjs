@@ -1,4 +1,5 @@
 import { createHash } from "node:crypto";
+import { db, isConfigured } from "../lib/supabase.mjs";
 
 const activity = new Map();
 const windowMs = 60_000;
@@ -42,7 +43,8 @@ async function sendEmail({ name, email, message, requestId }) {
             to: [contactEmail],
             reply_to: email,
             subject: "Private message from the Stilledev website",
-            text: "Name: " + name + "\nEmail: " + email + "\n\n" + message,
+            text: "Name: " + name + "\nEmail: " + email + "\n\n" + message +
+                "\n\nReply from your own mail client, then mark it answered in the panel: https://stilledev.se/admin#messages",
         }),
         signal: AbortSignal.timeout(12_000),
     });
@@ -119,6 +121,26 @@ export default async function handler(req, res) {
         if (!reply) return res.status(503).json({
             error: mode === "private" ? "Website delivery is not configured. You can email Oliver directly." : "BudAI is not configured on this deployment.",
         });
+
+        /* Keep the message so the panel can answer "how long does a reply
+         * take" with measurements instead of a guess. Only private messages
+         * are stored — a BudAI chat is not correspondence. This is after the
+         * email succeeds, and its failure is logged rather than returned: the
+         * visitor's message has already reached Oliver, and a missing copy in
+         * the panel must not tell them it did not. */
+        if (mode === "private" && isConfigured()) {
+            try {
+                await db.insert("messages", {
+                    name,
+                    email,
+                    body: message,
+                    request_id: requestId,
+                });
+            } catch (error) {
+                console.error("[conversation] message not stored:", String(error?.status || error?.message || "").slice(0, 80));
+            }
+        }
+
         return res.status(200).json({ reply });
     } catch {
         return res.status(502).json({ error: "We couldn’t complete the request. Please try again." });

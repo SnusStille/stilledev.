@@ -3,33 +3,6 @@ html[data-stilledev-release-tools] .contact-notify {
     display: none;
 }
 
-.launch-contact-actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-}
-
-.launch-contact-actions :is(a, button) {
-    display: inline-flex;
-    align-items: center;
-    gap: 7px;
-    min-height: 36px;
-    padding: 0 10px;
-    background: rgb(7 20 24 / 85%);
-    border: 1px solid #335659;
-    border-radius: 3px;
-    color: #d3eeeb;
-    cursor: pointer;
-    font: inherit;
-    font-size: .79em;
-    text-decoration: none;
-}
-
-.launch-contact-actions :is(a, button):is(:hover, :focus-visible) {
-    border-color: #9eddcf;
-    color: #f0fffc;
-}
-
 .launch-projects {
     width: min(440px, calc(100vw - 32px));
     max-height: calc(100dvh - 40px);
