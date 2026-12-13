@@ -581,20 +581,32 @@ html:is([data-prelaunch-veil="true"], [data-prelaunch-hold="true"]) .stilledev-s
     letter-spacing: .14em;
     text-shadow: 0 2px 16px #071415;
 }
+/* A typographic action with the same fine rules as the clock. */
 .prelaunch-notify {
-    gap: 10px;
-    border-radius: 30px;
-    padding-inline: 17px;
-    background: linear-gradient(115deg, #193635eb, #071416eb);
-    box-shadow: inset 0 1px #ffffff12, 0 5px 24px #0003;
+    position: relative;
+    min-height: 36px;
+    padding: 0 17px;
+    background: transparent;
+    border: 0;
+    border-radius: 0;
+    letter-spacing: .18em;
+    font-size: 11px;
+    color: #e4f0f3;
+    text-shadow: 0 1px 5px #020508;
 }
-.prelaunch-notify::after {
+.prelaunch-notify::before {
     content: "";
-    width: 13px;
-    height: 10px;
-    background: center / contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 12' fill='none' stroke='%239fe8dc'%3E%3Crect x='.6' y='.6' width='14.8' height='10.8' rx='2'/%3E%3Cpath d='M1 2l7 5 7-5'/%3E%3C/svg%3E");
+    position: absolute;
+    inset: 3px 0;
+    border-inline: 1px solid #a1c9d492;
+    background: linear-gradient(90deg, #90d9ff14, transparent 30% 70%, #90d9ff14);
+    transition: transform .3s ease, border-color .3s ease;
 }
-.prelaunch-notify:is(:hover,:focus-visible) { background: #204442; }
+.prelaunch-notify:is(:hover, :focus-visible)::before {
+    transform: scaleX(1.12);
+    border-color: #b4f7ed;
+}
+body.stilledev-contact-open .prelaunch-release-actions[data-visible] { visibility: hidden; opacity: 0; pointer-events: none; }
 .prelaunch-project-notice {
     box-sizing: border-box;
     width: min(90vw, 370px);
@@ -633,4 +645,15 @@ html:is([data-prelaunch-veil="true"], [data-prelaunch-hold="true"]) .stilledev-s
 }
 body:has(.prelaunch-release-actions[data-visible="true"]) .prelaunch-project-notice {
     top: 220px;
+}
+.prelaunch-countdown-timer { position: relative; }
+.prelaunch-countdown-timer::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 -7px;
+    height: 1px;
+    background: linear-gradient(90deg, #76cad64d, #a4ffef);
+    transform: scaleX(var(--minute-progress,0));
+    transform-origin: left center;
+    box-shadow: 0 0 7px #64e7fa7a;
 }

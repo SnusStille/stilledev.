@@ -65,6 +65,28 @@
         }
     }
 
+    function offerCalendar() {
+        var clock = document.querySelector("[data-launch-time]");
+        if (!clock) return;
+        var start = new Date(clock.getAttribute("data-launch-time"));
+        if (!Number.isFinite(start.getTime())) return;
+        function utc(date) {
+            return date.toISOString().replace(/[-:]/g, "").replace(/\.\d+Z$/, "Z");
+        }
+        var content = [
+            "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Stilledev//Studio//EN",
+            "BEGIN:VEVENT", "UID:release@stilledev.se", "DTSTAMP:" + utc(new Date()),
+            "DTSTART:" + utc(start), "DURATION:PT15M", "SUMMARY:Stilledev launch",
+            "URL:https://stilledev.se/", "END:VEVENT", "END:VCALENDAR", ""
+        ].join("\r\n");
+        var link = document.createElement("a");
+        link.className = "launch-calendar";
+        link.download = "stilledev.ics";
+        link.href = "data:text/calendar;charset=utf-8," + encodeURIComponent(content);
+        link.textContent = "Add launch to calendar";
+        form.appendChild(link);
+    }
+
     function submit(event) {
         event.preventDefault();
         if (busy) return;
@@ -110,10 +132,12 @@
             })
             .then(function (body) {
                 remember("answered");
+                form.setAttribute("data-complete", "");
+                offerCalendar();
                 setMessage(
                     body && body.already
-                        ? "You are already on the list. See you on 01-01-27."
-                        : "Done. One email on 01-01-27, and the ten percent is yours.",
+                        ? "You’re already on the list."
+                        : "You’re on the list. Your 10% is saved.",
                     "ok",
                 );
                 input.value = "";

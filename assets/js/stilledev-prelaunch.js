@@ -365,6 +365,7 @@
 
     var veilDestination = null;
     var deniedLabsDocument = false;
+    var labsReturn = null;
 
     function showVeil() {
         var v = buildVeil();
@@ -874,6 +875,12 @@
         hideVeil();
         restoreAudio();
         unlockScroll();
+        if (labsReturn) {
+            var previous = labsReturn;
+            labsReturn = null;
+            previous.scroll.forEach(function (item) { item.node.scrollTop = item.top; });
+            previous.link.focus({ preventScroll: true });
+        }
         window.setTimeout(function () { state.cooldown = false; }, 400);
     }
 
@@ -1165,6 +1172,7 @@
     function isPublicHref(href) {
         if (!href) return true;
         if (href.charAt(0) === "#") return true;
+        if (href.indexOf("data:text/calendar;") === 0) return true;
         if (href.indexOf("mailto:") === 0) return true;
         if (href.indexOf("tel:") === 0) return true;
         // The footer's Studio link points at the page the visitor is already
@@ -1483,8 +1491,15 @@
         // Escape is the other way out of the development screen, for the
         // hand that reaches for it out of habit.
         on(document, "keydown", function (event) {
-            if (event.key === "Escape" && state.running && veil) closeDevScreen();
-        });
+            if (labsReturn && state.running && event.key === "Tab") {
+                event.preventDefault();
+                (veil.root.querySelector("[data-devmode-ask]") || veil.root).focus({ preventScroll: true });
+            }
+            if (event.key === "Escape" && state.running && veil) {
+                event.stopImmediatePropagation();
+                closeDevScreen();
+            }
+        }, true);
 
         // Capture on the window, so it runs before the scene's own listeners,
         // which are attached to the stage element.
@@ -1495,6 +1510,14 @@
         function swallowWhileVeiled(event) {
             if (!state.running) return;
             if (isDevmodeSwitch(event.target)) return;
+            // These links open on click. Dismiss on the next click, never
+            // on pointerdown, so the control underneath cannot activate.
+            if (labsReturn) {
+                event.preventDefault();
+                event.stopImmediatePropagation();
+                if (event.type === "click") closeDevScreen();
+                return;
+            }
             // Same dismissal as the canvas path: the screen goes down on
             // the next deliberate click, never on the one that raised it.
             if (veil && Date.now() - (state.screenShownAt || 0) > 350) {
@@ -1505,6 +1528,15 @@
             event.stopPropagation();
         }
 
+        // The overlay owns input before the contact scene can close itself.
+        function holdLabsInput(event) {
+            if (!labsReturn || !state.running || isDevmodeSwitch(event.target)) return;
+            if (event.type === "wheel" || event.type === "touchmove") event.preventDefault();
+            event.stopImmediatePropagation();
+        }
+        ["pointerdown", "pointerup", "touchstart", "touchend", "touchmove", "wheel"].forEach(function (type) {
+            on(window, type, holdLabsInput, { capture: true, passive: false });
+        });
         window.addEventListener("click", swallow, true);
         window.addEventListener("pointerdown", armTap, true);
         window.addEventListener("pointerup", releaseTap, true);
@@ -1588,7 +1620,7 @@
         // isPublicHref is the single definition of "open" on this site: legal,
         // mailto, tel, off-site and the contact deep link. Anything else is a
         // destination that does not exist yet.
-        if (isPublicHref(href)) {
+        if (isPublicHref(href) || node.hasAttribute("data-labs-entry")) {
             node.classList.remove("is-restricted");
             node.removeAttribute("data-restricted");
         } else {
@@ -1761,9 +1793,23 @@
 
         var anchor = findRestrictedAnchor(event.target);
         if (!anchor) return;
-        // Labs links always ask middleware. A tab may still be showing the
-        // visitor's controls while its Devmode session is being checked.
-        if (anchor.origin === window.location.origin && isLabsPath(anchor.pathname)) return;
+        // A locked Labs link opens the existing screen in place. In
+        // Devmode the guard is inactive and the same href navigates.
+        if (anchor.origin === window.location.origin && isLabsPath(anchor.pathname)) {
+            if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
+            event.preventDefault();
+            event.stopImmediatePropagation();
+            labsReturn = {
+                link: anchor,
+                scroll: lockableScrollers().map(function (node) {
+                    return { node: node, top: node.scrollTop };
+                })
+            };
+            runMoment({ long: false, target: anchor.href });
+            veil.root.tabIndex = -1;
+            veil.root.focus({ preventScroll: true });
+            return;
+        }
 
         // The page transition layer navigates on the same click, and it was
         // winning the race: the browser left for /oliver-stille and the server
@@ -1869,6 +1915,7 @@
         var date = document.createElement("span");
         date.className = "prelaunch-countdown-date";
         date.textContent = dateFromISO(state.releaseAtISO);
+        date.setAttribute("data-launch-time", state.releaseAtISO);
         root.appendChild(label);
         root.appendChild(date);
 
@@ -1918,6 +1965,7 @@
             m: pad(Math.floor((total % 3600) / 60), 2),
             s: pad(total % 60, 2)
         };
+        if (countdown.root.style.setProperty) countdown.root.style.setProperty("--minute-progress", String(1 - (total % 60) / 60));
         // Only a cell that moved repaints, and it gives one soft flash as it
         // changes — the clock ticks instead of jumping.
         Object.keys(next).forEach(function (key) {
@@ -1950,6 +1998,7 @@
     function renderCountdown() {
         if (!countdown) return;
         countdown.date.textContent = dateFromISO(state.releaseAtISO);
+        countdown.date.setAttribute("data-launch-time", state.releaseAtISO);
     }
 
     // The clock is fixed at the top of the viewport, so the only way it
@@ -2302,6 +2351,10 @@
         showLabsGate();
         updateDevmodeOffer(stateData);
         scheduleHandover(state.releaseAt);
+        // Capture before the music handoff can schedule a document navigation.
+        on(window, "click", function (event) {
+            if (!state.running && event.target.closest && event.target.closest("[data-labs-entry]")) onDocumentClick(event);
+        }, true);
         on(document, "click", onDocumentClick, true);
         startCountdown();
     }

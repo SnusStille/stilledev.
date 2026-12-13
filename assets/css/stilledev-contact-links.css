@@ -576,49 +576,144 @@ body.stilledev-contact-open .stilledev-footer-links a { display: none; }
     .contact-presence-dot[data-state="online"]::after { animation: none; }
 }
 
-/* A compact directory that leaves the scene's email and phone links clear. */
-.contact-directory--scene .contact-socials a {
-    box-sizing: border-box;
-    border-radius: 50%;
-    border: 1px solid #b5dee52b;
-    background: #88babb0d;
-}
-.contact-directory--scene .contact-socials img { width: 19px; height: 19px; }
-.contact-directory--scene .contact-socials a:is(:hover, :focus-visible) {
-    background: #9fe8dc1f;
-    border-color: #9fe8dc80;
-}
-.contact-directory--scene .contact-presence-line {
-    width: fit-content;
-    padding: 6px 12px;
-    gap: 9px;
-    border-radius: 24px;
-    border: 1px solid #a8c9cd30;
-    background: #0c1519b3;
-    text-transform: none;
-    letter-spacing: .01em;
-    font-size: 12px;
-}
-.contact-presence-line:has([data-state="online"]) {
-    color: #b7f4df;
-    background: #10332cb3;
-    border-color: #84f3cb3d;
-}
-.contact-directory--scene .contact-notify-note { color: #abb9c1; line-height: 1.45; }
-.contact-directory--scene .contact-notify-label { color: #b7cfce; }
-.contact-directory--scene .contact-notify-submit { color: #a4eee2; white-space: nowrap; }
-.contact-directory--scene .contact-notify-row:focus-within { box-shadow: 0 1px #9fe8dc; }
+/* The studio panel has one shared edge for status, signup and navigation. */
 .contact-directory--scene:not([hidden]) {
     display: grid;
-    grid-template-columns: max-content max-content 1fr;
-    column-gap: 1rem;
+    grid-template-columns: 1fr auto auto;
+    grid-template-areas: "status status status" "signup signup signup" "social legal labs";
+    width: min(320px, calc(100vw - 40px));
+    max-width: none;
     align-items: center;
+    gap: 12px 20px;
+    text-shadow: 0 1px 5px #000;
 }
-.contact-directory--scene > a { font-size: 12px; text-decoration: none; }
-.contact-directory--scene > a + a { margin-left: 0; }
-.contact-directory--scene .contact-socials { margin: 0; }
-.contact-directory--scene :is(.contact-notify,.contact-presence) { grid-column: 1 / -1; }
+.contact-directory--scene .contact-socials {
+    grid-area: social;
+    margin: 0 0 0 -7px;
+    gap: 4px;
+}
+.contact-directory--scene .contact-socials img { width: 18px; height: 18px; }
+.contact-directory--scene > a {
+    padding: 9px 0;
+    font-size: 11px;
+    letter-spacing: .12em;
+    text-decoration: none;
+    color: #b6c6cc;
+}
+.contact-directory--scene > a[href="/legal"] { grid-area: legal; }
+.contact-directory--scene > a[data-labs-entry] { grid-area: labs; margin: 0; }
+.contact-directory--scene .contact-presence {
+    grid-area: status;
+    width: 100%;
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 5px;
+    margin: 0;
+    flex-wrap: wrap;
+}
+.contact-directory--scene .contact-presence[hidden],
 .contact-presence-line:has([data-presence-label][hidden]) { display: none; }
+.contact-directory--scene .contact-presence-line {
+    font-size: 11px;
+    letter-spacing: .065em;
+    gap: 10px;
+}
+.contact-directory--scene .contact-presence-reply {
+    margin: 0;
+    color: #9cadb5;
+    font-size: 9px;
+    letter-spacing: .025em;
+}
+.contact-directory--scene .contact-notify {
+    grid-area: signup;
+    margin: 0;
+    width: 100%;
+    gap: 7px;
+}
+.contact-directory--scene .contact-notify-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+}
+.contact-directory--scene .contact-notify-row {
+    box-sizing: border-box;
+    background: linear-gradient(90deg, #0d1b23b0, #060e1390);
+    border-block: 1px solid #a9d8e440;
+    transition: border-color .25s;
+    align-items: center;
+    min-height: 44px;
+}
+.contact-directory--scene .contact-notify-row:focus-within { border-color: #9fe8dc; }
+.contact-directory--scene .contact-notify-input {
+    padding: 0 10px;
+    font-size: 13px;
+    letter-spacing: .025em;
+}
+.contact-directory--scene .contact-notify-input::placeholder { color: #90a4ae; font-size: 12px; }
+.contact-directory--scene .contact-notify-submit {
+    padding: 0 12px;
+    height: 42px;
+    font-size: 10px;
+    color: #c8efea;
+    letter-spacing: .13em;
+    white-space: nowrap;
+    background: linear-gradient(#9fe8dc60 0 0) left center / 1px 16px no-repeat;
+}
+.contact-directory--scene .contact-notify-submit:is(:hover,:focus-visible) {
+    background-color: #8bd1ce20;
+    color: white;
+}
+.contact-directory--scene .contact-notify-note { color: #a4b4bb; font-size: 9.5px; letter-spacing: .03em; }
+.contact-directory--scene .contact-notify-message:empty { display: none; }
+.contact-notify[data-complete] :is(.contact-notify-row,.contact-notify-note) { display:none; }
+.contact-notify .launch-calendar { color:#b5eee7; font-size:11px; padding:6px 0; }
 @media (max-width: 700px) {
-    .contact-directory--scene { width: min(19rem, calc(100vw - 40px)); }
+    .contact-directory--scene:not([hidden]) {
+        left: 50%;
+        transform: translateX(-50%);
+        bottom: max(78px, calc(env(safe-area-inset-bottom) + 70px));
+        gap: 9px 17px;
+    }
+    .contact-directory--scene .contact-notify-input { font-size: 16px; }
+}
+@media (max-height: 590px) {
+    .contact-directory--scene:not([hidden]) { row-gap: 4px; }
+    .contact-directory--scene .contact-presence-reply { display: none; }
+}
+
+/* The small flag uses the same fabric and light palette as the WebGL panel. */
+a[data-labs-entry] .se-flag {
+    display: inline-block;
+    position: relative;
+    vertical-align: middle;
+    margin: -3px 8px 0 0;
+    width: 25px;
+    height: 18px;
+    background: url("/assets/images/ui/labs-se.svg") center / contain no-repeat;
+    filter: drop-shadow(0 0 6px #0095ff55);
+    transform-origin: left center;
+}
+a[data-labs-entry]:is(:hover,:focus-visible) .se-flag {
+    filter: drop-shadow(0 0 8px #2ab3ff99);
+    transform: scale(1.15);
+}
+@media (prefers-reduced-motion:no-preference) {
+    a[data-labs-entry] .se-flag { transition: transform .35s ease,filter .35s ease; }
+    a[data-labs-entry] .se-flag::after {
+        content:"";
+        position:absolute;
+        inset:0;
+        mask: url("/assets/images/ui/labs-se.svg") center / contain no-repeat;
+        background: linear-gradient(115deg, transparent 38%, #ffffff99 50%, transparent 62%) 100% 0 / 300% 100%;
+        animation: se-sheen 5s ease-in-out infinite;
+    }
+    @keyframes se-sheen { 0%,55% { background-position:100% 0; } 90%,100% { background-position:0 0; } }
+}
+a[data-labs-entry] { -webkit-tap-highlight-color: transparent; }
+html[data-prelaunch-veil="true"] .contact-directory--scene { visibility: hidden; }
+@media (max-width: 700px) {
+    .contact-directory--scene .contact-notify-note { white-space: normal; }
 }

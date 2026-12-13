@@ -82,31 +82,10 @@ html[data-prelaunch-locked="true"] [data-restricted] {
     text-decoration: none;
 }
 
-/* The footer's Studio link points at the page you are already on, and Legal
-   is public in full on the server — both stay live. Only the profile, now
-   called Labs, does not exist yet. Kept explicit rather than inferred so the
-   intent survives someone editing the footer. */
-html[data-prelaunch-locked="true"] .stilledev-site-footer-nav a[href="/oliver-stille"] {
-    pointer-events: none !important;
-    opacity: 0.42;
-}
-
-/* ------------------------------------------------------------------ *
- * 3. Chrome that is only chrome
- *
- *    The contact column is a real, working feature: the email field writes to
- *    Supabase and the social links go to real profiles. It is therefore NOT
- *    hidden — a visitor who wants to be told when this opens, or to look at the
- *    studio's Instagram, is being served, not teased.
- *
- *    What is hidden is the one row inside it that leads somewhere that does not
- *    exist yet — Labs. Legal next to it is public in full and stays live, for
- *    the same reason the footer's Legal does.
- * ------------------------------------------------------------------ */
-
-html[data-prelaunch-locked="true"] .contact-directory > a[href="/oliver-stille"] {
-    pointer-events: none !important;
-    opacity: 0.42;
+/* The two Labs entries open the development screen in place. */
+html[data-prelaunch-locked="true"] [data-labs-entry] {
+    cursor: pointer;
+    opacity: 1;
 }
 
 /* ------------------------------------------------------------------ *

@@ -3384,10 +3384,11 @@ void main() {
     vec4 color = texture2D(tVideo, offset.xy * 0.1 + vec2(0.4, 0.5));
     vec3 pos = position;
 
-    float layFlat = 1.0;
-    // layFlat = clamp(sin(pow(length(offset), 1.0) * -0.15 + time * 0.2 - 5.0) * 3.0, 0.0, 1.0);
-    layFlat = 0.0;
-    
+    // A travelling wave assembles the chrome tiles into the flag, then
+    // releases them from the fly edge. Hold keeps the cross readable.
+    float settle = smoothstep(-0.88, 0.1, sin(time * 0.84 - offset.x * 0.36));
+    float layFlat = mix(0.55, 0.99, max(settle, uHold));
+
     float strength = length(offset) * mix(0.1, 0.2, uHold) + 0.5;
 
     vec3 axis = cross(normalize(offset), vec3(0.0, 0.0, 1.0));
@@ -3415,6 +3416,8 @@ void main() {
     off.z += (angle * 0.2) * strength - 1.0 * (1.0 - layFlat);
     off.z *= 3.0 * (1.0 - clamp(length(offset * 0.2), 0.0, 1.0));
     pos += off;
+    pos.z += (0.18 * sin(offset.x * 1.7 - time * 1.45 + offset.y * 0.45)
+        + 0.055 * sin(offset.x * 3.4 - time * 2.9)) * layFlat;
 
     //pos.y += uScroll * angle * 0.1 - 0.5;
 
@@ -3572,9 +3575,9 @@ void main() {
     //videoUV.x += 0.2;
     videoUV.xy += vFluid.xy * 0.005 * vFluidMask;
     // Keep the Nordic cross fixed to the cloth while the folds travel.
-    float fold = videoUV.x * 13.0 - uTime * 0.68 + videoUV.y * 1.4;
-    videoUV.y += (sin(fold) + 0.32 * sin(fold * 2.0)) * 0.013;
-    videoUV.x += 0.006 * cos(fold + videoUV.y);
+    float fold = videoUV.x * 13.0 - time * 1.45 + videoUV.y * 1.4;
+    videoUV.y += (sin(fold) + 0.32 * sin(fold * 2.0)) * 0.028;
+    videoUV.x += 0.008 * cos(fold + videoUV.y);
 
     vec3 videoColor = texture2D(tVideo, videoUV).rgb;
 
@@ -3594,23 +3597,20 @@ void main() {
     vec4 outputColor = color;
     outputColor.rgb += vColor * color.rgb * mix(0.1, 0.2, uHold);
 
-    // A chrome compass star engraved in the Swedish Labs panel.
-    // Its UVs follow the same tile motion and refraction as the flag.
-    vec2 badge = (videoUV - vec2(0.375, 0.5)) * vec2(1.6, 1.0);
-    float radius = length(badge);
-    float dial = 1.0 - smoothstep(0.072, 0.075, radius);
-    float edge = 1.0 - smoothstep(0.001, 0.003, abs(radius - 0.073));
-    float ticks = smoothstep(0.056, 0.06, radius) * (1.0 - smoothstep(0.064, 0.067, radius))
-        * smoothstep(0.78, 0.97, cos(atan(badge.y, badge.x + 0.00001) * 32.0));
-    outputColor.rgb = mix(outputColor.rgb, vec3(0.035, 0.15, 0.23), dial * 0.94);
-    outputColor.rgb += vec3(0.74, 0.86, 0.91) * (0.65 * edge + 0.8 * ticks);
-    vec2 arms = abs(badge) / vec2(0.048, 0.044);
-    float starDistance = sqrt(arms.x) + sqrt(arms.y);
-    float star = 1.0 - smoothstep(0.89, 1.02, starDistance);
-    float ring = 1.0 - smoothstep(0.0007, 0.0026, abs(length(badge) - 0.055));
-    float reflection = 0.5 + 0.5 * sin((badge.x - badge.y) * 62.0 + uTime * 0.55);
-    vec3 chrome = mix(vec3(0.38, 0.55, 0.64), vec3(0.94, 0.97, 0.92), reflection);
-    outputColor.rgb = mix(outputColor.rgb, chrome, max(star * 0.88, ring * 0.65));
+    // An enamel cross with a polished edge, lit from beneath the tiles.
+    vec2 flagSpace = (videoUV - vec2(0.375, 0.5)) * vec2(1.6, 1.0);
+    float seam = min(abs(flagSpace.x), abs(flagSpace.y)) - 0.1;
+    float crossMask = 1.0 - smoothstep(-0.003, 0.003, seam);
+    float bevel = exp(-abs(seam) * 145.0);
+    float sweep = pow(max(0.0, cos(fold * 0.49 - 0.45)), 14.0);
+    vec3 cobalt = mix(vec3(0.018, 0.13, 0.36), vec3(0.02, 0.57, 0.98), clamp(satin - 0.36, 0.0, 1.0));
+    vec3 gold = mix(vec3(0.94, 0.53, 0.04), vec3(1.0, 0.9, 0.36), sweep);
+    vec3 enamel = mix(cobalt, gold, crossMask);
+    outputColor.rgb = mix(outputColor.rgb, enamel * satin, 0.62);
+    outputColor.rgb += vec3(0.32, 0.36, 0.39) * bevel;
+    outputColor.rgb += vec3(0.19, 0.24, 0.27) * sweep * (1.0 - crossMask);
+    outputColor.rgb += vec3(0.07, 0.18, 0.25) * exp(-abs(seam) * 18.0);
+    outputColor.rgb = min(outputColor.rgb, vec3(0.94));
     outputColor.a = 1.0;
 
 

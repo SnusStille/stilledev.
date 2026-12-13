@@ -1,16 +1,21 @@
 <script setup lang="ts">
+import { ref } from "vue";
 import Banner from "../../../components/Banner.vue";
 import { preloaderVisible } from "../../../composables/usePreloader";
 import { t } from "../../../i18n/utils/translate";
 
+const aurora = ref(false);
 </script>
 
 <template>
-  <div class="hero">
+  <div class="hero" :class="{ 'has-aurora': aurora }">
+    <div class="hero-sky" aria-hidden="true"></div>
     <div class="hero-content grid">
       <div class="hero-content-inner" id="hero-content-inner">
         <div class="hero-content-copys">
-          <div class="hero-origin"><span aria-hidden="true"></span>Gothenburg &nbsp; / &nbsp; Sweden</div>
+          <button type="button" class="hero-origin" :aria-pressed="aurora" aria-label="Toggle northern lights over Gothenburg" @click="aurora = !aurora">
+            <span aria-hidden="true"></span>Gothenburg &nbsp; / &nbsp; Sweden
+          </button>
           <h1 class="hero-title">Stilledev<span class="hero-title-dot">.</span></h1>
           <Banner class="hero-banner" :copy="t('job-title')" v-if="!preloaderVisible" animated />
         </div>
@@ -81,23 +86,49 @@ import { t } from "../../../i18n/utils/translate";
     }
   }
 
+  &-sky {
+    position: absolute;
+    inset: -20% -15% 28%;
+    pointer-events: none;
+    opacity: 0;
+    filter: blur(26px);
+    background:
+      radial-gradient(ellipse 52% 38% at 45% 28%, transparent 45%, #43ffb754 61%, #28bfff33 73%, transparent 90%),
+      radial-gradient(ellipse 45% 62% at 80% 10%, transparent 54%, #677aff59 72%, transparent 86%);
+    transition: opacity .65s;
+  }
+  &.has-aurora &-sky {
+    opacity: 1;
+    @media (prefers-reduced-motion: no-preference) {
+      animation: northern-lights 8s ease-in-out infinite alternate;
+    }
+  }
+  @keyframes northern-lights {
+    from { transform: translate(-5%, -4%) rotate(-12deg); }
+    to { transform: translate(6%, 12%) rotate(9deg) scale(1.15); }
+  }
   &-origin {
     display: flex;
     align-items: center;
+    width: fit-content;
+    min-height: 44px;
+    background: none;
+    border: 0;
+    padding: 0;
+    pointer-events: auto;
+    cursor: pointer;
     gap: 12px;
     color: #b7cdd5;
     font: 500 clamp(10px, 0.8vw, 13px)/1.4 monospace;
     letter-spacing: .16em;
     text-transform: uppercase;
-
     span {
-      width: 24px;
-      height: 15px;
-      border-radius: 2px;
-      background: linear-gradient(transparent 40%, #ffcf44 40% 60%, transparent 60%),
-        linear-gradient(90deg, #0067a5 31.25%, #ffcf44 31.25% 43.75%, #0067a5 43.75%);
-      box-shadow: 0 0 18px #3abfff38;
+      width: 42px;
+      height: 30px;
+      background: url("/assets/images/ui/labs-se.svg") center / contain no-repeat;
+      filter: drop-shadow(0 0 10px #27aaff70);
     }
+    &:hover, &[aria-pressed="true"] { color: #afffe5; }
   }
 
   &-title {
