@@ -33,7 +33,8 @@ onUnmounted(() => {
   overflow: hidden;
   min-height: calc(var(--lvh) * 100);
   padding: var(--space-outer);
-  padding-top: var(--space-lg);
+  // Leave the links below the fixed navigation even at the last scroll pixel.
+  padding-top: max(var(--space-lg), 105px);
 
   @include mixins.mq("md") {
     padding-top: var(--space-xxl);
@@ -54,7 +55,8 @@ onUnmounted(() => {
     @include mixins.mq("md") {
       gap: var(--space-xl);
       grid-column: 1 / 6;
-      padding-top: var(--space-lg);
+      // Leave the links below the fixed navigation even at the last scroll pixel.
+      padding-top: max(var(--space-lg), 105px);
     }
 
     @include mixins.mq("lg") {

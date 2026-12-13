@@ -2220,7 +2220,7 @@
 		"src": ""
 	},
 	"INPUT_P_Element_0_ParticleTest_config_output": "particles",
-	"INPUT_P_Element_0_ParticleTest_config_particleCount": "Tests.particleCount()",
+	"INPUT_P_Element_0_ParticleTest_config_particleCount": "16384",
 	"INPUT_P_Element_0_ParticleTest_config_shader": "ParticleTestShader",
 	"INPUT_P_Element_0_ParticleTestcode_1_name": "Point Cloud",
 	"INPUT_P_Element_0_ParticleTestcode_1_code": "vec3 pointShape = texture2D(tPointCloud, uv).xyz;\nvec3 target = pointShape;",
@@ -2350,7 +2350,7 @@
 	"INPUT_P_Element_6_Work_config_depth": "[-1,1]",
 	"INPUT_P_Element_6_Work_config_height": "[-1,1]",
 	"INPUT_P_Element_6_Work_config_shader": "FlowerParticleShader",
-	"INPUT_P_Element_6_Work_config_particleCount": "Tests.flowerParticleCount()",
+	"INPUT_P_Element_6_Work_config_particleCount": "16384",
 	"INPUT_P_Element_6_Work_config_width": "[-1,1]",
 	"INPUT_P_Element_6_Work_config_uniforms": "uTint: #ffffff\nuScroll: 0\nuRotate: 0\nuSparkle: 0",
 	"INPUT_P_Element_6_Workcode_1_uniforms": "\n        tPointCloud: Csampler2D\n        ",

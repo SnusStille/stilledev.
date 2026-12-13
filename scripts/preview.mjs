@@ -71,7 +71,9 @@ function lookup(pathname) {
 }
 
 const server = createServer((request, response) => {
-    const url = new URL(request.url, `http://${request.headers.host ?? "localhost"}`);
+    // The scene also requests local media as //cdn/… . Keep that first
+    // directory instead of treating it as the host of a protocol-relative URL.
+    const url = new URL(request.url.replace(/^\/+/, "/"), `http://${request.headers.host ?? "localhost"}`);
     let pathname = decodeURIComponent(url.pathname);
 
     const rewritten = lookup(pathname);
