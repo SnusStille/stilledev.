@@ -61,20 +61,12 @@ html.stilledev-chrome-pending .stilledev-site-footer {
     min-width: 0;
 }
 
-.stilledev-site-footer-identity,
-.stilledev-site-footer-credit {
+.stilledev-site-footer-identity {
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
     gap: 0 .55em;
-}
-
-.stilledev-site-footer-identity { justify-self: start; }
-.stilledev-site-footer-credit {
-    justify-self: end;
-    justify-content: flex-end;
-    /* Leave the copyright its own space in the same cell. */
-    padding-right: 0;
+    justify-self: start;
 }
 
 .stilledev-site-footer-nav {
@@ -140,11 +132,9 @@ html.stilledev-chrome-pending .stilledev-site-footer {
 
 /* The right-hand column is two lines, stacked.
 
-   They used to share one grid cell — credit and copyright both in column 3,
-   row 1 — which does not mean "side by side", it means "on top of each
-   other". At 1512px wide the two sentences printed through one another and
-   read as a glitch. The credit now owns row 1 and the copyright row 2, in the
-   order the owner asked for: developed by Stille, then the notice.
+   The right column used to stack the credit over the copyright — two
+   sentences in one cell, printing through each other at 1512px. The credit
+   was removed on request, so the notice owns the column alone.
 
    The identity line and the nav span both rows and align to the bottom, so
    the bar still reads as one baseline across the page with a two-line stack
@@ -161,17 +151,9 @@ html.stilledev-chrome-pending .stilledev-site-footer {
     align-self: end;
 }
 
-.stilledev-site-footer-credit {
-    grid-column: 3;
-    grid-row: 1;
-    justify-self: end;
-    font-size: 9.5px;
-    letter-spacing: .06em;
-}
-
 .stilledev-site-footer-copyright {
     grid-column: 3;
-    grid-row: 2;
+    grid-row: 1;
     justify-self: end;
     margin-left: 0;
     color: #5d676d;
@@ -201,13 +183,13 @@ html.stilledev-chrome-pending .stilledev-site-footer {
  * conversation button and the lower part of the mark. A footer is not worth
  * that, and the owner asked for the reduced form by name.
  *
- * A phone gets the three links, then "developed by Stille", then the notice.
+ * A phone gets the links, then the notice.
  * The address line is dropped there and kept on a wider screen: it is the one
  * thing in the bar that is decoration rather than a link or a legal notice. */
 @media (max-width: 780px) {
     .stilledev-site-footer {
         grid-template-columns: minmax(0, 1fr);
-        grid-template-rows: auto auto auto;
+        grid-template-rows: auto auto;
         justify-items: center;
         gap: 2px;
         text-align: center;
@@ -224,15 +206,6 @@ html.stilledev-chrome-pending .stilledev-site-footer {
         gap: 0 1.15em;
     }
 
-    .stilledev-site-footer-credit {
-        display: flex;
-        grid-column: 1;
-        grid-row: 2;
-        justify-self: center;
-        font-size: 9px;
-        letter-spacing: .07em;
-        opacity: .9;
-    }
 
     /* The copyright is its own line so it can be quiet without the credit
        having to be quiet too. It is never nested inside the credit, which is
@@ -240,7 +213,7 @@ html.stilledev-chrome-pending .stilledev-site-footer {
     .stilledev-site-footer-copyright {
         display: block;
         grid-column: 1;
-        grid-row: 3;
+        grid-row: 2;
         justify-self: center;
         font-size: 9px;
         letter-spacing: .08em;

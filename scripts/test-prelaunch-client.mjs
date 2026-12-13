@@ -119,9 +119,15 @@ function check(name, condition, detail) {
         /scrollPosition\(\) > scrollHideLine\(\)/.test(script) &&
         /away \? "false" : "true"/.test(script),
         "it may only be seen while the page is at the top");
+    check("the owner without devmode is offered the switch on the gate",
+        /state\.ownerNoDev = Boolean\(stateData\.authenticated\) && isOwner && !stateData\.devmode/.test(script) &&
+        /data-devmode-ask/.test(script) &&
+        /action: "devmode", devmode: true/.test(script) &&
+        /stilledev\.devmode\.asked/.test(script),
+        "the panel is not the only way in — the screen they meet carries Enter Devmode");
     check("on a phone the block is smaller, lower and leaves sooner",
         /@media \(max-width: 700px\)/.test(css) &&
-        /html\[data-prelaunch-locked="true"\] \.prelaunch-countdown \{[^}]*top: 72px/.test(css.replace(/\n/g, " ")) &&
+        /html\[data-prelaunch-locked="true"\] \.prelaunch-countdown \{[^}]*top: 88px/.test(css.replace(/\n/g, " ")) &&
         /function scrollHideLine\(\)/.test(script) &&
         /window\.innerWidth <= 700 \? 20 : 48/.test(script),
         "the owner saw Release date and the countdown hanging over the Work section");
