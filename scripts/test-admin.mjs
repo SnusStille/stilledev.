@@ -105,8 +105,14 @@ const guest = createSession(Date.now(), { subject: "someone@example.com", role: 
  * ------------------------------------------------------------------ */
 
 {
-    const site = await middleware(request("/work", { headers: html, cookies: { stilledev_dev: owner } }));
-    check("the owner receives the restricted site", site === undefined);
+    const site = await middleware(request("/work", {
+        headers: html,
+        cookies: { stilledev_dev: owner, stilledev_devmode: "1" },
+    }));
+    check("the owner receives the restricted site with Devmode on", site === undefined);
+
+    const noDev = await middleware(request("/work", { headers: html, cookies: { stilledev_dev: owner } }));
+    check("without Devmode the owner gets the teaser like a visitor", noDev !== undefined);
 
     const guestSite = await middleware(request("/legal", { headers: html, cookies: { stilledev_dev: guest } }));
     check("Legal stays public for everyone", guestSite === undefined);

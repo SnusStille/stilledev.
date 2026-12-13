@@ -74,7 +74,7 @@ function isPreLaunch(now) {
     return (now === undefined ? Date.now() : now) < releaseAt().getTime();
 }
 
-var COOKIE = { session: "stilledev_dev", preview: "stilledev_preview" };
+var COOKIE = { session: "stilledev_dev", preview: "stilledev_preview", devmode: "stilledev_devmode" };
 
 /* ------------------------------------------------------------------ *
  * Session verification — inlined from lib/session-edge.mjs
@@ -279,8 +279,14 @@ async function hasDeveloperSession(request, pathname) {
         var session = await verifySession(token);
         if (!session) return false;
 
-        // The owner is named in the environment, not in the database.
-        if (session.role === "owner") return true;
+        // The owner is named in the environment, not in the database — but
+        // a session alone does not open the restricted paths. The Labs page
+        // (and everything else in this list) is Devmode-only by the owner's
+        // own rule: the panel writes stilledev_devmode when Devmode is on,
+        // and a signed-in owner browsing as the public stays out with the
+        // visitors. The cookie is unsigned, so it can only ever narrow a
+        // session, never replace one.
+        if (session.role === "owner") return request.cookies.get(COOKIE.devmode) === "1";
 
         // A guest developer. Ask the database whether the grant still stands.
         return await guestStillAllowed(request, pathname);

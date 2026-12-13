@@ -57,6 +57,35 @@ html[data-prelaunch-locked="true"] .prelaunch-countdown[data-visible="true"] {
     opacity: 1;
 }
 
+/* Phone: the owner saw Release date and the countdown hanging over the
+   Work section. The block starts a little lower (clear of the scene's own
+   top chrome), is a little smaller (its bottom edge sits higher than
+   before), fades faster, and the script lets it go at twenty pixels
+   instead of forty-eight. Same layout, less of it. */
+@media (max-width: 700px) {
+    html[data-prelaunch-locked="true"] .prelaunch-countdown {
+        top: 72px;
+        font-size: 9px;
+        gap: .2em;
+        transition: opacity .3s ease;
+    }
+
+    html[data-prelaunch-locked="true"] .prelaunch-countdown-timer {
+        margin-top: .3em;
+    }
+
+    html[data-prelaunch-locked="true"] .prelaunch-countdown-unit {
+        gap: .15em;
+        padding: 0 .55em;
+    }
+
+    .prelaunch-notify {
+        padding: 5px 12px 6px;
+        font-size: 9px;
+        letter-spacing: .14em;
+    }
+}
+
 .prelaunch-countdown-label {
     /* The words the announcement already carries ("Release date"), set in
        the same ink as the rest of the page: the owner asked for the clock

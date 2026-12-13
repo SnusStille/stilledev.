@@ -332,9 +332,18 @@ for (const pathname of ["/legal", "/legal/privacy", "/legal/terms", "/legal/cook
 {
     const secret = process.env.STILLEDEV_SESSION_SECRET;
     const token = createSession();
-    const res = await run("/oliver-stille", { headers: HTML, cookies: { stilledev_dev: token } });
-    check("a valid session passes the gate", res === undefined || res === null,
+    const res = await run("/oliver-stille", {
+        headers: HTML,
+        cookies: { stilledev_dev: token, stilledev_devmode: "1" },
+    });
+    check("a valid session with Devmode passes the gate", res === undefined || res === null,
         res ? `status ${res.status}` : "");
+
+    // The owner's rule: the Labs page is Devmode-only. A signed-in owner
+    // without the Devmode switch gets the teaser like any visitor.
+    const noDev = await run("/oliver-stille", { headers: HTML, cookies: { stilledev_dev: token } });
+    check("a session without Devmode does not open the Labs page",
+        noDev instanceof Response && noDev.status === 200);
 
     // A session in public-preview mode is a visitor on purpose.
     const preview = await run("/oliver-stille", {
