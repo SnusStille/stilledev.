@@ -11,7 +11,7 @@ import { isFeatureEnabled } from "../../../utils/features";
 import type { ProjectPreview } from "../../../content/types";
 
 const loadedPreviews = ref<ProjectPreview[] | null>(null);
-const portrait = "/assets/meta/oliver-stille.jpg";
+const portrait = `${import.meta.env.BASE_URL}assets/meta/oliver-stille.jpg`;
 const mapsUrl = "https://www.google.com/maps/search/?api=1&query=Gothenburg%2C%20Sweden";
 
 const emit = defineEmits<{
@@ -40,7 +40,7 @@ onMounted(loadPreviews);
       <section class="projects-profile" aria-labelledby="profile-title">
         <img
           :src="portrait"
-          alt="Oliver Stille"
+          alt="Labs"
           width="1170"
           height="2026"
           loading="lazy"
@@ -59,7 +59,7 @@ onMounted(loadPreviews);
               {{ t("location-value") }}
             </a>
           </div>
-          <h2 id="profile-title">Oliver Stille</h2>
+          <h2 id="profile-title">Labs</h2>
           <p class="projects-profile-role">{{ t("job-title") }}</p>
           <p>{{ t("profile-bio") }}</p>
           <p class="projects-profile-since">{{ t("profile-since") }}</p>
@@ -201,13 +201,6 @@ onMounted(loadPreviews);
     color: var(--color-text-100);
     font-size: var(--font-size-xs);
     letter-spacing: 0.14em;
-    text-transform: uppercase;
-  }
-
-  &-profile-since {
-    color: var(--color-text-400);
-    font-size: var(--font-size-xs);
-    letter-spacing: 0.08em;
     text-transform: uppercase;
   }
 

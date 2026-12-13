@@ -1064,6 +1064,8 @@
 }
 
 .legal-main[data-legal-theme="light"] a:hover { color: #04332d; }
+/* The mark is white ink on transparent, so it disappears on the paper theme. */
+.legal-main[data-legal-theme="light"] .legal-home img { filter: invert(1); }
 .legal-main[data-legal-theme="light"] .legal-languages a[aria-current] { color: #fff; }
 .legal-main[data-legal-theme="light"] .legal-status--draft {
     border-color: #d8b47e;
@@ -1222,4 +1224,945 @@ body.legal-page[data-legal-theme="light"] { background: #fbfdfd; color: #0b1518;
 
 @media print {
     .legal-progress { display: none !important; }
+}
+
+/* ==========================================================================
+   16. 2026 refresh — the Legal Center as one editorial surface
+   --------------------------------------------------------------------------
+   The rules above established a readable document. This layer gives it the
+   studio's material language: a dark technical plane, hairline geometry,
+   mint as a single accent, and typography that steps up at the masthead
+   rather than sitting flat the whole way down. Everything is screen-only so
+   the print stylesheet above remains the authority on paper.
+   ========================================================================== */
+@media screen {
+    .legal-main {
+        --legal-radius: 16px;
+        --legal-radius-sm: 10px;
+        --legal-panel: color-mix(in oklab, var(--legal-text) 3.5%, transparent);
+        --legal-panel-strong: color-mix(in oklab, var(--legal-text) 5.5%, transparent);
+        --legal-glow: color-mix(in oklab, var(--legal-accent) 14%, transparent);
+
+        max-width: 88rem;
+        padding-inline: clamp(1.15rem, 4.5vw, 3.75rem);
+        padding-bottom: clamp(3rem, 7vw, 5rem);
+    }
+
+    /* ---------------------------------------------------------------- Chrome */
+    .legal-chrome {
+        gap: .75rem;
+        min-height: 4.25rem;
+        border-bottom-color: var(--legal-hairline);
+    }
+
+    .legal-home {
+        gap: .65rem;
+        padding: .25rem .7rem .25rem .35rem;
+        border: 1px solid transparent;
+        border-radius: 999px;
+        transition: border-color .2s ease, background-color .2s ease, color .2s ease;
+    }
+
+    .legal-home img {
+        width: 26px;
+        height: 26px;
+        padding: 4px;
+        border: 1px solid var(--legal-rule);
+        border-radius: 50%;
+        background: var(--legal-panel);
+    }
+
+    .legal-home-label {
+        font-size: .72rem;
+        letter-spacing: .16em;
+    }
+
+    .legal-home:hover {
+        border-color: var(--legal-rule);
+        background: var(--legal-hairline);
+    }
+
+    .legal-chrome-right {
+        gap: .5rem;
+        flex-wrap: nowrap;
+        min-width: 0;
+    }
+
+    .legal-languages,
+    .legal-reading-controls {
+        border-color: var(--legal-rule);
+        border-radius: 999px;
+        background: var(--legal-panel);
+    }
+
+    .legal-languages a {
+        min-width: 43px;
+        min-height: 32px;
+        border-radius: 999px;
+        font-size: .7rem;
+        letter-spacing: .12em;
+    }
+
+    .legal-reading-toggle,
+    .legal-reading-size {
+        min-height: 32px;
+        border-radius: 999px;
+        font-size: .72rem;
+    }
+
+    .legal-reading-toggle[aria-pressed="true"] {
+        background: var(--legal-accent);
+        color: var(--legal-accent-ink);
+    }
+
+    /* ----------------------------------------------------------------- Nav */
+    .legal-layout {
+        grid-template-columns: minmax(13rem, 16.5rem) minmax(0, 1fr);
+        gap: clamp(1.75rem, 4vw, 4.25rem);
+        padding-top: clamp(1.6rem, 3.5vw, 3rem);
+        align-items: start;
+    }
+
+    .legal-sidebar {
+        top: 1.15rem;
+        max-height: calc(100vh - 2.5rem);
+        padding: .95rem .8rem .9rem;
+        border: 1px solid var(--legal-rule);
+        border-radius: var(--legal-radius);
+        background:
+            linear-gradient(180deg, var(--legal-panel-strong), transparent 55%),
+            color-mix(in oklab, var(--legal-bg-raised) 72%, transparent);
+        box-shadow: 0 24px 60px rgb(0 0 0 / 14%);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+    }
+
+    .legal-sidebar::before {
+        content: attr(data-label);
+        padding: 0 .55rem .65rem;
+        margin-bottom: .4rem;
+        border-bottom-color: var(--legal-hairline);
+        color: var(--legal-accent);
+        font-size: .64rem;
+        letter-spacing: .18em;
+    }
+
+    .legal-nav-list a {
+        min-height: 2.25rem;
+        padding: .48rem .6rem;
+        border: 0;
+        border-radius: 8px;
+        color: var(--legal-muted);
+        font-size: .84rem;
+        line-height: 1.35;
+    }
+
+    .legal-nav-list a:hover {
+        background: var(--legal-panel);
+        color: var(--legal-text);
+    }
+
+    .legal-nav-list a[aria-current] {
+        background: var(--legal-glow);
+        color: var(--legal-text);
+        font-weight: 600;
+    }
+
+    .legal-nav-list a[aria-current]::before {
+        inset-inline-start: 0;
+        inset-block: .42rem;
+        width: 2px;
+        border-radius: 2px;
+    }
+
+    /* ------------------------------------------------------------- Masthead */
+    .legal-article {
+        max-width: 56rem;
+    }
+
+    .legal-header {
+        position: relative;
+        padding-bottom: clamp(1.6rem, 3.5vw, 2.4rem);
+        border-bottom-color: var(--legal-rule);
+    }
+
+    .legal-header--doc {
+        padding-top: .25rem;
+    }
+
+    .legal-header--overview {
+        isolation: isolate;
+        overflow: hidden;
+        margin-bottom: clamp(.4rem, 1.5vw, 1rem);
+        padding: clamp(1.4rem, 4vw, 3rem);
+        border: 1px solid var(--legal-rule);
+        border-radius: calc(var(--legal-radius) + 4px);
+        background:
+            radial-gradient(ellipse 90% 80% at 100% 0%, var(--legal-glow), transparent 62%),
+            linear-gradient(160deg, var(--legal-panel-strong), transparent 55%);
+        box-shadow: 0 30px 80px rgb(0 0 0 / 18%);
+    }
+
+    .legal-header--overview::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        z-index: 0;
+        background-image: radial-gradient(circle at 1px 1px, var(--legal-rule) 1px, transparent 0);
+        background-size: 22px 22px;
+        mask-image: linear-gradient(115deg, transparent 15%, #000 65%, transparent 100%);
+        -webkit-mask-image: linear-gradient(115deg, transparent 15%, #000 65%, transparent 100%);
+        opacity: .55;
+        pointer-events: none;
+    }
+
+    .legal-header--overview > * {
+        position: relative;
+        z-index: 1;
+    }
+
+    .legal-header-top {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: .55rem 1.25rem;
+        margin-bottom: .85rem;
+    }
+
+    .legal-header-top .legal-kicker {
+        display: inline-flex;
+        align-items: center;
+        gap: .5rem;
+        margin: 0;
+    }
+
+    .legal-header-top .legal-kicker::before {
+        content: "";
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: var(--legal-accent);
+        box-shadow: 0 0 0 4px var(--legal-glow);
+    }
+
+    .legal-header-stamp {
+        color: var(--legal-muted);
+        font: 400 .68rem/1.4 var(--legal-mono);
+        letter-spacing: .08em;
+        text-transform: uppercase;
+        white-space: nowrap;
+    }
+
+    .legal-header h1 {
+        margin-bottom: .9rem;
+        font-size: clamp(2.2rem, 5.1vw, 4.35rem);
+        line-height: .96;
+        letter-spacing: -.048em;
+        overflow-wrap: break-word;
+        hyphens: auto;
+    }
+
+    .legal-header--overview h1 {
+        font-size: clamp(3.4rem, 9vw, 7.5rem);
+        letter-spacing: -.055em;
+        line-height: .86;
+    }
+
+    .legal-title-dot {
+        display: inline-block;
+        width: .16em;
+        height: .16em;
+        margin-left: .08em;
+        border-radius: 50%;
+        background: var(--legal-accent);
+        color: transparent;
+        overflow: hidden;
+        vertical-align: .04em;
+        line-height: 1;
+        font-size: inherit;
+        text-indent: -999em;
+    }
+
+    .legal-header .legal-subtitle {
+        max-width: 36ch;
+        margin-top: 1.15rem;
+        font-size: clamp(1.2rem, 2.2vw, 1.6rem);
+        line-height: 1.35;
+    }
+
+    .legal-header .legal-intro {
+        max-width: 60ch;
+        margin-top: 1.2rem;
+        color: var(--legal-ink);
+        font-size: 1.03rem;
+        line-height: 1.68;
+    }
+
+    .legal-header--overview .legal-intro {
+        max-width: 64ch;
+    }
+
+    .legal-header .legal-intro p + p {
+        /* The overview intro is three paragraphs; without this they read as
+           one wall of text because the base layer zeroes every paragraph. */
+        margin-top: .9em;
+    }
+
+    .legal-header .legal-intro :is(p, ul, ol):last-child {
+        margin-bottom: 0;
+    }
+
+    .legal-header .legal-intro ul {
+        margin-block: .8rem 0;
+    }
+
+    /* ------------------------------------------------------------- Status/meta */
+    .legal-status {
+        margin: 0;
+        padding: .32rem .7rem .32rem .6rem;
+        border-radius: 999px;
+        font-size: .68rem;
+        letter-spacing: .1em;
+        background: var(--legal-panel);
+    }
+
+    .legal-status--published {
+        background: var(--legal-glow);
+    }
+
+    .legal-article .legal-meta {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        max-width: none;
+        gap: .5rem;
+        margin-top: 1.75rem;
+        padding-top: 0;
+        border-top: 0;
+    }
+
+    .legal-meta > div {
+        min-width: 0;
+        padding: .85rem .9rem .9rem;
+        border: 1px solid var(--legal-rule);
+        border-radius: var(--legal-radius-sm);
+        background: var(--legal-panel);
+    }
+
+    .legal-meta dt {
+        color: var(--legal-muted);
+        font-size: .62rem;
+        letter-spacing: .14em;
+    }
+
+    .legal-meta dd {
+        margin-top: .45rem;
+        color: var(--legal-text);
+        font: 400 .85rem/1.35 var(--legal-text-face);
+        letter-spacing: -.005em;
+    }
+
+    .legal-meta dd time,
+    .legal-meta dd code {
+        font-size: .82rem;
+    }
+
+    /* ---------------------------------------------------------------- Actions */
+    .legal-actions {
+        gap: .45rem;
+        margin-top: 1.25rem;
+    }
+
+    .legal-actions a,
+    .legal-control {
+        min-height: 2.7rem;
+        padding: .45rem 1rem;
+        border-radius: 999px;
+        background: var(--legal-panel);
+        font-size: .79rem;
+        letter-spacing: .01em;
+    }
+
+    .legal-actions a:hover,
+    .legal-control:hover {
+        border-color: var(--legal-rule-strong);
+        background: var(--legal-panel-strong);
+        color: var(--legal-text);
+    }
+
+    .legal-actions > a:first-child {
+        padding-inline: 1.25rem;
+        border-color: var(--legal-accent);
+        background: var(--legal-accent);
+        color: var(--legal-accent-ink);
+        box-shadow: 0 8px 26px var(--legal-glow);
+    }
+
+    .legal-actions > a:first-child:hover {
+        transform: translateY(-1px);
+        border-color: var(--legal-accent);
+        background: var(--legal-text);
+        color: var(--legal-bg);
+        box-shadow: 0 12px 32px var(--legal-glow);
+    }
+
+    .legal-actions > a,
+    .legal-actions > .legal-control {
+        transition: transform .18s ease, border-color .18s ease, background-color .18s ease,
+            color .18s ease, box-shadow .18s ease;
+    }
+
+    /* ------------------------------------------------------------------- TOC */
+    .legal-toc {
+        margin: 1.5rem 0 0;
+        padding: .35rem 1.15rem .85rem;
+        border: 1px solid var(--legal-rule);
+        border-radius: var(--legal-radius);
+        background:
+            linear-gradient(180deg, var(--legal-panel-strong), transparent 70%),
+            var(--legal-panel);
+    }
+
+    .legal-toc summary {
+        min-height: 2.9rem;
+        color: var(--legal-text);
+        font-size: .7rem;
+        letter-spacing: .16em;
+    }
+
+    .legal-toc summary::before {
+        width: .38rem;
+        height: .38rem;
+        border-color: var(--legal-accent);
+    }
+
+    .legal-toc ol {
+        gap: .05rem 1.65rem;
+        margin-bottom: .35rem;
+    }
+
+    .legal-toc a {
+        padding: .5rem .2rem;
+        border-bottom-color: var(--legal-hairline);
+        font-size: .86rem;
+    }
+
+    .legal-toc a::before {
+        color: var(--legal-accent);
+        font-size: .68rem;
+        opacity: .8;
+    }
+
+    .legal-toc a:hover {
+        color: var(--legal-text);
+    }
+
+    .legal-toc a:hover::before {
+        opacity: 1;
+    }
+
+    /* -------------------------------------------------------------- Sections */
+    .legal-article {
+        counter-reset: legal-section;
+    }
+
+    .legal-section {
+        counter-increment: legal-section;
+        padding-block: clamp(1.9rem, 4vw, 2.8rem);
+    }
+
+    .legal-section + .legal-section {
+        border-top: 1px solid var(--legal-hairline);
+    }
+
+    .legal-article h2 {
+        gap: .7rem;
+        margin-bottom: .85rem;
+        font-size: clamp(1.28rem, 2.3vw, 1.6rem);
+        line-height: 1.22;
+        letter-spacing: -.025em;
+    }
+
+    .legal-section-heading {
+        gap: .4rem 1rem;
+        margin-bottom: .2rem;
+    }
+
+    .legal-article :is(.legal-section, .legal-contact, .legal-lead) p {
+        margin-bottom: 1.05rem;
+    }
+
+    .legal-article :is(.legal-section, .legal-contact, .legal-lead) p:first-of-type {
+        color: color-mix(in oklab, var(--legal-body) 86%, var(--legal-text));
+    }
+
+    .legal-article li {
+        margin-block: .5rem;
+    }
+
+    .legal-article .legal-note {
+        margin: 1.4rem 0;
+        padding: 1rem 1.15rem;
+        border-left-width: 2px;
+        border-radius: 0 var(--legal-radius-sm) var(--legal-radius-sm) 0;
+    }
+
+    .legal-table-wrap {
+        box-sizing: border-box;
+        max-width: 100%;
+        margin: 1.5rem 0;
+        border: 1px solid var(--legal-rule);
+        border-radius: var(--legal-radius-sm);
+        background: var(--legal-panel);
+        padding: .15rem .9rem;
+    }
+
+    .legal-table {
+        min-width: 28rem;
+        border-top: 0;
+    }
+
+    .legal-table th {
+        padding-top: .95rem;
+    }
+
+    .legal-table tbody tr:hover td {
+        background: var(--legal-hairline);
+    }
+
+    /* ----------------------------------------------------------- Overview list */
+    .legal-index {
+        padding-block: clamp(2rem, 4.5vw, 3rem);
+    }
+
+    .legal-index-head {
+        gap: .5rem;
+        padding-bottom: 1rem;
+        border-bottom: 0;
+    }
+
+    .legal-index-head h2 {
+        display: flex;
+        align-items: baseline;
+        gap: .75rem;
+        font-size: clamp(1.5rem, 3vw, 2.1rem);
+    }
+
+    .legal-index-head h2::before {
+        content: "";
+        flex: 0 0 auto;
+        width: 18px;
+        height: 1px;
+        background: var(--legal-accent);
+        translate: 0 -.3em;
+    }
+
+    .legal-index-note {
+        max-width: 58ch;
+        color: var(--legal-muted);
+        font-size: .86rem;
+        line-height: 1.62;
+    }
+
+    .legal-index ul {
+        display: grid;
+        max-width: none;
+        gap: .55rem;
+        margin: 1.15rem 0 0;
+    }
+
+    .legal-index li {
+        border-bottom: 0;
+    }
+
+    .legal-index--policies a {
+        grid-template-columns: minmax(0, 1fr) auto 2.35rem;
+        align-items: center;
+        gap: .5rem 1.25rem;
+        padding: 1.05rem 1.1rem 1.1rem 1.2rem;
+        border: 1px solid var(--legal-rule);
+        border-radius: var(--legal-radius);
+        background: var(--legal-panel);
+        transition: border-color .18s ease, background-color .18s ease, transform .18s ease;
+    }
+
+    .legal-index--policies a:hover,
+    .legal-index--policies a:focus-visible {
+        padding-left: 1.2rem;
+        border-color: color-mix(in oklab, var(--legal-accent) 55%, transparent);
+        background: var(--legal-panel-strong);
+        transform: translateX(3px);
+        outline: none;
+    }
+
+    .legal-index--policies a:focus-visible {
+        box-shadow: 0 0 0 2px var(--legal-accent);
+    }
+
+    .legal-index-ref {
+        display: inline-block;
+        width: fit-content;
+        margin-bottom: .45rem;
+        padding: .2rem .42rem;
+        border: 1px solid var(--legal-rule);
+        border-radius: 4px;
+        background: var(--legal-hairline);
+        color: var(--legal-muted);
+        font-size: .62rem;
+        letter-spacing: .1em;
+    }
+
+    .legal-index strong {
+        font-size: clamp(1.08rem, 2vw, 1.28rem);
+        letter-spacing: -.015em;
+    }
+
+    .legal-index-desc,
+    .legal-index-title > span:last-child {
+        max-width: 54ch;
+        margin-top: .4rem;
+        color: var(--legal-muted);
+        font-size: .88rem;
+        line-height: 1.55;
+    }
+
+    .legal-index-meta {
+        align-self: start;
+        padding-top: .1rem;
+        color: var(--legal-muted);
+        font-size: .63rem;
+        line-height: 1.7;
+        letter-spacing: .04em;
+        text-transform: uppercase;
+    }
+
+    .legal-index-arrow {
+        display: grid;
+        place-items: center;
+        width: 2.35rem;
+        height: 2.35rem;
+        border: 1px solid var(--legal-rule);
+        border-radius: 50%;
+        color: var(--legal-accent);
+        font-size: .95rem;
+        line-height: 1;
+        transition: background-color .18s ease, border-color .18s ease, transform .18s ease;
+    }
+
+    .legal-index--policies a:hover .legal-index-arrow {
+        border-color: var(--legal-accent);
+        background: var(--legal-glow);
+        transform: translateX(2px);
+    }
+
+    .legal-index-footnote {
+        max-width: 64ch;
+        margin-top: 1.25rem;
+        padding-left: .9rem;
+        border-left: 1px solid var(--legal-rule);
+        color: var(--legal-muted);
+        font-size: .8rem;
+    }
+
+    /* ----------------------------------------------------------- Document end */
+    .legal-contact {
+        margin-top: clamp(1rem, 3vw, 2rem);
+        padding: clamp(1.35rem, 3.5vw, 2rem);
+        border: 1px solid var(--legal-rule);
+        border-radius: var(--legal-radius);
+        background: var(--legal-panel);
+    }
+
+    .legal-contact > h2::before {
+        content: none;
+    }
+
+    .legal-contact > h2 {
+        font-size: clamp(1.3rem, 2.5vw, 1.7rem);
+    }
+
+    .legal-contact .legal-signature {
+        margin-top: 1.3rem;
+    }
+
+    .legal-identity {
+        max-width: 54ch;
+        padding-top: .9rem;
+        border-top: 1px solid var(--legal-hairline);
+    }
+
+    .legal-request {
+        border-radius: var(--legal-radius-sm);
+        background: var(--legal-panel-strong);
+    }
+
+    /* ------------------------------------------------------------- Progress */
+    .legal-progress {
+        height: 3px;
+        background: color-mix(in oklab, var(--legal-accent) 10%, transparent);
+    }
+
+    .legal-progress > span {
+        background: linear-gradient(90deg, var(--legal-accent), color-mix(in oklab, var(--legal-accent) 55%, #fff));
+        box-shadow: 0 0 12px var(--legal-glow);
+    }
+
+    /* ------------------------------------------------------------- Mobile nav */
+    .legal-mobile-nav {
+        margin-bottom: 1.4rem;
+        padding: .25rem .85rem .35rem;
+        border: 1px solid var(--legal-rule);
+        border-radius: var(--legal-radius);
+        background: var(--legal-panel);
+    }
+
+    .legal-mobile-nav summary {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr) auto;
+        align-items: center;
+        gap: .65rem;
+        min-height: 2.9rem;
+    }
+
+    .legal-mobile-nav-label {
+        color: var(--legal-accent);
+        font-size: .62rem;
+        letter-spacing: .16em;
+    }
+
+    .legal-mobile-nav-current {
+        overflow: hidden;
+        color: var(--legal-text);
+        font-family: var(--legal-text-face);
+        font-size: .85rem;
+        letter-spacing: 0;
+        text-overflow: ellipsis;
+        text-transform: none;
+        white-space: nowrap;
+    }
+
+    .legal-mobile-nav summary::after {
+        grid-column: 3;
+        justify-self: end;
+        border-color: var(--legal-accent);
+    }
+
+    .legal-mobile-nav nav {
+        padding-bottom: .55rem;
+        border-top: 1px solid var(--legal-hairline);
+        padding-top: .4rem;
+    }
+}
+
+@media screen and (max-width: 900px) {
+    .legal-main {
+        max-width: 48rem;
+        padding-inline: clamp(1rem, 5vw, 2rem);
+    }
+
+    .legal-layout {
+        display: block;
+        padding-top: 1.1rem;
+    }
+
+    .legal-header--overview {
+        padding: clamp(1.2rem, 5vw, 2rem);
+    }
+
+    .legal-article .legal-meta {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .legal-index--policies a {
+        grid-template-columns: minmax(0, 1fr) 2.35rem;
+        align-items: start;
+    }
+
+    .legal-index-meta {
+        grid-column: 1;
+        grid-row: 2;
+        padding-top: .35rem;
+        text-align: left;
+    }
+
+    .legal-index-arrow {
+        grid-column: 2;
+        grid-row: 1 / span 2;
+    }
+
+    .legal-index--policies a:hover,
+    .legal-index--policies a:focus-visible {
+        transform: none;
+    }
+}
+
+@media screen and (max-width: 620px) {
+    .legal-main {
+        padding-inline: max(1rem, env(safe-area-inset-left)) max(1rem, env(safe-area-inset-right));
+        font-size: 1.02rem;
+    }
+
+    .legal-chrome {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr);
+        align-items: center;
+        gap: .5rem;
+        min-height: 0;
+        padding-block: .55rem;
+    }
+
+    .legal-home {
+        padding-left: .2rem;
+        gap: .5rem;
+    }
+
+    .legal-home img {
+        width: 24px;
+        height: 24px;
+    }
+
+    .legal-home-label {
+        font-size: .64rem;
+        letter-spacing: .12em;
+    }
+
+    .legal-chrome-right {
+        gap: .3rem;
+        justify-content: flex-end;
+        flex-wrap: nowrap;
+    }
+
+    .legal-languages a {
+        min-width: 34px;
+        min-height: 30px;
+        padding-inline: .35rem;
+        font-size: .64rem;
+    }
+
+    .legal-reading-controls {
+        gap: 1px;
+        padding: 1px;
+    }
+
+    .legal-reading-size,
+    .legal-reading-toggle {
+        min-height: 30px;
+        min-width: 31px;
+        padding-inline: .35rem;
+    }
+
+    .legal-header h1 {
+        font-size: clamp(2rem, 9.4vw, 3.15rem);
+        letter-spacing: -.04em;
+        overflow-wrap: anywhere;
+        hyphens: auto;
+    }
+
+    .legal-header--overview h1 {
+        font-size: clamp(3.2rem, 18vw, 4.8rem);
+    }
+
+    .legal-header-top {
+        margin-bottom: .7rem;
+    }
+
+    .legal-header-stamp {
+        white-space: normal;
+    }
+
+    .legal-header .legal-subtitle {
+        font-size: 1.16rem;
+    }
+
+    .legal-article .legal-meta {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: .4rem;
+        margin-top: 1.3rem;
+    }
+
+    .legal-meta > div {
+        padding: .7rem .75rem .75rem;
+    }
+
+    .legal-actions {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: .4rem;
+    }
+
+    .legal-actions > a:first-child {
+        grid-column: 1 / -1;
+        justify-content: center;
+    }
+
+    .legal-actions > a {
+        justify-content: center;
+        padding-inline: .65rem;
+    }
+
+    .legal-toc {
+        padding-inline: .9rem;
+    }
+
+    .legal-toc ol {
+        grid-template-columns: 1fr;
+        gap: 0;
+    }
+
+    .legal-section {
+        padding-block: 1.7rem;
+    }
+
+    .legal-article h2 {
+        gap: .5rem;
+        font-size: 1.28rem;
+    }
+
+    .legal-section h2::before {
+        font-size: .58rem;
+    }
+
+    .legal-index-head h2 {
+        font-size: 1.55rem;
+    }
+
+    .legal-index--policies a {
+        grid-template-columns: minmax(0, 1fr) 2rem;
+        padding: .95rem 1rem 1rem;
+    }
+
+    .legal-index-arrow {
+        width: 2rem;
+        height: 2rem;
+        font-size: .8rem;
+    }
+
+    .legal-index strong {
+        font-size: 1.02rem;
+    }
+
+    .legal-index-desc {
+        font-size: .84rem;
+    }
+
+    .legal-contact {
+        padding: 1.15rem;
+    }
+
+    .legal-signature img {
+        width: 190px;
+    }
+}
+
+@media screen and (max-width: 430px) {
+    .legal-home-label {
+        display: none;
+    }
+
+    .legal-home {
+        padding-right: .25rem;
+    }
+
+    .legal-header--overview h1 {
+        font-size: clamp(3rem, 19vw, 4.2rem);
+    }
 }

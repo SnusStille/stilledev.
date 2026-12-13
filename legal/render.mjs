@@ -58,6 +58,13 @@ function time(date, lang) {
     return `<time datetime="${date}">${value}</time>`;
 }
 
+function titleWithMark(title) {
+    // The Legal Center's display title ends in a full stop. Painting it as a
+    // separate mint dot keeps the wordmark readable at large sizes and stops
+    // letter-spacing from pulling the period away from the last letter.
+    return escape(title).replace(/\.$/, '<span class="legal-title-dot">.</span>');
+}
+
 function documentMeta(doc, lang) {
     const meta = metadata(doc.slug);
     return meta;
@@ -179,10 +186,14 @@ function documentBody(doc, lang, read, printable) {
         const parsed = parseSections(readSource(lang, "overview"), { lang, file: "overview" });
         const introMarkdown = readSource(lang, "overview").split(/^##\s/m)[0].replace(/^# .*$/m, "");
         const introBlocks = parseSections(`<!-- id: intro -->\n## Intro\n\n${introMarkdown}`, { lang, file: "overview" })[0].blocks;
+        const latestReview = documents.slice(1).map(doc => metadata(doc.slug).reviewDate).filter(Boolean).sort().at(-1);
         return `
-        <header class="legal-header">
-            <p class="legal-kicker">${t.overviewTitle}</p>
-            <h1 id="stilledev-policy-title" tabindex="-1">${t.heading}</h1>
+        <header class="legal-header legal-header--overview">
+            <div class="legal-header-top">
+                <p class="legal-kicker">${t.overviewTitle}</p>
+                <span class="legal-header-stamp">STD-LEGAL-000<span aria-hidden="true"> · </span>${time(latestReview, lang)}</span>
+            </div>
+            <h1 id="stilledev-policy-title" tabindex="-1">${titleWithMark(t.heading)}</h1>
             <p class="legal-subtitle">${t.subtitle}</p>
             <div class="legal-intro">${blocksHtml(introBlocks, lang, { printable })}</div>
         </header>
@@ -199,12 +210,20 @@ function documentBody(doc, lang, read, printable) {
         ? `<button type="button" class="legal-control" data-legal-print hidden>${t.print}</button>`
         : `<a href="${legalPath(lang, doc.slug, true)}" target="_blank" rel="noopener">${t.printVersion}</a>`;
     const links = sections.filter(section => section.id !== "preamble")
-        .map(section => `<li><a href="${read ? "" : legalPath(lang, doc.slug)}#${section.id}">${escape(section.title)}</a></li>`);
-    return `<header class="legal-header">
-        <p class="legal-kicker legal-kicker--doc">${doc.id}</p>
+        .map(section => {
+            // Section headings carry their own "1." numbering in the source.
+            // The contents list supplies the same numbers typographically, so
+            // strip the text prefix there rather than printing it twice.
+            const label = section.title.replace(/^\d+(?:\.\d+)*\.?\s+/, "");
+            return `<li><a href="${read ? "" : legalPath(lang, doc.slug)}#${section.id}">${escape(label)}</a></li>`;
+        });
+    return `<header class="legal-header legal-header--doc">
+        <div class="legal-header-top">
+            <p class="legal-kicker legal-kicker--doc">${doc.id}</p>
+            ${draft ? `<p class="legal-status legal-status--draft"><span aria-hidden="true">●</span> ${escape(status)}</p>` : `<p class="legal-status legal-status--published"><span aria-hidden="true">●</span> ${escape(status)}</p>`}
+        </div>
         ${headline}
         <p class="legal-intro">${escape(doc.description[lang])}</p>
-        ${draft ? `<p class="legal-status legal-status--draft"><span aria-hidden="true">●</span> ${escape(status)}</p>` : `<p class="legal-status legal-status--published"><span aria-hidden="true">●</span> ${escape(status)}</p>`}
         <dl class="legal-meta">
             <div><dt>${t.version}</dt><dd><code>${escape(meta.version)}</code></dd></div>
             <div><dt>${t.updated}</dt><dd>${time(meta.reviewDate, lang)}</dd></div>
@@ -228,12 +247,12 @@ export function renderMain(doc, lang, read = false, printable = false) {
     return `<main class="legal-main" lang="${lang}" data-legal-path="${path}" data-legal-title="${label} · Stilledev">
         ${printable || read ? "" : `<a class="legal-skip" href="${path}#legal-content">${t.skip}</a>`}
         ${printable ? "" : `<div class="legal-chrome">
-            <a class="legal-home" href="/" aria-label="Stilledev"><img src="/assets/meta/stilledev.svg?v=7" width="21" height="21" alt="">Stilledev</a>
+            <a class="legal-home" href="/" aria-label="Stilledev"><img src="/assets/meta/stilledev.svg?v=7" width="21" height="21" alt=""><span class="legal-home-label">Stilledev</span></a>
             ${languageNav(lang, doc, read)}
         </div>`}
         <div class="legal-layout">
-            ${printable ? "" : `<nav class="legal-sidebar" aria-label="${t.nav}">${nav(lang, doc, read)}</nav>
-            <details class="legal-mobile-nav"><summary>${doc === overview ? t.overview : label}</summary>
+            ${printable ? "" : `<nav class="legal-sidebar" data-label="${escape(t.documentNav)}" aria-label="${t.nav}">${nav(lang, doc, read)}</nav>
+            <details class="legal-mobile-nav"><summary><span class="legal-mobile-nav-label">${escape(t.documentNav)}</span><span class="legal-mobile-nav-current">${doc === overview ? t.overview : label}</span></summary>
                 <nav aria-label="${t.nav}">${nav(lang, doc, read)}</nav>
             </details>`}
             <article id="legal-content" class="legal-article" tabindex="-1">
@@ -276,12 +295,7 @@ ${printable ? "" : `<a class="legal-skip" href="#legal-content">${t.skip}</a>
 <button type="button" data-document-music aria-label="${t.audio}" aria-pressed="false"><img src="/assets/images/ui/scene-wave.svg" alt="" width="65" height="22"></button>
 <a href="/">${t.close}</a>
 </nav></header>`}
-${renderMain(doc, lang, true, printable).replace(
-        /<\/article>\s*<\/div>\s*<\/main>/,
-        `</article>
-${contact(lang)}
-</div></main>`,
-    )}
+${renderMain(doc, lang, true, printable)}
 </body></html>`;
 }
 

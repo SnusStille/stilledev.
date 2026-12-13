@@ -17,6 +17,7 @@ let activeAction: string | null = null;
 const actions = new Map<string, AnimationAction>();
 let isAwake = false;
 let handOverCall: gsap.core.Tween | null = null;
+let wakeUpActive = false;
 const wavingStrength = { value: isFeatureEnabled("introWave") ? 1 : 0 };
 let hologramMixer: AnimationMixer;
 const hologramActions = new Map<string, AnimationAction>();
@@ -188,6 +189,7 @@ const wakeUp = () => {
   // clip was back at full weight with the wake-up clip on top of it, which is
   // the pose blowing apart. Setting the targets here and letting update() hold
   // them steady is what makes the transition stable.
+  wakeUpActive = true;
   sleepingAction.setEffectiveWeight(0);
   wakeUpAction.setEffectiveWeight(1);
   contactIdleAction.setEffectiveWeight(0);
@@ -202,6 +204,7 @@ const wakeUp = () => {
   handOverCall = gsap.delayedCall(wakeUpDuration, () => {
     handOverCall = null;
     if (!isAwake) return;
+    wakeUpActive = false;
     wakeUpAction.setEffectiveWeight(0);
     contactIdleAction.reset().play();
     contactIdleAction.setEffectiveWeight(1);
@@ -220,6 +223,7 @@ const reset = () => {
   handOverCall?.kill();
   handOverCall = null;
   isAwake = false;
+  wakeUpActive = false;
   activeAction = null;
   actions.clear();
   hologramActions.clear();
@@ -245,9 +249,18 @@ const updateContact = () => {
     return;
   }
 
-  // Awake: the wake-up clip plays once and is clamped on its last frame, then
-  // contact-idle takes over. Both at 0 would freeze him on that last frame.
   setWeight("sleeping", 0);
+
+  // Awake: wake-up must actually carry weight while it plays. Writing
+  // contact-idle at 1 on every frame from the start used to zero the wake-up
+  // clip on its second frame, so the body snapped straight into idle while the
+  // face played the waking sequence.
+  if (wakeUpActive) {
+    setWeight("wake-up", 1);
+    setWeight("contact-idle", 0);
+    return;
+  }
+
   setWeight("wake-up", 0);
   setWeight("contact-idle", 1);
 };
