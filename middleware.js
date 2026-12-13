@@ -206,6 +206,7 @@ var PUBLIC_FILES = ["/", "/index.html", "/robots.txt", "/favicon.ico", "/sitemap
 var OWNER_PREFIXES = ["/admin"];
 
 var RESTRICTED_PREFIXES = [
+    "/labs",
     "/oliver-profile",
     "/oliver-stille",
     "/work",
@@ -213,6 +214,8 @@ var RESTRICTED_PREFIXES = [
     "/assets/models/",
     "/assets/sounds/",
     "/assets/videos/",
+    "/assets/video/budai-showcase.",
+    "/assets/meta/stillemaklarna-social.jpg",
     "/assets/textures/",
     "/assets/js/oliver-profile",
 ];
@@ -222,6 +225,22 @@ function pathOf(request) {
     // A trailing slash must not create a bypass: /oliver-stille/ is the same
     // resource as /oliver-stille.
     return pathname.length > 1 && pathname.slice(-1) === "/" ? pathname.slice(0, -1) : pathname;
+}
+
+function isLabsAlias(pathname) {
+    return pathname === "/labs" || pathname === "/labs.html";
+}
+
+function labsRedirect(destination) {
+    return new Response(null, {
+        status: 307,
+        headers: { Location: destination, "Cache-Control": "private, no-store", Vary: "Cookie" },
+    });
+}
+
+function readCookie(request, name) {
+    var entry = request.cookies.get(name);
+    return entry && typeof entry === "object" ? entry.value : entry;
 }
 
 function isRestricted(pathname) {
@@ -257,24 +276,21 @@ function isPublic(pathname) {
  * somebody takes effect on their next page load rather than whenever their
  * thirty-day token happens to expire.
  *
- * The check is skipped when the guest token is given, because the Supabase
- * service role key must never be used in a way that can be triggered for free
- * on every asset request. Instead the token is verified against the database
- * only for document requests — the ones that actually carry the site — and a
- * guest's assets ride along on the same session.
+ * The grant is checked on protected requests only, including the assets
+ * the Labs application needs to render.
  *
  * Everything here fails closed. No secret, no database, a malformed cookie and
  * a suspended fetch all resolve to "not a developer".
  */
-async function hasDeveloperSession(request, pathname) {
+async function hasDeveloperSession(request) {
     try {
-        var token = request.cookies.get(COOKIE.session);
+        var token = readCookie(request, COOKIE.session);
         if (!token) return false;
 
         // A signed session in public-preview mode is treated as a visitor: the
         // owner asked to see exactly what the public sees, and that must
         // include not receiving the restricted bytes.
-        if (request.cookies.get(COOKIE.preview) === "1") return false;
+        if (readCookie(request, COOKIE.preview) === "1") return false;
 
         var session = await verifySession(token);
         if (!session) return false;
@@ -286,10 +302,10 @@ async function hasDeveloperSession(request, pathname) {
         // and a signed-in owner browsing as the public stays out with the
         // visitors. The cookie is unsigned, so it can only ever narrow a
         // session, never replace one.
-        if (session.role === "owner") return request.cookies.get(COOKIE.devmode) === "1";
+        if (session.role === "owner") return readCookie(request, COOKIE.devmode) === "1";
 
         // A guest developer. Ask the database whether the grant still stands.
-        return await guestStillAllowed(request, pathname);
+        return await guestStillAllowed(token);
     } catch (error) {
         return false;
     }
@@ -298,25 +314,16 @@ async function hasDeveloperSession(request, pathname) {
 /**
  * Asks Supabase whether the guest's grant is still active.
  *
- * Called only for documents. Returns false when Supabase is not configured,
+ * Returns false when Supabase is not configured,
  * which means a deployment without it simply has no guest developers — the
  * owner is unaffected, because the owner never reaches this function.
  */
-async function guestStillAllowed(request, pathname) {
+async function guestStillAllowed(token) {
     // Trimmed here too: a dashboard paste that kept its trailing newline would
     // otherwise make every guest look signed out, with nothing to point at.
     var base = (process.env.SUPABASE_URL || "").trim().replace(/\/+$/, "");
     var key = (process.env.SUPABASE_SERVICE_ROLE_KEY || "").trim();
     if (!base || !key) return false;
-
-    // Only documents pay for this. Asset requests for a guest reuse the answer
-    // the document request already earned, which keeps a page load down to one
-    // database round trip instead of hundreds.
-    var type = String(request.headers.get("accept") || "");
-    if (type.indexOf("text/html") === -1) return false;
-
-    var token = request.cookies.get(COOKIE.session);
-    if (!token) return false;
 
     try {
         var url = base +
@@ -365,7 +372,9 @@ export var config = {
  * comparing them.
  */
 async function restrictedAnswer(request) {
-    var wantsDocument = String(request.headers.get("accept") || "").indexOf("text/html") !== -1;
+    var pathname = pathOf(request);
+    var file = /\.[a-z0-9]+$/i.test(pathname) && !/\.html?$/i.test(pathname);
+    var wantsDocument = !file && String(request.headers.get("accept") || "").indexOf("text/html") !== -1;
 
     if (wantsDocument) {
         var url = new URL(request.url);
@@ -464,7 +473,7 @@ async function releaseOverride() {
 /** The role on the session cookie, or null. Never throws. */
 async function sessionRole(request) {
     try {
-        var token = request.cookies.get(COOKIE.session);
+        var token = readCookie(request, COOKIE.session);
         if (!token) return null;
         var session = await verifySession(token);
         return session ? session.role : null;
@@ -475,6 +484,9 @@ async function sessionRole(request) {
 
 async function handle(request) {
     var pathname = pathOf(request);
+    var labsAlias = isLabsAlias(pathname);
+    // Older browsers may still replay the previous permanent redirect.
+    var legacyLabs = pathname === "/" && new URL(request.url).searchParams.get("labs") === "development";
 
     var preLaunch;
     try {
@@ -500,7 +512,7 @@ async function handle(request) {
     }
 
     // Released: the gate is over, every path behaves normally.
-    if (!preLaunch) return;
+    if (!preLaunch) return labsAlias || legacyLabs ? labsRedirect("/oliver-stille") : undefined;
 
     // The admin panel answers to the owner alone. A guest developer granted
     // Devmode gets the whole site, but not this.
@@ -525,10 +537,13 @@ async function handle(request) {
         return await restrictedAnswer(request);
     }
 
-    if (await hasDeveloperSession(request, pathname)) return;
-    if (isPublic(pathname)) return;
+    if (labsAlias || legacyLabs) {
+        if (await hasDeveloperSession(request)) return labsRedirect("/oliver-stille");
+        return labsAlias ? labsRedirect("/?labs=development") : undefined;
+    }
 
     if (isRestricted(pathname)) {
+        if (await hasDeveloperSession(request)) return;
         return await restrictedAnswer(request);
     }
 
@@ -551,7 +566,7 @@ export default async function middleware(request) {
         }
 
         try {
-            if (isPublic(pathname)) return;
+            if (!isRestricted(pathname) && isPublic(pathname)) return;
         } catch (publicError) {
             // fall through to the refusal
         }

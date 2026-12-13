@@ -1,9 +1,19 @@
-<script setup>
-import Button from "../../../components/Button.vue";
+<script setup lang="ts">
 import Banner from "../../../components/Banner.vue";
 import { preloaderVisible } from "../../../composables/usePreloader";
+import { lenis } from "../../../composables/useScroll";
 import { t } from "../../../i18n/utils/translate";
-import AppearingText from "../../../components/AppearingText.vue";
+
+function exploreProjects(event: MouseEvent) {
+  const heading = document.getElementById("selected-projects-title");
+  if (!lenis.value || !heading || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+  event.preventDefault();
+  lenis.value.scrollTo(heading, {
+    offset: -96,
+    immediate: window.matchMedia("(prefers-reduced-motion: reduce)").matches,
+    onComplete: () => heading.focus({ preventScroll: true }),
+  });
+}
 </script>
 
 <template>
@@ -16,6 +26,9 @@ import AppearingText from "../../../components/AppearingText.vue";
         </div>
       </div>
     </div>
+    <a v-if="!preloaderVisible" class="hero-projects" href="#selected-projects-title" @click="exploreProjects">
+      {{ t("explore-projects") }} <span aria-hidden="true">↓</span>
+    </a>
   </div>
 </template>
 
@@ -27,6 +40,30 @@ import AppearingText from "../../../components/AppearingText.vue";
   display: flex;
   position: relative;
   overflow: hidden;
+
+  &-projects {
+    position: absolute;
+    left: var(--space-outer);
+    bottom: max(64px, calc(env(safe-area-inset-bottom) + 52px));
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 44px;
+    padding: 0 15px;
+    border: 1px solid var(--color-beige-700);
+    border-radius: 100px;
+    background: var(--color-beige-500);
+    color: var(--color-text-100);
+    font-size: var(--font-size-sm);
+    text-decoration: none;
+
+    span { color: #a7e0d9; }
+
+    &:is(:hover, :focus-visible) {
+      border-color: #a7e0d9;
+      outline-offset: 4px;
+    }
+  }
 
   &-content {
     align-items: center;

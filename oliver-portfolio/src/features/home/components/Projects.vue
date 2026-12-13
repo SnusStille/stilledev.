@@ -69,7 +69,7 @@ onMounted(loadPreviews);
     <div class="grid">
       <div class="projects-title">
         <Banner class="projects-title-banner" :copy="t('selected')" size="sm" animated />
-        <h2 class="projects-title-copy">{{ t("projects") }}</h2>
+        <h2 id="selected-projects-title" class="projects-title-copy" tabindex="-1">{{ t("projects") }}</h2>
       </div>
     </div>
     <div class="grid">

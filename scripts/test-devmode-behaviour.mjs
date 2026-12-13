@@ -106,9 +106,10 @@ function makeElement(tag = "div", attrs = {}) {
     return element;
 }
 
-function makeWindow(routes) {
+function makeWindow(routes, { labsDocument = false, pathname = "/" } = {}) {
     const documentElement = makeElement("html");
     const body = makeElement("body");
+    if (labsDocument) body.setAttribute("data-stilledev-labs-document", "");
     documentElement.appendChild(body);
 
     const stage = makeElement("div", { id: "Stage" });
@@ -164,7 +165,7 @@ function makeWindow(routes) {
 
     const win = {
         document,
-        location: { href: "https://www.stilledev.se/", origin: "https://www.stilledev.se", pathname: "/", search: "", reload() {} },
+        location: { href: `https://www.stilledev.se${pathname}`, origin: "https://www.stilledev.se", pathname, search: "", reload() {} },
         navigator: { userAgent: "node-test" },
         innerWidth: 390,
         innerHeight: 844,
@@ -207,8 +208,8 @@ function makeWindow(routes) {
 }
 
 /** Run the real file against this window and let its promises land. */
-async function run(routes) {
-    const browser = makeWindow(routes);
+async function run(routes, options) {
+    const browser = makeWindow(routes, options);
     const sandbox = {
         window: browser.window,
         document: browser.window.document,
@@ -262,6 +263,16 @@ const RELEASE = {
 };
 
 console.log("Devmode, as behaviour");
+
+{
+    const browser = await run({
+        "/api/config": RELEASE,
+        "/api/auth/session": new Error("session endpoint offline"),
+    }, { labsDocument: true, pathname: "/oliver-stille" });
+    const report = browser.window.__stilledevPrelaunch.report();
+    check("a Labs document already served by middleware stays open if session lookup fails",
+        report.active === false && report.locked === null && report.countdown.inDom === false);
+}
 
 /* ------------------------------------------------------------------ *
  * 1. The owner, Devmode on

@@ -254,7 +254,7 @@ function check(name, condition, detail) {
         /function releaseTap/.test(script) &&
         /addEventListener\("pointerup", releaseTap, true\)/.test(script) &&
         /if \(atWorkSection\(\)\) \{\s*showProjectNotice\(projectAtPoint\(event\.clientX, event\.clientY\)\);?\s*trace\("canvas tap swallowed", \{ work: true \}\)/.test(script) &&
-        !/if \(atWorkSection\(\)\) \{[\s\S]{0,200}?runMoment\(\{ long: false \}\)/.test(script),
+        !/if \(atWorkSection\(\)\) \{[\s\S]{0,200}?runMoment\(\{ long: false, target: window\.location\.href \}\)/.test(script),
         "like Labs: the project never opens — and the only thing that may come up is the release date");
     check("the answer is a card: which project, and where all of them open",
         /function showProjectNotice\(/.test(script) &&
@@ -267,17 +267,17 @@ function check(name, condition, detail) {
         /className = "prelaunch-notify"/.test(script) &&
         /href = "\/\?contact=1#notify"/.test(script) &&
         /textContent = "Notify me"/.test(script) &&
-        /ensureNotifyButton\(\);/.test(script) &&
+        /buildReleaseActions\(\);/.test(script) &&
         /syncNotifyPosition\(\);/.test(script) &&
-        /if \(notifyButton\) notifyButton\.setAttribute\("data-visible"/.test(script) &&
-        /if \(notifyButton && notifyButton\.parentNode\) notifyButton\.parentNode\.removeChild/.test(script) &&
-        /\.prelaunch-notify \{[^}]*z-index:\s*999000/.test(css.replace(/\n/g, " ")) &&
-        /\.prelaunch-notify \{[^}]*pointer-events:\s*none/.test(css.replace(/\n/g, " ")) &&
-        /\.prelaunch-notify\[data-visible="true"\][^{]*\{[^}]*pointer-events:\s*auto/.test(css.replace(/\n/g, " ")),
+        /if \(releaseActions\) releaseActions\.setAttribute\("data-visible"/.test(script) &&
+        /if \(releaseActions && releaseActions\.parentNode\) releaseActions\.parentNode\.removeChild/.test(script) &&
+        /\.prelaunch-release-actions \{[^}]*z-index:\s*999000/.test(css.replace(/\n/g, " ")) &&
+        /\.prelaunch-release-actions \{[^}]*pointer-events:\s*none/.test(css.replace(/\n/g, " ")) &&
+        /\.prelaunch-release-actions\[data-visible="true"\][^{]*\{[^}]*pointer-events:\s*auto/.test(css.replace(/\n/g, " ")),
         "a public link to /?contact=1#notify — the contact screen focuses the email field — hidden with the clock, above the canvas");
     check("the Labs address without Devmode gets the black screen and goes home",
         /function isLabsPath\(pathname\)/.test(script) &&
-        /isLabsPath\(window\.location\.pathname\)\) \{\s*runMoment\(\{ long: false \}\)/.test(script) &&
+        /isLabsPath\(window\.location\.pathname\)\) \{\s*runMoment\(\{ long: false, target: window\.location\.href \}\)/.test(script) &&
         /replaceState\(null, "", "\/"\)/.test(script),
         "the same three lines a project gets, and the URL returns to the landing behind it");
     check("the release block sits higher, and the wait follows into the tab",

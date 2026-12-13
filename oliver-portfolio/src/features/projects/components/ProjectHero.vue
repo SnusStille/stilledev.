@@ -13,6 +13,7 @@ const { content } = defineProps<{
 }>();
 
 const animationKey = ref(0);
+const canCopy = typeof navigator !== "undefined" && Boolean(navigator.clipboard?.writeText);
 
 // Force animation restart when projectId changes
 watch(projectId, () => {
@@ -50,6 +51,16 @@ watch(projectId, () => {
           t("source-code")
         }}</Button>
       </Link>
+      <div v-if="canCopy && projectId" :key="projectId" class="project-hero-share">
+        <button
+          type="button"
+          :data-copy-text="`https://stilledev.se/oliver-stille/project/${projectId}`"
+          :data-copy-done="t('project-link-copied')"
+        >
+          {{ t("copy-project-link") }}
+        </button>
+        <span data-copy-feedback role="status"></span>
+      </div>
     </div>
   </div>
 </template>
@@ -76,6 +87,7 @@ watch(projectId, () => {
     grid-row: 3;
     grid-column: 1 / 13;
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: center;
     gap: var(--space-sm);
@@ -93,6 +105,36 @@ watch(projectId, () => {
 
     @include mixins.mq("lg") {
       grid-column: 2 / 6;
+    }
+  }
+
+  &-share {
+    position: relative;
+
+    button {
+      min-height: 44px;
+      padding: 0 14px;
+      border: 1px solid var(--color-grayscale-500);
+      border-radius: 100px;
+      background: transparent;
+      color: var(--color-text-400);
+      font: inherit;
+      font-size: var(--font-size-sm);
+      cursor: pointer;
+    }
+
+    button:is(:hover, :focus-visible) {
+      border-color: currentColor;
+      outline-offset: 4px;
+    }
+
+    [data-copy-feedback]:not(:empty) {
+      display: block;
+      max-width: min(340px, 70vw);
+      margin-top: 5px;
+      color: var(--color-text-300);
+      font-size: var(--font-size-xs);
+      overflow-wrap: anywhere;
     }
   }
 

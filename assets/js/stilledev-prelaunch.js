@@ -363,6 +363,9 @@
         else root.removeAttribute("data-prelaunch-veil");
     }
 
+    var veilDestination = null;
+    var deniedLabsDocument = false;
+
     function showVeil() {
         var v = buildVeil();
         // Black, and there at once: no fade-in, no choreography. The scrim
@@ -371,6 +374,10 @@
         v.scrim.style.transition = "none";
         v.scrim.style.opacity = "1";
         if (v.root.hasAttribute("hidden")) v.root.removeAttribute("hidden");
+        v.root.removeAttribute("aria-hidden");
+        v.root.setAttribute("role", "dialog");
+        v.root.setAttribute("aria-modal", "true");
+        v.root.setAttribute("aria-label", "Stilledev access");
         markVeilUp(true);
         return v;
     }
@@ -378,6 +385,9 @@
     function hideVeil() {
         if (!veil) return;
         markVeilUp(false);
+        removeDevmodeSwitch();
+        veilDestination = null;
+        veil.root.setAttribute("aria-hidden", "true");
         veil.root.setAttribute("hidden", "");
         veil.scrim.style.opacity = "0";
     }
@@ -772,42 +782,12 @@
             // met trying to get in carries the switch itself: one click,
             // no trip through the panel. A visitor never sees it; this
             // branch needs an owner session to reach.
-            if (kind === "gate" && state.ownerNoDev && !state.developer) {
-                var inner = v.root.querySelector(".prelaunch-reveal-inner");
-                var ask = document.createElement("button");
-                ask.type = "button";
-                ask.setAttribute("data-devmode-ask", "");
-                ask.textContent = "Enter Devmode";
-                ask.style.cssText = "margin-top:1.5em;padding:.75em 1.7em;font:600 .78em/1 system-ui,-apple-system,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:#000;background:#fff;border:0;border-radius:999px;cursor:pointer;";
-                ask.addEventListener("click", function (event) {
-                    event.preventDefault();
-                    event.stopPropagation();
-                    if (ask.disabled) return;
-                    ask.disabled = true;
-                    ask.textContent = "Opening…";
-                    fetch("/api/auth/session", {
-                        method: "POST",
-                        headers: { "Content-Type": "application/json" },
-                        credentials: "same-origin",
-                        body: JSON.stringify({ action: "devmode", devmode: true })
-                    }).then(function (response) {
-                        return response.json().catch(function () { return {}; });
-                    }).then(function (data) {
-                        if (data && data.ok) { window.location.reload(); return; }
-                        ask.disabled = false;
-                        ask.textContent = "Failed — try the panel";
-                    }).catch(function () {
-                        ask.disabled = false;
-                        ask.textContent = "Failed — try the panel";
-                    });
-                });
-                if (inner) inner.appendChild(ask);
-            }
+            if (kind === "gate") offerDevmode(v);
 
             function onClick(event) {
                 // The switch is not a dismissal: while it works, the screen
                 // stays where it is.
-                if (event.target && event.target.closest && event.target.closest("[data-devmode-ask]")) return;
+                if (isDevmodeSwitch(event.target)) return;
                 close(event);
             }
             function onKey(event) { close(event); }
@@ -816,6 +796,77 @@
             document.addEventListener("keydown", onKey, true);
         } catch (error) {
             trace("access screen failed", String(error && error.message));
+        }
+    }
+
+    function isDevmodeSwitch(target) {
+        return Boolean(target && target.closest && target.closest("[data-devmode-ask]"));
+    }
+
+    function removeDevmodeSwitch() {
+        var ask = veil && veil.root.querySelector("[data-devmode-ask]");
+        if (ask) ask.parentNode.removeChild(ask);
+    }
+
+    function offerDevmode(v, target) {
+        if (!state.ownerNoDev || state.developer) return;
+        var inner = v.root.querySelector(".prelaunch-reveal-inner");
+        if (!inner || inner.querySelector("[data-devmode-ask]")) return;
+        var destination = target ? new URL(target, window.location.href) : null;
+        var returnTo = destination && destination.origin === window.location.origin && isLabsPath(destination.pathname)
+            ? destination.pathname + destination.search + destination.hash
+            : null;
+
+        var ask = document.createElement("button");
+        ask.type = "button";
+        ask.setAttribute("data-devmode-ask", "");
+        ask.textContent = returnTo ? "Enter Devmode · Open Labs" : "Enter Devmode";
+        inner.appendChild(ask);
+        ask.focus({ preventScroll: true });
+        ask.addEventListener("click", function () {
+            if (ask.disabled) return;
+            ask.disabled = true;
+            ask.textContent = "Opening…";
+            fetch("/api/auth/session", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                credentials: "same-origin",
+                cache: "no-store",
+                body: JSON.stringify({ action: "devmode", devmode: true })
+            }).then(function (response) {
+                if (!response.ok) throw new Error("Devmode switch refused");
+                return response.json();
+            }).then(function (data) {
+                if (!data.ok || data.devmode !== true) throw new Error("Devmode not enabled");
+                destroy();
+                if (returnTo) window.location.assign(returnTo);
+                else window.location.reload();
+            }).catch(function () {
+                ask.disabled = false;
+                ask.textContent = "Try entering Devmode again";
+            });
+        });
+    }
+
+    function updateDevmodeOffer(stateData) {
+        var isOwner = stateData.role === "owner";
+        state.ownerNoDev = Boolean(stateData.authenticated) && isOwner && !stateData.devmode && !stateData.preview;
+        if (!state.ownerNoDev) {
+            removeDevmodeSwitch();
+            return;
+        }
+        if (state.running && veil) {
+            offerDevmode(veil, veilDestination);
+            return;
+        }
+        try {
+            if (window.sessionStorage.getItem("stilledev.devmode.asked")) return;
+            window.sessionStorage.setItem("stilledev.devmode.asked", "1");
+            window.setTimeout(function () {
+                if (state.ownerNoDev && !state.developer && !state.running) showAccessScreen("gate");
+            }, 400);
+        } catch (error) {
+            trace("devmode offer skipped", String(error && error.message));
         }
     }
 
@@ -859,7 +910,10 @@
         lockScroll();
         softenAudio();
 
-        fillDevLines(showVeil(), "gate");
+        var v = showVeil();
+        fillDevLines(v, "gate");
+        veilDestination = options && options.target;
+        offerDevmode(v, veilDestination);
 
         window.setTimeout(function () { state.cooldown = false; }, 400);
         return Promise.resolve();
@@ -1158,7 +1212,18 @@
      * The address the footer and the scene both aim at, and the one the
      * server answers with the teaser unless Devmode is on. */
     function isLabsPath(pathname) {
-        return pathname === "/oliver-stille" || pathname.indexOf("/oliver-stille/") === 0;
+        return pathname === "/oliver-stille" || pathname === "/oliver-stille.html" ||
+            pathname.indexOf("/oliver-stille/") === 0 || pathname === "/labs" || pathname === "/labs.html";
+    }
+
+    // Middleware serves this legacy destination only to the visitor view.
+    function showLegacyLabsNotice() {
+        var url = new URL(window.location.href);
+        if (url.pathname !== "/" || url.searchParams.get("labs") !== "development") return;
+        var notice = document.getElementById("stilledev-labs-notice");
+        if (notice && !notice.open) notice.showModal();
+        url.searchParams.delete("labs");
+        window.history.replaceState(window.history.state, "", url);
     }
 
     /* A project, and only a project: /work/<slug>. The section itself
@@ -1432,6 +1497,7 @@
         // scrim has finished fading in".
         function swallowWhileVeiled(event) {
             if (!state.running) return;
+            if (isDevmodeSwitch(event.target)) return;
             // Same dismissal as the canvas path: the screen goes down on
             // the next deliberate click, never on the one that raised it.
             if (veil && Date.now() - (state.screenShownAt || 0) > 350) {
@@ -1605,7 +1671,7 @@
             }
             // A project is blocked without a word; everything else that
             // is locked still gets the screen.
-            if (!isProjectHref(target)) runMoment({ long: false });
+            if (!isProjectHref(target)) runMoment({ long: false, target: target });
         }
 
         var guard = {
@@ -1682,6 +1748,7 @@
 
     function onDocumentClick(event) {
         if (!state.active) return;
+        if (isDevmodeSwitch(event.target)) return;
 
         // While the veil is up nothing on the page is available, including
         // things that are not links: the scene's canvas hit targets, the
@@ -1718,7 +1785,7 @@
         // on the scene: like Labs, completely unclickable. Everything
         // else that is locked still gets the screen.
         if (isProjectHref(anchor)) return;
-        runMoment({ long: false });
+        runMoment({ long: false, target: anchor.getAttribute("href") });
     }
 
     /* ------------------------------------------------------------------ *
@@ -1763,24 +1830,56 @@
      * It is a sibling of the clock rather than a child: a child could never
      * rise above the canvas, and this button has to be clickable. It is
      * positioned under the clock and hidden whenever the clock hides. */
-    var notifyButton = null;
+    var releaseActions = null;
 
-    function ensureNotifyButton() {
-        if (notifyButton && notifyButton.parentNode) return notifyButton;
-        var node = document.createElement("a");
-        node.className = "prelaunch-notify";
-        node.href = "/?contact=1#notify";
-        node.textContent = "Notify me";
-        node.setAttribute("data-visible", "false");
-        document.body.appendChild(node);
-        notifyButton = node;
-        return node;
+    function downloadReleaseCalendar() {
+        if (!Number.isFinite(state.releaseAt) || state.releaseAt <= Date.now()) return;
+        function icalDate(ms) {
+            return new Date(ms).toISOString().replace(/[-:]|\.\d{3}/g, "");
+        }
+        var contents = [
+            "BEGIN:VCALENDAR",
+            "VERSION:2.0",
+            "PRODID:-//Stilledev//Release//EN",
+            "BEGIN:VEVENT",
+            "UID:release@stilledev.se",
+            "DTSTAMP:" + icalDate(Date.now()),
+            "DTSTART:" + icalDate(state.releaseAt),
+            "SUMMARY:Stilledev website release",
+            "URL:https://stilledev.se/",
+            "END:VEVENT",
+            "END:VCALENDAR",
+            ""
+        ].join("\r\n");
+        var download = document.createElement("a");
+        download.href = "data:text/calendar;charset=utf-8," + encodeURIComponent(contents);
+        download.download = "stilledev-release.ics";
+        download.click();
+    }
+
+    function buildReleaseActions() {
+        var group = document.createElement("div");
+        group.className = "prelaunch-release-actions";
+        group.setAttribute("data-visible", "false");
+        var notify = document.createElement("a");
+        notify.className = "prelaunch-notify";
+        notify.href = "/?contact=1#notify";
+        notify.textContent = "Notify me";
+        var calendar = document.createElement("button");
+        calendar.className = "prelaunch-calendar";
+        calendar.type = "button";
+        calendar.textContent = "Add to calendar";
+        calendar.addEventListener("click", downloadReleaseCalendar);
+        group.appendChild(notify);
+        group.appendChild(calendar);
+        document.body.appendChild(group);
+        releaseActions = group;
     }
 
     function syncNotifyPosition() {
-        if (!notifyButton || !countdown || !countdown.root.parentNode) return;
+        if (!releaseActions || !countdown || !countdown.root.parentNode) return;
         var rect = countdown.root.getBoundingClientRect();
-        notifyButton.style.top = Math.round(rect.bottom + 14) + "px";
+        releaseActions.style.top = Math.round(rect.bottom + 14) + "px";
     }
 
     function onNotifyResize() {
@@ -1830,7 +1929,7 @@
         countdown = { root: root, date: date, units: units, pageTitle: document.title };
         tickCountdown();
         countdown.timer = window.setInterval(tickCountdown, 1000);
-        ensureNotifyButton();
+        buildReleaseActions();
         syncNotifyPosition();
         window.addEventListener("resize", onNotifyResize);
         if (document.fonts && document.fonts.ready && document.fonts.ready.then) {
@@ -1900,7 +1999,7 @@
         if (!countdown) return;
         var away = !sceneReady || scrollPosition() > scrollHideLine();
         countdown.root.setAttribute("data-visible", away ? "false" : "true");
-        if (notifyButton) notifyButton.setAttribute("data-visible", away ? "false" : "true");
+        if (releaseActions) releaseActions.setAttribute("data-visible", away ? "false" : "true");
         syncNotifyPosition();
     }
 
@@ -1919,8 +2018,8 @@
         if (countdown && countdown.pageTitle) document.title = countdown.pageTitle;
         countdown = null;
         window.removeEventListener("resize", onNotifyResize);
-        if (notifyButton && notifyButton.parentNode) notifyButton.parentNode.removeChild(notifyButton);
-        notifyButton = null;
+        if (releaseActions && releaseActions.parentNode) releaseActions.parentNode.removeChild(releaseActions);
+        releaseActions = null;
     }
 
     /* ------------------------------------------------------------------ *
@@ -2156,15 +2255,12 @@
         // old reading, because there is no panel for them to press a button
         // in.
         var isOwner = stateData.role === "owner";
+        var labsDocument = document.body.hasAttribute("data-stilledev-labs-document");
+        var deniedLabs = isLabsPath(window.location.pathname) && !labsDocument;
+        deniedLabsDocument = deniedLabs;
         state.developer = Boolean(stateData.authenticated) &&
             (isOwner ? stateData.devmode === true : true) &&
-            !stateData.preview;
-        // Signed in as the owner, still on the outside: the server reads the
-        // devmode cookie, not the session, because that cookie is what "this
-        // browser asked for devmode" means. Recorded so the screen below can
-        // carry the switch itself.
-        state.ownerNoDev = Boolean(stateData.authenticated) && isOwner && !stateData.devmode;
-
+            !stateData.preview && !deniedLabs;
         if (state.developer) {
             trace("developer, full access — the layer stands down");
             buildDevBadge();
@@ -2173,26 +2269,14 @@
             return;
         }
 
+        // A rendered Labs document is the middleware's decision. A timed-out
+        // session request can omit the chip, but cannot turn it into a teaser.
+        if (labsDocument) return;
+        showLegacyLabsNotice();
+
         // A developer in public preview sees exactly what a visitor sees.
         if (stateData.authenticated && stateData.preview) {
             trace("developer, public preview — showing what a visitor sees");
-        }
-
-        // Once per tab-session, the owner in this state meets the gate with
-        // the switch on it — a click on something locked shows the same
-        // screen, so every path in ends at the same one click. Visitors
-        // never reach this branch: ownerNoDev needs an owner session.
-        if (state.ownerNoDev) {
-            try {
-                if (!window.sessionStorage.getItem("stilledev.devmode.asked")) {
-                    window.sessionStorage.setItem("stilledev.devmode.asked", "1");
-                    window.setTimeout(function () {
-                        if (state.ownerNoDev && !state.developer && !state.running) showAccessScreen("gate");
-                    }, 400);
-                }
-            } catch (error) {
-                trace("devmode offer skipped", String(error && error.message));
-            }
         }
 
         stopDevBadge();
@@ -2229,16 +2313,16 @@
         // frame. The URL goes home behind it, so closing the screen leaves
         // the visitor on the landing rather than on an address whose bytes
         // are the teaser. With Devmode on this branch never runs — the
-        // server has already served the real page, which never loads this
-        // file's gate at all.
+        // server has already served the real page.
         if (isLabsPath(window.location.pathname)) {
-            runMoment({ long: false });
+            runMoment({ long: false, target: window.location.href });
             try {
                 window.history.replaceState(null, "", "/");
             } catch (error) {
                 /* no usable history — the screen is up either way */
             }
         }
+        updateDevmodeOffer(stateData);
         scheduleHandover(state.releaseAt);
         on(document, "click", onDocumentClick, true);
         startCountdown();
@@ -2426,7 +2510,7 @@
         var sections = document.querySelectorAll(SECTION_SELECTOR);
         var countdownNode = document.querySelector(".prelaunch-countdown");
         return {
-            version: "2026-12-12i",
+            version: "2026-12-13a",
             trace: (window.__stilledevTrace || []).slice(),
             active: state.active,
             preview: state.preview,
@@ -2493,6 +2577,10 @@
                     state.releaseAtISO = data.releaseAt;
                 }
                 if (state.active) {
+                    if (data.preLaunch === false) {
+                        releaseNow();
+                        return;
+                    }
                     // A correction, not a first render: the layer is already up.
                     //
                     // Except when the correction is "this is the owner". The
@@ -2508,7 +2596,8 @@
                     // precisely how the owner ended up seeing everything with
                     // no way to stop it.
                     var correctiveOwner = data.role === "owner" ? data.devmode === true : true;
-                    if (data.authenticated && correctiveOwner && !data.preview) {
+                    if (data.authenticated && correctiveOwner && !data.preview &&
+                        (!deniedLabsDocument || data.source === "recheck")) {
                         // The state has to be recorded before the teardown, not
                         // after: destroy() only reverses what is there, it does
                         // not decide who the visitor is. Leaving this line out
@@ -2519,11 +2608,7 @@
                         buildDevBadge();
                         trace("developer arrived after the layer started — tearing it down");
                         destroy();
-                        // Not into silence — but only when Devmode actually
-                        // arrived under this tab's feet (the visibility
-                        // recheck). A page that boots as a developer is
-                        // silent: every reload would otherwise put a screen
-                        // in the way of the work it just opened up.
+                        // Confirm a mode change in an existing tab, not on reload.
                         if (data.source === "recheck") showAccessScreen("devmode");
                         return;
                     }
@@ -2535,6 +2620,7 @@
                         if (veil && veil.date) veil.date.textContent = dateFromISO(state.releaseAtISO);
                     }
                     state.preview = Boolean(data.preview);
+                    updateDevmodeOffer(data);
                     return;
                 }
                 apply(data);

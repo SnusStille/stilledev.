@@ -51,7 +51,7 @@
     </script>
     <link rel="stylesheet" href="/assets/css/stilledev-preferences.css?v=2">
     <link rel="stylesheet" href="/assets/css/stilledev-labs-notice.css">
-    <link rel="stylesheet" href="/assets/css/stilledev-contact-links.css?v=12">
+    <link rel="stylesheet" href="/assets/css/stilledev-contact-links.css?v=13">
     <script src="/assets/js/stilledev-preferences.js?v=2"></script>
     <script>!function(){window._ENV_='production';window._CMS_="%CMS%";window._UNSUPPORTED_PAGE_=window.StilledevPolicyEntry?window.StilledevLegalFallback+location.hash:"/unsupported.html";try{eval("let obj = {}; obj?.prop")}catch(e){window.location.replace(window._UNSUPPORTED_PAGE_);return}window._CACHE_="1780406240914",window.UIL_STATIC_PATH="assets/data/uil.1780406240914.json";var p,s="assets/js/app."+window._CACHE_+".js?v=contact-4",h=document.head,e=document.createElement("link");e.href=s,e.rel="preload",e.as="script",h.appendChild(e),(e=document.createElement("script")).src=s,e.async=!0,h.appendChild(e)}();</script>
     <style>
@@ -149,7 +149,7 @@
     <link rel="stylesheet" href="/assets/css/stilledev-transitions.css?v=3">
     <link rel="stylesheet" href="/assets/css/stilledev-site-footer.css?v=4">
     <link rel="stylesheet" href="/assets/css/stilledev-gate.css?v=4">
-    <link rel="stylesheet" href="/assets/css/stilledev-prelaunch.css?v=25">
+    <link rel="stylesheet" href="/assets/css/stilledev-prelaunch.css?v=26">
     <script defer src="/assets/js/stilledev-page-transition.js?v=3"></script>
     <script defer src="/assets/js/stilledev-cursor-trail.js?v=1"></script>
     <link rel="stylesheet" href="/assets/css/stilledev-policy-scene.css?v=8">
@@ -226,8 +226,10 @@
         </form>
         <div class="contact-copy">
             <button type="button" data-copy-text="info@stilledev.se" data-copy-done="Email copied" hidden>Copy email address</button>
+            <button type="button" data-copy-text="https://stilledev.se/?contact=1" data-copy-done="Contact link copied" aria-label="Copy contact link" hidden>Copy link</button>
             <span data-copy-feedback role="status"></span>
         </div>
+        <p class="contact-studio-time" hidden>Gothenburg · <time data-studio-time></time></p>
     </nav>
     <p class="stilledev-home-intro" data-home-intro>
         <span class="stilledev-home-intro-lead">We build websites, software and AI solutions.</span>
@@ -239,14 +241,6 @@
         <p>Under development.</p>
         <form method="dialog"><button autofocus>Close</button></form>
     </dialog>
-    <script>
-        const labsUrl = new URL(location.href);
-        if (labsUrl.searchParams.get("labs") === "development") {
-            document.getElementById("stilledev-labs-notice").showModal();
-            labsUrl.searchParams.delete("labs");
-            history.replaceState(history.state, "", labsUrl);
-        }
-    </script>
     <!-- stilledev-conversation-dialog -->
     <script defer src="/assets/js/stilledev-conversation.js?v=4"></script>
     <script defer src="/assets/js/stilledev-music.js?v=4"></script>
@@ -254,8 +248,9 @@
     <script defer src="/assets/js/stilledev-policy-scene.js?v=3"></script>
     <script defer src="/assets/js/stilledev-legal-reading.js?v=2"></script>
     <script defer src="/assets/js/stilledev-legal-progress.js?v=3"></script>
-    <script defer src="/assets/js/stilledev-prelaunch.js?v=33"></script>
+    <script defer src="/assets/js/stilledev-prelaunch.js?v=34"></script>
     <script defer src="/assets/js/stilledev-contact-notify.js?v=2"></script>
+    <script defer src="/assets/js/stilledev-studio-time.js?v=1"></script>
     <!-- One page view, reported once. No cookie, no identifier, and it stands
          down for Do Not Track, for a devmode session and in the panel. -->
     <script defer src="/assets/js/stilledev-visits.js?v=1"></script>

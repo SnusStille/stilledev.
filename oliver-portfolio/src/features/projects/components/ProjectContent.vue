@@ -7,6 +7,7 @@ import NextProject from "./NextProject.vue";
 import { locale } from "../../../i18n/store";
 import { previews } from "../../../content/projects/previews";
 import { ref, computed, watch, onMounted } from "vue";
+import { t } from "../../../i18n/utils/translate";
 
 import type { ProjectContent, ProjectPreview } from "../../../content/types";
 
@@ -42,6 +43,19 @@ onMounted(loadPreviews);
 <template>
   <Layout class="project-content">
     <ProjectHero :content="content" :projectId="projectId" />
+    <div v-if="loadedPreviews" class="grid project-index">
+      <nav class="project-index-links" :aria-label="t('projects')">
+        <Link
+          v-for="preview in loadedPreviews"
+          :key="preview.slug"
+          :to="`/oliver-stille/project/${preview.slug}`"
+          :aria-current="preview.slug === projectId ? 'page' : undefined"
+          data-sound="click"
+        >
+          {{ preview.title }}
+        </Link>
+      </nav>
+    </div>
     <div class="project-content-components">
       <div
         v-for="(component, index) in content.components"
@@ -67,6 +81,43 @@ onMounted(loadPreviews);
 </template>
 
 <style scoped lang="scss">
+.project-index {
+  padding: 0 var(--space-outer) var(--space-lg);
+
+  &-links {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 6px;
+    width: fit-content;
+    border: 1px solid var(--color-grayscale-500);
+    border-radius: var(--radius-md);
+
+    @include mixins.mq("lg") {
+      grid-column: 2 / 12;
+    }
+
+    a {
+      display: inline-flex;
+      align-items: center;
+      min-height: 38px;
+      padding: 0 11px;
+      border-radius: 5px;
+      color: var(--color-text-300);
+      font-size: var(--font-size-sm);
+      text-decoration: none;
+    }
+
+    a:is(:hover, :focus-visible) { color: var(--color-text-400); }
+
+    a[aria-current="page"] {
+      color: var(--color-accent-text-400);
+      background: var(--color-accent-400);
+    }
+  }
+}
+
 .project-content {
   color: var(--color-text-400);
 

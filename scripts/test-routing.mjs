@@ -141,6 +141,8 @@ const config = JSON.parse(readFileSync(new URL("../vercel.json", import.meta.url
         "Vercel rejects regex in redirect sources with a 400");
     check("redirects are permanent where they were permanent",
         redirects.every(r => r.permanent === true));
+    check("Labs aliases reach the cookie-aware middleware before any redirect",
+        !redirects.some(r => r.source === "/labs" || r.source === "/labs.html"));
 
     check("no redirect captures the API",
         !redirects.some(r => {

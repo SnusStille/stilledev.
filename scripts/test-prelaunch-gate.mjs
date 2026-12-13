@@ -14,7 +14,7 @@
 // Run: node scripts/test-prelaunch-gate.mjs
 
 import { readFileSync } from "node:fs";
-import { createSession } from "../lib/session.mjs";
+import { createSession, ROLE } from "../lib/session.mjs";
 import { verifySessionEdge } from "../lib/session-edge.mjs";
 
 process.env.STILLEDEV_SESSION_SECRET = "test-secret-that-is-at-least-32-chars-long";
@@ -284,10 +284,14 @@ for (const pathname of ["/legal", "/legal/privacy", "/legal/terms", "/legal/cook
         "/oliver-profile/chunks/index-BPvIB4yS.js",
         "/oliver-profile/index.html",
         "/oliver-profile/fonts/urbanist-400.woff2",
+        "/assets/video/budai-showcase.mp4",
+        "/assets/meta/stillemaklarna-social.jpg",
     ]) {
         const res = await run(pathname, { headers: { accept: "text/css,*/*;q=0.1" } });
         check(`restricted binary is a bare 404: ${pathname}`, res instanceof Response && res.status === 404);
     }
+    const rawVideo = await run("/assets/video/budai-showcase.mp4", { headers: HTML });
+    check("opening the Labs video directly still gives a plain 404", rawVideo?.status === 404);
 
     // Framing headers belong to the fetched response, not to this one.
     const teaser = await run("/oliver-stille", { headers: HTML });
@@ -355,6 +359,72 @@ for (const pathname of ["/legal", "/legal/privacy", "/legal/terms", "/legal/cook
 }
 
 /* ------------------------------------------------------------------ *
+ * Labs aliases and guest media
+ * ------------------------------------------------------------------ */
+
+{
+    const token = createSession();
+    const visitor = "/?labs=development";
+    const cases = [
+        ["visitor", {}, visitor],
+        ["owner without the switch", { stilledev_dev: token }, visitor],
+        ["switch without a session", { stilledev_devmode: "1" }, visitor],
+        ["owner in preview", { stilledev_dev: token, stilledev_devmode: "1", stilledev_preview: "1" }, visitor],
+        ["owner in Devmode", { stilledev_dev: token, stilledev_devmode: "1" }, "/oliver-stille"],
+        ["owner with edge cookie objects", {
+            stilledev_dev: { value: token }, stilledev_devmode: { value: "1" },
+        }, "/oliver-stille"],
+    ];
+    for (const alias of ["/labs", "/labs/", "/labs.html"]) {
+        for (const [label, cookies, destination] of cases) {
+            const result = await run(alias, { headers: HTML, cookies });
+            check(`${alias} routes ${label} to the right destination`,
+                result?.status === 307 &&
+                result.headers.get("location") === destination &&
+                result.headers.get("cache-control")?.includes("no-store") &&
+                result.headers.get("vary") === "Cookie");
+        }
+    }
+    const staleRedirect = await run(visitor, {
+        headers: HTML, cookies: { stilledev_dev: token, stilledev_devmode: "1" },
+    });
+    check("Devmode recovers a browser that cached the old permanent redirect",
+        staleRedirect?.status === 307 && staleRedirect.headers.get("location") === "/oliver-stille");
+    check("the legacy notice remains reachable by a visitor",
+        await run(visitor, { headers: HTML }) === undefined);
+
+    const originalFetch = globalThis.fetch;
+    const originalUrl = process.env.SUPABASE_URL;
+    const originalKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+    process.env.SUPABASE_URL = "https://labs-tests.invalid";
+    process.env.SUPABASE_SERVICE_ROLE_KEY = "local-test-value";
+    const guest = createSession(Date.now(), { subject: "guest@example.com", role: ROLE.dev });
+    const cookies = { stilledev_dev: guest };
+    let rows = [{ expires_at: new Date(Date.now() + 60000).toISOString() }];
+    globalThis.fetch = async (url, options) => {
+        const path = new URL(url).pathname;
+        if (path === "/rest/v1/site_config") return Response.json([]);
+        if (path === "/rest/v1/dev_access") return Response.json(rows);
+        return originalFetch(url, options);
+    };
+    try {
+        const granted = await run("/labs", { headers: HTML, cookies });
+        check("a granted guest can enter Labs", granted?.headers.get("location") === "/oliver-stille");
+        const video = await run("/assets/video/budai-showcase.mp4", { headers: { accept: "video/*" }, cookies });
+        check("a granted guest receives Labs video bytes", video === undefined);
+        rows = [];
+        const revoked = await run("/assets/video/budai-showcase.mp4", { headers: { accept: "video/*" }, cookies });
+        check("a revoked guest receives no Labs video", revoked?.status === 404);
+    } finally {
+        globalThis.fetch = originalFetch;
+        if (originalUrl === undefined) delete process.env.SUPABASE_URL;
+        else process.env.SUPABASE_URL = originalUrl;
+        if (originalKey === undefined) delete process.env.SUPABASE_SERVICE_ROLE_KEY;
+        else process.env.SUPABASE_SERVICE_ROLE_KEY = originalKey;
+    }
+}
+
+/* ------------------------------------------------------------------ *
  * Forged sessions and broken config fail closed
  * ------------------------------------------------------------------ */
 
@@ -387,6 +457,8 @@ for (const pathname of ["/legal", "/legal/privacy", "/legal/terms", "/legal/cook
 
     const chunk = await run("/oliver-profile/chunks/index-BPvIB4yS.js", {});
     check("once live, the bundle is served", chunk === undefined || chunk === null);
+    const labs = await run("/labs", { headers: HTML });
+    check("once live, visitors can use the Labs alias", labs?.headers.get("location") === "/oliver-stille");
 
     process.env.STILLEDEV_PRELAUNCH_MODE = "locked";
 }

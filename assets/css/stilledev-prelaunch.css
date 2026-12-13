@@ -79,11 +79,6 @@ html[data-prelaunch-locked="true"] .prelaunch-countdown[data-visible="true"] {
         padding: 0 .55em;
     }
 
-    .prelaunch-notify {
-        padding: 5px 12px 6px;
-        font-size: 9px;
-        letter-spacing: .14em;
-    }
 }
 
 .prelaunch-countdown-label {
@@ -229,39 +224,82 @@ html[data-prelaunch-locked="true"] .prelaunch-countdown[data-visible="true"] {
    row, above the canvas so the tap lands on it, and hidden with the
    clock. The href is the public contact path with #notify: the screen
    opens and the email field takes the focus. */
-.prelaunch-notify {
+.prelaunch-release-actions {
     position: fixed;
     top: 160px;
     left: 50%;
     z-index: 999000;
     transform: translateX(-50%);
-    padding: 6px 14px 7px;
-    border: 1px solid rgb(255 255 255 / 14%);
-    border-radius: 2px;
-    background: rgb(4 7 9 / 40%);
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
-    color: rgb(226 232 240 / 62%);
-    font: 400 10px/1 nbarchitekt, monospace;
-    letter-spacing: .16em;
-    text-transform: uppercase;
-    text-decoration: none;
-    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 7px;
     opacity: 0;
+    visibility: hidden;
     pointer-events: none;
-    transition: opacity .3s ease, border-color .25s ease, color .25s ease;
+    transition: opacity .3s ease, visibility .3s;
 }
 
-.prelaunch-notify[data-visible="true"] {
+.prelaunch-release-actions[data-visible="true"] {
     opacity: 1;
+    visibility: visible;
     pointer-events: auto;
 }
 
-.prelaunch-notify:hover,
-.prelaunch-notify:focus-visible {
+body:is(.stilledev-contact-open, .stilledev-policy-open) :is(.prelaunch-countdown, .prelaunch-release-actions) {
+    visibility: hidden;
+    pointer-events: none;
+}
+
+.prelaunch-notify,
+.prelaunch-calendar {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 34px;
+    padding: 0 12px;
+    border: 1px solid rgb(255 255 255 / 14%);
+    border-radius: 3px;
+    background: rgb(4 10 13 / 85%);
+    color: #b6cbcc;
+    font: 400 10px/1 nbarchitekt, monospace;
+    letter-spacing: .115em;
+    text-transform: uppercase;
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: border-color .25s ease, color .25s ease;
+}
+
+.prelaunch-notify {
+    border-color: rgb(132 226 216 / 45%);
+    color: #d3f0ed;
+}
+
+.prelaunch-release-actions :is(a, button):is(:hover, :focus-visible) {
     border-color: rgb(132 226 216 / 80%);
-    color: rgb(230 250 247 / 100%);
-    outline: none;
+    color: #f0fffc;
+}
+
+@media (max-width: 700px) {
+    .prelaunch-release-actions :is(a, button) {
+        min-height: 32px;
+        padding-inline: 9px;
+        font-size: 9px;
+    }
+}
+
+.prelaunch-reveal [data-devmode-ask] {
+    margin-top: 1.5em;
+    min-height: 44px;
+    padding: .65em 1.4em;
+    border: 1px solid #6abfb6;
+    border-radius: 3px;
+    background: #102928;
+    color: #e1fbf7;
+    font: 400 12px/1.2 nbarchitekt, monospace;
+    text-transform: uppercase;
+    letter-spacing: .10em;
+    cursor: pointer;
 }
 
 /* ---------- The veil and the date ---------- */

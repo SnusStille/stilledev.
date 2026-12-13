@@ -89,6 +89,17 @@
 .contact-copy [data-copy-feedback]:empty { display: none; }
 .contact-actions + .contact-copy { margin-top: .35rem; }
 
+.contact-studio-time {
+    margin: 0;
+    color: #99adad;
+    font-size: .79em;
+    letter-spacing: .07em;
+    font-variant-numeric: tabular-nums;
+    text-transform: uppercase;
+}
+
+.contact-studio-time time { color: #c1e3df; }
+
 /* ---------- The email field ----------
 
    The contact view is where a visitor is already being asked to reveal
