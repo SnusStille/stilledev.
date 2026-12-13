@@ -198,7 +198,7 @@ function documentBody(doc, lang, read, printable) {
             <div class="legal-intro">${blocksHtml(introBlocks, lang, { printable })}</div>
         </header>
         ${overviewList(lang, read)}
-        ${legalSections(doc, lang, parsed, printable)}`;
+        ${legalSections(doc, lang, parsed.filter(section => section.id !== "preamble"), printable)}`;
     }
 
     const meta = documentMeta(doc, lang);
