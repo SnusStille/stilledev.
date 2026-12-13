@@ -9,7 +9,7 @@ let outTl: gsap.core.Timeline | null = null;
 let wakeTrigger: ScrollTrigger | null = null;
 
 // Waking is a one-way event per visit to the scene: he sleeps until the contact
-// scene is reached, then wakes and waves once.
+// scene is reached, then wakes once.
 //
 // Driven by a ScrollTrigger rather than by watching sceneWeights in the tick
 // loop: the weight is a continuous number that crosses the same threshold many
@@ -21,20 +21,13 @@ let wakeTrigger: ScrollTrigger | null = null;
 // while the scene still showed him asleep — one clip faded out, the other
 // never came in, and he was a pile of moving parts for a few frames.
 let hasWoken = false;
-let waveCall: gsap.core.Tween | null = null;
 
 const wake = () => {
   if (hasWoken) return;
   hasWoken = true;
   animations.wakeUp();
-  // The wave follows the wake-up clip rather than starting on top of it, so
-  // the two never fight over the same arm. The wake-up clip is 0.83s.
-  waveCall?.kill();
-  waveCall = gsap.delayedCall(0.9, () => {
-    waveCall = null;
-    if (!hasWoken) return;
-    animations.wave();
-  });
+  // The wave clip includes the desk chair pose, so let wakeUp hand
+  // directly to the contact idle instead of rotating him back to the desk.
 };
 
 const setup = (contact: HTMLElement) => {
@@ -87,8 +80,6 @@ const destroy = () => {
   }
   // Pending calls must not outlive the triggers that scheduled them; a wave
   // landing after teardown reaches into a destroyed mixer.
-  waveCall?.kill();
-  waveCall = null;
   hasWoken = false;
   animations.reset();
 };

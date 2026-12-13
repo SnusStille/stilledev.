@@ -38,7 +38,8 @@ onMounted(loadPreviews);
     <NotchSection class="projects-notch-end" />
     <div class="grid">
       <section class="projects-profile" aria-labelledby="profile-title">
-        <img
+        <div class="projects-portrait">
+          <img
           :src="portrait"
           alt="Stilledev"
           width="1170"
@@ -46,6 +47,8 @@ onMounted(loadPreviews);
           loading="lazy"
           decoding="async"
         />
+          <span class="projects-signature">Oliver Stille</span>
+        </div>
         <div class="projects-profile-copy">
           <div class="projects-profile-meta">
             <span class="projects-profile-dot" aria-hidden="true"></span>
@@ -107,13 +110,49 @@ onMounted(loadPreviews);
     gap: var(--space-xxxl);
   }
 
+  &-portrait {
+    position: relative;
+    overflow: hidden;
+    align-self: stretch;
+
+    &::after {
+      content: "";
+      position: absolute;
+      inset: 45% 0 0;
+      background: linear-gradient(transparent, #06141ee0);
+      pointer-events: none;
+    }
+  }
+
+  &-signature {
+    position: absolute;
+    z-index: 1;
+    left: 24px;
+    bottom: 22px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: white;
+    font: 500 12px/1.3 monospace;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+
+    &::before {
+      content: "";
+      width: 26px;
+      height: 1px;
+      background: var(--color-cyan-400);
+    }
+  }
+
   &-profile {
     grid-column: 1 / -1;
     display: grid;
     overflow: hidden;
     border: 1px solid var(--color-beige-700);
     border-radius: var(--radius-xl);
-    background: radial-gradient(ellipse at top left, #193039, transparent 70%), var(--color-beige-500);
+    background: radial-gradient(ellipse at top right, #163846, transparent 68%), var(--color-beige-500);
+    box-shadow: inset 0 1px #ffffff12, 0 24px 70px #0003;
 
     @include mixins.mq("md") {
       grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
@@ -179,8 +218,10 @@ onMounted(loadPreviews);
     width: 7px;
     height: 7px;
     border-radius: 50%;
-    background: currentColor;
-    animation: projects-profile-pulse 2.8s ease-out infinite;
+    background: var(--color-cyan-400);
+    @media (prefers-reduced-motion: no-preference) {
+      animation: projects-profile-pulse 2.8s ease-out infinite;
+    }
   }
 
   &-profile-location {

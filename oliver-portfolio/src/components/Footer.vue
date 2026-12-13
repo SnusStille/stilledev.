@@ -23,9 +23,12 @@ const { withSocial = true } = defineProps<Props>();
     <div class="footer-content">
       <div
         class="footer-back-to-top"
+        role="button"
+        aria-label="Back to top"
         tabindex="0"
         @click="handleBackToTop"
         @keydown.enter="handleBackToTop"
+        @keydown.space.prevent="handleBackToTop"
         data-cursor="circle-white"
         data-sound="click"
       >
@@ -33,12 +36,8 @@ const { withSocial = true } = defineProps<Props>();
           <ArrowRightLong class="footer-back-to-top-icon" />
         </ButtonRound>
       </div>
-      <div class="footer-top">
-        <Social v-if="withSocial" />
-      </div>
-      <div class="footer-credits">
-        <p>© 2026 Stilledev. All rights reserved.</p>
-        <a class="footer-privacy" href="/legal">Legal</a>
+      <div v-if="withSocial" class="footer-top">
+        <Social />
       </div>
     </div>
   </footer>
@@ -46,13 +45,6 @@ const { withSocial = true } = defineProps<Props>();
 
 <style scoped lang="scss">
 .footer {
-  &-privacy {
-    color: inherit;
-    opacity: .7;
-    font-size: .75rem;
-    text-underline-offset: .22em;
-  }
-  &-privacy:is(:hover, :focus-visible) { opacity: 1; }
   background: var(--color-background-300, var(--color-beige-400));
   width: 100%;
   display: flex;
@@ -66,7 +58,8 @@ const { withSocial = true } = defineProps<Props>();
     gap: var(--space-xl);
     width: 100%;
     max-width: calc(var(--breakpoint-xxxl));
-    padding: calc(var(--space-outer) + var(--space-sm)) var(--space-outer);
+    padding: 20px var(--space-outer) 76px;
+    min-height: 122px;
     position: relative;
   }
 
@@ -75,7 +68,7 @@ const { withSocial = true } = defineProps<Props>();
 
     @include mixins.mq("md") {
       position: absolute;
-      top: calc(var(--space-outer) + var(--space-sm));
+      top: 16px;
       left: 50%;
       transform: translateX(-50%);
     }
@@ -121,24 +114,6 @@ const { withSocial = true } = defineProps<Props>();
 
   &-link {
     font-weight: 700;
-  }
-
-  &-credits {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: var(--space-sm);
-    width: 100%;
-    font-size: var(--font-size-sm);
-    text-align: center;
-
-    &-built,
-    &-music {
-      display: flex;
-      flex-direction: row;
-      align-items: center;
-      gap: var(--space-xxs);
-    }
   }
 
   &-notch {

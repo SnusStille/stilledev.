@@ -10,6 +10,7 @@ import { t } from "../../../i18n/utils/translate";
     <div class="hero-content grid">
       <div class="hero-content-inner" id="hero-content-inner">
         <div class="hero-content-copys">
+          <div class="hero-origin"><span aria-hidden="true"></span>Gothenburg &nbsp; / &nbsp; Sweden</div>
           <h1 class="hero-title">Stilledev<span class="hero-title-dot">.</span></h1>
           <Banner class="hero-banner" :copy="t('job-title')" v-if="!preloaderVisible" animated />
         </div>
@@ -80,9 +81,28 @@ import { t } from "../../../i18n/utils/translate";
     }
   }
 
+  &-origin {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: #b7cdd5;
+    font: 500 clamp(10px, 0.8vw, 13px)/1.4 monospace;
+    letter-spacing: .16em;
+    text-transform: uppercase;
+
+    span {
+      width: 24px;
+      height: 15px;
+      border-radius: 2px;
+      background: linear-gradient(transparent 40%, #ffcf44 40% 60%, transparent 60%),
+        linear-gradient(90deg, #0067a5 31.25%, #ffcf44 31.25% 43.75%, #0067a5 43.75%);
+      box-shadow: 0 0 18px #3abfff38;
+    }
+  }
+
   &-title {
     font-weight: 900;
-    letter-spacing: 0.02em;
+    letter-spacing: -0.035em;
     font-size: var(--font-size-title-lg);
 
     &-dot {

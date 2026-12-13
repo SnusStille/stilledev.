@@ -161,8 +161,8 @@ const wave = () => {
   const tl = gsap.timeline();
 
   const waveDuration = waveAction.getClip().duration;
-  waveAction.play();
-  hologramWaveAction?.play();
+  waveAction.reset().play();
+  hologramWaveAction?.reset().play();
 
   tl.add(face.wave());
   tl.fromTo(wavingStrength, { value: 1 }, { value: 0 }, waveDuration - 0.2);
@@ -224,6 +224,14 @@ const reset = () => {
   handOverCall = null;
   isAwake = false;
   wakeUpActive = false;
+  // Contact mounts after the mixers. Keep their live clip bindings when
+  // resetting the sleep cycle or scrolling can no longer change the pose.
+};
+
+const destroy = () => {
+  reset();
+  mixer?.stopAllAction();
+  hologramMixer?.stopAllAction();
   activeAction = null;
   actions.clear();
   hologramActions.clear();
@@ -278,4 +286,4 @@ const update = () => {
   hologramMixer.update(delta / 60);
 };
 
-export const animations = { init, play, actions, update, wakeUp, wave, reset, getIsAwake: () => isAwake };
+export const animations = { init, play, actions, update, wakeUp, wave, reset, destroy, getIsAwake: () => isAwake };

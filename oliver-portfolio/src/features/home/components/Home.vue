@@ -24,7 +24,6 @@ const stickyObserver = ref<IntersectionObserver | null>(null);
 const scrolledPastIntro = ref(false);
 const projectsLoaded = ref(false);
 const contactRef = ref<HTMLElement | null>(null);
-const contactBottom = ref<number>(0);
 const aboutSpacerRef = ref<HTMLElement | null>(null);
 const isHoveringObject3D = ref<boolean>(false);
 const threeCanvasRef = ref<HTMLCanvasElement | null>(null);
@@ -37,36 +36,6 @@ const handleIntersection = (entries: IntersectionObserverEntry[]) => {
 
 const isStickyVisible = computed(() => {
   return scrolledPastIntro.value || !projectsLoaded.value;
-});
-
-const updateContactBottomOffset = () => {
-  if (!contactRef.value) return;
-  const bounding = contactRef.value.getBoundingClientRect();
-  const documentBottom = document.documentElement.scrollHeight;
-  const elementBottom = bounding.bottom + window.scrollY;
-  // distance from bottom of document to bottom of contact section
-  contactBottom.value = documentBottom - elementBottom;
-};
-
-watch([projectVisible, isTransitioning], () => {
-  if (!projectVisible.value) {
-    updateContactBottomOffset();
-  }
-});
-
-watchEffect((onInvalidate) => {
-  if (!contactRef.value || preloaderVisible.value) return;
-
-  const resizeObserver = new ResizeObserver(updateContactBottomOffset);
-  resizeObserver.observe(contactRef.value as HTMLElement);
-
-  //const intersectionObserver = new IntersectionObserver(updateContactBottomOffset);
-  //intersectionObserver.observe(contactRef.value as HTMLElement);
-
-  onInvalidate(() => {
-    resizeObserver.disconnect();
-    //intersectionObserver.disconnect();
-  });
 });
 
 const updateCursor = () => {
@@ -110,8 +79,8 @@ const handleProjectsLoaded = () => {
 
 watchEffect((onInvalidate) => {
   if (
-    projectsLoaded &&
-    threeInitialized &&
+    projectsLoaded.value &&
+    threeInitialized.value &&
     //(projectId.value === null || isTransitioning.value) &&
     !preloaderVisible.value
   ) {
@@ -146,9 +115,12 @@ watch(
         <div
           class="intro-sticky"
           :class="{ 'intro-sticky-visible': isStickyVisible }"
-          :style="{ '--contact-bottom': `${contactBottom}px` }"
         >
-          <canvas :class="['three-canvas', { 'three-canvas-contact': !isStickyVisible }]" ref="threeCanvasRef"></canvas>
+          <!-- Move the same WebGL canvas into Contact, keeping its drawing
+               buffer and controls while anchoring it to the section itself. -->
+          <Teleport :to="contactRef" :disabled="isStickyVisible || !contactRef">
+            <canvas :class="['three-canvas', { 'three-canvas-contact': !isStickyVisible }]" ref="threeCanvasRef"></canvas>
+          </Teleport>
           <div :class="{ 'intro-about-hidden': !isStickyVisible }">
             <About :spacer-ref="aboutSpacerRef" />
           </div>
@@ -177,8 +149,9 @@ watch(
 
   &-contact {
     position: absolute;
-    bottom: var(--contact-bottom);
+    top: 0;
     left: 0;
+    z-index: -1;
     width: 100%;
     height: calc(var(--lvh) * 100);
     max-height: calc(var(--lvh) * 100);
@@ -217,6 +190,8 @@ watch(
   }
 
   &-contact {
+    position: relative;
+    isolation: isolate;
     width: 100%;
     min-height: calc(var(--lvh) * 100);
     max-height: calc(var(--lvh) * 100);
@@ -273,20 +248,4 @@ watch(
   }
 }
 
-.intro-sticky-content {
-  width: calc(var(--svw) * 100);
-  height: calc(var(--lvh) * 100);
-  max-height: calc(var(--lvh) * 100);
-  position: relative;
-  overflow: hidden;
-
-  &-contact {
-    position: absolute;
-    bottom: var(--contact-bottom);
-    left: 0;
-    width: 100%;
-    height: calc(var(--lvh) * 100);
-    max-height: calc(var(--lvh) * 100);
-  }
-}
 </style>

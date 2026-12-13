@@ -6,7 +6,6 @@ import { sceneWeights, sceneWeightsInOut } from "../../../animations/scenes";
 import { clone as cloneSkeleton } from "three/examples/jsm/utils/SkeletonUtils.js";
 import { face } from "./face";
 import { leftDesktop as avatarLeftDesktop } from "./left-desktop";
-import { appleWatch } from "./apple-watch";
 import { shirtPrint } from "./shirt-print";
 import matcapVertexShader from "../../shaders/avatar-matcap/vertex.glsl";
 import matcapFragmentShader from "../../shaders/avatar-matcap/fragment.glsl";
@@ -20,7 +19,6 @@ import type { Material, Bone, Texture } from "three";
 
 let mesh: Mesh | null = null;
 let rightHandBone: Bone | null = null;
-let watchMounted = false;
 
 const tIdleIntensity = { value: 0 };
 
@@ -153,16 +151,6 @@ const setupMesh = () => {
   scene.instance.add(transform);
 };
 
-/** Mount the wristwatch once the idle pose and the avatar transform are live. */
-const mountWatch = () => {
-  if (watchMounted || !mesh || !rightHandBone) return;
-  const forearm = mesh.getObjectByName("rightForearmBone") as Bone | null;
-  if (!forearm) return;
-  transform.updateMatrixWorld(true);
-  appleWatch.attach(forearm, rightHandBone);
-  watchMounted = true;
-};
-
 const tick = () => {
   animations.update();
 
@@ -184,22 +172,15 @@ const tick = () => {
   uniforms.uProgress.value = aboutProgress.value * 1.1 - 0.1;
   uniforms.uAmbientStrength.value = sceneWeightsInOut.about.in;
 
-  mountWatch();
 
-  if (!mesh) return;
-  if (uniforms.uProgress.value > 0.999 && sceneWeights.contact > 0.99) {
-    mesh.visible = false;
-  } else {
-    mesh.visible = true;
-  }
 };
 
 const destroy = () => {
   //mesh = null;
   //transform.clear();
+  avatarLeftDesktop.destroy();
+  animations.destroy();
   face.destroy();
-  appleWatch.destroy();
-  watchMounted = false;
   gsap.ticker.remove(tick);
 };
 

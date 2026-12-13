@@ -267,11 +267,11 @@ function check(name, condition, detail) {
 
     check("the answer is a card: which project, and where all of them open",
         /function showProjectNotice\(/.test(script) &&
-        /"All projects open here to the public on " \+ dateFromISO\(state\.releaseAtISO\) \+ "\."/.test(script) &&
+        /Explore the full project from /.test(script) && !/Math\.min\(list\.length, 14\)/.test(script) && /The collection opens /.test(script) &&
         /"Project " \+ pad\(found\.index \+ 1, 2\)/.test(script) &&
         /window\.CMS_DATA && window\.CMS_DATA\.projects/.test(script) &&
         /function projectFromPath\(pathname\)/.test(script),
-        "Project 03 / 14, the name, and the sentence that says all of them open on the date");
+        "Project 03, the name, and the sentence that says all of them open on the date");
     check("Notify me sits under the countdown and leads to the mail field",
         /className = "prelaunch-notify"/.test(script) &&
         /window\.StilledevContact\.open\(\)/.test(script) &&

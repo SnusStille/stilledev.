@@ -46,7 +46,10 @@ void main() {
         float placket = abs(vRestPosition.x - 0.51);
         float collar = abs(vRestPosition.y - (4.78 + 0.68 * placket));
         float fold = (1.0 - smoothstep(0.010, 0.028, collar)) * (1.0 - smoothstep(0.17, 0.23, placket));
-        matcapColor *= 1.0 - 0.10 * fold * facing;
+        float seam = (1.0 - smoothstep(0.008, 0.017, abs(placket - 0.034))) * step(vRestPosition.y, 4.78);
+        vec2 buttonUV = vec2(placket, mod(vRestPosition.y - 4.08, 0.18) - 0.09);
+        float button = (1.0 - smoothstep(0.016, 0.024, length(buttonUV))) * step(vRestPosition.y, 4.78);
+        matcapColor *= 1.0 - (0.19 * fold + 0.09 * seam + 0.32 * button) * facing * shirtMask;
         float mask = print.a * inside * facing * shirtMask;
         matcapColor = mix(matcapColor, print.rgb * (0.5 + 0.7 * lum), mask);
     }

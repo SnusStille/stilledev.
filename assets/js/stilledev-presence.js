@@ -106,9 +106,9 @@
     }
 
     var WORDS = {
-        online: "Oliver is online now",
-        idle: "Oliver is away for a moment",
-        offline: "Oliver is offline right now",
+        online: "Stille is online",
+        idle: "Stille is away",
+        offline: "Stille is offline",
     };
 
     function render(presence) {

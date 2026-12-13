@@ -50,18 +50,16 @@ void main() {
     // slightly in front of the head, never skin colour bleeding into the hair.
     float light = clamp(0.55 + 0.45 * (vLocal.y - 5.75) / 0.58, 0.0, 1.0);
 
-    vec3 hairDeep = vec3(0.048, 0.026, 0.016);
-    vec3 hairWarm = vec3(0.175, 0.102, 0.058);
-    vec3 hair = mix(hairDeep, hairWarm, 0.18 + 0.78 * light);
-
-    // Fine strands: broad enough to survive the low vertex count, quiet enough
-    // not to read as noise. Two frequencies break up the horizontal banding.
-    float strand = sin(vLocal.x * 86.0 + sin(vLocal.z * 31.0) * 1.35 + vLocal.y * 9.0);
-    hair *= 0.955 + 0.045 * strand;
-
-    // A narrow sheen along the crown keeps the silhouette from going flat.
-    float sheen = smoothstep(5.95, 6.3, vLocal.y) * (1.0 - smoothstep(6.28, 6.34, vLocal.y));
-    hair += vec3(0.060, 0.036, 0.020) * sheen;
+    // A chestnut side part with curved locks and finer honey highlights.
+    float sweep = vLocal.y + 0.24 * side * side - 0.12 * side + 0.21 * vLocal.z;
+    float lock = sin(39.0 * sweep + 0.55 * sin(side * 8.0));
+    float strand = sin(196.0 * sweep + 1.7 * lock);
+    float part = exp(-pow(abs(vLocal.x - 0.88 + 0.1 * (vLocal.z - 0.6)) * 20.0, 2.0));
+    float gloss = pow(max(0.0, lock * 0.5 + 0.5), 4.0);
+    vec3 hair = mix(vec3(0.11, 0.061, 0.042), vec3(0.34, 0.216, 0.145), light);
+    hair *= 0.96 + 0.046 * lock + 0.025 * strand;
+    hair += vec3(0.069, 0.048, 0.032) * gloss * light;
+    hair *= 1.0 - 0.4 * part * smoothstep(5.93, 6.18, vLocal.y);
 
     vec3 skin = tex.rgb * vec3(1.0, 0.97, 0.94);
     tex.rgb = mix(skin, hair, hairMask);

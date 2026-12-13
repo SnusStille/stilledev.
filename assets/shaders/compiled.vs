@@ -3571,13 +3571,18 @@ void main() {
     vec2 videoUV = scaleUV(uv, uParams.xy, uParams.zw);
     //videoUV.x += 0.2;
     videoUV.xy += vFluid.xy * 0.005 * vFluidMask;
-    videoUV = scaleUV(videoUV, vec2(1.1 + sin(time) * 0.1));
+    // Keep the Nordic cross fixed to the cloth while the folds travel.
+    float fold = videoUV.x * 13.0 - uTime * 0.68 + videoUV.y * 1.4;
+    videoUV.y += (sin(fold) + 0.32 * sin(fold * 2.0)) * 0.013;
+    videoUV.x += 0.006 * cos(fold + videoUV.y);
 
     vec3 videoColor = texture2D(tVideo, videoUV).rgb;
 
     //videoColor *= mix(1.0, 0.7, smoothstep(0.5, 0.1, length(scaleUV(videoUV, vec2(1.0, 1.5))-0.5)));
 
-    baseColor.rgb = videoColor * 1.0;
+    float satin = 0.92 + 0.12 * cos(fold) + 0.06 * cos(2.0 * fold);
+    float glint = pow(max(0.0, cos(fold - 0.7)), 12.0);
+    baseColor.rgb = videoColor * satin + vec3(0.065, 0.085, 0.095) * glint;
     baseColor = SRGBtoLinear(baseColor);
 
     baseColor += vFluid.x * 0.001;
@@ -3591,7 +3596,14 @@ void main() {
 
     // A chrome compass star engraved in the Swedish Labs panel.
     // Its UVs follow the same tile motion and refraction as the flag.
-    vec2 badge = (videoUV - vec2(0.5, 0.5)) * vec2(1.6, 1.0);
+    vec2 badge = (videoUV - vec2(0.375, 0.5)) * vec2(1.6, 1.0);
+    float radius = length(badge);
+    float dial = 1.0 - smoothstep(0.072, 0.075, radius);
+    float edge = 1.0 - smoothstep(0.001, 0.003, abs(radius - 0.073));
+    float ticks = smoothstep(0.056, 0.06, radius) * (1.0 - smoothstep(0.064, 0.067, radius))
+        * smoothstep(0.78, 0.97, cos(atan(badge.y, badge.x + 0.00001) * 32.0));
+    outputColor.rgb = mix(outputColor.rgb, vec3(0.035, 0.15, 0.23), dial * 0.94);
+    outputColor.rgb += vec3(0.74, 0.86, 0.91) * (0.65 * edge + 0.8 * ticks);
     vec2 arms = abs(badge) / vec2(0.048, 0.044);
     float starDistance = sqrt(arms.x) + sqrt(arms.y);
     float star = 1.0 - smoothstep(0.89, 1.02, starDistance);

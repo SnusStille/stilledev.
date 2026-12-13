@@ -2007,6 +2007,8 @@
         if (projectNotice && projectNotice.root.parentNode) return projectNotice;
         var root = document.createElement("div");
         root.className = "prelaunch-project-notice";
+        root.setAttribute("role", "status");
+        root.setAttribute("aria-atomic", "true");
         root.setAttribute("data-visible", "false");
         var eyebrow = document.createElement("span");
         eyebrow.className = "prelaunch-project-notice-eyebrow";
@@ -2113,15 +2115,9 @@
 
     function showProjectNotice(found) {
         var notice = ensureProjectNotice();
-        var list = (window.CMS_DATA && window.CMS_DATA.projects) || [];
-        // The scene lays the work out as the first fourteen tiles — the
-        // count under the eyebrow is that visible set, so the card reads
-        // "Project 03 / 14" and the sentence says where all of them open.
-        var total = Math.min(list.length, 14);
         if (found && found.index >= 0) {
-            notice.eyebrow.textContent = "Project " + pad(found.index + 1, 2) +
-                (total > 0 && found.index < total ? " / " + pad(total, 2) : "");
-            notice.head.textContent = (found.item && found.item.name) || "";
+            notice.eyebrow.textContent = "Project " + pad(found.index + 1, 2);
+            notice.head.textContent = (found.item && (found.item.name || found.item.title)) || "";
             notice.head.hidden = !notice.head.textContent;
         } else {
             notice.eyebrow.textContent = "Work";
@@ -2129,7 +2125,16 @@
             notice.head.hidden = true;
         }
         notice.eyebrow.hidden = false;
-        notice.line.textContent = "All projects open here to the public on " + dateFromISO(state.releaseAtISO) + ".";
+        var date = new Date(state.releaseAtISO);
+        var opening = isNaN(date.getTime()) ? dateFromISO(state.releaseAtISO) :
+            date.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "Europe/Stockholm" });
+        notice.line.textContent = (notice.head.hidden ? "The collection opens " : "Explore the full project from ") + opening + ".";
+        // Restart the visual timer on consecutive project taps.
+        if (notice.root.getAnimations) {
+            notice.root.getAnimations({ subtree: true }).forEach(function (animation) {
+                if (animation.animationName === "notice-time") animation.currentTime = 0;
+            });
+        }
         notice.root.setAttribute("data-visible", "true");
         if (notice.timer) window.clearTimeout(notice.timer);
         notice.timer = window.setTimeout(hideProjectNotice, 4600);

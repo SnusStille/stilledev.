@@ -558,3 +558,79 @@ html:is([data-prelaunch-veil="true"], [data-prelaunch-hold="true"]) .stilledev-s
     color: rgb(159 232 220 / 95%);
     border-color: rgb(159 232 220 / 55%);
 }
+
+/* Release typography shares the studio's pale cyan accent. */
+.prelaunch-countdown-label {
+    display: flex;
+    align-items: center;
+    gap: 1em;
+    color: #b7cfce;
+    font-size: .95em;
+}
+.prelaunch-countdown-label::before,
+.prelaunch-countdown-label::after {
+    content: "";
+    width: 2.6em;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, #9fe8dc99);
+}
+.prelaunch-countdown-label::after { transform: scaleX(-1); }
+.prelaunch-countdown-date {
+    color: #edf9f7;
+    font-size: 2.2em;
+    letter-spacing: .14em;
+    text-shadow: 0 2px 16px #071415;
+}
+.prelaunch-notify {
+    gap: 10px;
+    border-radius: 30px;
+    padding-inline: 17px;
+    background: linear-gradient(115deg, #193635eb, #071416eb);
+    box-shadow: inset 0 1px #ffffff12, 0 5px 24px #0003;
+}
+.prelaunch-notify::after {
+    content: "";
+    width: 13px;
+    height: 10px;
+    background: center / contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 12' fill='none' stroke='%239fe8dc'%3E%3Crect x='.6' y='.6' width='14.8' height='10.8' rx='2'/%3E%3Cpath d='M1 2l7 5 7-5'/%3E%3C/svg%3E");
+}
+.prelaunch-notify:is(:hover,:focus-visible) { background: #204442; }
+.prelaunch-project-notice {
+    box-sizing: border-box;
+    width: min(90vw, 370px);
+    padding: 20px 22px;
+    gap: 9px;
+    border-radius: 16px;
+    border-color: #bceae537;
+    background: radial-gradient(ellipse at top, #23535266, transparent 80%), #050c10eb;
+    box-shadow: inset 0 1px #ffffff10, 0 18px 56px #0006;
+}
+.prelaunch-project-notice-eyebrow { color: #a0e9dd; font-size: 10px; letter-spacing: .2em; }
+.prelaunch-project-notice-head {
+    text-transform: none;
+    font: 500 clamp(21px, 4vw, 27px)/1.12 Arial, sans-serif;
+    letter-spacing: -.035em;
+    overflow-wrap: anywhere;
+}
+.prelaunch-project-notice-line {
+    color: #c6d6d9;
+    font: 400 14px/1.45 Arial, sans-serif;
+    letter-spacing: 0;
+    text-transform: none;
+    text-wrap: balance;
+}
+.prelaunch-project-notice::after {
+    content: "";
+    position: absolute;
+    bottom: 0;
+    height: 2px;
+    width: 76%;
+    background: linear-gradient(90deg, transparent, #9fe8dc, transparent);
+}
+@media (prefers-reduced-motion: no-preference) {
+    .prelaunch-project-notice[data-visible=true]::after { animation: notice-time 4.6s linear forwards; }
+    @keyframes notice-time { to { transform: scaleX(0); } }
+}
+body:has(.prelaunch-release-actions[data-visible="true"]) .prelaunch-project-notice {
+    top: 220px;
+}
