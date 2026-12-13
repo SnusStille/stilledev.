@@ -25,7 +25,7 @@
 
 import { db, isConfigured } from "../lib/supabase.mjs";
 import { channel, cleanPath, today, visitorKey } from "../lib/visits.mjs";
-import { heartbeat } from "../lib/presence.mjs";
+import { heartbeat, signoff } from "../lib/presence.mjs";
 import { verifySession, ROLE } from "../lib/session.mjs";
 import { COOKIE } from "../lib/release.mjs";
 import readJsonBody from "../lib/body.mjs";
@@ -124,6 +124,21 @@ async function handler(request) {
     if (body.presence === true) {
         const visitor = String(body.visitor || "");
         if (!/^[A-Za-z0-9_-]{8,80}$/.test(visitor)) return quiet();
+
+        /* The owner shut the panel. This is not a heartbeat but a sign-off:
+         * the desk is empty from this moment, and the public dot says so at
+         * once instead of fading out over five minutes. Only a staff row can
+         * carry it — a visitor posting `offline` by hand gets exactly nothing
+         * — and the moment is kept, so "last active" is a fact rather than a
+         * guess. */
+        if (body.offline === true) {
+            try {
+                await signoff({ visitor });
+            } catch (error) {
+                console.error("[presence] sign-off not recorded:", String(error?.status || error?.message || "").slice(0, 80));
+            }
+            return quiet();
+        }
 
         // Staff is not self-declared: it is the owner's session or a devmode
         // cookie, both of which this deployment already trusts. A visitor who

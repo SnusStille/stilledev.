@@ -3,6 +3,14 @@
  * The live half of the contact column: is Oliver at the desk, and how long
  * does a reply usually take.
  *
+ * The presence itself is the admin panel, and nothing else: opening the panel
+ * is the honest signal that someone is there, shutting it down is the honest
+ * signal that they left — the panel says so on its way out, so the dot can
+ * turn grey at once instead of five minutes late. What this draws is only
+ * what the server knows: the state, the moment the desk was last occupied
+ * ("Last active …"), and the measured reply average. When there is nothing
+ * true to say, the column stays hidden rather than guessing.
+ *
  * Two requests, both cheap and both quiet:
  *
  *   POST /api/visit   { presence: true, visitor, path, referrer }
@@ -11,7 +19,7 @@
  *       sets no cookie, and closing the tab ends it.
  *
  *   GET  /api/config
- *       The public presence the server computes from those heartbeats, plus
+ *       The public presence the server computes from the desk's rows, plus
  *       the measured reply average. The same endpoint the pre-launch clock
  *       already polls, so this costs no new function.
  *
@@ -37,6 +45,7 @@
     var panel = document.querySelector("[data-presence]");
     var dot = document.querySelector("[data-presence-dot]");
     var label = document.querySelector("[data-presence-label]");
+    var activity = document.querySelector("[data-presence-activity]");
     var reply = document.querySelector("[data-presence-reply]");
     var beatTimer = null;
     var statusTimer = null;
@@ -111,6 +120,27 @@
         offline: "Stille is offline",
     };
 
+    /* When the desk was last occupied, in words a person would use: a moment
+     * ago while it is fresh, a clock time once it is history. The viewer's own
+     * clock, because "today at 14:32" is a fact about their afternoon as much
+     * as about the studio's. */
+    function formatLastActive(lastSeen) {
+        var at = new Date(lastSeen || "").getTime();
+        if (!Number.isFinite(at)) return "";
+        var age = Date.now() - at;
+        if (age < 60000) return "Last active just now";
+        if (age < 3600000) return "Last active " + Math.max(1, Math.round(age / 60000)) + " min ago";
+        var now = new Date();
+        var then = new Date(at);
+        var time = ("0" + then.getHours()).slice(-2) + ":" + ("0" + then.getMinutes()).slice(-2);
+        if (then.toDateString() === now.toDateString()) return "Last active today at " + time;
+        if (then.toDateString() === new Date(now.getTime() - 86400000).toDateString()) {
+            return "Last active yesterday at " + time;
+        }
+        var months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+        return "Last active " + then.getDate() + " " + months[then.getMonth()] + " at " + time;
+    }
+
     function render(presence) {
         if (!panel || !presence) return;
         var state = String(presence.state || "unknown");
@@ -134,6 +164,15 @@
         if (label) {
             label.hidden = !known;
             if (known && label.textContent !== WORDS[state]) label.textContent = WORDS[state];
+        }
+
+        // The line the owner asked for: when he was last active. It is shown
+        // when the dot is not green — beside "online" it would be a fact that
+        // says nothing — and hidden when there is no moment to name.
+        if (activity) {
+            var words = known && state !== "online" ? formatLastActive(presence.lastSeen) : "";
+            activity.hidden = !words;
+            if (words && activity.textContent !== words) activity.textContent = words;
         }
         panel.hidden = false;
 

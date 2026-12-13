@@ -14,6 +14,14 @@
 --              som inte hörts av på fem minuter räknas som borta och städas
 --              bort efter femton.
 --
+--              "Stille is online" läser bara panelens egna rader
+--              (staff = true, path = '/admin'): panelen är skrivbordet. När
+--              Oliver stänger panelen skickar den ett avsked som sätter
+--              signed_off_at — då är han offline på en gång, och kolumnen
+--              berättar också när han senast var aktiv. Gäst-rader städas
+--              bort; staff-rader behålls en månad, eftersom den avskedade
+--              raden är det enda minnet av "senast aktiv".
+--
 --   messages   privata meddelanden från kontaktformuläret, så att panelen kan
 --              mäta hur lång tid ett svar faktiskt tar. `answered_at` sätts
 --              när Oliver markerar meddelandet som besvarat i panelen — inte
@@ -44,6 +52,12 @@ alter table public.presence add column if not exists last_seen timestamptz not n
 alter table public.presence add column if not exists path text;
 alter table public.presence add column if not exists source text;
 alter table public.presence add column if not exists staff boolean not null default false;
+-- Ägarens kvitto på att panelen stängdes: då är han offline på en gång, och
+-- "senast aktiv" är detta ögonblick. En ny hjärtslag nollställer den — att
+-- komma tillbaka är närvaro, inte historik. Kolumnen kom efter tabellen, och
+-- API:t faller tillbaka till fem-minuters-regeln tills den här raden har
+-- körts en gång.
+alter table public.presence add column if not exists signed_off_at timestamptz;
 alter table public.presence alter column last_seen set default now();
 
 create index if not exists presence_last_seen_idx on public.presence (last_seen desc);
@@ -137,10 +151,15 @@ alter table public.messages enable row level security;
 -- ---------------------------------------------------------------------------
 -- Städning
 -- ---------------------------------------------------------------------------
--- API:t städar presence självt då och då. Vill man hellre schemalägga det:
+-- API:t städar presence självt då och då. Gäst-rader försvinner minuter efter
+-- att fliken stängts; staff-rader behålls en månad eftersom den avskedade är
+-- minnet av "senast aktiv". Vill man hellre schemalägga det:
 --
 --   delete from public.presence
---   where last_seen < now() - interval '15 minutes';
+--   where last_seen < now() - interval '15 minutes' and staff = false;
+--
+--   delete from public.presence
+--   where last_seen < now() - interval '30 days' and staff = true;
 --
 -- Meddelanden sparas tills de raderas i panelen. De innehåller namn och
 -- e-postadress och ska behandlas som release_signups, inte som loggar.
@@ -151,3 +170,5 @@ alter table public.messages enable row level security;
 --   select relrowsecurity from pg_class where relname = 'presence';  -- true
 --   select relrowsecurity from pg_class where relname = 'messages';  -- true
 --   select count(*) from public.presence;                            -- 0
+--   select column_name from information_schema.columns
+--     where table_name = 'presence' and column_name = 'signed_off_at';  -- 1 rad

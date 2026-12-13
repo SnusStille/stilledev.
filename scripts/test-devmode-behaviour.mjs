@@ -58,7 +58,7 @@ function makeElement(tag = "div", attrs = {}) {
     const element = {
         tagName: String(tag).toUpperCase(),
         attributes: { ...attrs },
-        style: {},
+        style: { setProperty() {}, removeProperty() {} },
         children: [],
         parentNode: null,
         className: attrs.class || "",
@@ -77,9 +77,25 @@ function makeElement(tag = "div", attrs = {}) {
             child.parentNode = null;
             return child;
         },
-        querySelector() { return null; },
+        querySelector(selector) {
+            const match = (el) => {
+                if (selector.charAt(0) === ".") return el.classList.contains(selector.slice(1));
+                if (selector.charAt(0) === "[") return el.hasAttribute(selector.slice(1, -1));
+                return el.tagName === selector.toUpperCase();
+            };
+            const walk = (el) => {
+                for (const child of el.children || []) {
+                    if (match(child)) return child;
+                    const found = walk(child);
+                    if (found) return found;
+                }
+                return null;
+            };
+            return walk(this);
+        },
         querySelectorAll() { return []; },
         closest() { return null; },
+        focus() {},
         addEventListener(type, handler) { (this.listeners[type] ||= []).push(handler); },
         removeEventListener(type, handler) {
             this.listeners[type] = (this.listeners[type] || []).filter((entry) => entry !== handler);
@@ -103,6 +119,24 @@ function makeElement(tag = "div", attrs = {}) {
             return String(element.className || "").split(/\s+/).includes(name);
         },
     };
+    // The veil's markup arrives as one innerHTML string. Turn the classed and
+    // attributed nodes it names into real stub children, so the layer's own
+    // querySelector calls find what a browser would find.
+    let inner = "";
+    Object.defineProperty(element, "innerHTML", {
+        get() { return inner; },
+        set(html) {
+            inner = String(html);
+            element.children = [];
+            for (const match of inner.matchAll(/<(\w+)([^>]*)>/g)) {
+                const attrs2 = {};
+                for (const attr of match[2].matchAll(/([a-zA-Z-]+)(?:="([^"]*)")?/g)) {
+                    attrs2[attr[1]] = attr[2] ?? "";
+                }
+                element.appendChild(makeElement(match[1], attrs2));
+            }
+        },
+    });
     return element;
 }
 
@@ -554,6 +588,104 @@ console.log("Devmode, as behaviour");
     check("the click that raised the screen cannot also close it",
         /state\.screenShownAt \|\| 0\) > 350/.test(source),
         "the trailing click of the gesture that opened it arrives within a few hundred milliseconds");
+}
+
+/* ------------------------------------------------------------------ *
+ * 6d. The click that closes the screen cannot open a project
+ * ------------------------------------------------------------------ *
+ *
+ * The owner's bug, in his words: clicking a project in /work shows the black
+ * screen — correct — and clicking to get out of it can hit a project again,
+ * "so the black screen of release comes up over and over again". The scene
+ * resolves taps from mousedown/mouseup pairs and raw coordinates, wherever
+ * they land; a screen painted over it is invisible to that pipeline. So the
+ * gesture that dismissed the screen was also a tap on the project under the
+ * cursor, answered a moment later — after the dismissal — with the very
+ * screen that had just been closed.
+ *
+ * This drives the real layer through that exact sequence: a project opens
+ * the gate, a gesture closes it, and the engine's late tap arrives after.
+ * The screen must stay down — and a deliberate tap later must still raise
+ * it, because that is the gate doing its job.
+ */
+
+{
+    const browser = await run({
+        "/api/release": RELEASE,
+        "/api/auth/session": { authenticated: false, role: null, subject: null, preview: false, daysLeft: 0 },
+    });
+
+    const veilFlag = () => browser.documentElement.getAttribute("data-prelaunch-veil");
+    const fire = (type, event) => {
+        for (const handler of browser.listeners.get(type) || []) {
+            if (event._stopped) break;
+            handler(event);
+        }
+    };
+    const fakeEvent = (extra = {}) => ({
+        type: "",
+        target: null,
+        prevented: false,
+        _stopped: false,
+        preventDefault() { this.prevented = true; },
+        stopImmediatePropagation() { this._stopped = true; },
+        stopPropagation() {},
+        ...extra,
+    });
+
+    // A project opens the gate: the engine's own event, intercepted before
+    // its navigate runs.
+    const open = fakeEvent({ type: "stilledev-project-open" });
+    fire("stilledev-project-open", open);
+    check("a project tap raises the screen", veilFlag() === "true", String(veilFlag()));
+    check("and the navigation behind it is cancelled", open.prevented === true);
+
+    // The gesture that closes it. The clock moves past the guard that keeps
+    // the opening gesture from closing what it just opened — the harness's
+    // timers never run on their own.
+    const realNow = Date.now;
+    Date.now = () => realNow() + 1000;
+    try {
+        const down = fakeEvent({ type: "pointerdown" });
+        fire("pointerdown", down);
+        const up = fakeEvent({ type: "pointerup" });
+        fire("pointerup", up);
+
+        check("the closing gesture is prevented and stopped whole",
+            down.prevented && down._stopped && up.prevented && up._stopped,
+            "a leak here is a tap on the project under the cursor");
+
+        const mouse = fakeEvent({ type: "mousedown" });
+        fire("mousedown", mouse);
+        check("the mouse events the engine resolves taps from are eaten too",
+            mouse.prevented && mouse._stopped,
+            "mousedown/mouseup pairs are what the scene listens to, whatever is over it");
+
+        check("the screen goes down on the release", veilFlag() === null, String(veilFlag()));
+    } finally {
+        Date.now = realNow;
+    }
+
+    // The engine's tap arrives late — after the dismissal. Without the quiet
+    // tail it raises the same screen again and the owner can never leave.
+    const late = fakeEvent({ type: "stilledev-project-open" });
+    fire("stilledev-project-open", late);
+    check("the engine's late tap cannot bring the screen back",
+        veilFlag() === null && late.prevented,
+        String(veilFlag()));
+
+    // And the gate still gates: past the tail, a deliberate tap on a project
+    // gets the black screen, exactly as the owner wants it.
+    Date.now = () => realNow() + 3000;
+    try {
+        const again = fakeEvent({ type: "stilledev-project-open" });
+        fire("stilledev-project-open", again);
+        check("a deliberate tap later still gets the screen",
+            veilFlag() === "true" && again.prevented,
+            String(veilFlag()));
+    } finally {
+        Date.now = realNow;
+    }
 }
 
 /* ------------------------------------------------------------------ *

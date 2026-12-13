@@ -20,7 +20,11 @@
  *      lines (development mode, the release date, how long to wait), and
  *      nothing moving. A tap anywhere else on the scene is swallowed without
  *      a word, and a project that opens anyway is closed by the route
- *      itself. The screen closes on the next click or Escape.
+ *      itself. The screen closes on the next click or Escape, and that click
+ *      is absorbed whole: the scene resolves its taps from raw pointer
+ *      events whatever is painted over it, so a click that leaked through
+ *      was also a click on the project under the cursor — and the screen it
+ *      had just closed came straight back up.
  *   3. Keeps a small clock at the top of the page: the release date, alone
  *      and dressed for the season, behind the scene, visible only while the
  *      page is at the top. Scroll down and it is gone.
@@ -105,6 +109,14 @@
         locked: false,
         running: false,
         cooldown: false,
+        // The quiet moment after a screen has been clicked down: a timestamp,
+        // not a flag, so no timer has to clear it and every reader asks the
+        // same question — "is the tail of the closing gesture still passing
+        // through?" The click that dismisses a screen must not also open the
+        // project sitting under it: the engine resolves its taps from raw
+        // pointer events whatever is painted over it, and answers a moment
+        // later, after the click that dismissed the screen.
+        tailUntil: 0,
         // The announcement is shown once per page load. Re-crossing the
         // boundary used to fire it again, and the owner's complaint was
         // precise: two cards on one scroll-down. One crossing, one card.
@@ -366,6 +378,13 @@
     var veilDestination = null;
     var deniedLabsDocument = false;
     var gateReturn = null;
+
+    // Every kind of gesture event a screen has to absorb. One list, because
+    // the same rule applies to all of them: while a screen is up — and while
+    // the tail of its dismissal runs — not one part of a gesture may reach
+    // the page underneath. The engine resolves taps from these events
+    // directly, wherever they land.
+    var VEIL_GESTURES = ["click", "pointerdown", "pointerup", "mousedown", "mouseup", "touchstart", "touchend"];
 
     function showVeil() {
         var v = buildVeil();
@@ -758,6 +777,9 @@
 
             function remove() {
                 window.removeEventListener("click", onClick, true);
+                VEIL_GESTURES.forEach(function (type) {
+                    window.removeEventListener(type, onSwallow, true);
+                });
                 document.removeEventListener("keydown", onKey, true);
             }
 
@@ -783,9 +805,29 @@
                 if (isDevmodeSwitch(event.target)) return;
                 close(event);
             }
+
+            // The whole gesture, not just the click. The scene resolves taps
+            // from pointer and mouse event pairs wherever they land — a screen
+            // painted over it is invisible to that pipeline — so the press
+            // that closes this screen must not also open whatever project
+            // sits under the cursor. preventDefault on the pointer events
+            // suppresses their compatibility mouse events, which is the only
+            // thing that reaches an engine whose listeners were registered
+            // first. The screen closes on the release; the click that would
+            // have followed is swallowed like everything else.
+            function onSwallow(event) {
+                if (isDevmodeSwitch(event.target)) return;
+                event.preventDefault();
+                event.stopImmediatePropagation();
+                if (event.stopPropagation) event.stopPropagation();
+                if (event.type === "pointerup" || event.type === "mouseup" || event.type === "touchend") close(event);
+            }
             function onKey(event) { close(event); }
 
             window.addEventListener("click", onClick, true);
+            VEIL_GESTURES.forEach(function (type) {
+                window.addEventListener(type, onSwallow, true);
+            });
             document.addEventListener("keydown", onKey, true);
         } catch (error) {
             trace("access screen failed", String(error && error.message));
@@ -872,6 +914,11 @@
     function closeDevScreen() {
         if (!state.running || !veil) return;
         state.running = false;
+        // The gesture that closes the screen runs to its end here: whatever
+        // still arrives from it — the trailing click, the engine's late tap —
+        // is swallowed without a word, and no project under the cursor can
+        // open on the way out.
+        state.tailUntil = Date.now() + 600;
         hideVeil();
         restoreAudio();
         unlockScroll();
@@ -887,6 +934,11 @@
     function runMoment(options) {
         if (state.developer || !state.active) return Promise.resolve();
         if (state.running) return Promise.resolve();
+        // The tail of a closing gesture is not a new decision. Anything that
+        // asks for a screen inside it — a stale tap the engine resolved late,
+        // the reflex double-click after a dismissal — is answered with
+        // silence, and the screen stays down.
+        if (Date.now() < (state.tailUntil || 0)) return Promise.resolve();
 
         // The screen the owner asked for: black, three lines, nothing
         // moving, up in one frame. It replaces the whole announcement —
@@ -1373,6 +1425,10 @@
             var tap = tapStart;
             tapStart = null;
             if (!state.active) return;
+            // A screen is up, or its tail is still passing through: the veil
+            // shield owns this gesture and nothing it carries may raise a
+            // screen of its own.
+            if (state.running || Date.now() < (state.tailUntil || 0)) return;
             var moved = Math.abs(event.clientX - tap.x) + Math.abs(event.clientY - tap.y);
             if (moved > 10 || Date.now() - tap.at > 900) return;
             if (!pointInMark(event)) return;
@@ -1430,54 +1486,92 @@
 
         // Capture on the window, so it runs before the scene's own listeners,
         // which are attached to the stage element.
-        // A second, unconditional swallow while the veil is up. The veil is
-        // painted above the chrome and the page is inert underneath it, so
-        // this only has to catch the gap between "the moment started" and "the
-        // scrim has finished fading in".
+        //
+        // The veil's input shield, and the hole it closes: the screen used to
+        // swallow the click that dismissed it and nothing else. But the scene
+        // resolves taps from mousedown/mouseup pairs and raw coordinates —
+        // whatever is painted over it is invisible to that pipeline — so the
+        // click that dismissed the screen was also a click on the project
+        // under the cursor. The engine answered a moment later, the screen
+        // came straight back up, and every attempt to leave stepped on
+        // another project. The owner's words: "it comes up over and over
+        // again."
+        //
+        // So the whole gesture is absorbed, every part of it: pointer, mouse
+        // and touch, press and release, while the screen is up and for as
+        // long as its tail runs. preventDefault on the pointer events also
+        // suppresses their compatibility mouse events, which is the only
+        // thing that reaches the engine when its listeners were registered
+        // first. Nothing about the gesture reaches the page underneath.
         function swallowWhileVeiled(event) {
-            if (!state.running) return;
+            var tailing = !state.running && Date.now() < (state.tailUntil || 0);
+            if (!state.running && !tailing) return;
             if (isDevmodeSwitch(event.target)) return;
-            // These links open on click. Dismiss on the next click, never
-            // on pointerdown, so the control underneath cannot activate.
-            if (gateReturn) {
-                event.preventDefault();
-                event.stopImmediatePropagation();
-                // A canvas hit can raise the gate on pointerup. Ignore
-                // the trailing click until a new press starts on the veil.
-                if (event.type === "click" && (gateReturn.pressed || event.detail === 0)) closeDevScreen();
-                return;
-            }
-            // Same dismissal as the canvas path: the screen goes down on
-            // the next deliberate click, never on the one that raised it.
-            if (veil && Date.now() - (state.screenShownAt || 0) > 350) {
-                closeDevScreen();
-            }
+
             event.preventDefault();
             event.stopImmediatePropagation();
-            event.stopPropagation();
+            if (event.stopPropagation) event.stopPropagation();
+
+            // The tail: silence only. The screen is already down, and this
+            // gesture is what put it there.
+            if (!state.running) return;
+
+            // A press on the screen remembers itself — the release is what
+            // decides, and a release without a press is not a dismissal.
+            if (gateReturn && (event.type === "pointerdown" || event.type === "mousedown" || event.type === "touchstart")) {
+                gateReturn.pressed = true;
+            }
+
+            // Same guard as the canvas path: the screen goes down on the next
+            // deliberate gesture, never on the one that raised it — whose
+            // trailing events arrive within a few hundred milliseconds and
+            // must not close what they just opened.
+            if (Date.now() - (state.screenShownAt || 0) <= 350) return;
+
+            if (gateReturn) {
+                // A gate screen closes on the release of a press it saw, or
+                // on a click with no press behind it (the keyboard). Its
+                // links open on click; the click is swallowed above like
+                // everything else, so the control underneath cannot activate.
+                var release = event.type === "pointerup" || event.type === "mouseup" || event.type === "touchend";
+                if (release && gateReturn.pressed) closeDevScreen();
+                else if (event.type === "click" && (gateReturn.pressed || event.detail === 0)) closeDevScreen();
+                return;
+            }
+
+            // The plain screen answers to anything: "Click anywhere to close."
+            closeDevScreen();
         }
 
-        // The overlay owns input before the contact scene can close itself.
+        // The overlay owns input before the contact scene can close itself:
+        // while a gate screen is up, no wheel or touch drag moves the page
+        // under it. Presses and releases are the veil shield's job.
         function holdGateInput(event) {
             if (!gateReturn || !state.running || isDevmodeSwitch(event.target)) return;
-            if (event.type === "pointerdown" || event.type === "touchstart") gateReturn.pressed = true;
             if (event.type === "wheel" || event.type === "touchmove") event.preventDefault();
             event.stopImmediatePropagation();
         }
-        ["pointerdown", "pointerup", "touchstart", "touchend", "touchmove", "wheel"].forEach(function (type) {
+        ["touchmove", "wheel"].forEach(function (type) {
             on(window, type, holdGateInput, { capture: true, passive: false });
         });
+        // The canvas click is swallowed first, so the veil shield below never
+        // has to decide anything about the scene's own region.
         window.addEventListener("click", swallow, true);
+        // The veil shield goes up before every other pointer listener here, so
+        // a swallowed gesture stops with it and nothing downstream — armTap,
+        // releaseTap, the scene — sees any part of it.
+        VEIL_GESTURES.forEach(function (type) {
+            window.addEventListener(type, swallowWhileVeiled, true);
+        });
         window.addEventListener("pointerdown", armTap, true);
         window.addEventListener("pointerup", releaseTap, true);
-        window.addEventListener("click", swallowWhileVeiled, true);
-        window.addEventListener("pointerdown", swallowWhileVeiled, true);
         state.teardown.push(function () {
             window.removeEventListener("click", swallow, true);
+            VEIL_GESTURES.forEach(function (type) {
+                window.removeEventListener(type, swallowWhileVeiled, true);
+            });
             window.removeEventListener("pointerdown", armTap, true);
             window.removeEventListener("pointerup", releaseTap, true);
-            window.removeEventListener("click", swallowWhileVeiled, true);
-            window.removeEventListener("pointerdown", swallowWhileVeiled, true);
         });
     }
 
@@ -1964,6 +2058,9 @@
 
     function openGateInPlace(link, target) {
         if (state.running || !state.active || state.developer) return;
+        // One screen at a time, and none from the tail of a dismissal: the
+        // caller still blocks its navigation, but nothing comes back up.
+        if (Date.now() < (state.tailUntil || 0)) return;
         gateReturn = {
             link: link,
             scroll: lockableScrollers().map(function (node) {
@@ -2394,7 +2491,7 @@
         var sections = document.querySelectorAll(SECTION_SELECTOR);
         var countdownNode = document.querySelector(".prelaunch-countdown");
         return {
-            version: "2026-12-13d",
+            version: "2026-12-13e",
             trace: (window.__stilledevTrace || []).slice(),
             active: state.active,
             preview: state.preview,

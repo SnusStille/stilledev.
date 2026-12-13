@@ -316,6 +316,11 @@ body.stilledev-contact-open .stilledev-footer-links a { display: none; }
         font-size: 9px;
     }
 
+    .contact-directory--scene .contact-presence-activity {
+        margin-left: 1.25rem;
+        font-size: 9px;
+    }
+
     /* Legal and Labs on one line, sharing the baseline with the
        icons above them. */
     .contact-directory--scene > a {
@@ -565,6 +570,21 @@ body.stilledev-contact-open .stilledev-footer-links a { display: none; }
 
 .contact-presence-reply[hidden] { display: none; }
 
+/* The desk's memory: the moment the owner was last at it. The same small
+   print as the reply average — a fact under the status, never a second
+   status. It is shown while the dot is not green, which is the only time
+   "last active" says anything. */
+.contact-presence-activity {
+    margin: 0 0 0 1.55rem;
+    color: #99adad;
+    font-size: 0.73em;
+    letter-spacing: 0.07em;
+    line-height: 1.5;
+    text-transform: uppercase;
+}
+
+.contact-presence-activity[hidden] { display: none; }
+
 .contact-studio-phase {
     display: inline-block;
     margin-right: 0.25em;
@@ -625,6 +645,15 @@ body.stilledev-contact-open .stilledev-footer-links a { display: none; }
     font-size: 9px;
     letter-spacing: .025em;
 }
+/* The activity sits with the reply average at the right edge of the strip:
+   the auto margin absorbs the space between the status and the two facts. */
+.contact-directory--scene .contact-presence-activity {
+    margin: 0 0 0 auto;
+    color: #9cadb5;
+    font-size: 9px;
+    letter-spacing: .025em;
+}
+.contact-directory--scene .contact-presence-activity[hidden] { display: none; }
 .contact-directory--scene .contact-notify {
     grid-area: signup;
     margin: 0;

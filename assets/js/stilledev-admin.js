@@ -261,6 +261,9 @@
     }
 
     function signout() {
+        // Signing out of the panel is shutting it down: the desk is empty
+        // from here, and the public dot should say so at once.
+        signOff();
         withAction("logout", function () {
             return request("/api/auth/logout", { method: "POST" });
         })
@@ -911,6 +914,37 @@
         } catch (error) { /* heartbeat is best effort */ }
     }
 
+    /* The other half of the presence contract: "opening the panel is online,
+     * shutting it is offline". A heartbeat stops saying anything the moment
+     * the tab is gone, which leaves the public dot green for five minutes
+     * after the owner has left. So the panel says it left. sendBeacon is the
+     * one request a browser is asked to deliver on the way out; the fetch
+     * fallback covers the browsers that refuse it. */
+    function signOff() {
+        var body = JSON.stringify({
+            presence: true,
+            offline: true,
+            visitor: adminVisitorId(),
+            path: "/admin",
+            referrer: "",
+        });
+        try {
+            if (navigator.sendBeacon) {
+                var blob = new Blob([body], { type: "application/json" });
+                if (navigator.sendBeacon("/api/visit", blob)) return;
+            }
+        } catch (error) { /* fall through to fetch */ }
+        try {
+            fetch("/api/visit", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                credentials: "same-origin",
+                keepalive: true,
+                body: body,
+            }).catch(function () { /* best effort, like the heartbeat */ });
+        } catch (error) { /* best effort, like the heartbeat */ }
+    }
+
     function minutesText(minutes) {
         var value = Number(minutes);
         if (!isFinite(value) || value < 0) return "—";
@@ -920,6 +954,23 @@
         if (hours < 24) return (hours < 10 ? Math.round(hours * 10) / 10 : Math.round(hours)) + " h";
         var days = hours / 24;
         return (days < 10 ? Math.round(days * 10) / 10 : Math.round(days)) + " d";
+    }
+
+    /* "When was I last here" — the same clock the panel always showed, read
+     * as a moment rather than a duration. Recent answers in minutes because
+     * that is what the eye wants then; anything older is a time of day, with
+     * the date implied by "today" or its absence. */
+    function clockTime(iso) {
+        var at = new Date(iso);
+        if (isNaN(at.getTime())) return "";
+        var age = Date.now() - at.getTime();
+        if (age < 60000) return "just now";
+        if (age < 3600000) return Math.max(1, Math.round(age / 60000)) + " min ago";
+        var hh = ("0" + at.getHours()).slice(-2);
+        var mm = ("0" + at.getMinutes()).slice(-2);
+        var today = new Date().toDateString() === at.toDateString();
+        if (today) return "today " + hh + ":" + mm;
+        return ("0" + at.getDate()).slice(-2) + "/" + ("0" + (at.getMonth() + 1)).slice(-2) + " " + hh + ":" + mm;
     }
 
     function drawSpark() {
@@ -998,11 +1049,18 @@
             els.liveLabel.textContent = online === 1 ? "person on the site now" : "people on the site now";
         }
         if (els.liveStaff) {
-            els.liveStaff.textContent = !available
+            var staffLine = !available
                 ? "studio unknown"
                 : staff === "online" ? "studio online"
                     : staff === "idle" ? "studio idle"
                         : "studio offline";
+            // The desk's memory: when the owner was last at it. Printed only
+            // while they are not there — "last active" beside "online" is a
+            // fact that says nothing.
+            if (staff !== "online" && staff !== "unknown" && presence.staff && presence.staff.lastSeen) {
+                staffLine += " · last active " + clockTime(presence.staff.lastSeen);
+            }
+            els.liveStaff.textContent = staffLine;
         }
 
         if (!available) {
@@ -1060,6 +1118,13 @@
 
     function startLive() {
         if (startLive._timer) return;
+        // The panel is the desk. It beats while it is open and signs off when
+        // it goes away — pagehide covers closing the tab, reloading it and
+        // navigating off it, which is every way a browser reports "shut".
+        if (!startLive._signoff) {
+            startLive._signoff = true;
+            window.addEventListener("pagehide", signOff);
+        }
         startLive._timer = window.setInterval(pollLive, 10000);
         pollLive();
     }
