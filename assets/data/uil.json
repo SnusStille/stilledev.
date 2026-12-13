@@ -5466,18 +5466,18 @@
 	"ParticleTestShader/ParticleTestShader/P_Element_0_ParticleTest/uTint": "#61c2ff",
 	"PhysicalShader/PhysicalShader/_tx_tVideo": {
 		"compressed": false,
-		"filename": "lab.jpg",
+		"filename": "labs-sweden.jpg",
 		"prefix": "assets/images",
 		"relative": "assets/images",
-		"src": "assets/images/lab.jpg",
+		"src": "assets/images/labs-sweden.jpg",
 		"useCompressed": false
 	},
 	"PhysicalShader/PhysicalShader/_txtVideo": {
 		"compressed": false,
-		"filename": "lab.jpg",
+		"filename": "labs-sweden.jpg",
 		"prefix": "assets/images",
 		"relative": "assets/images",
-		"src": "assets/images/lab.jpg",
+		"src": "assets/images/labs-sweden.jpg",
 		"useCompressed": false
 	},
 	"PhysicalShader/PhysicalShader/uMRON": [

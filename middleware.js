@@ -390,8 +390,18 @@ async function restrictedAnswer(request) {
         // could not be fetched" is not an answer.
         var response;
         try {
-            response = await fetch(url);
-            if (!response.ok) throw new Error("teaser " + response.status);
+            // The preview has its own Vercel session. Carry it only to the
+            // same origin and keep any sign-in redirect out of the teaser.
+            var cookie = request.headers.get("cookie");
+            response = await fetch(url, {
+                headers: cookie ? { Cookie: cookie } : {},
+                redirect: "manual",
+                cache: "no-store",
+            });
+            if (!response.ok || response.redirected ||
+                !(response.headers.get("content-type") || "").includes("text/html")) {
+                throw new Error("teaser unavailable");
+            }
         } catch (error) {
             return new Response(
                 "<!doctype html><meta charset=\"utf-8\"><title>Stilledev</title>" +

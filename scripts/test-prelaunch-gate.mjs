@@ -318,6 +318,26 @@ for (const pathname of ["/legal", "/legal/privacy", "/legal/terms", "/legal/cook
  * ------------------------------------------------------------------ */
 
 {
+    const originalFetch = globalThis.fetch;
+    let teaserOptions;
+    globalThis.fetch = async (url, options) => {
+        teaserOptions = options;
+        return Response.redirect("https://vercel.com/sso-api");
+    };
+    try {
+        const answer = await run("/oliver-stille", {
+            headers: { ...HTML, cookie: "preview-session=fixture" },
+        });
+        check("a protected preview redirect never becomes the Labs document",
+            answer?.status === 200 && (await answer.text()).includes("Stilledev"));
+        check("the teaser request carries its same-origin preview session without following redirects",
+            teaserOptions?.headers.Cookie === "preview-session=fixture" && teaserOptions?.redirect === "manual");
+    } finally {
+        globalThis.fetch = originalFetch;
+    }
+}
+
+{
     // Next.js and Chrome send this header when they speculatively fetch a page.
     const res = await run("/oliver-stille", {
         headers: { ...HTML, "next-router-prefetch": "1", purpose: "prefetch" },

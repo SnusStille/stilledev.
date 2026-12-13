@@ -1,0 +1,8 @@
+BEGIN:VCARD
+VERSION:3.0
+N:Stille;Oliver;;;
+FN:Oliver Stille
+ORG:Stilledev EF
+EMAIL;TYPE=INTERNET,WORK:info@stilledev.se
+URL:https://stilledev.se/
+END:VCARD

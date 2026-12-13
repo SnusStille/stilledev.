@@ -1,0 +1,106 @@
+html:not([data-stilledev-release-tools]) [data-release-only],
+html[data-stilledev-release-tools] .contact-notify {
+    display: none;
+}
+
+.launch-contact-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.launch-contact-actions :is(a, button) {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    min-height: 36px;
+    padding: 0 10px;
+    background: rgb(7 20 24 / 85%);
+    border: 1px solid #335659;
+    border-radius: 3px;
+    color: #d3eeeb;
+    cursor: pointer;
+    font: inherit;
+    font-size: .79em;
+    text-decoration: none;
+}
+
+.launch-contact-actions :is(a, button):is(:hover, :focus-visible) {
+    border-color: #9eddcf;
+    color: #f0fffc;
+}
+
+.launch-projects {
+    width: min(440px, calc(100vw - 32px));
+    max-height: calc(100dvh - 40px);
+    box-sizing: border-box;
+    margin: auto;
+    padding: clamp(16px, 5vw, 26px);
+    overflow: auto;
+    overscroll-behavior: contain;
+    background: #0c171c;
+    color: #e3f3f1;
+    border: 1px solid #355659;
+    border-radius: 10px;
+    box-shadow: 0 20px 70px rgb(0 0 0 / 55%);
+    font: 14px/1.35 nbarchitekt, monospace;
+}
+
+.launch-projects::backdrop {
+    background: rgb(1 6 9 / 74%);
+}
+
+.launch-projects header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 12px;
+}
+
+.launch-projects h2 {
+    font: 400 clamp(18px, 4vw, 26px)/1.12 nbarchitekt, monospace;
+}
+
+.launch-projects button {
+    width: 40px;
+    min-height: 40px;
+    border: 1px solid #395256;
+    border-radius: 50%;
+    background: #132429;
+    color: inherit;
+    font: 22px/1 nbarchitekt, monospace;
+    cursor: pointer;
+}
+
+.launch-projects nav {
+    display: grid;
+}
+
+.launch-projects nav a {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    row-gap: 4px;
+    min-height: 58px;
+    padding: 9px 10px;
+    border-top: 1px solid #2e4447;
+    text-decoration: none;
+    color: inherit;
+}
+
+.launch-projects nav a:is(:hover, :focus-visible) {
+    background: #12282c;
+}
+
+.launch-projects nav small {
+    grid-column: 1;
+    color: #a4bcba;
+    font-size: 11px;
+}
+
+.launch-projects nav span {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    color: #a5e4d7;
+}

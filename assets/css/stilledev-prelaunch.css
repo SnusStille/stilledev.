@@ -219,11 +219,7 @@ html[data-prelaunch-locked="true"] .prelaunch-countdown[data-visible="true"] {
     letter-spacing: .14em;
 }
 
-/* Notify me — the button under the countdown. Same material language as
-   the notice (hairline, blur, teal), sized to sit under the clock's last
-   row, above the canvas so the tap lands on it, and hidden with the
-   clock. The href is the public contact path with #notify: the screen
-   opens and the email field takes the focus. */
+/* Center the in-scene Contact button under the clock. */
 .prelaunch-release-actions {
     position: fixed;
     top: 160px;
@@ -232,7 +228,6 @@ html[data-prelaunch-locked="true"] .prelaunch-countdown[data-visible="true"] {
     transform: translateX(-50%);
     display: flex;
     align-items: center;
-    gap: 7px;
     opacity: 0;
     visibility: hidden;
     pointer-events: none;
@@ -250,17 +245,16 @@ body:is(.stilledev-contact-open, .stilledev-policy-open) :is(.prelaunch-countdow
     pointer-events: none;
 }
 
-.prelaunch-notify,
-.prelaunch-calendar {
+.prelaunch-notify {
     display: inline-flex;
     align-items: center;
     justify-content: center;
     min-height: 34px;
     padding: 0 12px;
-    border: 1px solid rgb(255 255 255 / 14%);
+    border: 1px solid rgb(132 226 216 / 45%);
     border-radius: 3px;
     background: rgb(4 10 13 / 85%);
-    color: #b6cbcc;
+    color: #d3f0ed;
     font: 400 10px/1 nbarchitekt, monospace;
     letter-spacing: .115em;
     text-transform: uppercase;
@@ -270,18 +264,13 @@ body:is(.stilledev-contact-open, .stilledev-policy-open) :is(.prelaunch-countdow
     transition: border-color .25s ease, color .25s ease;
 }
 
-.prelaunch-notify {
-    border-color: rgb(132 226 216 / 45%);
-    color: #d3f0ed;
-}
-
-.prelaunch-release-actions :is(a, button):is(:hover, :focus-visible) {
+.prelaunch-notify:is(:hover, :focus-visible) {
     border-color: rgb(132 226 216 / 80%);
     color: #f0fffc;
 }
 
 @media (max-width: 700px) {
-    .prelaunch-release-actions :is(a, button) {
+    .prelaunch-notify {
         min-height: 32px;
         padding-inline: 9px;
         font-size: 9px;

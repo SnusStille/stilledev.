@@ -53,7 +53,7 @@
     <link rel="stylesheet" href="/assets/css/stilledev-labs-notice.css">
     <link rel="stylesheet" href="/assets/css/stilledev-contact-links.css?v=13">
     <script src="/assets/js/stilledev-preferences.js?v=2"></script>
-    <script>!function(){window._ENV_='production';window._CMS_="%CMS%";window._UNSUPPORTED_PAGE_=window.StilledevPolicyEntry?window.StilledevLegalFallback+location.hash:"/unsupported.html";try{eval("let obj = {}; obj?.prop")}catch(e){window.location.replace(window._UNSUPPORTED_PAGE_);return}window._CACHE_="1780406240914",window.UIL_STATIC_PATH="assets/data/uil.1780406240914.json";var p,s="assets/js/app."+window._CACHE_+".js?v=contact-4",h=document.head,e=document.createElement("link");e.href=s,e.rel="preload",e.as="script",h.appendChild(e),(e=document.createElement("script")).src=s,e.async=!0,h.appendChild(e)}();</script>
+    <script>!function(){window._ENV_='production';window._CMS_="%CMS%";window._UNSUPPORTED_PAGE_=window.StilledevPolicyEntry?window.StilledevLegalFallback+location.hash:"/unsupported.html";try{eval("let obj = {}; obj?.prop")}catch(e){window.location.replace(window._UNSUPPORTED_PAGE_);return}window._CACHE_="1780406240914",window.UIL_STATIC_PATH="assets/data/uil.1780406240914.json?v=2";var p,s="assets/js/app."+window._CACHE_+".js?v=contact-4",h=document.head,e=document.createElement("link");e.href=s,e.rel="preload",e.as="script",h.appendChild(e),(e=document.createElement("script")).src=s,e.async=!0,h.appendChild(e)}();</script>
     <style>
     .stilledev-signature, .stilledev-cookie-settings {
         position: fixed;
@@ -149,7 +149,8 @@
     <link rel="stylesheet" href="/assets/css/stilledev-transitions.css?v=3">
     <link rel="stylesheet" href="/assets/css/stilledev-site-footer.css?v=4">
     <link rel="stylesheet" href="/assets/css/stilledev-gate.css?v=4">
-    <link rel="stylesheet" href="/assets/css/stilledev-prelaunch.css?v=26">
+    <link rel="stylesheet" href="/assets/css/stilledev-prelaunch.css?v=27">
+    <link rel="stylesheet" href="/assets/css/stilledev-launch-tools.css?v=1">
     <script defer src="/assets/js/stilledev-page-transition.js?v=3"></script>
     <script defer src="/assets/js/stilledev-cursor-trail.js?v=1"></script>
     <link rel="stylesheet" href="/assets/css/stilledev-policy-scene.css?v=8">
@@ -199,6 +200,7 @@
         <span class="stilledev-site-footer-identity">Stilledev EF · Gothenburg, Sweden</span>
         <nav class="stilledev-site-footer-nav" aria-label="Site">
             <a href="/">Studio</a>
+            <a href="#selected-work" data-release-only aria-haspopup="dialog">Projects</a>
             <a href="/oliver-stille">Labs</a>
             <a href="/legal">Legal</a>
         </nav>
@@ -225,9 +227,12 @@
             <p class="contact-notify-message" role="status" aria-live="polite"></p>
         </form>
         <div class="contact-copy">
-            <button type="button" data-copy-text="info@stilledev.se" data-copy-done="Email copied" hidden>Copy email address</button>
             <button type="button" data-copy-text="https://stilledev.se/?contact=1" data-copy-done="Contact link copied" aria-label="Copy contact link" hidden>Copy link</button>
             <span data-copy-feedback role="status"></span>
+        </div>
+        <div class="launch-contact-actions" data-release-only>
+            <button type="button" data-open-conversation="brief">Start a project <span aria-hidden="true">↗</span></button>
+            <a href="/assets/meta/stilledev.vcf" download="Stilledev.vcf">Save contact <span aria-hidden="true">↓</span></a>
         </div>
         <p class="contact-studio-time" hidden>Gothenburg · <time data-studio-time></time></p>
     </nav>
@@ -241,6 +246,23 @@
         <p>Under development.</p>
         <form method="dialog"><button autofocus>Close</button></form>
     </dialog>
+    <dialog id="selected-work" class="launch-projects" aria-labelledby="selected-work-title" data-release-only>
+        <header>
+            <h2 id="selected-work-title">Selected projects</h2>
+            <form method="dialog"><button autofocus aria-label="Close projects">×</button></form>
+        </header>
+        <nav aria-label="Selected projects">
+            <a href="/oliver-stille/project/stilledev">
+                <strong>Stilledev</strong><small>Interactive studio site</small><span aria-hidden="true">↗</span>
+            </a>
+            <a href="/oliver-stille/project/budai">
+                <strong>BudAI</strong><small>Studio AI assistant</small><span aria-hidden="true">↗</span>
+            </a>
+            <a href="/oliver-stille/project/stillemaklarna">
+                <strong>StilleMäklarna</strong><small>Real estate website concept</small><span aria-hidden="true">↗</span>
+            </a>
+        </nav>
+    </dialog>
     <!-- stilledev-conversation-dialog -->
     <script defer src="/assets/js/stilledev-conversation.js?v=4"></script>
     <script defer src="/assets/js/stilledev-music.js?v=4"></script>
@@ -248,9 +270,10 @@
     <script defer src="/assets/js/stilledev-policy-scene.js?v=3"></script>
     <script defer src="/assets/js/stilledev-legal-reading.js?v=2"></script>
     <script defer src="/assets/js/stilledev-legal-progress.js?v=3"></script>
-    <script defer src="/assets/js/stilledev-prelaunch.js?v=35"></script>
-    <script defer src="/assets/js/stilledev-contact-notify.js?v=2"></script>
+    <script defer src="/assets/js/stilledev-prelaunch.js?v=36"></script>
+    <script defer src="/assets/js/stilledev-contact-notify.js?v=3"></script>
     <script defer src="/assets/js/stilledev-studio-time.js?v=1"></script>
+    <script defer src="/assets/js/stilledev-launch-tools.js?v=1"></script>
     <!-- One page view, reported once. No cookie, no identifier, and it stands
          down for Do Not Track, for a devmode session and in the panel. -->
     <script defer src="/assets/js/stilledev-visits.js?v=1"></script>

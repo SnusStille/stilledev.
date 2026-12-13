@@ -27,30 +27,28 @@
     var honeypot = form.querySelector(".contact-notify-honeypot");
     var busy = false;
 
-    // The card in the corner links here with #notify. Focus the field, but only
-    // once the contact view has actually opened — firing on load would scroll
-    // the scene while it is still settling.
-    function focusFromHash() {
-        if (location.hash !== "#notify") return;
+    var focusTimer;
+    function focusWhenOpen() {
+        window.clearTimeout(focusTimer);
         var attempts = 0;
         (function wait() {
             var open = document.body.classList.contains("stilledev-contact-open");
             var visible = form.offsetParent !== null;
-            if ((open && visible) || attempts > 60) {
-                if (input) {
-                    input.focus({ preventScroll: true });
-                    // The arrow: the label grows a ↓ aimed at the field that
-                    // takes the address, and it leaves on the first keystroke.
-                    form.classList.add("contact-notify-pointed");
-                    input.addEventListener("input", function () {
-                        form.classList.remove("contact-notify-pointed");
-                    }, { once: true });
-                }
+            if (open && visible) {
+                input.focus({ preventScroll: true });
+                form.classList.add("contact-notify-pointed");
+                input.addEventListener("input", function () {
+                    form.classList.remove("contact-notify-pointed");
+                }, { once: true });
                 return;
             }
             attempts += 1;
-            window.setTimeout(wait, 150);
+            if (attempts <= 60) focusTimer = window.setTimeout(wait, 150);
         })();
+    }
+
+    function focusFromHash() {
+        if (location.hash === "#notify") focusWhenOpen();
     }
 
     function setMessage(text, tone) {
@@ -141,4 +139,5 @@
     form.addEventListener("submit", submit);
     focusFromHash();
     window.addEventListener("hashchange", focusFromHash);
+    window.addEventListener("stilledev-notify-request", focusWhenOpen);
 })();

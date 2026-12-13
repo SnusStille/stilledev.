@@ -265,7 +265,9 @@ function check(name, condition, detail) {
         "Project 03 / 14, the name, and the sentence that says all of them open on the date");
     check("Notify me sits under the countdown and leads to the mail field",
         /className = "prelaunch-notify"/.test(script) &&
-        /href = "\/\?contact=1#notify"/.test(script) &&
+        /window\.StilledevContact\.open\(\)/.test(script) &&
+        /stilledev-notify-request/.test(script) &&
+        !/prelaunch-calendar|downloadReleaseCalendar/.test(script) &&
         /textContent = "Notify me"/.test(script) &&
         /buildReleaseActions\(\);/.test(script) &&
         /syncNotifyPosition\(\);/.test(script) &&
@@ -274,7 +276,7 @@ function check(name, condition, detail) {
         /\.prelaunch-release-actions \{[^}]*z-index:\s*999000/.test(css.replace(/\n/g, " ")) &&
         /\.prelaunch-release-actions \{[^}]*pointer-events:\s*none/.test(css.replace(/\n/g, " ")) &&
         /\.prelaunch-release-actions\[data-visible="true"\][^{]*\{[^}]*pointer-events:\s*auto/.test(css.replace(/\n/g, " ")),
-        "a public link to /?contact=1#notify — the contact screen focuses the email field — hidden with the clock, above the canvas");
+        "opens the existing Contact scene and focuses the email field in the same document");
     check("the Labs address without Devmode gets the black screen and goes home",
         /function isLabsPath\(pathname\)/.test(script) &&
         /isLabsPath\(window\.location\.pathname\)\) \{\s*runMoment\(\{ long: false, target: window\.location\.href \}\)/.test(script) &&

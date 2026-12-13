@@ -1822,56 +1822,24 @@
         if (countdown) onPageScroll();
     }, { once: true });
 
-    /* Notify me — the button under the countdown. A plain link to
-     * /?contact=1#notify: that path is public (isPublicHref allows it), the
-     * contact screen opens, and stilledev-contact-notify.js waits for the
-     * screen event and focuses #contact-notify-email — so a visitor who
-     * wants the release mail lands straight in the field that takes it.
-     * It is a sibling of the clock rather than a child: a child could never
-     * rise above the canvas, and this button has to be clickable. It is
-     * positioned under the clock and hidden whenever the clock hides. */
+    // Keep Notify me above the canvas and in the same document as Contact.
     var releaseActions = null;
-
-    function downloadReleaseCalendar() {
-        if (!Number.isFinite(state.releaseAt) || state.releaseAt <= Date.now()) return;
-        function icalDate(ms) {
-            return new Date(ms).toISOString().replace(/[-:]|\.\d{3}/g, "");
-        }
-        var contents = [
-            "BEGIN:VCALENDAR",
-            "VERSION:2.0",
-            "PRODID:-//Stilledev//Release//EN",
-            "BEGIN:VEVENT",
-            "UID:release@stilledev.se",
-            "DTSTAMP:" + icalDate(Date.now()),
-            "DTSTART:" + icalDate(state.releaseAt),
-            "SUMMARY:Stilledev website release",
-            "URL:https://stilledev.se/",
-            "END:VEVENT",
-            "END:VCALENDAR",
-            ""
-        ].join("\r\n");
-        var download = document.createElement("a");
-        download.href = "data:text/calendar;charset=utf-8," + encodeURIComponent(contents);
-        download.download = "stilledev-release.ics";
-        download.click();
-    }
 
     function buildReleaseActions() {
         var group = document.createElement("div");
         group.className = "prelaunch-release-actions";
         group.setAttribute("data-visible", "false");
-        var notify = document.createElement("a");
+        var notify = document.createElement("button");
         notify.className = "prelaunch-notify";
-        notify.href = "/?contact=1#notify";
+        notify.type = "button";
+        notify.setAttribute("aria-controls", "stilledev-contact-directory");
         notify.textContent = "Notify me";
-        var calendar = document.createElement("button");
-        calendar.className = "prelaunch-calendar";
-        calendar.type = "button";
-        calendar.textContent = "Add to calendar";
-        calendar.addEventListener("click", downloadReleaseCalendar);
+        notify.addEventListener("click", function () {
+            if (!window.StilledevContact) return;
+            window.StilledevContact.open();
+            window.dispatchEvent(new Event("stilledev-notify-request"));
+        });
         group.appendChild(notify);
-        group.appendChild(calendar);
         document.body.appendChild(group);
         releaseActions = group;
     }
@@ -2202,6 +2170,7 @@
         // half-open state the release module exists to prevent.
         if (stateData.preLaunch === false) {
             trace("not applying: the server says the site is open");
+            document.documentElement.setAttribute("data-stilledev-release-tools", "");
             releaseNow();
             return;
         }
@@ -2263,6 +2232,7 @@
             !stateData.preview && !deniedLabs;
         if (state.developer) {
             trace("developer, full access — the layer stands down");
+            document.documentElement.setAttribute("data-stilledev-release-tools", "");
             buildDevBadge();
             document.documentElement.removeAttribute("data-prelaunch-locked");
             state.active = false;
@@ -2510,7 +2480,7 @@
         var sections = document.querySelectorAll(SECTION_SELECTOR);
         var countdownNode = document.querySelector(".prelaunch-countdown");
         return {
-            version: "2026-12-13b",
+            version: "2026-12-13c",
             trace: (window.__stilledevTrace || []).slice(),
             active: state.active,
             preview: state.preview,
@@ -2578,6 +2548,7 @@
                 }
                 if (state.active) {
                     if (data.preLaunch === false) {
+                        document.documentElement.setAttribute("data-stilledev-release-tools", "");
                         releaseNow();
                         return;
                     }
@@ -2605,6 +2576,7 @@
                         // a visitor, which is the same confusion in a new place.
                         state.developer = true;
                         state.preview = false;
+                        document.documentElement.setAttribute("data-stilledev-release-tools", "");
                         buildDevBadge();
                         trace("developer arrived after the layer started — tearing it down");
                         destroy();
