@@ -13,8 +13,8 @@ const aurora = ref(false);
     <div class="hero-content grid">
       <div class="hero-content-inner" id="hero-content-inner">
         <div class="hero-content-copys">
-          <button type="button" class="hero-origin" :aria-pressed="aurora" aria-label="Toggle northern lights over Gothenburg" @click="aurora = !aurora">
-            <span aria-hidden="true"></span>Gothenburg &nbsp; / &nbsp; Sweden
+          <button type="button" class="hero-origin" :aria-pressed="aurora" title="Zlatan · No. 10" aria-label="Toggle northern lights over Gothenburg, a tribute to Zlatan" @click="aurora = !aurora">
+            <span aria-hidden="true">10</span>Gothenburg &nbsp; / &nbsp; Sweden
           </button>
           <h1 class="hero-title">Stilledev<span class="hero-title-dot">.</span></h1>
           <Banner class="hero-banner" :copy="t('job-title')" v-if="!preloaderVisible" animated />
@@ -123,11 +123,44 @@ const aurora = ref(false);
     letter-spacing: .16em;
     text-transform: uppercase;
     span {
-      width: 42px;
-      height: 30px;
-      background: url("/assets/images/ui/labs-se.svg") center / contain no-repeat;
-      filter: drop-shadow(0 0 10px #27aaff70);
+      position: relative;
+      display: grid;
+      place-items: center;
+      width: 32px;
+      height: 34px;
+      font: italic 800 17px/1 system-ui;
+      letter-spacing: -.08em;
+      color: #ffdc72;
+      isolation: isolate;
+      &::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        background: linear-gradient(140deg, #287abb, #0d3763);
+        clip-path: polygon(0 10%, 28% 0, 40% 12%, 60% 12%, 72% 0, 100% 10%, 100% 80%, 50% 100%, 0 80%);
+      }
     }
+    @media (prefers-reduced-motion: no-preference) {
+      &[aria-pressed="true"] span::after {
+        content: "";
+        position: absolute;
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        background: radial-gradient(circle, #152e40 24%, white 29% 56%, #bdd5e0 60%);
+        box-shadow: 0 0 12px #fff9;
+        animation: volley 1.4s ease-out both;
+      }
+    }
+  }
+  @keyframes volley {
+    0% { transform: translate(0, 0); opacity: 0; }
+    15% { opacity: 1; }
+    55% { transform: translate(75px, -60px); opacity: 1; }
+    100% { transform: translate(175px, -10px); opacity: 0; }
+  }
+  &-origin {
     &:hover, &[aria-pressed="true"] { color: #afffe5; }
   }
 

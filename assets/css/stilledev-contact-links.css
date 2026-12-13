@@ -684,36 +684,48 @@ body.stilledev-contact-open .stilledev-footer-links a { display: none; }
     .contact-directory--scene .contact-presence-reply { display: none; }
 }
 
-/* The small flag uses the same fabric and light palette as the WebGL panel. */
-a[data-labs-entry] .se-flag {
-    display: inline-block;
-    position: relative;
-    vertical-align: middle;
-    margin: -3px 8px 0 0;
-    width: 25px;
-    height: 18px;
-    background: url("/assets/images/ui/labs-se.svg") center / contain no-repeat;
-    filter: drop-shadow(0 0 6px #0095ff55);
-    transform-origin: left center;
-}
-a[data-labs-entry]:is(:hover,:focus-visible) .se-flag {
-    filter: drop-shadow(0 0 8px #2ab3ff99);
-    transform: scale(1.15);
-}
-@media (prefers-reduced-motion:no-preference) {
-    a[data-labs-entry] .se-flag { transition: transform .35s ease,filter .35s ease; }
-    a[data-labs-entry] .se-flag::after {
-        content:"";
-        position:absolute;
-        inset:0;
-        mask: url("/assets/images/ui/labs-se.svg") center / contain no-repeat;
-        background: linear-gradient(115deg, transparent 38%, #ffffff99 50%, transparent 62%) 100% 0 / 300% 100%;
-        animation: se-sheen 5s ease-in-out infinite;
-    }
-    @keyframes se-sheen { 0%,55% { background-position:100% 0; } 90%,100% { background-position:0 0; } }
-}
 a[data-labs-entry] { -webkit-tap-highlight-color: transparent; }
 html[data-prelaunch-veil="true"] .contact-directory--scene { visibility: hidden; }
 @media (max-width: 700px) {
     .contact-directory--scene .contact-notify-note { white-space: normal; }
+}
+
+.contact-directory--scene .contact-notify-row {
+    border: 1px solid #a2c2d641;
+    background: linear-gradient(115deg, #10232acf, #070f16db);
+    border-radius: 8px;
+    box-shadow: inset 0 1px #ffffff08;
+    overflow: hidden;
+}
+.contact-directory--scene .contact-notify-row:focus-within {
+    border-color: #9fe8dcaa;
+    box-shadow: 0 0 16px #68dcc619;
+}
+.contact-directory--scene .contact-notify-submit:focus-visible { outline-offset: -3px; }
+.contact-directory--scene .contact-notify-input { padding-inline: 13px; }
+.contact-directory--scene .contact-notify-note { color: #b7c8ce; text-wrap: balance; }
+.contact-directory--scene > a { color: #d3dde2; }
+.contact-directory--scene > a:is(:hover,:focus-visible) { color: #a4ffef; }
+.contact-directory--scene .contact-socials a:is(:hover,:focus-visible) {
+    background: #98e3e218;
+    border-radius: 50%;
+}
+.contact-directory--scene .contact-notify[data-complete] .contact-notify-message {
+    padding: 10px 0;
+    border-block: 1px solid #99dfd33d;
+}
+@media (prefers-reduced-motion: no-preference) {
+    .contact-notify[data-complete] .contact-notify-message::before {
+        content: "";
+        display: block;
+        height: 1px;
+        margin-top: -11px;
+        margin-bottom: 10px;
+        background: linear-gradient(90deg, transparent, #9affdf, transparent);
+        animation: confirmation-light 1.4s ease-out both;
+    }
+    @keyframes confirmation-light {
+        from { transform: scaleX(.05); opacity: 1; }
+        to { transform: scaleX(1); opacity: 0; }
+    }
 }

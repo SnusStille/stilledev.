@@ -571,6 +571,8 @@ async function handle(request) {
 
     if (isRestricted(pathname)) {
         if (await hasDeveloperSession(request)) return;
+        // Never bootstrap the scene router with a locked project slug.
+        if (/^\/work\/[^/]/.test(pathname)) return labsRedirect("/work?locked=1");
         return await restrictedAnswer(request);
     }
 

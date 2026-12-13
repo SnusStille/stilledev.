@@ -251,13 +251,9 @@ function check(name, condition, detail) {
         /removeEventListener\("click", swallow, true\)/.test(script));
     check("the shield does nothing once the gate is off",
         /if \(!state\.active\) return/.test(script));
-    check("a tap on a project in Work is answered with one small line — nothing else",
-        /function releaseTap/.test(script) &&
-        /addEventListener\("pointerup", releaseTap, true\)/.test(script) &&
-        /if \(atWorkSection\(\)\) \{[\s\S]{0,900}?var found = projectAtPoint\(event\.clientX, event\.clientY\);\s*if \(found\) showProjectNotice\(found\);\s*else hideProjectNotice\(\);/.test(script) &&
-        !/if \(atWorkSection\(\)\) \{[\s\S]{0,900}?runMoment\(\{ long: false, target: window\.location\.href \}\)/.test(script) &&
-        !/showProjectNotice\(projectAtPoint\(/.test(script),
-        "like Labs: the project never opens — and the only thing that may come up is the release date");
+    check("Work taps on a project use the Labs gate",
+        script.includes("atWorkSection() && projectAtPoint(event.clientX, event.clientY)") &&
+        script.includes("showProjectGate();") && script.includes('on(window, "stilledev-project-open"'));
     check("a project hit is a leaf's exact name, not an ancestor's text",
         /function projectAtPoint\(x, y\)/.test(script) &&
         /if \(!node\.children \|\| node\.children\.length === 0\)/.test(script) &&
@@ -265,13 +261,10 @@ function check(name, condition, detail) {
         !/var text = node\.textContent[\s\S]{0,120}?matchProject\(list, text\);/.test(script),
         "a wrapper around several labels made every tap find a project");
 
-    check("the answer is a card: which project, and where all of them open",
-        /function showProjectNotice\(/.test(script) &&
-        /Explore the full project from /.test(script) && !/Math\.min\(list\.length, 14\)/.test(script) && /The collection opens /.test(script) &&
-        /"Project " \+ pad\(found\.index \+ 1, 2\)/.test(script) &&
-        /window\.CMS_DATA && window\.CMS_DATA\.projects/.test(script) &&
-        /function projectFromPath\(pathname\)/.test(script),
-        "Project 03, the name, and the sentence that says all of them open on the date");
+    check("the project gate uses the existing black screen with no card",
+        script.includes('openGateInPlace(link || document.activeElement, "/work")') &&
+        script.includes("runMoment({ long: false, target: target })") &&
+        !script.includes("prelaunch-project-notice") && !css.includes("prelaunch-project-notice"));
     check("Notify me sits under the countdown and leads to the mail field",
         /className = "prelaunch-notify"/.test(script) &&
         /window\.StilledevContact\.open\(\)/.test(script) &&
@@ -294,7 +287,7 @@ function check(name, condition, detail) {
         "the same three lines a project gets, and the URL returns to the landing behind it");
     check("the release block sits higher, and the wait follows into the tab",
         /html\[data-prelaunch-locked="true"\] \.prelaunch-countdown \{[^}]*top: 64px/.test(css.replace(/\n/g, " ")) &&
-        css.includes("top: 186px") &&
+        css.includes(".prelaunch-release-actions") &&
         /document\.title = next\.d \+ "d "/.test(script) &&
         /pageTitle: document\.title/.test(script) &&
         /document\.title = countdown\.pageTitle/.test(script) &&
@@ -306,13 +299,10 @@ function check(name, condition, detail) {
         read("assets/css/stilledev-contact-links.css").includes(".contact-notify.contact-notify-pointed .contact-notify-label::before") &&
         read("assets/css/stilledev-contact-links.css").includes("contact-notify-point"),
         "opened from #notify the label grows a ↓ over the field, and it leaves on the first keystroke");
-    check("a project that opens anyway is closed by the route itself, silently",
-        /function denyProject\(\)/.test(script) &&
-        /history\.back\(\)/.test(script) &&
-        /new PopStateEvent\("popstate"\)/.test(script) &&
-        /"pushState", "replaceState"\]\.forEach/.test(script) &&
-        !/runMoment\(/.test(script.slice(script.indexOf("function denyProject"), script.indexOf("function forceHome"))),
-        "the tap guard stops most projects; the wrapped router closes the rest — and neither answers with a screen");
+    check("a scripted project route is blocked before history changes",
+        script.includes('["pushState", "replaceState"]') &&
+        /isProjectHref\(url\)\) \{\s*showProjectGate\(\);\s*return;/.test(script) &&
+        script.includes("window.history[name] = original"));
     check("what they get instead is a black screen with three lines",
         /\.prelaunch-reveal-scrim \{[^}]*background:\s*#000/.test(css.replace(/\n/g, " ")) &&
         /prelaunch-reveal-devlead/.test(script) &&
@@ -327,11 +317,9 @@ function check(name, condition, detail) {
         /showAccessScreen\("devmode"\)/.test(script) &&
         /Devmode activated\./.test(script) &&
         /You can enter everything\./.test(script));
-    check("a project link and a scripted route are blocked without a screen",
-        /function isProjectHref\(/.test(script) &&
-        /if \(isProjectHref\(anchor\)\) return;/.test(script) &&
-        /if \(!isProjectHref\(target\)\) runMoment/.test(script),
-        "like Labs: completely unclickable, and nothing comes up");
+    check("project links and scripted redirects show the same gate",
+        /if \(isProjectHref\(anchor\)\) \{\s*showProjectGate\(anchor\);/.test(script) &&
+        script.includes("if (isProjectHref(target)) showProjectGate()"));
     check("the Devmode recheck runs even while a screen is up",
         /visibilityState[\s\S]{0,420}!state\.active \|\| state\.developer\) return/.test(script) &&
         !/visibilityState[\s\S]{0,420}state\.running\) return/.test(script),

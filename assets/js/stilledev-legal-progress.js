@@ -22,6 +22,16 @@
         const sections = [...article.querySelectorAll(".legal-section[id]")];
         if (sections.length < 3) return;
 
+        const summary = article.querySelector(".legal-toc summary");
+        if (summary && !summary.querySelector("[data-reading-duration]")) {
+            const words = sections.reduce((n, section) => n + section.textContent.trim().split(/\s+/).length, 0);
+            const duration = document.createElement("span");
+            duration.dataset.readingDuration = "";
+            const minutes = Math.max(1, Math.ceil(words / 220));
+            duration.textContent = minutes + (article.closest('[lang="sv"]') ? " min läsning" : " min read");
+            summary.append(duration);
+        }
+
         const reader = document.getElementById("stilledev-policy-reader");
         const inScene = Boolean(reader) && document.body.hasAttribute("data-policy-entry");
         const scroller = inScene ? reader : window;

@@ -266,6 +266,12 @@ for (const pathname of ["/legal", "/legal/privacy", "/legal/terms", "/legal/cook
  * ------------------------------------------------------------------ */
 
 {
+    for (let i = 1; i <= 16; i++) {
+        const response = await run("/work/project-" + i, { headers: HTML });
+        check("project " + i + " returns to the gated Work section",
+            response.status === 307 && response.headers.get("location") === "/work?locked=1" &&
+            response.headers.get("cache-control").includes("no-store"));
+    }
     const restrictedDocs = ["/oliver-stille", "/oliver-stille/project/budai", "/work"];
     for (const pathname of restrictedDocs) {
         const res = await run(pathname, { headers: HTML });

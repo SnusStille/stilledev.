@@ -365,7 +365,7 @@
 
     var veilDestination = null;
     var deniedLabsDocument = false;
-    var labsReturn = null;
+    var gateReturn = null;
 
     function showVeil() {
         var v = buildVeil();
@@ -875,11 +875,11 @@
         hideVeil();
         restoreAudio();
         unlockScroll();
-        if (labsReturn) {
-            var previous = labsReturn;
-            labsReturn = null;
+        if (gateReturn) {
+            var previous = gateReturn;
+            gateReturn = null;
             previous.scroll.forEach(function (item) { item.node.scrollTop = item.top; });
-            previous.link.focus({ preventScroll: true });
+            if (previous.link && previous.link.focus) previous.link.focus({ preventScroll: true });
         }
         window.setTimeout(function () { state.cooldown = false; }, 400);
     }
@@ -1221,7 +1221,7 @@
     function isProjectHref(target) {
         try {
             var url = new URL(String(target), window.location.href);
-            return url.pathname.indexOf("/work/") === 0;
+            return url.origin === window.location.origin && /^\/work\/[^/]/.test(url.pathname);
         } catch (error) {
             return false;
         }
@@ -1378,26 +1378,8 @@
             if (!pointInMark(event)) return;
             event.preventDefault();
             event.stopImmediatePropagation();
-            // The projects answer with one small thing — the owner's
-            // rule: like Labs, completely unclickable, no screen, and the
-            // only thing that may come up is the release date. So a tap
-            // brings one line: which project this is, numbered in the
-            // scene's own order, and when it opens. The tap is still
-            // eaten, so the project never opens.
-            if (atWorkSection()) {
-                // Only a real project answers. A tap on the floor, a wall or
-                // any other part of the scene inside /work used to raise the
-                // release notice too, which made the whole page look rigged:
-                // every click produced the same line whether or not there was
-                // anything under it. `projectAtPoint` is the only thing that
-                // can tell the two apart, so the notice is now conditional on
-                // it and an empty tap quietly dismisses whatever was showing.
-                var found = projectAtPoint(event.clientX, event.clientY);
-                if (found) showProjectNotice(found);
-                else hideProjectNotice();
-                trace("canvas tap swallowed", { work: true, project: Boolean(found) });
-            } else {
-                trace("canvas tap swallowed");
+            if (atWorkSection() && projectAtPoint(event.clientX, event.clientY)) {
+                showProjectGate();
             }
         }
 
@@ -1409,89 +1391,34 @@
             return path === "/work" || path.indexOf("/work/") === 0;
         }
 
-        // The tap guard stops most projects. This catches the ones that get
-        // through — a pointerdown the engine acts on before the pointerup
-        // arrives — by closing the route the moment it appears. The router
-        // re-reads the URL on popstate, so going back is what actually
-        // closes the project, not just the address bar.
-        function denyProject() {
+        // Stop the 3D tile handler before it changes the active project.
+        on(window, "stilledev-project-open", function (event) {
             if (!state.active || state.developer) return;
-            if (window.location.pathname.indexOf("/work/") !== 0) return;
-            // The URL carries the slug, so this answer can name the
-            // project even when the tap's own reading could not. If the slug
-            // is not a project, there is nothing to answer with — showing the
-            // generic release line here would be the same false positive the
-            // tap path had.
-            var found = projectFromPath(window.location.pathname);
-            if (found) showProjectNotice(found);
-            trace("project route blocked", { path: window.location.pathname });
-            if (lastPushWasProject) {
-                lastPushWasProject = false;
-                try {
-                    window.history.back();
-                } catch (error) {
-                    forceHome();
-                }
-                window.setTimeout(function () {
-                    if (window.location.pathname.indexOf("/work/") === 0) forceHome();
-                }, 80);
-            } else {
-                forceHome();
-            }
-            // Silent: the project is simply not there — no screen, no
-            // text, nothing that answers the attempt.
-        }
+            event.preventDefault();
+            showProjectGate();
+        });
 
-        function forceHome() {
-            try {
-                window.history.replaceState(null, "", "/");
-            } catch (error) {
-                /* no usable history — the popstate below is still worth trying */
-            }
-            try {
-                window.dispatchEvent(new PopStateEvent("popstate"));
-            } catch (error) {
-                try {
-                    window.dispatchEvent(new Event("popstate"));
-                } catch (ignore) {
-                    /* no event constructor — the URL is home either way */
-                }
-            }
-        }
-
-        // Watch the router from the outside. The engine pushes the project
-        // route with history.pushState; wrapping it here means the denial
-        // never depends on the tap guard having won the race, and it holds
-        // for every caller — a project opened by a chat link, a stray
-        // navigate(), anything. A guard that throws must not break
-        // navigation, so the wrap itself is wrapped.
-        var lastPushWasProject = false;
+        // Also intercept scripted navigation before it adds a history entry.
         ["pushState", "replaceState"].forEach(function (name) {
-            try {
-                var original = window.history && window.history[name];
-                if (typeof original !== "function") return;
-                window.history[name] = function () {
-                    var result = original.apply(this, arguments);
-                    try {
-                        if (state.active && !state.developer &&
-                            window.location.pathname.indexOf("/work/") === 0) {
-                            lastPushWasProject = name === "pushState";
-                            denyProject();
-                        }
-                    } catch (error) {
-                        /* a broken guard must never break navigation */
-                    }
-                    return result;
-                };
-            } catch (error) {
-                /* no history in this environment — the tap guard carries the load */
+            var original = window.history && window.history[name];
+            if (typeof original !== "function") return;
+            function guarded(stateObject, title, url) {
+                if (state.active && !state.developer && url && isProjectHref(url)) {
+                    showProjectGate();
+                    return;
+                }
+                return original.apply(this, arguments);
             }
+            window.history[name] = guarded;
+            state.teardown.push(function () {
+                if (window.history[name] === guarded) window.history[name] = original;
+            });
         });
 
         // Escape is the other way out of the development screen, for the
         // hand that reaches for it out of habit.
         on(document, "keydown", function (event) {
-            if (labsReturn && state.running && event.key === "Tab") {
+            if (gateReturn && state.running && event.key === "Tab") {
                 event.preventDefault();
                 (veil.root.querySelector("[data-devmode-ask]") || veil.root).focus({ preventScroll: true });
             }
@@ -1512,10 +1439,12 @@
             if (isDevmodeSwitch(event.target)) return;
             // These links open on click. Dismiss on the next click, never
             // on pointerdown, so the control underneath cannot activate.
-            if (labsReturn) {
+            if (gateReturn) {
                 event.preventDefault();
                 event.stopImmediatePropagation();
-                if (event.type === "click") closeDevScreen();
+                // A canvas hit can raise the gate on pointerup. Ignore
+                // the trailing click until a new press starts on the veil.
+                if (event.type === "click" && (gateReturn.pressed || event.detail === 0)) closeDevScreen();
                 return;
             }
             // Same dismissal as the canvas path: the screen goes down on
@@ -1529,13 +1458,14 @@
         }
 
         // The overlay owns input before the contact scene can close itself.
-        function holdLabsInput(event) {
-            if (!labsReturn || !state.running || isDevmodeSwitch(event.target)) return;
+        function holdGateInput(event) {
+            if (!gateReturn || !state.running || isDevmodeSwitch(event.target)) return;
+            if (event.type === "pointerdown" || event.type === "touchstart") gateReturn.pressed = true;
             if (event.type === "wheel" || event.type === "touchmove") event.preventDefault();
             event.stopImmediatePropagation();
         }
         ["pointerdown", "pointerup", "touchstart", "touchend", "touchmove", "wheel"].forEach(function (type) {
-            on(window, type, holdLabsInput, { capture: true, passive: false });
+            on(window, type, holdGateInput, { capture: true, passive: false });
         });
         window.addEventListener("click", swallow, true);
         window.addEventListener("pointerdown", armTap, true);
@@ -1620,7 +1550,7 @@
         // isPublicHref is the single definition of "open" on this site: legal,
         // mailto, tel, off-site and the contact deep link. Anything else is a
         // destination that does not exist yet.
-        if (isPublicHref(href) || node.hasAttribute("data-labs-entry")) {
+        if (isPublicHref(href) || isProjectHref(href) || node.hasAttribute("data-labs-entry")) {
             node.classList.remove("is-restricted");
             node.removeAttribute("data-restricted");
         } else {
@@ -1700,7 +1630,8 @@
             }
             // A project is blocked without a word; everything else that
             // is locked still gets the screen.
-            if (!isProjectHref(target)) runMoment({ long: false, target: target });
+            if (isProjectHref(target)) showProjectGate();
+            else runMoment({ long: false, target: target });
         }
 
         var guard = {
@@ -1799,15 +1730,7 @@
             if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
             event.preventDefault();
             event.stopImmediatePropagation();
-            labsReturn = {
-                link: anchor,
-                scroll: lockableScrollers().map(function (node) {
-                    return { node: node, top: node.scrollTop };
-                })
-            };
-            runMoment({ long: false, target: anchor.href });
-            veil.root.tabIndex = -1;
-            veil.root.focus({ preventScroll: true });
+            openGateInPlace(anchor, anchor.href);
             return;
         }
 
@@ -1827,10 +1750,10 @@
         if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
         if (event.button !== 0) return;
 
-        // A project is blocked without a word — the same rule as the tap
-        // on the scene: like Labs, completely unclickable. Everything
-        // else that is locked still gets the screen.
-        if (isProjectHref(anchor)) return;
+        if (isProjectHref(anchor)) {
+            showProjectGate(anchor);
+            return;
+        }
         runMoment({ long: false, target: anchor.getAttribute("href") });
     }
 
@@ -2039,61 +1962,23 @@
         releaseActions = null;
     }
 
-    /* ------------------------------------------------------------------ *
-     * The answer to a tap on a project
-     * ------------------------------------------------------------------ *
-     *
-     * The owner's rule for the Work section: the tap is eaten — like Labs,
-     * completely unclickable — and the only thing that may come up is the
-     * release date. So it comes up as one small line under the clock:
-     * which project this is (01, 02, 03 … in the scene's own order) and
-     * when it opens to the public. Nothing else moves, nothing else
-     * answers, and the project never opens.
-     */
-    var projectNotice = null;
-
-    function ensureProjectNotice() {
-        if (projectNotice && projectNotice.root.parentNode) return projectNotice;
-        var root = document.createElement("div");
-        root.className = "prelaunch-project-notice";
-        root.setAttribute("role", "status");
-        root.setAttribute("aria-atomic", "true");
-        root.setAttribute("data-visible", "false");
-        var eyebrow = document.createElement("span");
-        eyebrow.className = "prelaunch-project-notice-eyebrow";
-        var head = document.createElement("span");
-        head.className = "prelaunch-project-notice-head";
-        var line = document.createElement("span");
-        line.className = "prelaunch-project-notice-line";
-        root.appendChild(eyebrow);
-        root.appendChild(head);
-        root.appendChild(line);
-        document.body.appendChild(root);
-        projectNotice = { root: root, eyebrow: eyebrow, head: head, line: line, timer: 0 };
-        return projectNotice;
+    function openGateInPlace(link, target) {
+        if (state.running || !state.active || state.developer) return;
+        gateReturn = {
+            link: link,
+            scroll: lockableScrollers().map(function (node) {
+                return { node: node, top: node.scrollTop };
+            })
+        };
+        runMoment({ long: false, target: target });
+        veil.root.tabIndex = -1;
+        veil.root.focus({ preventScroll: true });
     }
 
-    function hideProjectNotice() {
-        if (!projectNotice) return;
-        if (projectNotice.timer) {
-            window.clearTimeout(projectNotice.timer);
-            projectNotice.timer = 0;
-        }
-        projectNotice.root.setAttribute("data-visible", "false");
+    function showProjectGate(link) {
+        openGateInPlace(link || document.activeElement, "/work");
     }
 
-    function stopProjectNotice() {
-        hideProjectNotice();
-        if (projectNotice && projectNotice.root.parentNode) {
-            projectNotice.root.parentNode.removeChild(projectNotice.root);
-        }
-        projectNotice = null;
-    }
-
-    /* Which project is under the point. The scene keeps its list on
-     * window.CMS_DATA, and the card under the finger carries its identity
-     * in an attribute, a label or its own text — all three are tried,
-     * because the engine is free to change which one it uses. */
     function projectAtPoint(x, y) {
         try {
             var list = window.CMS_DATA && window.CMS_DATA.projects;
@@ -2130,17 +2015,6 @@
         return null;
     }
 
-    function projectFromPath(pathname) {
-        try {
-            var list = window.CMS_DATA && window.CMS_DATA.projects;
-            if (!list || !list.length) return null;
-            var slug = decodeURIComponent(String(pathname).replace(/^\/work\//, "").split(/[/?#]/)[0] || "");
-            return matchProject(list, slug);
-        } catch (error) {
-            return null;
-        }
-    }
-
     function matchProject(list, raw, exact) {
         var value = String(raw == null ? "" : raw).trim().toLowerCase();
         if (!value) return null;
@@ -2160,33 +2034,6 @@
             }
         }
         return null;
-    }
-
-    function showProjectNotice(found) {
-        var notice = ensureProjectNotice();
-        if (found && found.index >= 0) {
-            notice.eyebrow.textContent = "Project " + pad(found.index + 1, 2);
-            notice.head.textContent = (found.item && (found.item.name || found.item.title)) || "";
-            notice.head.hidden = !notice.head.textContent;
-        } else {
-            notice.eyebrow.textContent = "Work";
-            notice.head.textContent = "";
-            notice.head.hidden = true;
-        }
-        notice.eyebrow.hidden = false;
-        var date = new Date(state.releaseAtISO);
-        var opening = isNaN(date.getTime()) ? dateFromISO(state.releaseAtISO) :
-            date.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "Europe/Stockholm" });
-        notice.line.textContent = (notice.head.hidden ? "The collection opens " : "Explore the full project from ") + opening + ".";
-        // Restart the visual timer on consecutive project taps.
-        if (notice.root.getAnimations) {
-            notice.root.getAnimations({ subtree: true }).forEach(function (animation) {
-                if (animation.animationName === "notice-time") animation.currentTime = 0;
-            });
-        }
-        notice.root.setAttribute("data-visible", "true");
-        if (notice.timer) window.clearTimeout(notice.timer);
-        notice.timer = window.setTimeout(hideProjectNotice, 4600);
     }
 
     /* ------------------------------------------------------------------ *
@@ -2349,11 +2196,17 @@
         // are the teaser. With Devmode on this branch never runs — the
         // server has already served the real page.
         showLabsGate();
+        if (isProjectHref(window.location.href) ||
+            (window.location.pathname === "/work" && new URL(window.location.href).searchParams.get("locked") === "1")) {
+            window.history.replaceState(null, "", "/work");
+            showProjectGate();
+        }
         updateDevmodeOffer(stateData);
         scheduleHandover(state.releaseAt);
         // Capture before the music handoff can schedule a document navigation.
         on(window, "click", function (event) {
-            if (!state.running && event.target.closest && event.target.closest("[data-labs-entry]")) onDocumentClick(event);
+            var link = event.target.closest && event.target.closest("a[href]");
+            if (!state.running && link && (link.hasAttribute("data-labs-entry") || isProjectHref(link))) onDocumentClick(event);
         }, true);
         on(document, "click", onDocumentClick, true);
         startCountdown();
@@ -2515,7 +2368,7 @@
 
     function destroy() {
         stopCountdown();
-        stopProjectNotice();
+        gateReturn = null;
         hideVeil();
         if (veil && veil.root && veil.root.parentNode) veil.root.parentNode.removeChild(veil.root);
         veil = null;

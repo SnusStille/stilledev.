@@ -280,13 +280,13 @@ ${printable ? `<style>${styles}</style>` : `
 <link rel="icon" href="/assets/meta/stilledev.svg?v=7" type="image/svg+xml">
 <link rel="stylesheet" href="/assets/css/stilledev-scene-nav.css">
 <link rel="stylesheet" href="/assets/css/stilledev-preferences.css">
-<link rel="stylesheet" href="/assets/css/stilledev-policy-scene.css?v=8">
+<link rel="stylesheet" href="/assets/css/stilledev-policy-scene.css?v=9">
 <script src="/assets/js/stilledev-preferences.js?v=2"></script>
 <script defer src="/assets/js/stilledev-music.js?v=4"></script>
 <script defer src="/assets/js/stilledev-clipboard.js"></script>
 <script defer src="/assets/js/stilledev-policy-doc.js?v=6"></script>
 <script defer src="/assets/js/stilledev-legal-reading.js?v=2"></script>
-<script defer src="/assets/js/stilledev-legal-progress.js?v=3"></script>`}
+<script defer src="/assets/js/stilledev-legal-progress.js?v=4"></script>`}
 </head>
 <body class="privacy-page legal-page"${lang === "sv" ? ' data-legal-language="sv"' : ""}>
 ${printable ? "" : `<a class="legal-skip" href="#legal-content">${t.skip}</a>

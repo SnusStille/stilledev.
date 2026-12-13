@@ -2166,3 +2166,33 @@ body.legal-page[data-legal-theme="light"] { background: #fbfdfd; color: #0b1518;
         font-size: clamp(3rem, 19vw, 4.2rem);
     }
 }
+
+@media screen {
+    .legal-main .legal-header--overview {
+        background:
+            radial-gradient(ellipse at 92% 10%, var(--legal-glow), transparent 62%),
+            linear-gradient(125deg, var(--legal-panel-strong), var(--legal-panel));
+        box-shadow: inset 0 1px var(--legal-rule), 0 18px 56px #0001;
+    }
+    .legal-main .legal-header--overview::after {
+        background: repeating-radial-gradient(ellipse 66% 110% at 108% -36%, transparent 0 16px, var(--legal-accent) 17px, transparent 18px);
+        mask-image: linear-gradient(110deg, transparent 42%, #000);
+        opacity: .21;
+    }
+    [data-reading-duration] {
+        margin-inline-start: auto;
+        padding-left: 1em;
+        color: var(--legal-muted);
+        font: 400 .72rem/1.5 nbarchitekt, monospace;
+        letter-spacing: .05em;
+        white-space: nowrap;
+    }
+    .legal-main .legal-index--policies a { border-radius: 12px; }
+    .legal-main .legal-index--policies a:is(:hover,:focus-visible) .legal-index-ref {
+        color: var(--legal-accent);
+        border-color: currentColor;
+    }
+    .legal-main .legal-nav-list a[aria-current] {
+        background: linear-gradient(90deg, var(--legal-glow), transparent);
+    }
+}
