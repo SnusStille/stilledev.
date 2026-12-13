@@ -37,7 +37,15 @@
             var open = document.body.classList.contains("stilledev-contact-open");
             var visible = form.offsetParent !== null;
             if ((open && visible) || attempts > 60) {
-                if (input) input.focus({ preventScroll: true });
+                if (input) {
+                    input.focus({ preventScroll: true });
+                    // The arrow: the label grows a ↓ aimed at the field that
+                    // takes the address, and it leaves on the first keystroke.
+                    form.classList.add("contact-notify-pointed");
+                    input.addEventListener("input", function () {
+                        form.classList.remove("contact-notify-pointed");
+                    }, { once: true });
+                }
                 return;
             }
             attempts += 1;

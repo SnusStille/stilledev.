@@ -244,13 +244,39 @@ function check(name, condition, detail) {
         /if \(atWorkSection\(\)\) \{\s*showProjectNotice\(projectAtPoint\(event\.clientX, event\.clientY\)\);?\s*trace\("canvas tap swallowed", \{ work: true \}\)/.test(script) &&
         !/if \(atWorkSection\(\)\) \{[\s\S]{0,200}?runMoment\(\{ long: false \}\)/.test(script),
         "like Labs: the project never opens — and the only thing that may come up is the release date");
-    check("the answer names the project and the date it opens",
+    check("the answer is a card: which project, and where all of them open",
         /function showProjectNotice\(/.test(script) &&
-        /"Opens to the public on " \+ dateFromISO\(state\.releaseAtISO\)/.test(script) &&
-        /pad\(found\.index \+ 1, 2\)/.test(script) &&
+        /"All projects open here to the public on " \+ dateFromISO\(state\.releaseAtISO\) \+ "\."/.test(script) &&
+        /"Project " \+ pad\(found\.index \+ 1, 2\)/.test(script) &&
         /window\.CMS_DATA && window\.CMS_DATA\.projects/.test(script) &&
         /function projectFromPath\(pathname\)/.test(script),
-        "01, 02, 03 … in the scene's own order, and the release date");
+        "Project 03 / 14, the name, and the sentence that says all of them open on the date");
+    check("Notify me sits under the countdown and leads to the mail field",
+        /className = "prelaunch-notify"/.test(script) &&
+        /href = "\/\?contact=1#notify"/.test(script) &&
+        /textContent = "Notify me"/.test(script) &&
+        /ensureNotifyButton\(\);/.test(script) &&
+        /syncNotifyPosition\(\);/.test(script) &&
+        /if \(notifyButton\) notifyButton\.setAttribute\("data-visible"/.test(script) &&
+        /if \(notifyButton && notifyButton\.parentNode\) notifyButton\.parentNode\.removeChild/.test(script) &&
+        /\.prelaunch-notify \{[^}]*z-index:\s*999000/.test(css.replace(/\n/g, " ")) &&
+        /\.prelaunch-notify \{[^}]*pointer-events:\s*none/.test(css.replace(/\n/g, " ")) &&
+        /\.prelaunch-notify\[data-visible="true"\][^{]*\{[^}]*pointer-events:\s*auto/.test(css.replace(/\n/g, " ")),
+        "a public link to /?contact=1#notify — the contact screen focuses the email field — hidden with the clock, above the canvas");
+    check("the release block sits higher, and the wait follows into the tab",
+        /html\[data-prelaunch-locked="true"\] \.prelaunch-countdown \{[^}]*top: 64px/.test(css.replace(/\n/g, " ")) &&
+        css.includes("top: 186px") &&
+        /document\.title = next\.d \+ "d "/.test(script) &&
+        /pageTitle: document\.title/.test(script) &&
+        /document\.title = countdown\.pageTitle/.test(script) &&
+        /classList\.add\("is-tick"\)/.test(script) &&
+        /\.prelaunch-countdown-unit b\.is-tick/.test(css.replace(/\n/g, " ")),
+        "the owner asked for it higher; the tab counts down and a moved cell gives one soft flash");
+    check("the notify link points an arrow at the mail field",
+        read("assets/js/stilledev-contact-notify.js").includes('classList.add("contact-notify-pointed")') &&
+        read("assets/css/stilledev-contact-links.css").includes(".contact-notify.contact-notify-pointed .contact-notify-label::before") &&
+        read("assets/css/stilledev-contact-links.css").includes("contact-notify-point"),
+        "opened from #notify the label grows a ↓ over the field, and it leaves on the first keystroke");
     check("a project that opens anyway is closed by the route itself, silently",
         /function denyProject\(\)/.test(script) &&
         /history\.back\(\)/.test(script) &&

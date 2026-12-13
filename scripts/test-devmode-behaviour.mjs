@@ -86,6 +86,23 @@ function makeElement(tag = "div", attrs = {}) {
         },
         getBoundingClientRect() { return { top: 0, left: 0, width: 390, height: 844, bottom: 844, right: 390 }; },
     };
+    // The layer now paints a class on the cell that moved, so the stand-in
+    // needs the class list every browser element has.
+    element.classList = {
+        add(...names) {
+            const set = new Set(String(element.className || "").split(/\s+/).filter(Boolean));
+            names.forEach((name) => set.add(name));
+            element.className = Array.from(set).join(" ");
+        },
+        remove(...names) {
+            const set = new Set(String(element.className || "").split(/\s+/).filter(Boolean));
+            names.forEach((name) => set.delete(name));
+            element.className = Array.from(set).join(" ");
+        },
+        contains(name) {
+            return String(element.className || "").split(/\s+/).includes(name);
+        },
+    };
     return element;
 }
 

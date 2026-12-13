@@ -31,8 +31,9 @@
 html[data-prelaunch-locked="true"] .prelaunch-countdown {
     position: fixed;
     /* Below the nav pill, which the scene owns at the top right on every
-       viewport: 88px clears it on a phone and on a desktop alike. */
-    top: 88px;
+       viewport — the owner asked for the whole block higher, and 64px
+       still clears it on a phone and on a desktop alike. */
+    top: 64px;
     left: 50%;
     transform: translateX(-50%);
     z-index: 1;
@@ -119,6 +120,21 @@ html[data-prelaunch-locked="true"] .prelaunch-countdown[data-visible="true"] {
     color: rgb(159 232 220 / 88%);
 }
 
+/* Surprise one: the cell that moved gives one soft flash — the clock
+   ticks instead of jumping. */
+.prelaunch-countdown-unit b.is-tick {
+    animation: prelaunch-tick .45s ease;
+}
+
+@keyframes prelaunch-tick {
+    from { opacity: .3; }
+    to { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .prelaunch-countdown-unit b.is-tick { animation: none; }
+}
+
 /* ---------- The answer to a tap on a project ----------
 
    One small line under the clock: the project's number in the scene's
@@ -128,38 +144,95 @@ html[data-prelaunch-locked="true"] .prelaunch-countdown[data-visible="true"] {
    the release date. */
 .prelaunch-project-notice {
     position: fixed;
-    top: 210px;
+    top: 186px;
     left: 50%;
-    transform: translateX(-50%);
+    transform: translate(-50%, -6px);
     z-index: 999000;
     pointer-events: none;
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: .35em;
+    gap: .55em;
     margin: 0;
     max-width: min(92vw, 560px);
+    padding: 15px 26px 17px;
+    border: 1px solid rgb(255 255 255 / 12%);
+    background: rgb(4 7 9 / 72%);
+    box-shadow: 0 18px 50px rgb(0 0 0 / 45%);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
     font: 400 10px/1.5 nbarchitekt, monospace;
     letter-spacing: .18em;
     text-transform: uppercase;
     color: rgb(152 163 169 / 75%);
     text-align: center;
     opacity: 0;
-    transition: opacity .3s ease;
+    transition: opacity .32s ease, transform .32s ease;
 }
 
 .prelaunch-project-notice[data-visible="true"] {
     opacity: 1;
+    transform: translate(-50%, 0);
+}
+
+.prelaunch-project-notice-eyebrow {
+    color: rgb(152 163 169 / 60%);
+    font-size: .88em;
+    letter-spacing: .3em;
 }
 
 .prelaunch-project-notice-head {
-    color: rgb(226 232 240 / 82%);
-    letter-spacing: .26em;
+    color: rgb(241 245 249 / 92%);
+    font-size: 1.9em;
+    font-weight: 500;
+    letter-spacing: .12em;
+    line-height: 1.15;
 }
 
 .prelaunch-project-notice-line {
-    color: rgb(159 232 220 / 78%);
-    font-size: .95em;
+    color: rgb(159 232 220 / 85%);
+    font-size: 1em;
+    letter-spacing: .14em;
+}
+
+/* Notify me — the button under the countdown. Same material language as
+   the notice (hairline, blur, teal), sized to sit under the clock's last
+   row, above the canvas so the tap lands on it, and hidden with the
+   clock. The href is the public contact path with #notify: the screen
+   opens and the email field takes the focus. */
+.prelaunch-notify {
+    position: fixed;
+    top: 160px;
+    left: 50%;
+    z-index: 999000;
+    transform: translateX(-50%);
+    padding: 6px 14px 7px;
+    border: 1px solid rgb(255 255 255 / 14%);
+    border-radius: 2px;
+    background: rgb(4 7 9 / 40%);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    color: rgb(226 232 240 / 62%);
+    font: 400 10px/1 nbarchitekt, monospace;
+    letter-spacing: .16em;
+    text-transform: uppercase;
+    text-decoration: none;
+    cursor: pointer;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .3s ease, border-color .25s ease, color .25s ease;
+}
+
+.prelaunch-notify[data-visible="true"] {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+.prelaunch-notify:hover,
+.prelaunch-notify:focus-visible {
+    border-color: rgb(132 226 216 / 80%);
+    color: rgb(230 250 247 / 100%);
+    outline: none;
 }
 
 /* ---------- The veil and the date ---------- */
