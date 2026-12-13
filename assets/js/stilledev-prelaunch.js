@@ -1840,10 +1840,18 @@
 
     // The clock is fixed at the top of the viewport, so the only way it
     // leaves is being told the page has moved.
+    /* How far the page must move before the clock leaves. Forty-eight
+       pixels on a desktop; twenty on a phone, whose viewport is short and
+       whose Work section sits close under the block — the owner saw the
+       release countdown hanging over the work there. */
+    function scrollHideLine() {
+        return window.innerWidth <= 700 ? 20 : 48;
+    }
+
     function onPageScroll() {
         state.lastScrollInput = Date.now();
         if (!countdown) return;
-        var away = !sceneReady || scrollPosition() > 48;
+        var away = !sceneReady || scrollPosition() > scrollHideLine();
         countdown.root.setAttribute("data-visible", away ? "false" : "true");
         if (notifyButton) notifyButton.setAttribute("data-visible", away ? "false" : "true");
         syncNotifyPosition();

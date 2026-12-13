@@ -116,9 +116,15 @@ function check(name, condition, detail) {
         "the same words the announcement carries");
     check("the clock leaves the screen when the page scrolls",
         /function onPageScroll/.test(script) &&
-        /scrollPosition\(\) > 48/.test(script) &&
+        /scrollPosition\(\) > scrollHideLine\(\)/.test(script) &&
         /away \? "false" : "true"/.test(script),
         "it may only be seen while the page is at the top");
+    check("on a phone the block is smaller, lower and leaves sooner",
+        /@media \(max-width: 700px\)/.test(css) &&
+        /html\[data-prelaunch-locked="true"\] \.prelaunch-countdown \{[^}]*top: 72px/.test(css.replace(/\n/g, " ")) &&
+        /function scrollHideLine\(\)/.test(script) &&
+        /window\.innerWidth <= 700 \? 20 : 48/.test(script),
+        "the owner saw Release date and the countdown hanging over the Work section");
     check("the clock carries the date and a live countdown under it",
         /function renderCountdown\(\) \{[\s\S]{0,160}?countdown\.date\.textContent = dateFromISO\(/.test(script) &&
         /className = "prelaunch-countdown-timer"/.test(script) &&
@@ -140,7 +146,7 @@ function check(name, condition, detail) {
         "the canvas is drawn with alpha; behind it is the background of all");
     check("the clock waits for the scene's own ready event",
         /addEventListener\("stilledev-scene-ready"/.test(script) &&
-        /!sceneReady \|\| scrollPosition\(\) > 48/.test(script),
+        /!sceneReady \|\| scrollPosition\(\) > scrollHideLine\(\)/.test(script),
         "date and countdown must not show under the loading screen");
 
     // The announcement itself. Four figures, in the site's own type, under the
