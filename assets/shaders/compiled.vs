@@ -3588,6 +3588,17 @@ void main() {
 
     vec4 outputColor = color;
     outputColor.rgb += vColor * color.rgb * mix(0.1, 0.2, uHold);
+
+    // A chrome compass star engraved in the Swedish Labs panel.
+    // Its UVs follow the same tile motion and refraction as the flag.
+    vec2 badge = (videoUV - vec2(0.5, 0.5)) * vec2(1.6, 1.0);
+    vec2 arms = abs(badge) / vec2(0.048, 0.044);
+    float starDistance = sqrt(arms.x) + sqrt(arms.y);
+    float star = 1.0 - smoothstep(0.89, 1.02, starDistance);
+    float ring = 1.0 - smoothstep(0.0007, 0.0026, abs(length(badge) - 0.055));
+    float reflection = 0.5 + 0.5 * sin((badge.x - badge.y) * 62.0 + uTime * 0.55);
+    vec3 chrome = mix(vec3(0.38, 0.55, 0.64), vec3(0.94, 0.97, 0.92), reflection);
+    outputColor.rgb = mix(outputColor.rgb, chrome, max(star * 0.88, ring * 0.65));
     outputColor.a = 1.0;
 
 

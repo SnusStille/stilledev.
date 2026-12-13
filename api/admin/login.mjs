@@ -9,7 +9,7 @@
 // This replaces the old Cmd/Ctrl+Shift+L panel. There is now one door.
 
 import { createHash } from "node:crypto";
-import { verifyPassword, createSession, cookieOptionsFor, serializeCookie, ROLE } from "../../lib/session.mjs";
+import { verifyPassword, createSession, cookieOptionsFor, replaceAccessCookie, ROLE } from "../../lib/session.mjs";
 import { db, isConfigured } from "../../lib/supabase.mjs";
 import { COOKIE } from "../../lib/release.mjs";
 import readJsonBody from "../../lib/body.mjs";
@@ -104,11 +104,12 @@ async function handler(request) {
         "Content-Type": "application/json; charset=utf-8",
         "Cache-Control": "no-store",
     });
-    // The same cookie name as before, so an existing session keeps working —
-    // but the token now carries the owner role.
-    headers.append("Set-Cookie", serializeCookie(COOKIE.session, token, options));
-    // A login of any kind clears public-preview mode.
-    headers.append("Set-Cookie", serializeCookie(COOKIE.preview, "", { ...options, maxAge: 0 }));
+    const expired = { ...options, maxAge: 0 };
+    for (const cookie of [
+        ...replaceAccessCookie(COOKIE.session, token, options),
+        ...replaceAccessCookie(COOKIE.preview, "", expired),
+        ...replaceAccessCookie(COOKIE.devmode, "", expired),
+    ]) headers.append("Set-Cookie", cookie);
 
     attempts.delete(key);
 

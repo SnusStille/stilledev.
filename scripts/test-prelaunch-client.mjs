@@ -123,8 +123,9 @@ function check(name, condition, detail) {
         /state\.ownerNoDev = Boolean\(stateData\.authenticated\) && isOwner && !stateData\.devmode/.test(script) &&
         /data-devmode-ask/.test(script) &&
         /action: "devmode", devmode: true/.test(script) &&
-        /stilledev\.devmode\.asked/.test(script),
-        "the panel is not the only way in — the screen they meet carries Enter Devmode");
+        /if \(state\.running && veil\) offerDevmode/.test(script) &&
+        !/stilledev\.devmode\.asked|showAccessScreen\("gate"\)/.test(script),
+        "the owner switch belongs to an already open gate");
     check("on a phone the block is smaller, lower and leaves sooner",
         /@media \(max-width: 700px\)/.test(css) &&
         /html\[data-prelaunch-locked="true"\] \.prelaunch-countdown \{[^}]*top: 88px/.test(css.replace(/\n/g, " ")) &&
@@ -279,7 +280,8 @@ function check(name, condition, detail) {
         "opens the existing Contact scene and focuses the email field in the same document");
     check("the Labs address without Devmode gets the black screen and goes home",
         /function isLabsPath\(pathname\)/.test(script) &&
-        /isLabsPath\(window\.location\.pathname\)\) \{\s*runMoment\(\{ long: false, target: window\.location\.href \}\)/.test(script) &&
+        /runMoment\(\{ long: false, target: legacy \? "\/oliver-stille" : url\.href \}\)/.test(script) &&
+        /anchor\.origin === window\.location\.origin && isLabsPath\(anchor\.pathname\)/.test(script) &&
         /replaceState\(null, "", "\/"\)/.test(script),
         "the same three lines a project gets, and the URL returns to the landing behind it");
     check("the release block sits higher, and the wait follows into the tab",

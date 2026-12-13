@@ -239,7 +239,24 @@ function labsRedirect(destination) {
 }
 
 function readCookie(request, name) {
-    var entry = request.cookies.get(name);
+    // Match lib/request.mjs on the actual Cookie header. Older host-only
+    // cookies can share a name with the domain cookie during migration.
+    var raw = request.headers.get("cookie");
+    if (raw !== null && raw !== undefined) {
+        var value;
+        var parts = raw.split(";");
+        for (var i = 0; i < parts.length; i++) {
+            var part = parts[i].trim();
+            var separator = part.indexOf("=");
+            if (separator !== -1 && part.slice(0, separator) === name) value = part.slice(separator + 1);
+        }
+        try {
+            return value === undefined ? null : decodeURIComponent(value);
+        } catch (error) {
+            return value;
+        }
+    }
+    var entry = request.cookies && request.cookies.get(name);
     return entry && typeof entry === "object" ? entry.value : entry;
 }
 

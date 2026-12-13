@@ -172,15 +172,15 @@ check("a failed sign-out does not claim it worked",
 console.log("\napi/auth/session.mjs");
 
 const session = read("api/auth/session.mjs");
-check("sign out clears the session cookie", /COOKIE\.session, "", \{ \.\.\.options, maxAge: 0 \}/.test(session));
-check("sign out clears the preview cookie too", /COOKIE\.preview, "", \{ \.\.\.options, maxAge: 0 \}/.test(session));
+check("sign out clears the session and both mode cookies",
+    /\[COOKIE\.session, COOKIE\.preview, COOKIE\.devmode\]\.flatMap\(name => replaceAccessCookie\(name, "", expired\)\)/.test(session));
 check("preview refuses an anonymous caller", /action === "preview"[\s\S]{0,120}!authenticated/.test(session));
 // Devmode and preview are read as a conjunction: devmode opens the layer,
 // preview shuts it. A browser holding both stayed gated while the panel
 // said the site was open. Turning devmode on now clears preview in the
 // same response.
 check("entering devmode also ends the public preview",
-    /if \(enabled\) cookies\.push\(serialize\(COOKIE\.preview/.test(session),
+    /cookies\.push\(\.\.\.replaceAccessCookie\(COOKIE\.preview, "", expired\)\)/.test(session),
     "devmode + preview = fortfarande gata, trots att panelen säger öppet");
 check("the session route only calls the serializer it defines",
     !/serializeCookie\(/.test(session),
@@ -395,6 +395,19 @@ function postToSession(body, cookieHeader) {
         lines.some((line) => line.indexOf("stilledev_devmode=1") === 0) &&
         raw.indexOf('"devmode":true') !== -1,
         `status ${answer && answer.status}, cookie: ${lines[0] || "ingen"}`);
+    check("entering Devmode clears the legacy host-only preview cookie",
+        lines.some(line => line.startsWith("stilledev_preview=; Max-Age=0") && !line.includes("Domain=")));
+    check("entering Devmode clears the domain preview cookie too",
+        lines.some(line => line.startsWith("stilledev_preview=; Max-Age=0") && line.includes("Domain=.stilledev.se")));
+    check("the old host-only Devmode flag is replaced by the domain flag",
+        lines.some(line => line.startsWith("stilledev_devmode=; Max-Age=0") && !line.includes("Domain=")) &&
+        lines.some(line => line.startsWith("stilledev_devmode=1;") && line.includes("Domain=.stilledev.se")));
+    const preview = await sessionHandler(new Request("https://www.stilledev.se/api/auth/session", {
+        headers: { cookie: `stilledev_dev=${token}; stilledev_devmode=1; stilledev_preview=1` },
+    }));
+    const state = await preview.json();
+    check("the session reports the effective mode rather than showing Devmode in preview",
+        state.authenticated === true && state.preview === true && state.devmode === false);
 }
 
 {

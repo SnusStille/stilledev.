@@ -280,9 +280,12 @@ function walk(dir) {
         res.status === 200, `status ${res.status}`);
 
     const cookies = res.headers.getSetCookie ? res.headers.getSetCookie() : [];
-    const issued = cookies.find(c => c.startsWith("stilledev_dev="));
+    const issued = cookies.find(c => /^stilledev_dev=[^;]+;/.test(c));
     check("it sets the session cookie", Boolean(issued),
         "a 200 without a cookie is a sign-in that forgets you");
+    check("login expires any host-only session before setting the shared session",
+        cookies.some(c => c.startsWith("stilledev_dev=; Max-Age=0") && !c.includes("Domain=")) &&
+        issued?.includes("Domain=.stilledev.se"));
 
     if (issued) {
         const token = decodeURIComponent(issued.split(";")[0].slice("stilledev_dev=".length));

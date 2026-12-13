@@ -695,13 +695,17 @@
             body: JSON.stringify({ action: "preview", preview: enabled }),
         })
             .then(function () {
-                state.preview = enabled;
-                renderViewAs(enabled);
+                return request("/api/auth/session");
+            })
+            .then(function (session) {
+                applySessionMode(session);
+                if (!session.authenticated || session.preview !== enabled) throw new Error("Preview was not saved");
                 toast(enabled ? "You are now seeing the visitor’s site" : "Full access restored");
-                return request("/api/auth/session").catch(function () { return null; });
+                return true;
             })
             .catch(function (error) {
                 toast("Could not switch: " + describeFailure(error));
+                return false;
             });
     }
 
@@ -735,6 +739,7 @@
         if (els.viewAsOff) els.viewAsOff.hidden = !(devmode || preview);
         if (els.viewAsLink) els.viewAsLink.hidden = devmode || preview;
         if (els.devmodeOff) els.devmodeOff.hidden = !devmode;
+        if (els.openLabs) els.openLabs.hidden = !devmode;
 
         var on = $("[data-devmode]");
         if (on) {
@@ -756,6 +761,13 @@
         state.preview = preview;
         renderMode();
         if (state.data) now(state.data);
+    }
+
+    function applySessionMode(session) {
+        state.preview = Boolean(session && session.preview);
+        state.devmode = Boolean(session && session.devmode) && !state.preview;
+        renderMode();
+        setStatus(state.devmode ? "devmode" : "owner");
     }
 
     /** The channel names are the API's; these are how they read. */
@@ -885,12 +897,7 @@
                         // Whether this browser is currently reading as a
                         // visitor is the session's answer, not this page's.
                         return request("/api/auth/session")
-                            .then(function (session) {
-                                state.preview = Boolean(session && session.preview);
-                                state.devmode = Boolean(session && session.devmode);
-                                renderMode();
-                                setStatus(state.devmode ? "devmode" : "owner");
-                            })
+                            .then(applySessionMode)
                             .catch(function () { renderViewAs(false); })
                             .then(function () { return release; });
                     })
@@ -1059,46 +1066,34 @@
             body: JSON.stringify({ action: "devmode", devmode: enabled }),
         })
             .then(function () {
-                state.devmode = enabled;
-                // The server clears the preview cookie when devmode turns on
-                // (see the devmode action in api/auth/session.mjs), so the
-                // page's own copy of the state has to follow it here — or the
-                // panel would keep describing a preview that no longer exists
-                // and, worse, the next render would still believe this
-                // browser is reading as a visitor.
-                if (enabled && state.preview) state.preview = false;
-                renderMode();
-                setStatus(enabled ? "devmode" : "owner");
-                // Leaving devmode also ends preview: both are ways of looking,
-                // and having two of them on at once is a state nobody asked
-                // for.
-                if (!enabled && state.preview) { setPreview(false); }
+                return request("/api/auth/session");
+            })
+            .then(function (session) {
+                applySessionMode(session);
+                if (!session.authenticated || session.role !== "owner" || session.preview || session.devmode !== enabled) {
+                    if (els.devmodeHint) els.devmodeHint.textContent = "The browser did not save the mode. Try again on www.stilledev.se.";
+                    return false;
+                }
                 toast(enabled ? "Devmode on — the site is open in this browser" : "Devmode off — you are seeing the pre-launch site");
-                return request("/api/auth/session").catch(function () { return null; });
+                return true;
             })
             .catch(function (error) {
                 if (els.devmodeHint) els.devmodeHint.textContent = "Failed: " + describeFailure(error);
                 toast("Could not switch: " + describeFailure(error));
+                return false;
             });
     }
 
     function devmode() {
-        if (els.devmodeHint) els.devmodeHint.textContent = "Opening…";
-        setDevmode(true).then(function () {
-            if (els.devmodeHint) els.devmodeHint.textContent = "Devmode on. Opening the site.";
-            var opened = window.open("/", "_blank", "noopener");
-            // A popup blocker is the common case for a click handler that
-            // awaits first. Say so instead of silently doing nothing.
-            if (!opened && els.devmodeHint) {
-                els.devmodeHint.textContent = "Devmode on. Your browser blocked the new tab — open the site from the header.";
-            }
+        setDevmode(true).then(function (enabled) {
+            if (enabled) window.location.assign("/");
         });
     }
 
     function leaveDevmode() {
         if (els.devmodeHint) els.devmodeHint.textContent = "Switching back…";
-        setDevmode(false).then(function () {
-            if (els.devmodeHint) els.devmodeHint.textContent = "Devmode off. Open the site from the header to see what a visitor sees.";
+        setDevmode(false).then(function (saved) {
+            if (saved && els.devmodeHint) els.devmodeHint.textContent = "Devmode off. Open the site from the header to see what a visitor sees.";
         });
     }
 
@@ -1387,6 +1382,7 @@
         els.grantResult = $("[data-grant-result]");
         els.grantLink = $("[data-grant-link]");
         els.devmodeHint = $("[data-devmode-hint]");
+        els.openLabs = $("[data-open-labs]");
         els.signupHint = $("[data-signup-hint]");
         els.health = $("[data-health]");
         els.signupSearch = $("[data-signup-search]");

@@ -369,6 +369,12 @@ for (const pathname of ["/legal", "/legal/privacy", "/legal/terms", "/legal/cook
     check("a session without Devmode does not open the Labs page",
         noDev instanceof Response && noDev.status === 200);
 
+    const edgeRequest = new Request("https://www.stilledev.se/oliver-stille", {
+        headers: { ...HTML, cookie: `stilledev_preview=1; stilledev_preview=0; stilledev_dev=${token}; stilledev_devmode=1` },
+    });
+    check("the Web Request cookie header is sufficient for the gated document",
+        await middleware(edgeRequest) === undefined);
+
     // A session in public-preview mode is a visitor on purpose.
     const preview = await run("/oliver-stille", {
         headers: HTML,

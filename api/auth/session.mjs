@@ -7,22 +7,11 @@
 // GET  /api/auth/session — tells the client where it stands.
 
 import { COOKIE } from "../../lib/release.mjs";
-import { verifySession, cookieOptionsFor } from "../../lib/session.mjs";
+import { verifySession, cookieOptionsFor, replaceAccessCookie } from "../../lib/session.mjs";
 import { cookie as readCookie } from "../../lib/request.mjs";
 import { endpointName } from "../../lib/endpoint.mjs";
 import readJsonBody from "../../lib/body.mjs";
 import { writeTo, isNodeResponse } from "../../lib/respond.mjs";
-
-function serialize(name, value, options) {
-    const parts = [`${name}=${encodeURIComponent(value)}`];
-    if (options.maxAge !== undefined) parts.push(`Max-Age=${options.maxAge}`);
-    parts.push(`Path=${options.path || "/"}`);
-    if (options.domain) parts.push(`Domain=${options.domain}`);
-    if (options.httpOnly) parts.push("HttpOnly");
-    if (options.secure) parts.push("Secure");
-    if (options.sameSite) parts.push(`SameSite=${options.sameSite === "lax" ? "Lax" : options.sameSite}`);
-    return parts.join("; ");
-}
 
 function json(status, body, cookies = []) {
     const headers = new Headers({
@@ -82,6 +71,8 @@ async function handler(request) {
     const authenticated = session !== null;
     const issuedAt = session ? session.issuedAt : 0;
     const options = cookieOptionsFor(request);
+    const expired = { ...options, maxAge: 0 };
+    const preview = authenticated && readCookie(request, COOKIE.preview) === "1";
 
     if (action === "session") {
         if (request.method !== "GET") return json(405, { error: "method_not_allowed" });
@@ -93,10 +84,10 @@ async function handler(request) {
             subject: session ? session.subject : null,
             // "preview" means a signed-in developer is looking at the site as a
             // visitor would.
-            preview: authenticated && readCookie(request, COOKIE.preview) === "1",
+            preview,
             // The one state that widens access. Only an owner can set it, and
             // it is cleared by logout along with everything else.
-            devmode: authenticated && session.role === "owner" && readCookie(request, COOKIE.devmode) === "1",
+            devmode: authenticated && session.role === "owner" && !preview && readCookie(request, COOKIE.devmode) === "1",
             daysLeft: authenticated ? Math.max(0, 30 - Math.floor((Date.now() - issuedAt) / 86400000)) : 0,
         });
     }
@@ -109,11 +100,7 @@ async function handler(request) {
         return json(
             200,
             { ok: true, authenticated: false },
-            [
-                serialize(COOKIE.session, "", { ...options, maxAge: 0 }),
-                serialize(COOKIE.preview, "", { ...options, maxAge: 0 }),
-                serialize(COOKIE.devmode, "", { ...options, maxAge: 0 }),
-            ],
+            [COOKIE.session, COOKIE.preview, COOKIE.devmode].flatMap(name => replaceAccessCookie(name, "", expired)),
         );
     }
 
@@ -134,14 +121,7 @@ async function handler(request) {
         if (body) {
             enabled = body.devmode === true || body.enabled === true;
         }
-        // `serialize` is this file's own — the same shape as lib/session.mjs's
-        // serializeCookie, which is NOT imported here. Calling an undefined
-        // name threw a ReferenceError on every devmode POST, the wrapper
-        // answered 500, and the panel reported "the site is open" while the
-        // cookie was never written: Enter Devmode did nothing.
-        const cookies = [
-            serialize(COOKIE.devmode, enabled ? "1" : "", enabled ? options : { ...options, maxAge: 0 }),
-        ];
+        const cookies = replaceAccessCookie(COOKIE.devmode, enabled ? "1" : "", enabled ? options : expired);
         // Turning devmode ON also ends public preview. The layer reads the
         // two as a conjunction — devmode opens it, preview shuts it — so a
         // browser holding both stayed gated while the panel said "the site
@@ -150,7 +130,7 @@ async function handler(request) {
         // of looking at a time, and this is the direction that widens
         // access, so it wins and the narrower one is cleared in the same
         // response — no second round trip to get wrong.
-        if (enabled) cookies.push(serialize(COOKIE.preview, "", { ...options, maxAge: 0 }));
+        cookies.push(...replaceAccessCookie(COOKIE.preview, "", expired));
         return json(200, { ok: true, devmode: enabled }, cookies);
     }
 
@@ -168,7 +148,7 @@ async function handler(request) {
         return json(
             200,
             { ok: true, preview: enabled },
-            [serialize(COOKIE.preview, enabled ? "1" : "", enabled ? options : { ...options, maxAge: 0 })],
+            replaceAccessCookie(COOKIE.preview, enabled ? "1" : "", enabled ? options : expired),
         );
     }
 

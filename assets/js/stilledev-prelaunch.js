@@ -776,14 +776,6 @@
                 unlockScroll();
             }
 
-            // The owner who never pressed the switch meets this same
-            // screen. What is missing is not their session but the cookie
-            // that says this browser asked for devmode — so the screen they
-            // met trying to get in carries the switch itself: one click,
-            // no trip through the panel. A visitor never sees it; this
-            // branch needs an owner session to reach.
-            if (kind === "gate") offerDevmode(v);
-
             function onClick(event) {
                 // The switch is not a dismissal: while it works, the screen
                 // stays where it is.
@@ -838,6 +830,9 @@
                 return response.json();
             }).then(function (data) {
                 if (!data.ok || data.devmode !== true) throw new Error("Devmode not enabled");
+                return fetchSession();
+            }).then(function (session) {
+                if (!session.authenticated || !session.devmode || session.preview) throw new Error("Devmode cookie not saved");
                 destroy();
                 if (returnTo) window.location.assign(returnTo);
                 else window.location.reload();
@@ -855,19 +850,7 @@
             removeDevmodeSwitch();
             return;
         }
-        if (state.running && veil) {
-            offerDevmode(veil, veilDestination);
-            return;
-        }
-        try {
-            if (window.sessionStorage.getItem("stilledev.devmode.asked")) return;
-            window.sessionStorage.setItem("stilledev.devmode.asked", "1");
-            window.setTimeout(function () {
-                if (state.ownerNoDev && !state.developer && !state.running) showAccessScreen("gate");
-            }, 400);
-        } catch (error) {
-            trace("devmode offer skipped", String(error && error.message));
-        }
+        if (state.running && veil) offerDevmode(veil, veilDestination);
     }
 
     /* How long the screen says to wait, in the owner's words: days while
@@ -1216,14 +1199,13 @@
             pathname.indexOf("/oliver-stille/") === 0 || pathname === "/labs" || pathname === "/labs.html";
     }
 
-    // Middleware serves this legacy destination only to the visitor view.
-    function showLegacyLabsNotice() {
+    function showLabsGate() {
         var url = new URL(window.location.href);
-        if (url.pathname !== "/" || url.searchParams.get("labs") !== "development") return;
-        var notice = document.getElementById("stilledev-labs-notice");
-        if (notice && !notice.open) notice.showModal();
-        url.searchParams.delete("labs");
-        window.history.replaceState(window.history.state, "", url);
+        var legacy = url.pathname === "/" && url.searchParams.get("labs") === "development";
+        if (!legacy && !isLabsPath(url.pathname)) return;
+        runMoment({ long: false, target: legacy ? "/oliver-stille" : url.href });
+        // The black screen sits over the landing URL even after a direct visit.
+        window.history.replaceState(null, "", "/");
     }
 
     /* A project, and only a project: /work/<slug>. The section itself
@@ -1323,6 +1305,8 @@
         shieldInstalled = true;
 
         function pointInMark(event) {
+            var controls = "a,button,input,textarea,select,[contenteditable]";
+            if (event.target && event.target.closest && event.target.closest(controls)) return false;
             var x = event.clientX;
             var y = event.clientY;
             if (x === undefined || y === undefined) return false;
@@ -1332,7 +1316,7 @@
 
             // The real controls keep working — the cookie banner, the chat,
             // the nav chrome: anything the visitor is meant to operate.
-            if (el.closest && el.closest("a,button,input,textarea,select,[contenteditable]")) return false;
+            if (el.closest && el.closest(controls)) return false;
 
             // Everything else over the stage belongs to the scene: the canvas
             // itself, and the engine's own DOM layer that answers
@@ -1764,6 +1748,9 @@
 
         var anchor = findRestrictedAnchor(event.target);
         if (!anchor) return;
+        // Labs links always ask middleware. A tab may still be showing the
+        // visitor's controls while its Devmode session is being checked.
+        if (anchor.origin === window.location.origin && isLabsPath(anchor.pathname)) return;
 
         // The page transition layer navigates on the same click, and it was
         // winning the race: the browser left for /oliver-stille and the server
@@ -2242,7 +2229,6 @@
         // A rendered Labs document is the middleware's decision. A timed-out
         // session request can omit the chip, but cannot turn it into a teaser.
         if (labsDocument) return;
-        showLegacyLabsNotice();
 
         // A developer in public preview sees exactly what a visitor sees.
         if (stateData.authenticated && stateData.preview) {
@@ -2284,14 +2270,7 @@
         // the visitor on the landing rather than on an address whose bytes
         // are the teaser. With Devmode on this branch never runs — the
         // server has already served the real page.
-        if (isLabsPath(window.location.pathname)) {
-            runMoment({ long: false, target: window.location.href });
-            try {
-                window.history.replaceState(null, "", "/");
-            } catch (error) {
-                /* no usable history — the screen is up either way */
-            }
-        }
+        showLabsGate();
         updateDevmodeOffer(stateData);
         scheduleHandover(state.releaseAt);
         on(document, "click", onDocumentClick, true);
@@ -2480,7 +2459,7 @@
         var sections = document.querySelectorAll(SECTION_SELECTOR);
         var countdownNode = document.querySelector(".prelaunch-countdown");
         return {
-            version: "2026-12-13c",
+            version: "2026-12-13d",
             trace: (window.__stilledevTrace || []).slice(),
             active: state.active,
             preview: state.preview,
@@ -2579,7 +2558,13 @@
                         document.documentElement.setAttribute("data-stilledev-release-tools", "");
                         buildDevBadge();
                         trace("developer arrived after the layer started — tearing it down");
+                        var requestedLabs = typeof veilDestination === "string" && isLabsPath(new URL(veilDestination, window.location.href).pathname);
+                        var destination = veilDestination;
                         destroy();
+                        if (requestedLabs) {
+                            window.location.replace(destination);
+                            return;
+                        }
                         // Confirm a mode change in an existing tab, not on reload.
                         if (data.source === "recheck") showAccessScreen("devmode");
                         return;
