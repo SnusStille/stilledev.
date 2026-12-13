@@ -263,6 +263,11 @@ function check(name, condition, detail) {
         /\.prelaunch-notify \{[^}]*pointer-events:\s*none/.test(css.replace(/\n/g, " ")) &&
         /\.prelaunch-notify\[data-visible="true"\][^{]*\{[^}]*pointer-events:\s*auto/.test(css.replace(/\n/g, " ")),
         "a public link to /?contact=1#notify — the contact screen focuses the email field — hidden with the clock, above the canvas");
+    check("the Labs address without Devmode gets the black screen and goes home",
+        /function isLabsPath\(pathname\)/.test(script) &&
+        /isLabsPath\(window\.location\.pathname\)\) \{\s*runMoment\(\{ long: false \}\)/.test(script) &&
+        /replaceState\(null, "", "\/"\)/.test(script),
+        "the same three lines a project gets, and the URL returns to the landing behind it");
     check("the release block sits higher, and the wait follows into the tab",
         /html\[data-prelaunch-locked="true"\] \.prelaunch-countdown \{[^}]*top: 64px/.test(css.replace(/\n/g, " ")) &&
         css.includes("top: 186px") &&

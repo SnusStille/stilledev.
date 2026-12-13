@@ -1107,6 +1107,13 @@
         return null;
     }
 
+    /* The Labs page, and only it: /oliver-stille with anything after it.
+     * The address the footer and the scene both aim at, and the one the
+     * server answers with the teaser unless Devmode is on. */
+    function isLabsPath(pathname) {
+        return pathname === "/oliver-stille" || pathname.indexOf("/oliver-stille/") === 0;
+    }
+
     /* A project, and only a project: /work/<slug>. The section itself
      * (/work) is the engine's own navigation and is not touched here. */
     function isProjectHref(target) {
@@ -2140,6 +2147,21 @@
                 trace("guard failed", String(error && error.message));
             }
         });
+        // Arriving at the Labs address without Devmode gets exactly what a
+        // project gets: the black screen with the three lines, up in one
+        // frame. The URL goes home behind it, so closing the screen leaves
+        // the visitor on the landing rather than on an address whose bytes
+        // are the teaser. With Devmode on this branch never runs — the
+        // server has already served the real page, which never loads this
+        // file's gate at all.
+        if (isLabsPath(window.location.pathname)) {
+            runMoment({ long: false });
+            try {
+                window.history.replaceState(null, "", "/");
+            } catch (error) {
+                /* no usable history — the screen is up either way */
+            }
+        }
         scheduleHandover(state.releaseAt);
         on(document, "click", onDocumentClick, true);
         startCountdown();
