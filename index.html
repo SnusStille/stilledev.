@@ -44,6 +44,17 @@
     </script>
     <script>
         (function () {
+            // Keep native taps on the HTML controls out of the WebGL gesture
+            // handler. It cancels touchstart, which suppresses the click on
+            // touch laptops and mobile browsers using desktop mode.
+            function keepNativeTap(event) {
+                if (event.target.closest?.(".contact-directory, .stilledev-site-footer, .prelaunch-release-actions, .prelaunch-reveal")) {
+                    event.stopImmediatePropagation();
+                }
+            }
+            ["touchstart", "touchend"].forEach(function (type) {
+                window.addEventListener(type, keepNativeTap, { capture: true, passive: true });
+            });
             var root = document.documentElement;
             root.classList.add("stilledev-chrome-pending");
             window.setTimeout(function () { root.classList.remove("stilledev-chrome-pending"); }, 14000);
