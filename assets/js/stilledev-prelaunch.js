@@ -2350,6 +2350,7 @@
     function releaseNow() {
         if (handedOver || !state.active) return;
         handedOver = true;
+        destroy();
 
         try {
             // The session value is scoped to this tab's visit; it only has to
@@ -2362,7 +2363,6 @@
         }
 
         trace("release reached: handing over to the open site");
-        destroy();
         window.location.reload();
     }
 
@@ -2510,7 +2510,7 @@
         var sections = document.querySelectorAll(SECTION_SELECTOR);
         var countdownNode = document.querySelector(".prelaunch-countdown");
         return {
-            version: "2026-12-13a",
+            version: "2026-12-13b",
             trace: (window.__stilledevTrace || []).slice(),
             active: state.active,
             preview: state.preview,

@@ -106,7 +106,7 @@ function makeElement(tag = "div", attrs = {}) {
     return element;
 }
 
-function makeWindow(routes, { labsDocument = false, pathname = "/" } = {}) {
+function makeWindow(routes, { labsDocument = false, pathname = "/", handedOver = false } = {}) {
     const documentElement = makeElement("html");
     const body = makeElement("body");
     if (labsDocument) body.setAttribute("data-stilledev-labs-document", "");
@@ -177,7 +177,11 @@ function makeWindow(routes, { labsDocument = false, pathname = "/" } = {}) {
         requestAnimationFrame: (fn) => { fn(0); return 1; },
         cancelAnimationFrame: () => {},
         getComputedStyle: () => ({ overflowY: "auto", position: "relative", opacity: "1", display: "block" }),
-        sessionStorage: { getItem: () => null, setItem: () => {}, removeItem: () => {} },
+        sessionStorage: {
+            getItem: key => handedOver && key === "stilledev.release-handover.v1" ? "1" : null,
+            setItem: () => {},
+            removeItem: () => {},
+        },
         localStorage: { getItem: () => null, setItem: () => {}, removeItem: () => {} },
         addEventListener(type, handler) {
             if (!listeners.has(type)) listeners.set(type, []);
@@ -271,6 +275,15 @@ console.log("Devmode, as behaviour");
     }, { labsDocument: true, pathname: "/oliver-stille" });
     const report = browser.window.__stilledevPrelaunch.report();
     check("a Labs document already served by middleware stays open if session lookup fails",
+        report.active === false && report.locked === null && report.countdown.inDom === false);
+}
+
+{
+    const browser = await run({
+        "/api/config": { ...RELEASE, preLaunch: false },
+    }, { handedOver: true });
+    const report = browser.window.__stilledevPrelaunch.report();
+    check("a released site removes the initial countdown even after the one-time reload",
         report.active === false && report.locked === null && report.countdown.inDom === false);
 }
 
