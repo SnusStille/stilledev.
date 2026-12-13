@@ -15,6 +15,7 @@
 
 import { effectiveRelease, rowsToOverride } from "../lib/release.mjs";
 import { db, isConfigured } from "../lib/supabase.mjs";
+import { publicPresence } from "../lib/presence.mjs";
 import { writeTo, isNodeResponse } from "../lib/respond.mjs";
 
 async function override() {
@@ -29,8 +30,17 @@ async function override() {
 }
 
 async function handler() {
-    const release = effectiveRelease(await override());
-    return new Response(JSON.stringify(release), {
+    /* The release is the reason this endpoint exists, but it is also the one
+     * public JSON the site already polls, and the Hobby plan will not allow a
+     * separate /api/presence. Presence is the same kind of fact — public,
+     * cheap, and true for about ten seconds — so it rides along rather than
+     * costing a function. `presence` is additive: the pre-launch layer reads
+     * the release fields it has always read and ignores this key. */
+    const [release, presence] = await Promise.all([
+        override().then(effectiveRelease),
+        publicPresence(),
+    ]);
+    return new Response(JSON.stringify({ ...release, presence }), {
         status: 200,
         headers: {
             "Content-Type": "application/json; charset=utf-8",

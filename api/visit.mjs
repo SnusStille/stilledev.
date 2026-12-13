@@ -2,7 +2,8 @@
 //
 // POST /api/visit   { path, referrer }
 //
-// One page view, one row. Answer 204 and nothing else.
+// One page view, one row. Or one heartbeat, one row. Answer 204 and nothing
+// else.
 //
 // Why this is its own file rather than a branch in /api/signup: a page view
 // happens on every load by everybody, including crawlers, and a signup
@@ -11,9 +12,10 @@
 //
 // Why it is this small: it is the only endpoint on the site that answers
 // anonymous traffic with a database write, so it is the only one that has to
-// be boring. It takes two strings, checks their shape, and inserts. There is
-// no upsert, no update, no read, and nothing it returns that could be used to
-// probe the database.
+// be boring. It takes a few strings, checks their shape, and writes. The
+// presence branch is an upsert on a tab id the client made; it returns
+// nothing, reads nothing, and is deleted within minutes. Nothing it returns
+// could be used to probe the database.
 //
 // It is also deliberately quiet about failure. A visit that cannot be stored
 // must never break the page that reported it — the visitor is reading the
@@ -23,8 +25,11 @@
 
 import { db, isConfigured } from "../lib/supabase.mjs";
 import { channel, cleanPath, today, visitorKey } from "../lib/visits.mjs";
+import { heartbeat } from "../lib/presence.mjs";
+import { verifySession, ROLE } from "../lib/session.mjs";
+import { COOKIE } from "../lib/release.mjs";
 import readJsonBody from "../lib/body.mjs";
-import { clientIp } from "../lib/request.mjs";
+import { clientIp, cookie as readCookie } from "../lib/request.mjs";
 import { writeTo, isNodeResponse } from "../lib/respond.mjs";
 
 // A generous ceiling, because a page view is not a credential. The point is to
@@ -103,6 +108,43 @@ async function handler(request) {
     if (body.duplicate === true) return quiet();
 
     if (!isConfigured()) return quiet();
+
+    /* A heartbeat, not a page view.
+     *
+     * This lives here rather than in a new function because the deployment is
+     * already at the Hobby plan's ten-handler limit. It is the same kind of
+     * request — anonymous, cheap, frequent, never allowed to break the page —
+     * and it shares the same per-IP bucket. The two are told apart by one
+     * field, and a heartbeat writes a row that is deleted within minutes
+     * rather than a visit that is counted for a month.
+     *
+     * The client makes the id, in sessionStorage, so the server stores no IP
+     * and sets no cookie. A tab that closes simply stops beating and falls out
+     * of the five-minute window. */
+    if (body.presence === true) {
+        const visitor = String(body.visitor || "");
+        if (!/^[A-Za-z0-9_-]{8,80}$/.test(visitor)) return quiet();
+
+        // Staff is not self-declared: it is the owner's session or a devmode
+        // cookie, both of which this deployment already trusts. A visitor who
+        // sends `staff: true` by hand just gets a normal row.
+        const token = readCookie(request, COOKIE.session);
+        const session = token ? verifySession(token) : null;
+        const staff = readCookie(request, COOKIE.devmode) === "1"
+            || Boolean(session && session.role === ROLE.owner);
+
+        try {
+            await heartbeat({
+                visitor,
+                path: cleanPath(body.path),
+                source: channel(body.referrer),
+                staff,
+            });
+        } catch (error) {
+            console.error("[presence] not recorded:", String(error?.status || error?.message || "").slice(0, 80));
+        }
+        return quiet();
+    }
 
     const day = today();
 

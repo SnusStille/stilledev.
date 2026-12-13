@@ -1377,8 +1377,17 @@
             // scene's own order, and when it opens. The tap is still
             // eaten, so the project never opens.
             if (atWorkSection()) {
-                showProjectNotice(projectAtPoint(event.clientX, event.clientY));
-                trace("canvas tap swallowed", { work: true });
+                // Only a real project answers. A tap on the floor, a wall or
+                // any other part of the scene inside /work used to raise the
+                // release notice too, which made the whole page look rigged:
+                // every click produced the same line whether or not there was
+                // anything under it. `projectAtPoint` is the only thing that
+                // can tell the two apart, so the notice is now conditional on
+                // it and an empty tap quietly dismisses whatever was showing.
+                var found = projectAtPoint(event.clientX, event.clientY);
+                if (found) showProjectNotice(found);
+                else hideProjectNotice();
+                trace("canvas tap swallowed", { work: true, project: Boolean(found) });
             } else {
                 trace("canvas tap swallowed");
             }
@@ -1401,8 +1410,12 @@
             if (!state.active || state.developer) return;
             if (window.location.pathname.indexOf("/work/") !== 0) return;
             // The URL carries the slug, so this answer can name the
-            // project even when the tap's own reading could not.
-            showProjectNotice(projectFromPath(window.location.pathname));
+            // project even when the tap's own reading could not. If the slug
+            // is not a project, there is nothing to answer with — showing the
+            // generic release line here would be the same false positive the
+            // tap path had.
+            var found = projectFromPath(window.location.pathname);
+            if (found) showProjectNotice(found);
             trace("project route blocked", { path: window.location.pathname });
             if (lastPushWasProject) {
                 lastPushWasProject = false;
@@ -2042,10 +2055,20 @@
                     var found = matchProject(list, node.getAttribute && node.getAttribute(attrs[i]));
                     if (found) return found;
                 }
-                var text = node.textContent ? node.textContent.trim() : "";
-                if (text && text.length <= 90) {
-                    var byText = matchProject(list, text);
-                    if (byText) return byText;
+
+                /* Text is the fallback, and only a leaf's own text counts.
+                 * Reading an ancestor's textContent was what made an empty tap
+                 * answer: a wrapper around several labels contains a project
+                 * name somewhere in its 90 characters, so every click near the
+                 * scene "found" a project. A label is a leaf — the name itself,
+                 * not the box around it — and it has to match exactly, because
+                 * "Stilledev." in the nav is not the project Stilledev. */
+                if (!node.children || node.children.length === 0) {
+                    var text = node.textContent ? node.textContent.trim() : "";
+                    if (text && text.length <= 90) {
+                        var byText = matchProject(list, text, true);
+                        if (byText) return byText;
+                    }
                 }
                 node = node.parentNode;
                 depth += 1;
@@ -2067,7 +2090,7 @@
         }
     }
 
-    function matchProject(list, raw) {
+    function matchProject(list, raw, exact) {
         var value = String(raw == null ? "" : raw).trim().toLowerCase();
         if (!value) return null;
         for (var i = 0; i < list.length; i++) {
@@ -2077,6 +2100,7 @@
             if (perma && perma === value) return { item: item, index: i };
             if (name && name === value) return { item: item, index: i };
         }
+        if (exact) return null;
         for (var j = 0; j < list.length; j++) {
             var candidate = list[j] || {};
             var candidateName = String(candidate.name || "").toLowerCase();

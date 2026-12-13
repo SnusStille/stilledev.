@@ -40,7 +40,7 @@ onMounted(loadPreviews);
       <section class="projects-profile" aria-labelledby="profile-title">
         <img
           :src="portrait"
-          alt="Labs"
+          alt="Stilledev"
           width="1170"
           height="2026"
           loading="lazy"
@@ -59,7 +59,7 @@ onMounted(loadPreviews);
               {{ t("location-value") }}
             </a>
           </div>
-          <h2 id="profile-title">Labs</h2>
+          <h2 id="profile-title">Stilledev</h2>
           <p class="projects-profile-role">{{ t("job-title") }}</p>
           <p>{{ t("profile-bio") }}</p>
           <p class="projects-profile-since">{{ t("profile-since") }}</p>

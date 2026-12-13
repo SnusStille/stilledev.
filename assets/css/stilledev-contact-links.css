@@ -299,6 +299,23 @@ body.stilledev-contact-open .stilledev-footer-links a { display: none; }
         gap: .5rem;
     }
 
+    /* The live line and the clock are one thought on a phone: keep them
+       tight, and let the reply average share the presence row's indent. */
+    .contact-directory--scene .contact-presence {
+        gap: .18rem;
+        margin: 0;
+    }
+
+    .contact-directory--scene .contact-presence-line {
+        font-size: 11px;
+        letter-spacing: .03em;
+    }
+
+    .contact-directory--scene .contact-presence-reply {
+        margin-left: 1.25rem;
+        font-size: 9px;
+    }
+
     /* Legal and Labs on one line, sharing the baseline with the
        icons above them. */
     .contact-directory--scene > a {
@@ -460,3 +477,101 @@ body.stilledev-contact-open .stilledev-footer-links a { display: none; }
 .contact-brief-link:hover { color: #fff; }
 .contact-brief-link:focus-visible { outline: 1px solid currentColor; outline-offset: 3px; }
 .contact-card .contact-brief-link { margin-top: .2rem; }
+
+/* ---------- Is Oliver at the desk? ----------
+
+   The contact column used to offer two buttons: start a project and save a
+   contact card. Both asked the visitor to do something before they had said
+   hello. This replaces them with the answer to the only question that matters
+   at that moment: is he here, and how long does he take.
+
+   The dot is the whole status — green online, amber idle, red away — and the
+   sentence under it stays plain. Colour is never the only signal: the words
+   say the same thing. */
+.contact-presence {
+    display: grid;
+    justify-items: start;
+    gap: 0.3rem;
+    margin: 0.1rem 0 0.4rem;
+}
+
+.contact-presence[hidden] { display: none; }
+
+.contact-presence-line {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    margin: 0;
+    color: #c1e3df;
+    font-size: 0.82em;
+    letter-spacing: 0.05em;
+    line-height: 1.4;
+}
+
+.contact-presence-dot {
+    position: relative;
+    width: 7px;
+    height: 7px;
+    flex: 0 0 auto;
+    border-radius: 50%;
+    background: #7b8a8e;
+    box-shadow: 0 0 0 3px rgb(123 138 142 / 12%);
+    transition: background 0.35s ease, box-shadow 0.35s ease;
+}
+
+.contact-presence-dot[data-state="online"] {
+    background: #7ee2c4;
+    box-shadow: 0 0 0 3px rgb(126 226 196 / 16%);
+}
+
+/* A slow breath, not a blink: a lamp on a desk, not an alarm. */
+.contact-presence-dot[data-state="online"]::after {
+    content: "";
+    position: absolute;
+    inset: -4px;
+    border: 1px solid rgb(126 226 196 / 55%);
+    border-radius: 50%;
+    animation: contact-presence-breathe 2.8s ease-out infinite;
+}
+
+.contact-presence-dot[data-state="idle"] {
+    background: #f2cf7a;
+    box-shadow: 0 0 0 3px rgb(242 207 122 / 16%);
+}
+
+.contact-presence-dot[data-state="offline"] {
+    background: #f08a8a;
+    box-shadow: 0 0 0 3px rgb(240 138 138 / 12%);
+}
+
+.contact-presence-dot[data-state="unknown"] {
+    background: #7b8a8e;
+    box-shadow: 0 0 0 3px rgb(123 138 142 / 10%);
+}
+
+@keyframes contact-presence-breathe {
+    0% { opacity: 0.55; transform: scale(0.72); }
+    70%, 100% { opacity: 0; transform: scale(1.35); }
+}
+
+.contact-presence-reply {
+    margin: 0 0 0 1.55rem;
+    color: #99adad;
+    font-size: 0.73em;
+    letter-spacing: 0.07em;
+    line-height: 1.5;
+    text-transform: uppercase;
+}
+
+.contact-presence-reply[hidden] { display: none; }
+
+.contact-studio-phase {
+    display: inline-block;
+    margin-right: 0.25em;
+    color: #b7efe8;
+    font-size: 1.05em;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .contact-presence-dot[data-state="online"]::after { animation: none; }
+}
