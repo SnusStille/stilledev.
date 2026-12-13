@@ -55,12 +55,30 @@ onUnmounted(() => {
     @include mixins.mq("md") {
       gap: var(--space-xl);
       grid-column: 1 / 6;
-      // Leave the links below the fixed navigation even at the last scroll pixel.
       padding-top: max(var(--space-lg), 105px);
     }
 
     @include mixins.mq("lg") {
       grid-column: 2 / 6;
+    }
+  }
+
+  @media (max-width: 700px) and (orientation: portrait) {
+    padding-top: 206px;
+
+    &-content {
+      grid-column: 1 / -1;
+      align-items: center;
+      padding-top: 0;
+      gap: 12px;
+      text-align: center;
+    }
+
+    .contact-title {
+      font-size: clamp(20px, 6vw, 28px);
+      letter-spacing: -.02em;
+
+      :deep(br) { display: none; }
     }
   }
 
