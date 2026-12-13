@@ -106,6 +106,13 @@ watchEffect((onInvalidate) => {
     bottom: 0;
     left: var(--space-outer);
     width: calc(100% - var(--space-outer) * 2);
+
+    /* The site footer is fixed to the bottom of the viewport on a phone, so
+       this bar and its percentage land on top of the copyright. The bar is
+       decorative; the footer is the page's actual bottom edge. */
+    @include mixins.mq(780, max) {
+      display: none;
+    }
   }
 }
 </style>

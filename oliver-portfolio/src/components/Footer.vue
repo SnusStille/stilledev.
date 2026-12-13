@@ -37,7 +37,6 @@ const { withSocial = true } = defineProps<Props>();
         <Social v-if="withSocial" />
       </div>
       <div class="footer-credits">
-        <p>Developed by Stilledev</p>
         <p>© 2026 Stilledev. All rights reserved.</p>
         <a class="footer-privacy" href="/legal">Legal</a>
       </div>

@@ -83,7 +83,10 @@ const setupInAnimation = (about: HTMLElement) => {
     tl.fromTo(room.chairScrollRotation, { x: 0, y: 0, z: 0 }, { y: -1.1, duration: 0.6, ease: "power4.out" }, 0);
     tl.fromTo(room.chairScrollRotation, { x: 0, y: 0, z: 0 }, { x: -0.9, z: -1.3, duration: 0.6 }, 0);
 
-    tl.fromTo(avatar.tIdleIntensity, { value: 0 }, { value: 1, duration: 0.75, ease: "power1.out" }, 0);
+    // Stand up early in the scroll: the chair pose is only for the hero, and
+    // by the time the About copy fills the screen he should already be on his
+    // feet. The old 0.75 duration still had him half-seated halfway through.
+    tl.fromTo(avatar.tIdleIntensity, { value: 0 }, { value: 1, duration: 0.38, ease: "power2.out" }, 0);
 
     tl.fromTo(sceneWeightsInOut.about, { in: 0 }, { in: 1, ease: "none", duration: 1 }, 0);
     tl.fromTo(sceneWeightsInOut["about-1"], { in: 0 }, { in: 1, ease: "none", duration: 1 }, 0);

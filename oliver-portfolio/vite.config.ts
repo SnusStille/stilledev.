@@ -16,6 +16,9 @@ export default defineConfig({
     port: 5174,
     strictPort: true,
     host: true,
+    // Preview deployments proxy the dev server from another origin; without
+    // this Vite answers 403 and the page cannot be reviewed.
+    allowedHosts: true,
   },
   resolve: {
     extensions: [".js", ".jsx", ".ts", ".tsx", ".json", ".ogg", ".wav", ".glsl", ".ktx2"],

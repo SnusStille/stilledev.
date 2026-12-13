@@ -650,8 +650,12 @@ for (const lang of languages) {
     const html = read(file);
     // The wordmark heading is "Legal." in English and "Juridik." in Swedish —
     // the same wordmark, translated, as required for equivalent rights and tone.
-    const WORDMARK = { en: ">Legal.<", sv: ">Juridik.<" };
-    check(html.includes(WORDMARK[lang]), `${lang}: overview does not carry the wordmark heading`);
+    const WORDMARK = { en: "Legal", sv: "Juridik" };
+    // The final full stop may be emitted as the mint display dot. Accept both
+    // the plain heading and the styled version, but not a heading with the
+    // wordmark missing or reworded.
+    const wordmark = new RegExp(`>${WORDMARK[lang]}(?:<span class="legal-title-dot">\\.</span>)?<`);
+    check(wordmark.test(html), `${lang}: overview does not carry the wordmark heading`);
     check(html.includes(STRAPLINE[lang]), `${lang}: overview strapline is missing`);
     // The overview links to reading pages when rendered as a reading page, and
     // to scene pages when rendered as the scene fragment.
