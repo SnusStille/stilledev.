@@ -22,6 +22,7 @@ cp -R assets dist/
 # the site. See docs/legal/third-party-licenses.md §7 before changing this.
 cp -R cdn dist/
 cp index.html oliver-stille.html qrious.min.js.map dist/
+cp robots.txt sitemap.xml dist/
 # The admin panel. Static HTML + one script; all of its authority is in api/.
 mkdir -p dist/admin
 cp -R admin/. dist/admin/

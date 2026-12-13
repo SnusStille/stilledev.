@@ -97,6 +97,10 @@
         // preview is the owner asking to be treated as a visitor, this is the
         // owner asking to be let in.
         developer: false,
+        // The owner, signed in, without the devmode cookie — the one state
+        // where the gate is correct and the way in is a switch they never
+        // pressed. The screen they meet offers it.
+        ownerNoDev: false,
         releaseAt: 0,
         locked: false,
         running: false,
@@ -762,7 +766,50 @@
                 unlockScroll();
             }
 
-            function onClick(event) { close(event); }
+            // The owner who never pressed the switch meets this same
+            // screen. What is missing is not their session but the cookie
+            // that says this browser asked for devmode — so the screen they
+            // met trying to get in carries the switch itself: one click,
+            // no trip through the panel. A visitor never sees it; this
+            // branch needs an owner session to reach.
+            if (kind === "gate" && state.ownerNoDev && !state.developer) {
+                var inner = v.root.querySelector(".prelaunch-reveal-inner");
+                var ask = document.createElement("button");
+                ask.type = "button";
+                ask.setAttribute("data-devmode-ask", "");
+                ask.textContent = "Enter Devmode";
+                ask.style.cssText = "margin-top:1.5em;padding:.75em 1.7em;font:600 .78em/1 system-ui,-apple-system,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:#000;background:#fff;border:0;border-radius:999px;cursor:pointer;";
+                ask.addEventListener("click", function (event) {
+                    event.preventDefault();
+                    event.stopPropagation();
+                    if (ask.disabled) return;
+                    ask.disabled = true;
+                    ask.textContent = "Opening…";
+                    fetch("/api/auth/session", {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        credentials: "same-origin",
+                        body: JSON.stringify({ action: "devmode", devmode: true })
+                    }).then(function (response) {
+                        return response.json().catch(function () { return {}; });
+                    }).then(function (data) {
+                        if (data && data.ok) { window.location.reload(); return; }
+                        ask.disabled = false;
+                        ask.textContent = "Failed — try the panel";
+                    }).catch(function () {
+                        ask.disabled = false;
+                        ask.textContent = "Failed — try the panel";
+                    });
+                });
+                if (inner) inner.appendChild(ask);
+            }
+
+            function onClick(event) {
+                // The switch is not a dismissal: while it works, the screen
+                // stays where it is.
+                if (event.target && event.target.closest && event.target.closest("[data-devmode-ask]")) return;
+                close(event);
+            }
             function onKey(event) { close(event); }
 
             window.addEventListener("click", onClick, true);
@@ -2112,6 +2159,11 @@
         state.developer = Boolean(stateData.authenticated) &&
             (isOwner ? stateData.devmode === true : true) &&
             !stateData.preview;
+        // Signed in as the owner, still on the outside: the server reads the
+        // devmode cookie, not the session, because that cookie is what "this
+        // browser asked for devmode" means. Recorded so the screen below can
+        // carry the switch itself.
+        state.ownerNoDev = Boolean(stateData.authenticated) && isOwner && !stateData.devmode;
 
         if (state.developer) {
             trace("developer, full access — the layer stands down");
@@ -2124,6 +2176,23 @@
         // A developer in public preview sees exactly what a visitor sees.
         if (stateData.authenticated && stateData.preview) {
             trace("developer, public preview — showing what a visitor sees");
+        }
+
+        // Once per tab-session, the owner in this state meets the gate with
+        // the switch on it — a click on something locked shows the same
+        // screen, so every path in ends at the same one click. Visitors
+        // never reach this branch: ownerNoDev needs an owner session.
+        if (state.ownerNoDev) {
+            try {
+                if (!window.sessionStorage.getItem("stilledev.devmode.asked")) {
+                    window.sessionStorage.setItem("stilledev.devmode.asked", "1");
+                    window.setTimeout(function () {
+                        if (state.ownerNoDev && !state.developer && !state.running) showAccessScreen("gate");
+                    }, 400);
+                }
+            } catch (error) {
+                trace("devmode offer skipped", String(error && error.message));
+            }
         }
 
         stopDevBadge();

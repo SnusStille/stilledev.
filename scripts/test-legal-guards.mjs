@@ -158,7 +158,9 @@ try {
         const footer = html.match(/<div class="stilledev-site-footer"[\s\S]*?<\/div>\s*<\//)?.[0] ?? "";
         if (/data-cookie-settings/.test(footer)) fail(`${page} footer still carries a cookie settings button`);
         if (!/© 2026 Stilledev\. All rights reserved\./.test(html)) fail(`${page} lost the copyright notice`);
-        if (!/developed by/.test(html)) fail(`${page} lost the "developed by" credit`);
+        // Removed on request: the owner asked for the "developed by" credit
+        // to come down. Its absence is what is guarded now.
+        if (/developed by/.test(html)) fail(`${page} still carries the "developed by" credit`);
     }
 
     // The skip link must be painted nowhere until focused. A negative translate

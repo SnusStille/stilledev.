@@ -64,7 +64,7 @@ html[data-prelaunch-locked="true"] .prelaunch-countdown[data-visible="true"] {
    instead of forty-eight. Same layout, less of it. */
 @media (max-width: 700px) {
     html[data-prelaunch-locked="true"] .prelaunch-countdown {
-        top: 72px;
+        top: 88px;
         font-size: 9px;
         gap: .2em;
         transition: opacity .3s ease;
