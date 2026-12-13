@@ -1701,6 +1701,38 @@
         if (countdown) onPageScroll();
     }, { once: true });
 
+    /* Notify me — the button under the countdown. A plain link to
+     * /?contact=1#notify: that path is public (isPublicHref allows it), the
+     * contact screen opens, and stilledev-contact-notify.js waits for the
+     * screen event and focuses #contact-notify-email — so a visitor who
+     * wants the release mail lands straight in the field that takes it.
+     * It is a sibling of the clock rather than a child: a child could never
+     * rise above the canvas, and this button has to be clickable. It is
+     * positioned under the clock and hidden whenever the clock hides. */
+    var notifyButton = null;
+
+    function ensureNotifyButton() {
+        if (notifyButton && notifyButton.parentNode) return notifyButton;
+        var node = document.createElement("a");
+        node.className = "prelaunch-notify";
+        node.href = "/?contact=1#notify";
+        node.textContent = "Notify me";
+        node.setAttribute("data-visible", "false");
+        document.body.appendChild(node);
+        notifyButton = node;
+        return node;
+    }
+
+    function syncNotifyPosition() {
+        if (!notifyButton || !countdown || !countdown.root.parentNode) return;
+        var rect = countdown.root.getBoundingClientRect();
+        notifyButton.style.top = Math.round(rect.bottom + 14) + "px";
+    }
+
+    function onNotifyResize() {
+        syncNotifyPosition();
+    }
+
     function buildCountdown() {
         if (countdown) return;
         var root = document.createElement("div");
@@ -1744,6 +1776,12 @@
         countdown = { root: root, date: date, units: units };
         tickCountdown();
         countdown.timer = window.setInterval(tickCountdown, 1000);
+        ensureNotifyButton();
+        syncNotifyPosition();
+        window.addEventListener("resize", onNotifyResize);
+        if (document.fonts && document.fonts.ready && document.fonts.ready.then) {
+            document.fonts.ready.then(function () { syncNotifyPosition(); });
+        }
     }
 
     /* The wait, second by second. The values come from state.releaseAt —
@@ -1785,6 +1823,8 @@
         if (!countdown) return;
         var away = !sceneReady || scrollPosition() > 48;
         countdown.root.setAttribute("data-visible", away ? "false" : "true");
+        if (notifyButton) notifyButton.setAttribute("data-visible", away ? "false" : "true");
+        syncNotifyPosition();
     }
 
     function startCountdown() {
@@ -1800,6 +1840,9 @@
             if (countdown.root.parentNode) countdown.root.parentNode.removeChild(countdown.root);
         }
         countdown = null;
+        window.removeEventListener("resize", onNotifyResize);
+        if (notifyButton && notifyButton.parentNode) notifyButton.parentNode.removeChild(notifyButton);
+        notifyButton = null;
     }
 
     /* ------------------------------------------------------------------ *
@@ -1820,14 +1863,17 @@
         var root = document.createElement("div");
         root.className = "prelaunch-project-notice";
         root.setAttribute("data-visible", "false");
+        var eyebrow = document.createElement("span");
+        eyebrow.className = "prelaunch-project-notice-eyebrow";
         var head = document.createElement("span");
         head.className = "prelaunch-project-notice-head";
         var line = document.createElement("span");
         line.className = "prelaunch-project-notice-line";
+        root.appendChild(eyebrow);
         root.appendChild(head);
         root.appendChild(line);
         document.body.appendChild(root);
-        projectNotice = { root: root, head: head, line: line, timer: 0 };
+        projectNotice = { root: root, eyebrow: eyebrow, head: head, line: line, timer: 0 };
         return projectNotice;
     }
 
@@ -1911,17 +1957,26 @@
 
     function showProjectNotice(found) {
         var notice = ensureProjectNotice();
-        if (found && found.item && found.item.name) {
-            notice.head.textContent = pad(found.index + 1, 2) + " — " + found.item.name;
-            notice.head.hidden = false;
+        var list = (window.CMS_DATA && window.CMS_DATA.projects) || [];
+        // The scene lays the work out as the first fourteen tiles — the
+        // count under the eyebrow is that visible set, so the card reads
+        // "Project 03 / 14" and the sentence says where all of them open.
+        var total = Math.min(list.length, 14);
+        if (found && found.index >= 0) {
+            notice.eyebrow.textContent = "Project " + pad(found.index + 1, 2) +
+                (total > 0 && found.index < total ? " / " + pad(total, 2) : "");
+            notice.head.textContent = (found.item && found.item.name) || "";
+            notice.head.hidden = !notice.head.textContent;
         } else {
+            notice.eyebrow.textContent = "Work";
             notice.head.textContent = "";
             notice.head.hidden = true;
         }
-        notice.line.textContent = "Opens to the public on " + dateFromISO(state.releaseAtISO);
+        notice.eyebrow.hidden = false;
+        notice.line.textContent = "All projects open here to the public on " + dateFromISO(state.releaseAtISO) + ".";
         notice.root.setAttribute("data-visible", "true");
         if (notice.timer) window.clearTimeout(notice.timer);
-        notice.timer = window.setTimeout(hideProjectNotice, 3800);
+        notice.timer = window.setTimeout(hideProjectNotice, 4600);
     }
 
     /* ------------------------------------------------------------------ *
