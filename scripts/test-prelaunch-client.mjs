@@ -263,6 +263,20 @@ function check(name, condition, detail) {
         /\.prelaunch-notify \{[^}]*pointer-events:\s*none/.test(css.replace(/\n/g, " ")) &&
         /\.prelaunch-notify\[data-visible="true"\][^{]*\{[^}]*pointer-events:\s*auto/.test(css.replace(/\n/g, " ")),
         "a public link to /?contact=1#notify — the contact screen focuses the email field — hidden with the clock, above the canvas");
+    check("the release block sits higher, and the wait follows into the tab",
+        /html\[data-prelaunch-locked="true"\] \.prelaunch-countdown \{[^}]*top: 64px/.test(css.replace(/\n/g, " ")) &&
+        css.includes("top: 186px") &&
+        /document\.title = next\.d \+ "d "/.test(script) &&
+        /pageTitle: document\.title/.test(script) &&
+        /document\.title = countdown\.pageTitle/.test(script) &&
+        /classList\.add\("is-tick"\)/.test(script) &&
+        /\.prelaunch-countdown-unit b\.is-tick/.test(css.replace(/\n/g, " ")),
+        "the owner asked for it higher; the tab counts down and a moved cell gives one soft flash");
+    check("the notify link points an arrow at the mail field",
+        read("assets/js/stilledev-contact-notify.js").includes('classList.add("contact-notify-pointed")') &&
+        read("assets/css/stilledev-contact-links.css").includes(".contact-notify.contact-notify-pointed .contact-notify-label::before") &&
+        read("assets/css/stilledev-contact-links.css").includes("contact-notify-point"),
+        "opened from #notify the label grows a ↓ over the field, and it leaves on the first keystroke");
     check("a project that opens anyway is closed by the route itself, silently",
         /function denyProject\(\)/.test(script) &&
         /history\.back\(\)/.test(script) &&

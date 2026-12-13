@@ -1773,7 +1773,7 @@
         root.appendChild(timer);
 
         document.body.appendChild(root);
-        countdown = { root: root, date: date, units: units };
+        countdown = { root: root, date: date, units: units, pageTitle: document.title };
         tickCountdown();
         countdown.timer = window.setInterval(tickCountdown, 1000);
         ensureNotifyButton();
@@ -1791,10 +1791,25 @@
         if (!countdown || !countdown.units) return;
         var left = Math.max(0, (state.releaseAt || 0) - Date.now());
         var total = Math.floor(left / 1000);
-        countdown.units.d.textContent = pad(Math.floor(total / 86400), 2);
-        countdown.units.h.textContent = pad(Math.floor((total % 86400) / 3600), 2);
-        countdown.units.m.textContent = pad(Math.floor((total % 3600) / 60), 2);
-        countdown.units.s.textContent = pad(total % 60, 2);
+        var next = {
+            d: pad(Math.floor(total / 86400), 2),
+            h: pad(Math.floor((total % 86400) / 3600), 2),
+            m: pad(Math.floor((total % 3600) / 60), 2),
+            s: pad(total % 60, 2)
+        };
+        // Only a cell that moved repaints, and it gives one soft flash as it
+        // changes — the clock ticks instead of jumping.
+        Object.keys(next).forEach(function (key) {
+            var cell = countdown.units[key];
+            if (!cell || cell.textContent === next[key]) return;
+            cell.textContent = next[key];
+            cell.classList.remove("is-tick");
+            void cell.offsetWidth; /* restart the animation */
+            cell.classList.add("is-tick");
+        });
+        // Surprise two: the wait follows into the tab title — the browser
+        // tab itself counts down until the work opens.
+        document.title = next.d + "d " + next.h + ":" + next.m + ":" + next.s + " · " + countdown.pageTitle;
     }
 
     /* The date, and nothing else. The owner took the countdown off the
@@ -1839,6 +1854,7 @@
             if (countdown.timer) window.clearInterval(countdown.timer);
             if (countdown.root.parentNode) countdown.root.parentNode.removeChild(countdown.root);
         }
+        if (countdown && countdown.pageTitle) document.title = countdown.pageTitle;
         countdown = null;
         window.removeEventListener("resize", onNotifyResize);
         if (notifyButton && notifyButton.parentNode) notifyButton.parentNode.removeChild(notifyButton);

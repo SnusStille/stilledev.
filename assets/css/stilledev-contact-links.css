@@ -125,6 +125,31 @@
 
 .contact-notify-row:focus-within { border-color: #9fe8dc; }
 
+/* The arrow — only when the page arrived with #notify (the clock's Notify
+   me link): the label grows a ↓ over the field, bobbing toward it, gone at
+   the first keystroke. */
+.contact-notify.contact-notify-pointed .contact-notify-label {
+    color: #9fe8dc;
+    transition: color 0.3s ease;
+}
+
+.contact-notify.contact-notify-pointed .contact-notify-label::before {
+    content: "\2193";
+    display: inline-block;
+    margin-right: 0.45em;
+    color: #9fe8dc;
+    animation: contact-notify-point 1.4s ease-in-out infinite;
+}
+
+@keyframes contact-notify-point {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(3px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .contact-notify.contact-notify-pointed .contact-notify-label::before { animation: none; }
+}
+
 .contact-notify-input {
     flex: 1;
     min-width: 0;

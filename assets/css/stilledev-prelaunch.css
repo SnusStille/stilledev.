@@ -31,8 +31,9 @@
 html[data-prelaunch-locked="true"] .prelaunch-countdown {
     position: fixed;
     /* Below the nav pill, which the scene owns at the top right on every
-       viewport: 88px clears it on a phone and on a desktop alike. */
-    top: 88px;
+       viewport — the owner asked for the whole block higher, and 64px
+       still clears it on a phone and on a desktop alike. */
+    top: 64px;
     left: 50%;
     transform: translateX(-50%);
     z-index: 1;
@@ -119,6 +120,21 @@ html[data-prelaunch-locked="true"] .prelaunch-countdown[data-visible="true"] {
     color: rgb(159 232 220 / 88%);
 }
 
+/* Surprise one: the cell that moved gives one soft flash — the clock
+   ticks instead of jumping. */
+.prelaunch-countdown-unit b.is-tick {
+    animation: prelaunch-tick .45s ease;
+}
+
+@keyframes prelaunch-tick {
+    from { opacity: .3; }
+    to { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .prelaunch-countdown-unit b.is-tick { animation: none; }
+}
+
 /* ---------- The answer to a tap on a project ----------
 
    One small line under the clock: the project's number in the scene's
@@ -128,7 +144,7 @@ html[data-prelaunch-locked="true"] .prelaunch-countdown[data-visible="true"] {
    the release date. */
 .prelaunch-project-notice {
     position: fixed;
-    top: 210px;
+    top: 186px;
     left: 50%;
     transform: translate(-50%, -6px);
     z-index: 999000;
@@ -186,19 +202,19 @@ html[data-prelaunch-locked="true"] .prelaunch-countdown[data-visible="true"] {
    opens and the email field takes the focus. */
 .prelaunch-notify {
     position: fixed;
-    top: 250px;
+    top: 160px;
     left: 50%;
     z-index: 999000;
     transform: translateX(-50%);
-    padding: 9px 22px 10px;
-    border: 1px solid rgb(132 226 216 / 35%);
-    border-radius: 999px;
-    background: rgb(4 7 9 / 60%);
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
-    color: rgb(214 244 240 / 92%);
-    font: 400 11px/1 nbarchitekt, monospace;
-    letter-spacing: .2em;
+    padding: 6px 14px 7px;
+    border: 1px solid rgb(255 255 255 / 14%);
+    border-radius: 2px;
+    background: rgb(4 7 9 / 40%);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    color: rgb(226 232 240 / 62%);
+    font: 400 10px/1 nbarchitekt, monospace;
+    letter-spacing: .16em;
     text-transform: uppercase;
     text-decoration: none;
     cursor: pointer;
