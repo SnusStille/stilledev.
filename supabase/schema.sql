@@ -127,7 +127,9 @@ alter table public.site_config enable row level security;
 -- Live presence and the message inbox
 -- ---------------------------------------------------------------------------
 -- The standalone file is supabase/presence.sql; the same two tables are
--- repeated here so a fresh project gets everything from one run.
+-- repeated here so a fresh project gets everything from one run. If messages
+-- already exists from an earlier version, run presence.sql instead: it adds
+-- the columns that version was missing before it creates the indexes.
 --
 -- presence is one row per open tab, no IP and no cookie, deleted within
 -- fifteen minutes. messages keeps private contact messages so the panel can

@@ -109,31 +109,50 @@
         online: "Oliver is online now",
         idle: "Oliver is away for a moment",
         offline: "Oliver is offline right now",
-        unknown: "Studio hours · Gothenburg",
     };
 
     function render(presence) {
         if (!panel || !presence) return;
         var state = String(presence.state || "unknown");
         if (["online", "idle", "offline", "unknown"].indexOf(state) === -1) state = "unknown";
+
+        var known = state !== "unknown";
+        var hasAverage = presence.replyMinutes !== null && presence.replyMinutes !== undefined;
+
+        // Nothing true to say yet: no table, no heartbeat and no answered
+        // message. The clock underneath still gives the studio's time, and a
+        // line of placeholder copy above it only made the column look broken.
+        if (!known && !hasAverage) {
+            panel.hidden = true;
+            return;
+        }
+
         if (dot) {
-            dot.hidden = state === "unknown";
+            dot.hidden = !known;
             dot.setAttribute("data-state", state);
         }
-        if (label && label.textContent !== WORDS[state]) label.textContent = WORDS[state];
+        if (label) {
+            label.hidden = !known;
+            if (known && label.textContent !== WORDS[state]) label.textContent = WORDS[state];
+        }
         panel.hidden = false;
 
         if (!reply) return;
-        if (presence.replyMinutes === null || presence.replyMinutes === undefined) {
+        if (!hasAverage) {
             // No answered message yet. Saying "average 0 min" would be a lie;
             // a stated ceiling is the honest placeholder until there is data.
             reply.textContent = "Usually replies within a day";
+            reply.removeAttribute("title");
+            reply.hidden = !known;
+            return;
+        }
+
+        reply.textContent = "Average reply · " + formatMinutes(presence.replyMinutes);
+        if (presence.answered) {
+            reply.title = "Across " + presence.answered + " answered " +
+                (presence.answered === 1 ? "message" : "messages");
         } else {
-            reply.textContent = "Average reply · " + formatMinutes(presence.replyMinutes);
-            if (presence.answered) {
-                reply.title = "Across " + presence.answered + " answered " +
-                    (presence.answered === 1 ? "message" : "messages");
-            }
+            reply.removeAttribute("title");
         }
         reply.hidden = false;
     }
