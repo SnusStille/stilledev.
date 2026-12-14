@@ -1,0 +1,44 @@
+@font-face{font-family:Architekt;src:url(/assets/fonts/NBArchitektStd-Regular-export/NBArchitektStd-Regular.woff2) format("woff2");font-display:swap}
+.studio-sky {
+  --mist:#a8f3e5;
+  --mono:Architekt,monospace;
+  isolation:isolate;
+  position:relative;
+  background:
+    radial-gradient(ellipse at 91% -8%,#58e4dd46,transparent 36%),
+    radial-gradient(ellipse at 0% 98%,#464d923b,transparent 41%),
+    radial-gradient(ellipse at 62% 40%,#102933,transparent 59%),#070d12;
+}
+.studio-sky::before {
+  content:"";
+  position:absolute;
+  inset:0;
+  background:url(grain.svg) repeat;
+  opacity:.11;
+  pointer-events:none;
+  z-index:1;
+}
+.studio-sky .meridian {
+  position:absolute;
+  width:82%;
+  aspect-ratio:1;
+  border-radius:50%;
+  border:1px solid #afffef4d;
+  box-shadow:inset 0 0 28px #72ffc209,0 0 42px #73fdff0d;
+  pointer-events:none;
+}
+.studio-sky .meridian::before,.studio-sky .meridian::after {
+  content:"";
+  position:absolute;
+  border-radius:50%;
+}
+.studio-sky .meridian::before {inset:-3%;border:1px dashed #c3fffb2b}
+.studio-sky .meridian::after {
+  inset:0;
+  background:radial-gradient(circle at 50% 1px,#fff 1px,#a5f7ea 2px,#56f5de38 4px,transparent 13px);
+}
+@media (prefers-reduced-motion:no-preference) {
+  .studio-sky .meridian::after {animation:meridian-orbit 17s linear infinite}
+  @keyframes meridian-orbit {to{transform:rotate(1turn)}}
+}
+.studio-sky .paused .meridian::after {animation-play-state:paused}

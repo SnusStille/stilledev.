@@ -1,26 +1,64 @@
-// Final mark. Two open bowls, a continuous curved spine and oblique cut ends.
-// Build the same non-indexed mesh format as the scene loader, with planar UVs.
-import { Shape, ExtrudeGeometry } from "../oliver-portfolio/node_modules/three/build/three.module.js";
-import { writeFileSync } from "node:fs";
-const s = new Shape();
-s.moveTo(.244,.222);
-s.bezierCurveTo(.152,.377,-.239,.382,-.245,.151);
-s.bezierCurveTo(-.252,-.086,.118,-.024,.118,-.143);
-s.bezierCurveTo(.118,-.247,-.109,-.241,-.172,-.131);
-s.lineTo(-.265,-.213);
-s.bezierCurveTo(-.162,-.39,.257,-.392,.257,-.132);
-s.bezierCurveTo(.257,.101,-.109,.046,-.109,.154);
-s.bezierCurveTo(-.109,.244,.092,.24,.155,.145);
-s.closePath();
-const geo = new ExtrudeGeometry(s, {
-    depth:.052, curveSegments:22, bevelThickness:.012, bevelSize:.009, bevelSegments:4,
-});
-geo.center();
-geo.computeBoundingSphere();
-const { position, normal } = geo.attributes;
-const uv = [];
-for(let i=0;i<position.count;i++) uv.push(.5+position.getX(i)*1.44,.5+position.getY(i)*1.34);
-writeFileSync("dist/assets/geometry/home/studio-s.json",JSON.stringify({
-    position:Array.from(position.array),normal:Array.from(normal.array),uv,
-    boundingBox:geo.boundingBox,boundingSphere:geo.boundingSphere
-},(_,n)=>typeof n==="number"?+n.toFixed(6):n));
+// The chamber's two arcs also define the solid badge in Home, About and Footer.
+// Build one centered, non-indexed mesh with a circular rim and bevelled faces.
+import { Shape, Path, ExtrudeGeometry } from "../oliver-portfolio/node_modules/three/build/three.module.js";
+import { readFileSync, writeFileSync } from "node:fs";
+
+const radius = .122, stretch = .76, cap = Math.atan(.56), stroke = .048;
+const ring = .34, rim = .009;
+const shape = new Shape();
+const bevel = .005;
+const width = stroke - bevel;
+function point(sign, x, y) {
+    const p = [sign*x/stretch, sign*y];
+    if (!shape.curves.length && !shape.currentPoint.lengthSq()) shape.moveTo(...p);
+    else shape.lineTo(...p);
+}
+for (const sign of [1, -1]) {
+    // From one tip through the waist to the opposite round cap.
+    for (let i=0; i<=48; i++) {
+        const a = cap + (1.5*Math.PI-cap)*i/48;
+        point(sign,(radius+width)*Math.cos(a),radius+(radius+width)*Math.sin(a));
+    }
+    for (let i=1; i<=48; i++) {
+        const a = 1.5*Math.PI - (1.5*Math.PI-cap)*i/48;
+        point(-sign,(radius-width)*Math.cos(a),radius+(radius-width)*Math.sin(a));
+    }
+    for (let i=1; i<=15; i++) {
+        const a = cap + Math.PI + Math.PI*i/16;
+        point(-sign,radius*Math.cos(cap)+width*Math.cos(a),radius+radius*Math.sin(cap)+width*Math.sin(a));
+    }
+}
+shape.closePath();
+const hoop = new Shape();
+hoop.absarc(0,0,ring+rim-.004,0,Math.PI*2,false);
+const hole = new Path();
+hole.absarc(0,0,ring-rim+.004,0,Math.PI*2,true);
+hoop.holes.push(hole);
+const mesh = {position:[],normal:[],uv:[]};
+for (const [part,depth,edge] of [[shape,.044,bevel],[hoop,.02,.004]]) {
+    const geo = new ExtrudeGeometry(part, {
+        depth,curveSegments:56,bevelThickness:edge,bevelSize:edge,bevelSegments:3,
+    });
+    geo.translate(0,0,-depth/2);
+    const {position, normal} = geo.attributes;
+    mesh.position.push(...position.array);
+    mesh.normal.push(...normal.array);
+    for(let i=0;i<position.count;i++) mesh.uv.push(.5+position.getX(i)*1.32,.5+position.getY(i)*1.32);
+}
+const outer=ring+rim;
+mesh.boundingBox={min:{x:-outer,y:-outer,z:-.027},max:{x:outer,y:outer,z:.027}};
+mesh.boundingSphere={center:{x:0,y:0,z:0},radius:.35};
+const file="assets/geometry/home/orbit-s.json";
+writeFileSync("dist/"+file,JSON.stringify(mesh,(_,n)=>typeof n==="number"?+n.toFixed(6):n));
+
+// Reject stale scene references and keep the particle outline aligned with the mesh.
+for (const suffix of ["",".1780406240914"]) {
+    const config=JSON.parse(readFileSync("dist/assets/data/uil"+suffix+".json","utf8"));
+    for (const layer of ["2_About","8_ParticleTest"]) {
+        if(config["INPUT_Config_"+layer+"_geometry"].src!==file) throw Error("Unexpected mark on "+layer);
+    }
+}
+const shaders=readFileSync("dist/assets/shaders/compiled.vs","utf8");
+for (const token of ["q.y -= "+radius,"vec2("+stretch+", 1.)","arc - "+stroke,"float r = "+ring+" + "+2*rim]) {
+    if(!shaders.includes(token)) throw Error("Check particle mark: "+token);
+}

@@ -4,6 +4,7 @@ const video=$("video"), motion=$("#motion");
 function play(active) {
     if(active) video.play().catch(()=>play(false));
     else video.pause();
+    $("aside").classList.toggle("paused",!active);
     motion.textContent=active?"Ⅱ":"▷";
     motion.setAttribute("aria-label",active?"Pause artwork":"Play artwork");
 }
@@ -12,6 +13,23 @@ motion.onclick=()=>play(video.paused);
 $("aside").onpointermove=e=>{
     if(!reduced.matches && innerWidth>800) $(".art").style.transform="translate("+(e.clientX/innerWidth-.22)*10+"%,"+(-9+(e.clientY/innerHeight-.5)*6)+"%)";
 };
+$("aside").onpointerleave=()=>{$(".art").style.removeProperty("transform");};
+const topics = {idea:"Your idea",design:"Design",features:"Features",integrations:"Integrations",technical:"Technology",budget:"Budget",timing:"Delivery"};
+function progress() {
+    $("#scope").hidden=!state.revision;
+    const track=$(".track");
+    track.replaceChildren();
+    if (!state.revision) {$("#next").textContent="";return;}
+    const missing=[];
+    for (const [k,name] of Object.entries(topics)) {
+        const filled=Boolean(state.specification?.[k]);
+        const segment=document.createElement("i");
+        segment.classList.toggle("filled",filled);
+        track.append(segment);
+        if(!filled) missing.push(name);
+    }
+    $("#next").textContent=missing.length?"Still to cover　/　"+missing.join(" · "):"Your project outline is complete";
+}
 let state={revision:0,transcript:[]},busy=false;
 const input=$("#message"),historyBox=$("#history");
 function line(parent,tag,value,cls="") {
@@ -21,6 +39,7 @@ function line(parent,tag,value,cls="") {
     parent.append(node);
 }
 function render() {
+    progress();
     $("#intro").hidden=!!state.revision;
     $("#discard").hidden=!state.revision;
     $("#review").hidden=!state.estimate;
@@ -36,7 +55,7 @@ function review(active) {
     if(!active) {historyBox.scrollTop=historyBox.scrollHeight;return;}
     $("dl").replaceChildren();
     for(const [k,v] of Object.entries(state.specification)){
-        line($("dl"),"dt",k);
+        line($("dl"),"dt",topics[k]||k);
         line($("dl"),"dd",v);
     }
     const q=state.estimate;
@@ -47,6 +66,7 @@ function review(active) {
 async function request(action,data={}) {
     if(busy) return;
     busy=true;
+    $("#chat").setAttribute("aria-busy","true");
     $("#notice").textContent=action==="message"?"BudAI is shaping your brief…":"";
     const controls=document.querySelectorAll("form button, input, textarea, #discard, #review, #back, #ideas button");
     controls.forEach(n=>n.disabled=true);
@@ -80,6 +100,7 @@ async function request(action,data={}) {
         $("#notice").textContent=code===429?"Message limit reached. Try later.":code===409?"Draft changed or expired. Reload to continue.":code===400?"Check the details or start a new draft after 30 turns.":action==="submit"?"Could not confirm receipt. Check with info@stilledev.se before retrying.":"Studio unavailable. Try again or email info@stilledev.se.";
     } finally {
         controls.forEach(n=>n.disabled=false);
+        $("#chat").setAttribute("aria-busy","false");
         busy=false;
     }
 }

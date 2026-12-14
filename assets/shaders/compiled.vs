@@ -2612,14 +2612,20 @@ varying vec3 vCameraPos;
 
 void main() {
     vUv = uv;
-    vec3 pos = position;
+    // A rotating disc can show its back. Turn the relief around its local
+    // vertical axis on that half of the orbit so the S never reads backwards.
+    vec2 axisX = modelViewMatrix[0].xy;
+    vec2 axisY = modelViewMatrix[1].xy;
+    float side = axisX.x*axisY.y < axisX.y*axisY.x ? -1.0 : 1.0;
+    vec3 orient = vec3(side, 1.0, side);
+    vec3 pos = position * orient;
 
     //pos.x -= cos(pos.y * 8.0) * 0.02 * uScrollDelta;
     //pos.z -= sin(pos.y * 8.0) * 0.02 * uScrollDelta;
 
     vPos = pos;
     vWorldPos = vec3(modelMatrix * vec4(pos, 1.0));
-    vNormal = normalMatrix * normal;
+    vNormal = normalMatrix * (normal * orient);
     vCameraPos = cameraPosition;
     vViewDir = -vec3(modelViewMatrix * vec4(pos, 1.0));
     vMUV = reflectMatcap(vWorldPos, vNormal);
@@ -3678,7 +3684,7 @@ void main() {
     // One point budget for both the letter and the surrounding orbit.
     float orbit = step(.80,random.y);
     float theta = random.x * 2. * PI + .075*time;
-    float r = .365 + .009*(random.z-.5);
+    float r = 0.34 + 0.018*(random.z-.5);
     vec3 halo = vec3(r*cos(theta),r*sin(theta),.024*sin(theta*2.+time*.45));
     pos = mix(pos,halo,orbit);
     float fall = 1.-smoothstep(.04,.44,clamp(uScroll,0.,1.));
@@ -3761,14 +3767,14 @@ void main() {
 // Two continuous bowls. Fold about the centre, then clip the open
 // end of each arc to a round cap. The same curve drives the particle normals.
 float logo_sdf(vec3 p) {
-    vec2 q = p.xy * vec2(.76, 1.);
+    vec2 q = p.xy * vec2(0.76, 1.);
     if(q.y < 0.) q = -q;
-    q.y -= .122;
+    q.y -= 0.122;
     float arc = abs(length(q)-.122);
     if(q.x > 0. && q.y < .56*q.x) {
         arc = min(length(q - vec2(.1065,.0595)),length(q + vec2(0.,.122)));
     }
-    return max(arc - .048, abs(p.z)-.026);
+    return max(arc - 0.048, abs(p.z)-.026);
 }
 
 vec3 logo_norm(vec3 p) {
@@ -3936,14 +3942,20 @@ varying vec3 vCameraPos;
 
 void main() {
     vUv = uv;
-    vec3 pos = position;
+    // A rotating disc can show its back. Turn the relief around its local
+    // vertical axis on that half of the orbit so the S never reads backwards.
+    vec2 axisX = modelViewMatrix[0].xy;
+    vec2 axisY = modelViewMatrix[1].xy;
+    float side = axisX.x*axisY.y < axisX.y*axisY.x ? -1.0 : 1.0;
+    vec3 orient = vec3(side, 1.0, side);
+    vec3 pos = position * orient;
 
     pos.x += cos(pos.y * 6.0 + uScrollDelta * 2.0) * 0.005 * uScrollDelta;
     pos.z += sin(pos.y * 6.0 + uScrollDelta * 2.0) * 0.005 * uScrollDelta;
 
     vPos = pos;
     vWorldPos = vec3(modelMatrix * vec4(pos, 1.0));
-    vNormal = normalMatrix * normal;
+    vNormal = normalMatrix * (normal * orient);
     vCameraPos = cameraPosition;
     vViewDir = -vec3(modelViewMatrix * vec4(pos, 1.0));
     vMUV = reflectMatcap(vWorldPos, vNormal);
@@ -4030,6 +4042,11 @@ void main() {
 
     //color *= highlight;
     
+    // Keep the bevel readable against the low-light water and canopy.
+    float rim = 1.0-abs(dot(normalize(vNormal),normalize(vViewDir)));
+    float band = abs(vPos.y-.36*vPos.x-.53*sin(time*.61+uScrollDelta*.22));
+    color += vec3(.17,.57,.72)*rim*rim + vec3(.28,.39,.45)*exp(-band*30.);
+    color += vec3(.16,.22,.28) * (.7+.3*cos(vPos.y*11.+time*.5));
     gl_FragColor = vec4(color, uAlpha);
 }{@}HomeVideoShader.glsl{@}#!ATTRIBUTES
 

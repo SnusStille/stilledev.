@@ -7,23 +7,28 @@
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <title>01 · Custom Websites — Stilledev</title>
-<link rel="stylesheet" href="brief.css">
-<script src="brief.js" defer></script>
+<link rel="stylesheet" href="atmosphere.css?v=1">
+<link rel="stylesheet" href="brief.css?v=2">
+<script src="brief.js?v=2" defer></script>
 </head>
-<body>
-<header><a href="/oliver-stille/project/custom-websites">←　Stilledev</a><span>Project 01　/　Custom Websites</span><button id="discard" hidden>Delete draft</button></header>
+<body class="studio-sky">
+<header><a href="/oliver-stille/project/custom-websites">←　Project 01</a><span>Stilledev　 /　 Website studio</span><button id="discard" hidden>Delete draft</button></header>
 <main>
 <aside>
-  <div class="art"><video muted playsinline loop preload="none" poster="loom.jpg" src="loom.mp4" aria-hidden="true"></video></div>
-  <div class="caption"><small>01　/　Website studio</small><h1>Custom<br>Websites<span>.</span></h1>
+  <div class="art"><video muted playsinline loop preload="none" poster="loom.jpg" src="loom.mp4" aria-hidden="true"></video><div class="meridian" aria-hidden="true"></div></div>
+  <div class="caption"><small>01　/　Powered by BudAI</small><h1>Custom<br>Websites<span>.</span></h1>
   <button id="motion" aria-label="Pause artwork">Ⅱ</button></div>
 </aside>
 <section>
   <div class="status"><strong>BudAI<span>.</span></strong><span id="step">Studio assistant</span></div>
+  <div id="scope" hidden>
+    <div class="track" aria-hidden="true"></div>
+    <span id="next"></span>
+  </div>
   <div id="chat">
     <article id="history" role="log" aria-label="Conversation" tabindex="0">
-      <div id="intro"><small>New project</small><h2>What would you<br>like to build?</h2>
-      <p>Start with the people you want to reach and what they should be able to do. Write in Swedish or English.</p>
+      <div id="intro"><small>Website brief</small><h2>What would you<br>like to build<span>?</span></h2>
+      <p>Who is your site for, and what should they be able to do? Tell me in Swedish or English.</p>
       <div id="ideas"><button>A portfolio</button><button>An online store</button><button>A booking site</button></div></div>
       <div id="messages"></div>
     </article>
@@ -45,7 +50,7 @@
       <button class="primary" type="submit">Send non-binding request　↗</button>
     </form>
   </div>
-  <div id="receipt" hidden><small>Request received</small><h2>Over to Stilledev<span>.</span></h2><p>Your brief is in the studio inbox for personal review. No purchase has been made.</p><a href="/">Return to the studio　↗</a></div>
+  <div id="receipt" hidden><small>03　/　Request received</small><h2>Over to Stilledev<span>.</span></h2><p>Your brief is in the studio inbox for personal review. No purchase has been made.</p><a href="/">Return to the studio　↗</a></div>
   <div id="notice" role="status"></div>
 </section>
 </main>

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import Layout from "../../../components/Layout.vue";
+import StudioHero from "./StudioHero.vue";
 import ProjectHero from "./ProjectHero.vue";
 import ProjectComponent from "./ProjectComponent.vue";
 import Link from "../../../components/Link.vue";
@@ -42,7 +43,8 @@ onMounted(loadPreviews);
 
 <template>
   <Layout class="project-content">
-    <ProjectHero :content="content" :projectId="projectId" />
+    <StudioHero v-if="projectId === 'custom-websites'" :content="content" />
+    <ProjectHero v-else :content="content" :projectId="projectId" />
     <div v-if="loadedPreviews" class="grid project-index">
       <nav class="project-index-links" :aria-label="t('projects')">
         <Link
@@ -56,7 +58,7 @@ onMounted(loadPreviews);
         </Link>
       </nav>
     </div>
-    <div class="project-content-components">
+    <div v-if="projectId !== 'custom-websites'" class="project-content-components">
       <div
         v-for="(component, index) in content.components"
         :key="`${component.type}-${index}`"
