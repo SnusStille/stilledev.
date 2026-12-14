@@ -31,7 +31,8 @@ const destroy = () => {
 
 const resize = () => {
   const { width, height, pixelRatio } = threeSizes;
-  instance.setSize(width * pixelRatio, height * pixelRatio);
+  // The hologram is a secondary pass; it does not need full display resolution.
+  instance.setSize(Math.max(1, Math.round(width * pixelRatio * 0.7)), Math.max(1, Math.round(height * pixelRatio * 0.7)));
 };
 
 export const renderTarget = { render, scene, init, instance, destroy };

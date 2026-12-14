@@ -1,0 +1,12 @@
+import { readFileSync } from 'node:fs';
+import assert from 'node:assert/strict';
+const read = path => readFileSync(path, 'utf8');
+const home = read('oliver-portfolio/src/features/home/components/Home.vue');
+assert(!home.includes('<HeaderHome'), 'Labs must not mount the centre navigation');
+assert(read('oliver-portfolio/src/components/Header.vue').includes('class="stilledev-scene-nav"'));
+assert(read('oliver-portfolio/index.html').includes('/assets/css/stilledev-scene-nav.css'));
+assert(read('oliver-portfolio/src/components/AppearingText.vue').includes('inset-inline: 0'));
+assert(read('oliver-portfolio/src/three/core/renderTarget/index.ts').includes('pixelRatio * 0.7'));
+assert(!read('oliver-portfolio/src/three/shaders/sound/fragment.glsl').includes('vec2 rain='));
+assert(read('assets/js/app.1780406240914.js').includes('_this.ui.group.visible=!document.body.classList.contains("stilledev-policy-open")'));
+console.log('Labs navigation, typography, render budget and Legal navigation checks passed.');
