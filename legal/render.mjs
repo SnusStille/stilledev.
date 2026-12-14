@@ -321,9 +321,11 @@ ${reviewMode ? '<meta name="robots" content="noindex, nofollow">\n<meta name="go
 ${printable ? `<style>${styles}</style>` : `
 <meta name="robots" content="noindex">
 <link rel="icon" href="/assets/meta/stilledev-icon.svg?v=8" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/css/stilledev-scene-nav.css?v=2">
 <link rel="stylesheet" href="/assets/css/stilledev-preferences.css">
-<link rel="stylesheet" href="/assets/css/stilledev-policy-scene.css?v=15">
+<link rel="stylesheet" href="/assets/css/stilledev-policy-scene.css?v=16">
 <script src="/assets/js/stilledev-preferences.js?v=2"></script>
+<script defer src="/assets/js/stilledev-music.js?v=5"></script>
 <script defer src="/assets/js/stilledev-clipboard.js"></script>
 <script defer src="/assets/js/stilledev-policy-doc.js?v=6"></script>
 <script defer src="/assets/js/stilledev-legal-reading.js?v=3"></script>
@@ -332,7 +334,12 @@ ${printable ? `<style>${styles}</style>` : `
 <script defer src="/assets/js/stilledev-legal-search.js?v=1"></script>`}
 </head>
 <body class="privacy-page legal-page"${lang === "sv" ? ' data-legal-language="sv"' : ""}>
-${printable ? "" : `<a class="legal-skip" href="#legal-content">${t.skip}</a>`}
+${printable ? "" : `<a class="legal-skip" href="#legal-content">${t.skip}</a>
+<header class="legal-read-nav"><nav class="stilledev-scene-nav" aria-label="Stilledev">
+<a href="/work">${t.work}</a>
+<button type="button" data-document-music aria-label="${t.audio}" aria-pressed="false"><img src="/assets/images/ui/scene-wave.svg" alt="" width="65" height="22"></button>
+<a href="/">${t.close}</a>
+</nav></header>`}
 ${renderMain(doc, lang, true, printable)}
 </body></html>`;
 }

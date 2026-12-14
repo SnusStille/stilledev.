@@ -28,7 +28,7 @@ const bundle = read("assets/js/app.1780406240914.js");
         "West, centre and east turn controls remain");
     assert(/id="studio-earth"[^>]+Drag to orbit or use the globe controls/.test(home));
     assert(home.includes('stilledev-atlas.js?v=5') && home.includes('stilledev-contact-links.css?v=23'));
-    assert(home.includes('stilledev-scene-labels.css?v=1') && home.includes('window._CACHE_="1780406240914"') && home.includes('.js?v=argent-6'));
+    assert(home.includes('stilledev-scene-labels.css?v=2') && home.includes('window._CACHE_="1780406240914"') && home.includes('.js?v=argent-7'));
 }
 
 /* Labs, basic Labs and BudAI all use the landing page's real NB Architekt weights. */
