@@ -1,5 +1,12 @@
-import { BoxGeometry, CanvasTexture, Group, Mesh, MeshBasicMaterial, SRGBColorSpace } from "three";
+import { Box3, BoxGeometry, CanvasTexture, Group, Mesh, MeshBasicMaterial, SRGBColorSpace } from "three";
 import { room } from ".";
+import { sampleTime, toggleDay } from "../daylight";
+import { sceneWeights } from "../../../animations/scenes";
+import { raycast } from "../../utils/raycast";
+import type { ClickableBox3 } from "../../types";
+const hit: ClickableBox3 = new Box3();
+hit.onClick=toggleDay;
+hit.hoverSound="hover";
 
 /**
  * A desk clock on the worktop, angled towards the camera so the time is
@@ -27,7 +34,7 @@ let currentMinute = "";
 
 const draw = (force = false) => {
   if (!canvas) return;
-  const minute = timeFormat.format(new Date());
+  const minute = sampleTime.value || timeFormat.format(new Date());
   if (!force && minute === currentMinute) return;
   const ctx = canvas.getContext("2d");
   if (!ctx) return;
@@ -58,7 +65,7 @@ const draw = (force = false) => {
 
   ctx.fillStyle = "rgba(183, 239, 232, 0.62)";
   ctx.font = "400 26px nbarchitekt, monospace";
-  ctx.fillText("GOTHENBURG · SE", w / 2, h - 48);
+  ctx.fillText(sampleTime.value ? "TIME LAPSE" : "GOTHENBURG · SE", w / 2, h - 48);
 
   currentMinute = minute;
   if (texture) texture.needsUpdate = true;
@@ -106,7 +113,18 @@ const build = () => {
   return group;
 };
 
+let lastSample="";
+const tick = () => {
+  if(!clock || sceneWeights.hero < .85) {hit.makeEmpty();return;}
+  hit.setFromObject(clock).expandByScalar(.105);
+  if(sampleTime.value !== lastSample){
+    lastSample=sampleTime.value;
+    draw(true);
+  }
+};
+
 const init = () => {
+  if(!raycast.boxesToCheck.includes(hit)) raycast.boxesToCheck.push(hit);
   if (!clock) {
     clock = build();
 
@@ -124,9 +142,11 @@ const init = () => {
 };
 
 const destroy = () => {
+  const index=raycast.boxesToCheck.indexOf(hit);
+  if(index>=0) raycast.boxesToCheck.splice(index,1);
   if (timer !== null) window.clearInterval(timer);
   timer = null;
   document.removeEventListener("visibilitychange", handleVisibility);
 };
 
-export const deskClock = { init, destroy, update: draw, getMesh: () => clock };
+export const deskClock = { init, tick, destroy, update: draw, getMesh: () => clock };

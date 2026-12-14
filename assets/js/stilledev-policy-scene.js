@@ -71,22 +71,44 @@
         if (!prism || prism.dataset.legalPrism === "on") return;
         prism.dataset.legalPrism = "on";
         const header = prism.closest("header");
+        const balance = prism.querySelector(".balance");
+        let release;
+        const settle = () => {
+            clearTimeout(release);
+            balance.style.removeProperty("--turn");
+            balance.style.removeProperty("--angle");
+            release = setTimeout(() => balance.removeAttribute("data-moving"), 960);
+        };
+        function tilt(x) {
+            clearTimeout(release);
+            balance.setAttribute("data-moving", "");
+            balance.style.setProperty("--angle", (x*21)+"deg");
+            balance.style.setProperty("--turn", (-x*27)+"deg");
+        }
         header.addEventListener("pointermove", e => {
             if (reducedMotion.matches || e.pointerType === "touch") return;
             const rect = header.getBoundingClientRect();
-            const x = (e.clientX-rect.left)/rect.width - .5;
-            const y = (e.clientY-rect.top)/rect.height - .5;
-            prism.style.setProperty("--tilt", (-y*32)+"deg");
-            prism.style.setProperty("--turn", (x*42)+"deg");
+            tilt((e.clientX-rect.left)/rect.width - .5);
         });
         header.addEventListener("pointerup", e => {
             if (e.pointerType !== "touch" || reducedMotion.matches || e.target.closest("a,summary,button")) return;
-            prism.querySelector(".iris-aperture")?.animate([{rotate:"0deg"},{rotate:"360deg"}],
-                {duration:1250,easing:"cubic-bezier(.18,.75,.22,1)"});
+            const box = prism.getBoundingClientRect();
+            tilt(e.clientX < box.left + box.width/2 ? -.54 : .54);
+            release = setTimeout(settle, 850);
         });
-        header.addEventListener("pointerleave", () => {
-            prism.style.removeProperty("--tilt");
-            prism.style.removeProperty("--turn");
+        header.addEventListener("pointerleave", e => {
+            if (e.pointerType !== "touch") settle();
+        });
+        const rows = main.querySelectorAll(".legal-index--policies li[data-document]");
+        rows.forEach((row,i) => {
+            const light = balance.querySelectorAll("i")[i];
+            const show = () => {
+                if (!reducedMotion.matches) tilt((i-3)/7);
+                if (light) light.style.background = "#fff";
+            };
+            const reset = () => { settle(); if(light) light.style.background = ""; };
+            row.addEventListener("focusin",show);
+            row.addEventListener("focusout",reset);
         });
     }
 

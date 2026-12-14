@@ -186,17 +186,18 @@ function overviewList(lang, read) {
     <p class="legal-index-footnote">${t.indexNote}</p>`;
 }
 
-// A mechanical aperture. One blade for each searchable policy. The search
-// index dims unmatched blades; the raised glass and bezel stay independent.
+// A still base, pivoting beam and two independently suspended pans. Search
+// uses the seven lights in the bezel in the same order as the policy list.
 function engraving() {
-    const blades = documents.slice(1).map((_,i) =>
-        `<i style="--angle:${(i*360/(documents.length-1)).toFixed(4)}deg"></i>`).join("");
-    return `<div class="iris">
-      <div class="iris-barrel"></div><div class="iris-base"></div>
-      <div class="iris-aperture">${blades}</div>
-      <div class="iris-calibration"></div>
-      <div class="iris-hub"><img src="/assets/meta/stilledev.svg?v=8" width="100" height="100" alt=""></div>
-      <div class="iris-crystal"></div>
+    const marks = documents.slice(1).map((_,i) =>
+        `<i style="--bearing:${(i-3)*20}deg"></i>`).join("");
+    const part = name => `<img class="scale-${name}" src="/assets/images/legal/${name}.webp" width="720" height="720" alt="" decoding="async">`;
+    return `<div class="balance">
+      ${part("stand")}${marks}
+      <div class="balance-arm">
+        ${part("west")}${part("east")}${part("beam")}
+        <img class="balance-mark" src="/assets/meta/stilledev.svg?v=8" height="96" width="96" alt="">
+      </div>
     </div>`;
 }
 
@@ -323,7 +324,7 @@ ${printable ? `<style>${styles}</style>` : `
 <link rel="icon" href="/assets/meta/stilledev-icon.svg?v=8" type="image/svg+xml">
 <link rel="stylesheet" href="/assets/css/stilledev-scene-nav.css?v=2">
 <link rel="stylesheet" href="/assets/css/stilledev-preferences.css">
-<link rel="stylesheet" href="/assets/css/stilledev-policy-scene.css?v=16">
+<link rel="stylesheet" href="/assets/css/stilledev-policy-scene.css?v=17">
 <script src="/assets/js/stilledev-preferences.js?v=2"></script>
 <script defer src="/assets/js/stilledev-music.js?v=5"></script>
 <script defer src="/assets/js/stilledev-clipboard.js"></script>

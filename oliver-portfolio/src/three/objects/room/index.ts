@@ -117,6 +117,7 @@ const tick = () => {
 
   penguin.tick();
   football.tick();
+  deskClock.tick();
   music.tick();
 };
 

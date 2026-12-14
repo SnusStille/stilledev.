@@ -203,6 +203,70 @@
         ctx.fillStyle = colour; ctx.shadowColor = "#000"; ctx.shadowBlur = 6;
         ctx.fillText(text, end, y - .28); ctx.restore();
     }
+    // Polar oval on the *sphere*, with a second layer above the atmosphere.
+    // Reproject each filament as the visitor turns the map, including the limb.
+    const oval = Array.from({length:193},(_,i) => {
+        const a=tau*i/192;
+        return [Math.sin(a),Math.cos(a),a];
+    });
+    let signal=-10;
+    const sendLight = () => { if (!reduced.matches && running) signal=performance.now()/1000; };
+    for(const selector of [".studio-reach",".contact-notify-row"]){
+        const node=document.querySelector(selector);
+        node?.addEventListener("pointerenter",sendLight);
+        node?.addEventListener("focusin",sendLight);
+    }
+    function polarLight(t) {
+        const surge = 1-smooth(.2,2.1,t-signal);
+        const band = [];
+        for(const [sn,cs,a] of oval){
+            const lat=1.169+.067*Math.sin(3*a+.32*t)+.028*Math.cos(8*a-.28*t);
+            const c=Math.cos(lat), ray=[sn*c,Math.sin(lat),cs*c];
+            const [x,y,z]=project(ray);
+            const strength=(.25+.75*smooth(.28,-.38,sunlight(ray)))*(.74+.22*Math.sin(6*a+t));
+            const length=.12+.05*Math.sin(10*a+.8*t)+.048*Math.cos(31*a+t);
+            band.push([x,y,z,strength,length]);
+        }
+        ctx.save();
+        ctx.globalCompositeOperation="lighter";
+        for(const [height,width,tint] of [[.038,.106,"#0a403b57"],[.01,.026,"#19a58a94"],[.004,.005,"#8cffdebe"]]){
+            ctx.beginPath();
+            ctx.strokeStyle=tint;ctx.lineWidth=width;ctx.globalAlpha=.78+surge*.22;
+            let start=true;
+            for(const [x,y,z] of band){
+                if(z<0 && (x*x+y*y)*(1+height*2)<1){start=true;continue;}
+                const s=1+height;
+                if(start) ctx.moveTo(x*s,y*s); else ctx.lineTo(x*s,y*s);
+                start=false;
+            }
+            ctx.stroke();
+        }
+        ctx.lineWidth=.009;
+        for(const [x,y,z,power,h] of band){
+            if(z<-.12) continue;
+            const r=1+h*(1+.55*surge);
+            ctx.globalAlpha=Math.min(1,power*(.54+.44*surge));
+            ctx.strokeStyle="#23cb9a81";ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x*r,y*r);ctx.stroke();
+            ctx.strokeStyle="#7457dc52";ctx.beginPath();ctx.moveTo(x*r,y*r);ctx.lineTo(x*(r+.062),y*(r+.062));ctx.stroke();
+        }
+        ctx.restore();
+    }
+    function relay(t){
+        const bank=.62+.28*Math.sin(t*.43);
+        ctx.fillStyle="#eac795";ctx.fillRect(-.088,-.003,.176,.006);
+        for (const sign of [-1,1]){
+            ctx.fillStyle="#9dccdb";ctx.fillRect(sign*.029,-.032*bank,sign*.066,.064*bank);
+            for(let col=0;col<3;col++) for(let row=0;row<2;row++){
+                ctx.fillStyle=col===1?"#25618d":"#192d57";
+                ctx.fillRect(sign*(.032+col*.021),(-.029+row*.031)*bank,sign*.018,.026*bank);
+            }
+        }
+        ctx.fillStyle="#b98451";ctx.fillRect(-.019,-.028,.038,.058);
+        ctx.fillStyle="#ffe8b9";ctx.fillRect(-.016,-.028,.032,.024);
+        ctx.fillStyle="#efeedd";ctx.fillRect(-.024,.029,.048,.009);
+        disk(0,-.031,.009,"#f8fffe");
+    }
+
     function draw(ms) {
         if (!pixels) return;
         const t = reduced.matches ? 0 : ms * .001;
@@ -281,6 +345,7 @@
         arc.addColorStop(0, "#777fbf88"); arc.addColorStop(.46, "#789cab42"); arc.addColorStop(1, "#e5fff5e0");
         ctx.strokeStyle = arc; ctx.lineWidth = .0045; ctx.beginPath(); ctx.arc(0, 0, 1, 0, tau); ctx.stroke();
 
+        polarLight(t);
         // A grazing point of white light and its two horizontal anamorphic flares.
         const shine = .85+.15*Math.sin(t*.8);
         ctx.save();
@@ -303,8 +368,8 @@
             beacon(satellite[0], satellite[1], .048, true);
             ctx.save(); ctx.translate(satellite[0], satellite[1]);
             ctx.rotate(Math.atan2(next[1] - satellite[1], next[0] - satellite[0]));
-            ctx.fillStyle = "#d9fff5"; ctx.fillRect(-.018, -.003, .036, .006);
-            ctx.fillStyle = "#85b9c8"; ctx.fillRect(-.005, -.008, .01, .016); ctx.restore();
+            relay(t);
+            ctx.restore();
         }
 
         ctx.strokeStyle = "#b6dce06b"; ctx.lineWidth = .0024; ctx.beginPath();
@@ -314,11 +379,14 @@
         // The studio's standing connections: hairline arcs with a short lit tail.
         for (const [i, path] of routes.entries()) {
             ctx.beginPath(); ctx.strokeStyle = "#f5d7a45c"; ctx.lineWidth = .0024; line(path); ctx.stroke();
-            const j = Math.floor(72 * ((t * .12 + i * .23) % 1));
+            const travel = (t-signal-i*.085)/1.52;
+            const sending = travel >= 0 && travel < 1;
+            const j = Math.floor(72 * (sending ? travel : (t * .12 + i * .23) % 1));
             ctx.beginPath(); ctx.strokeStyle = "#ffe6b3a8"; ctx.lineWidth = .0036;
-            line(path, Math.max(0, j - 7), j + 1); ctx.stroke();
+            if(sending){ctx.lineWidth=.007;ctx.strokeStyle="#98fdea";}
+            line(path, Math.max(0, j - (sending?18:7)), j + 1); ctx.stroke();
             const [x, y, z] = project(path[j]);
-            if (z > 0 || x * x + y * y > 1) beacon(x, y, .03);
+            if (z > 0 || x * x + y * y > 1) beacon(x, y, sending ? .064 : .03, sending);
         }
         const [x, y, z] = project(base);
         if (z > .01) {

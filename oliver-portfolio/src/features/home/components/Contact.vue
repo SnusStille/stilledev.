@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { launchLetter } from "../../../three/objects/post";
 import { ref, onMounted, onUnmounted } from "vue";
 import { transitions } from "../../../animations";
 import { t } from "../../../i18n/utils/translate";
@@ -21,7 +22,7 @@ onUnmounted(() => {
   <div class="contact grid" ref="contactElement">
     <div class="contact-content">
       <h2 class="contact-title" v-html="t('lets-work-together')"></h2>
-      <a class="contact-mail" href="mailto:info@stilledev.se">info@stilledev.se
+      <a class="contact-mail" @focus="launchLetter" @pointerenter="launchLetter" href="mailto:info@stilledev.se">info@stilledev.se
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 20 20 4M5 4h15v15"/></svg>
       </a>
       <Social variant="background" />

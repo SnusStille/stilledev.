@@ -172,11 +172,11 @@ const wave = () => {
 
 const wakeUp = () => {
   if (isAwake) return;
-  isAwake = true;
   const sleepingAction = actions.get("sleeping");
   const wakeUpAction = actions.get("wake-up");
   const contactIdleAction = actions.get("contact-idle");
   if (!sleepingAction || !wakeUpAction || !contactIdleAction) return;
+  isAwake = true;
 
   stopSnoreRepetition();
   playSound("gasp");
@@ -276,6 +276,8 @@ const updateContact = () => {
 const update = () => {
   const isContact = sceneWeights.contact > 0.001;
   if (isContact) {
+    // Restoring a deep scroll can fire ScrollTrigger before the clips load.
+    if (!isAwake && sceneWeights.contact >= .55) wakeUp();
     updateContact();
   } else {
     updateIntro();

@@ -81,7 +81,6 @@ const setupInAnimation = (about: HTMLElement) => {
     tl.fromTo(sceneWeightsInOut.hero, { out: 0 }, { out: 1, ease: "none", duration: 1 }, 0);
 
     tl.fromTo(room.chairScrollRotation, { x: 0, y: 0, z: 0 }, { y: -1.1, duration: 0.6, ease: "power4.out" }, 0);
-    tl.fromTo(room.chairScrollRotation, { x: 0, y: 0, z: 0 }, { x: -0.9, z: -1.3, duration: 0.6 }, 0);
 
     // Stand up early in the scroll: the chair pose is only for the hero, and
     // by the time the About copy fills the screen he should already be on his
@@ -93,25 +92,28 @@ const setupInAnimation = (about: HTMLElement) => {
 
     tl.fromTo(room.group.scale, { x: 1, y: 1, z: 1 }, { x: 0.85, y: 0.85, z: 0.85, duration: 1, ease: "none" }, 0);
     if (!isLandscape) {
-      tl.fromTo(room.group.position, { x: 0, y: 0, z: 0 }, { x: 0, y: 5.4, z: 0, duration: 1, ease: "none" }, 0);
+      tl.fromTo(room.group.position, { x: 0, y: 0, z: 0 }, { x: 0, y: 0, z: -6, duration: 1, ease: "power1.in" }, 0);
       tl.fromTo(room.group.rotation, { x: 0, y: -2.1, z: 0 }, { x: 0, y: -2.1, z: 0, duration: 1, ease: "none" }, 0);
     } else {
-      tl.fromTo(room.group.position, { x: 2, y: 0, z: 0 }, { x: 4.5, y: 5.7, z: 0, duration: 1, ease: "none" }, 0);
+      tl.fromTo(room.group.position, { x: 2, y: 0, z: 0 }, { x: 3.4, y: 0, z: -6, duration: 1, ease: "power1.in" }, 0);
       tl.fromTo(
         room.group.rotation,
         { x: 0, y: -2.3, z: 0 },
-        { x: 0.1, y: -2.3, z: 0.09, duration: 1, ease: "none" },
+        { x: 0, y: -2.18, z: 0, duration: 1, ease: "none" },
         0,
       );
     }
 
     const { waypointsPosition, waypointsRotation } = avatar;
 
+    // Keep the scanner under his feet from the moment he leaves the chair.
+    tl.fromTo(
+      [lab.group.position, waypointsPosition],
+      { x: isLandscape ? 2 : 0, y: 0, z: 0 },
+      { x: 0, y: 0, z: 6, duration: 1, ease: "power1.out" },
+      0,
+    );
     if (isLandscape) {
-      //lab
-      tl.fromTo(lab.group.position, { x: 0, y: 0, z: 6 }, { x: 0, y: 0, z: 6, duration: 1, ease: "power.1out" }, 0);
-
-      tl.fromTo(waypointsPosition, { x: 2, y: 0, z: 0 }, { x: 0, y: 0, z: 6, duration: 1, ease: "power1.out" }, 0);
       tl.fromTo(
         waypointsRotation,
         { x: 0, y: -2.3 + Math.PI / 2, z: 0 },
@@ -126,10 +128,6 @@ const setupInAnimation = (about: HTMLElement) => {
         0,
       );
     } else {
-      //lab
-      tl.fromTo(lab.group.position, { x: 0, y: 0, z: 6 }, { x: 0, y: 0, z: 6, duration: 1, ease: "none" }, 0);
-
-      tl.fromTo(waypointsPosition, { x: 0, y: 0, z: 0 }, { x: 0, y: 0, z: 6, duration: 1, ease: "power1.out" }, 0);
       tl.fromTo(
         waypointsRotation,
         { x: 0, y: -2.1 + Math.PI / 2, z: 0 },

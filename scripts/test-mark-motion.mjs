@@ -40,7 +40,7 @@ class Vector2 {
     constructor(x=0,y=0){this.x=x;this.y=y;}
     lerp(other,k){this.x+=(other.x-this.x)*k;this.y+=(other.y-this.y)*k;return this;}
 }
-const helpers = runInNewContext(bundle.slice(motionStart) + "\n({studioMarkMotion,studioDPR,studioFrameCap,studioPhoneMotion})", {
+const helpers = runInNewContext(bundle.slice(motionStart) + "\n({studioMarkMotion,studioDPR,studioFrameCap,studioPhoneMotion,studioGimbal})", {
     Math:math, Vector2, Device:{mobile:false}, Mouse:{down:false,delta:{x:0}}, Render:{TIME:0},
     matchMedia:() => ({matches:false})
 });
@@ -50,7 +50,7 @@ function exercise(phone, fps) {
     const Mouse = {down:false, delta:{x:0}}, Render = {TIME:0};
     const motion = runInNewContext(bundle.slice(motionStart) + "\nstudioMarkMotion", {
         Math:math, Vector2, Device:{mobile:phone ? {phone} : false}, Mouse, Render,
-        matchMedia:() => reduced
+        matchMedia:query => query.includes("reduced-motion") ? reduced : {matches:false}
     });
     const logo = {
         position:{y:0}, rotation:{x:0,y:0},
@@ -68,11 +68,12 @@ function exercise(phone, fps) {
     step(fps*2);
     if (phone) assert(Math.abs(logo.rotation.y - start) > .05, "Phone motion continues when scrolling stops");
     else assert.equal(logo.rotation.y, start, "Desktop remains unchanged while idle");
-    assert.equal(logo.rotation.x, 0, "The S must not rock while idle");
+    if (phone) assert(Math.abs(logo.rotation.x) > .12, "Phone pitch keeps the rim in motion");
+    else assert.equal(logo.rotation.x, 0, "Desktop has no idle tilt");
     assert.equal(logo.position.y, 0, "The S must not bob while idle");
     state.scrollProgress=.2;
     step(1);
-    assert(Math.abs(logo.rotation.y - Math.PI*2/3) < (phone ? .56 : 1e-9), "Scroll retains the historic rotation curve");
+    assert(Math.abs(logo.rotation.y - (phone ? 84*Math.PI/180 : Math.PI*2/3)) < (phone ? .82 : 1e-9), "Scroll retains the historic rotation curve");
     Mouse.down=true;
     Mouse.delta.x=1000/fps;
     step(fps);
@@ -88,6 +89,7 @@ function exercise(phone, fps) {
     step(1);
     assert.equal(logo.rotation.y, 0, "Reduced motion holds a readable face");
     assert.equal(logo.shader.uniforms.uScrollDelta.value, 0);
+    assert.equal(logo.rotation.x,0); assert.equal(logo.rotation.z,0);
 }
 for (const fps of [30,60,120]) for (const phone of [false,true]) exercise(phone,fps);
 
@@ -106,3 +108,17 @@ assert.equal(helpers.studioPhoneMotion(1000, {mobile:{phone:true}}, true), 0, "R
 assert.notEqual(helpers.studioPhoneMotion(1000, {mobile:{phone:true}}, false), helpers.studioPhoneMotion(2000, {mobile:{phone:true}}, false), "Phone chamber animates with time");
 assert.equal(bundle.split('studioPhoneMotion(Render.TIME, Device, false)').length - 1, 2, "Both scenes use bounded phone motion");
 console.log("Historic studio mark motion and render budgets passed at 30, 60 and 120 fps");
+
+const touch = runInNewContext(bundle.slice(motionStart) + "\n({studioPhoneMotion, studioGimbal})", {
+    Math:math, matchMedia:q=>({matches:q.includes("coarse")})
+});
+assert.notEqual(touch.studioPhoneMotion(1000,{mobile:false},false),0);
+for (let t=0; t<5000; t+=50) {
+    const at = ms => {
+        const r={y:touch.studioPhoneMotion(ms,{mobile:{}},false)};
+        touch.studioGimbal(r,ms,true);
+        return r;
+    };
+    const a=at(t), b=at(t+450);
+    assert(Math.hypot(a.x-b.x,a.y-b.y,a.z-b.z)>.13, "No flat spots during the turn");
+}

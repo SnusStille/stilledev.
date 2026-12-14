@@ -10,7 +10,7 @@ void main() {
     float intensity = shadow.r;
     if (intensity >= .99) discard;
 
-    vec3 color = mix(uColorShadow.rgb, uColorBackground.rgb, intensity);
+    vec3 color = vec3(.025,.027,.049);
 
-    gl_FragColor = vec4(color, 1. - smoothstep(.1, .99, intensity));
+    gl_FragColor = vec4(color, .60*(1. - smoothstep(.1, .99, intensity)));
 }

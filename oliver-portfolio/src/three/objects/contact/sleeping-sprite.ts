@@ -100,8 +100,8 @@ const tick = () => {
 
   // --- lerp opacity toward target ---
   const delta = gsap.ticker.deltaRatio(60);
-  const speed = 0.1; // adjust how fast opacity interpolates
-  uniforms.uOpacity.value = lerp(uniforms.uOpacity.value, opacityTarget, speed * delta);
+  // Exponential damping stays within [0,1] even after a slow GPU frame.
+  uniforms.uOpacity.value = lerp(uniforms.uOpacity.value, opacityTarget, 1 - Math.exp(-.16 * delta));
 
   // Hide mesh if opacity is almost zero
   if (uniforms.uOpacity.value < 0.01) mesh.visible = false;

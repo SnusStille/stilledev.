@@ -1,3 +1,4 @@
+import { sceneWeightsInOut } from "../../../animations/scenes";
 import { resources } from "../../../utils/resources";
 import { Group, Mesh, Vector3, Color } from "three";
 import { scene } from "../../core/scene";
@@ -70,6 +71,9 @@ const init = () => {
 
 const tick = () => {
   if (!aboutNumbers) return;
+  const entrance = sceneWeightsInOut.about.in;
+  group.visible = entrance > 0.02;
+  group.scale.setScalar(Math.min(1, Math.max(0, (entrance - 0.02) * 3.6)));
   const value = Math.floor(aboutProgress.value * 100);
   aboutNumbers.updateFrames(value);
 };

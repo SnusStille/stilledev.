@@ -1,3 +1,6 @@
+import { post } from "./post";
+import { exposure, updateDay, endDay } from "./daylight";
+import { architecture } from "./architecture";
 import { climate, sky, air } from "./climate";
 // The west coast seen from the studio, scanner and harbour. Reuse the two
 // existing render passes. No extra framebuffer, lighting pass or frame loop.
@@ -14,6 +17,7 @@ const uniforms = {
   uSun: { value: sky.clone() }, uAir: { value: air.clone() },
   uCursor: { value: new Vector2() },
   uClock: { value: 0 },
+  uBeacon: { value: 0 },
   uHarbour: { value: 0 },
   uRatio: { value: 1 },
 };
@@ -26,6 +30,7 @@ const planes: Mesh<PlaneGeometry, ShaderMaterial>[] = [];
 function init() {
   armillary.init();
   climate.init();
+  endDay();
   uniforms.uSun.value.copy(sky);
   uniforms.uAir.value.copy(air);
   window.addEventListener("pointermove", move, { passive: true });
@@ -43,8 +48,15 @@ function init() {
     target.add(mesh);
   }
 }
+// International Morse timing, one dot per 180 ms. The harbour light signs STILLE.
+const callsign = ["...", "-", "..", ".-..", ".-..", "."]
+  .map(letter=>[...letter].map(c=>c==="."?"1":"111").join("0")).join("000")+"0000000";
 function tick(time: number) {
-  uniforms.uSun.value.lerp(sky,.04);
+  updateDay();
+  uniforms.uBeacon.value = reduced.matches ? 1 : Number(callsign[Math.floor(time/.18)%callsign.length]);
+  architecture.tick();
+  post.tick(time);
+  uniforms.uSun.value.copy(exposure);
   uniforms.uAir.value.lerp(air,.018);
   armillary.tick(time, sceneWeights.about, threeSizes.pixelRatio);
   uniforms.uClock.value = reduced.matches ? 1 : time;
@@ -56,6 +68,7 @@ function tick(time: number) {
 function destroy() {
   armillary.destroy();
   climate.destroy();
+  endDay();
   window.removeEventListener("pointermove", move);
   for (const mesh of planes.splice(0)) {
     mesh.removeFromParent();

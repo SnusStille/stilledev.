@@ -1,3 +1,5 @@
+import { post } from "./post";
+import { architecture } from "./architecture";
 import { soundscape } from "./soundscape";
 import { avatar } from "./avatar";
 import { avatarHologram } from "./avatar/hologram";
@@ -18,6 +20,8 @@ const init = () => {
   gridFloor.init();
   lab.init();
   room.init();
+  architecture.init();
+  post.init();
   sleepingSprite.init();
 
   renderer.compile();
@@ -31,6 +35,8 @@ const destroy = () => {
   darkPlane.destroy();
   gridFloor.destroy();
   lab.destroy();
+  post.destroy();
+  architecture.destroy();
   room.destroy();
   sleepingSprite.destroy();
 };

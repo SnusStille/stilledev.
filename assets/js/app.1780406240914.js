@@ -66,7 +66,13 @@ updateLayout().then(updateContactLabels),active?(_this.ui.show(),_this.ui.shader
         const k=f*f*(3-2*f);
         const turn=Math.PI+(reduced.matches?0:(1-k)*1.24+.52*Math.sin((p-.58)*7)+studioPhoneMotion(Render.TIME, Device, false));
         logo.rotation.y=turn;
-        if(logo_particle?.rotation)logo_particle.rotation.y=turn;
+        const mobile = !reduced.matches && studioPocket(Device);
+        studioGimbal(logo.rotation, Render.TIME, mobile);
+        if(logo_particle?.rotation){
+            logo_particle.rotation.x=logo.rotation.x;
+            logo_particle.rotation.y=turn;
+            logo_particle.rotation.z=logo.rotation.z;
+        }
         logo.visible=k>.001;
         if (logo_particle) logo_particle.visible=!reduced.matches&&k<.999;
         metal.set("uAlpha",k);
@@ -105,10 +111,11 @@ function studioMarkMotion(scene) {
         const still = reduced.matches;
         delta.lerp(!still && Mouse.down ? Mouse.delta : zero, .07);
         if (!still) rotation += delta.x * (Device.mobile ? .0075 : .0025) * .5;
-        logo.rotation.x = restX;
+        const mobile = !still && studioPocket(Device);
+        studioGimbal(logo.rotation, Render.TIME, mobile, restX);
         logo.position.y = Math.range(p, -1, 1, 6, -2);
         logo.rotation.y = still ? restY :
-            -Math.radians(200) * (-.5 + p) + Math.radians(60) + 2 * rotation + studioPhoneMotion(Render.TIME, Device, false);
+            -Math.radians(200) * (-.5 + p) + Math.radians(mobile ? 24 : 60) + 2 * rotation + studioPhoneMotion(Render.TIME, Device, false);
         const dif = scrollDelta - p;
         scrollDelta = p;
         const uniform = logo.shader.uniforms.uScrollDelta;
@@ -116,12 +123,23 @@ function studioMarkMotion(scene) {
     };
 }
 
-// The former chamber animation used the same slow rocking frequencies. Keep
-// this bounded and frame-rate independent, and do not animate on desktop.
+// Some embedded browsers and tablets report a coarse pointer without a
+// phone flag. Re-evaluate the media query on rotation, without layout reads.
+const studioTouchView = matchMedia("(max-width: 700px), (pointer: coarse) and (max-width: 1180px)");
+function studioPocket(device) {
+    return !!(device.mobile || studioTouchView.matches);
+}
 function studioPhoneMotion(time, device, reduced) {
-    if (!device.mobile?.phone || reduced) return 0;
-    const seconds = time * .001;
-    return .46 * Math.sin(seconds * 1.13) + .09 * Math.sin(seconds * 2.26);
+    if (reduced || !studioPocket(device)) return 0;
+    const phase = time * .00137;
+    return .69 * Math.sin(phase) + .11 * Math.sin(2 * phase);
+}
+// The pitch is a quarter turn out of phase. When the face is broadside or
+// reaches the end of its turn, the rim and the bevel still catch moving light.
+function studioGimbal(rotation, time, mobile, restX = 0) {
+    const phase = time * .00137;
+    rotation.x = restX + (mobile ? .29 * Math.cos(phase) : 0);
+    rotation.z = mobile ? .14 * Math.sin(phase + .66) : 0;
 }
 
 // One DPR for the canvas and every post-processing target. Never supersample a

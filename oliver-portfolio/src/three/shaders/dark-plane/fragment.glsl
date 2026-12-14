@@ -1,30 +1,19 @@
 varying vec2 vUv;
-varying vec2 vRectUv;
-
 uniform sampler2D uTexture;
 uniform vec3 uVignetteColor;
-uniform vec2 uRectSize;
-uniform float uRadius;
-
-// Rounded rectangle SDF
-float roundedRect(vec2 p, vec2 size, float radius) {
-    vec2 d = abs(p) - size + vec2(radius);
-    float outsideDist = length(max(d, 0.0));
-    float insideDist = min(max(d.x, d.y), 0.0);
-    return outsideDist + insideDist - radius;
-}
+uniform float uEntrance;
+uniform float uAspectRatio;
 
 void main() {
-    vec4 color = texture2D(uTexture, vUv);
+    vec3 plate = texture2D(uTexture, vUv).rgb;
+    float vignette = smoothstep(0.3, 0.8, distance(vUv, vec2(0.5)) * 0.8);
+    plate = mix(plate, uVignetteColor, vignette);
 
-    // Vignette
-    float distToCenter = distance(vUv, vec2(0.5));
-    distToCenter = smoothstep(0.3, 0.8, distToCenter * 0.8);
-    color.rgb = mix(color.rgb, uVignetteColor, distToCenter);
-
-    // Compute SDF and alpha
-    float dist = roundedRect(vRectUv, uRectSize, uRadius);
-    float alpha = 1.0 - smoothstep(-0.002, 0.0, -dist);
-
-    gl_FragColor = vec4(color.rgb, alpha);
+    // The projected scanner travels up from the floor. Use scroll position
+    // alone so the optical seam tracks the dolly in both directions.
+    float x = (vUv.x - 0.5) * min(uAspectRatio, 1.55);
+    float edge = 1.50 * uEntrance - 0.16 - vUv.y - 0.36 * x * x;
+    float alpha = smoothstep(-0.102, 0.085, edge);
+    float rim = exp(-abs(edge) * 270.0) + 0.21 * exp(-abs(edge) * 27.0);
+    gl_FragColor = vec4(plate + vec3(0.36, 0.90, 0.95) * rim, alpha);
 }

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { sampleTime, toggleDay } from "../../../three/objects/daylight";
 import { temperature } from "../../../three/objects/climate";
 import { ref } from "vue";
 import { t } from "../../../i18n/utils/translate";
@@ -45,7 +46,13 @@ const arc = stars.map(point => point.join(",")).join(" ");
           </button>
           <h1 class="hero-title">Stilledev<span class="hero-title-dot">.</span></h1>
           <span class="hero-edition">{{ t("job-title") }}　/　57°42′ N</span>
-          <a v-if="temperature" class="forecast" href="https://www.smhi.se/" target="_blank" rel="noopener noreferrer" title="Gothenburg forecast · SMHI">{{ temperature }}　/　SMHI <svg viewBox="0 0 16 16" width="10" height="10" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 13L13 3M4 3H13V12"/></svg></a>
+          <div class="exposure">
+          <button type="button" class="sun-dial" :aria-pressed="!!sampleTime" title="Preview a day in Gothenburg" aria-label="Toggle a day in Gothenburg" @click="toggleDay">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18Z" fill="currentColor"/></svg>
+            <span v-if="sampleTime">{{ sampleTime }}　/　Preview</span>
+          </button>
+          <a v-if="temperature && !sampleTime" class="forecast" href="https://www.smhi.se/" target="_blank" rel="noopener noreferrer" title="Gothenburg forecast · SMHI">{{ temperature }}　/　SMHI <svg viewBox="0 0 16 16" width="10" height="10" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 13L13 3M4 3H13V12"/></svg></a>
+          </div>
         </div>
       </div>
     </div>
@@ -53,7 +60,11 @@ const arc = stars.map(point => point.join(",")).join(" ");
 </template>
 
 <style scoped lang="scss">
-.forecast { pointer-events:auto; font: 12px var(--font-studio); color: #ceeeeb; letter-spacing:.1em; width:fit-content; padding: 6px 0; }
+.exposure,.sun-dial,.forecast {display:flex;align-items:center;gap:8px;white-space:nowrap;pointer-events:auto}
+.sun-dial {background:none;border:0;padding:0 6px;min-width:36px;margin-left:-6px;color:#cef6ef;min-height:38px;font:12px var(--font-studio);text-transform:uppercase;cursor:pointer}
+.sun-dial:focus-visible {outline:1px solid currentColor;outline-offset:3px}
+.sun-dial:hover, .sun-dial[aria-pressed="true"] {color:#ffe7a4}
+.forecast { font: 12px var(--font-studio); color: #ceeeeb; letter-spacing:.1em; width:fit-content; padding: 6px 0; }
 .forecast:hover { color:white; }
 .hero-content-copys { text-shadow:0 2px 6px #031826ad,0 4px 24px #061828b0; }
 .hero {

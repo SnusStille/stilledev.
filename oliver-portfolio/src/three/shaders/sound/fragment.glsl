@@ -1,5 +1,5 @@
 varying vec2 vUv;
-uniform float uClock, uRatio, uHarbour;
+uniform float uClock, uRatio, uHarbour, uBeacon;
 uniform vec2 uCursor;
 uniform vec4 uSun, uAir;
 float salt(vec2 p);
@@ -123,7 +123,7 @@ void main() {
         float beam=exp(-abs(light.y-.08*abs(light.x)*angle)/(abs(light.x)*.052+.001));
         vec3 honey=vec3(1.,.72,.34)*(1.-.82*daylight);
         col+=uHarbour*honey*(beam*.32*smoothstep(.0,.32,angle)*exp(-abs(headland)*8.)+
-           .77*exp(-length(light)*120.)+1.6*cut(length(light)-.003,pix));
+           (.14+uBeacon)*exp(-length(light)*74.)+(1.1+uBeacon)*cut(length(light)-.004,pix));
         if (sea<0.) {
             // Perspective compression toward the horizon, with finer
             // highlights at longer distances and broad crests close by.

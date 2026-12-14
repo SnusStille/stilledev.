@@ -24,6 +24,7 @@ const parallaxGroup = new Group();
 scene.instance.add(parallaxGroup);
 parallaxGroup.add(instance);
 
+const still = matchMedia("(prefers-reduced-motion: reduce)");
 const cursor = { x: 0, y: 0 };
 
 const init = () => {
@@ -83,11 +84,20 @@ const tick = () => {
     }
   }
 
-  updateParallax(parallaxGroup);
+  if (!still.matches) updateParallax(parallaxGroup);
 
   if (isContact) {
     calculateContactTransform();
   } else {
+    if(!still.matches) {
+      // Dolly in an arc while the chair turns. Both endpoints retain the
+      // authored camera, and scrubbing backwards retraces the same shot.
+      const rise=sceneWeightsInOut.hero.out;
+      const path=Math.sin(Math.PI*rise);
+      instance.position.x+=path*(sizes.isLandscape?1.14:.57);
+      instance.position.y-=path*.46;
+      instance.position.z-=path*1.24;
+    }
     instance.lookAt(waypoints.focus);
   }
 };
