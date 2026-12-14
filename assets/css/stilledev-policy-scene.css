@@ -2280,3 +2280,95 @@ body.legal-page[data-legal-theme="light"] { background: #fbfdfd; color: #0b1518;
     .legal-seal, .legal-about > summary { display: none; }
     .legal-about::details-content { content-visibility: visible; }
 }
+
+/* Seven etched glass sheets, one per policy. The paper view remains printable. */
+@media screen {
+    .legal-main .legal-header--overview:has(.legal-prism) {
+        background:
+          radial-gradient(ellipse at 82% 54%,var(--legal-glow),transparent 44%),
+          linear-gradient(115deg,var(--legal-panel-strong),var(--legal-panel));
+        border-color:var(--legal-rule-strong);
+        border-radius:20px;
+    }
+    .legal-main .legal-header--overview:has(.legal-prism)::after {
+        background:repeating-linear-gradient(123deg,transparent 0 8px,var(--legal-rule) 8px 9px);
+        opacity:.36;
+    }
+    .legal-header--overview .legal-prism {
+        position:absolute;
+        width:min(24%,11.2rem);
+        aspect-ratio:1;
+        right:10%;
+        top:54%;
+        translate:0 -50%;
+        perspective:560px;
+        z-index:0;
+        pointer-events:none;
+        color:var(--legal-accent);
+    }
+    .legal-prism>div {
+        width:100%;height:100%;
+        transform-style:preserve-3d;
+        transform:rotateX(calc(54deg + var(--tilt,0deg))) rotateZ(calc(-34deg + var(--turn,0deg)));
+    }
+    .legal-prism i {
+        position:absolute;inset:0;
+        display:grid;place-items:center;
+        border-radius:13%;
+        border:1px solid currentColor;
+        background:linear-gradient(115deg,#c8fff85c,#91cbe510 38%,#57bfc712 68%,#5affd84d),#0f303972;
+        box-shadow:inset 1px 2px 1px #fff5, inset -1px -1px 5px #7fefee3b,0 6px 12px #02070c40;
+        transform:translateZ(calc(var(--sheet)*clamp(7px,1.08vw,17px)));
+        opacity:.65;
+    }
+    .legal-prism i:nth-child(1){--sheet:3;opacity:1}
+    .legal-prism i:nth-child(2){--sheet:2}
+    .legal-prism i:nth-child(3){--sheet:1}
+    .legal-prism i:nth-child(4){--sheet:0}
+    .legal-prism i:nth-child(5){--sheet:-1}
+    .legal-prism i:nth-child(6){--sheet:-2}
+    .legal-prism i:nth-child(7){--sheet:-3}
+    .legal-prism i.is-dim {opacity:.09}
+    .legal-header--overview .legal-prism .legal-seal {position:static;width:84%;opacity:1;color:#e3fff9}
+    .legal-header--overview:has(.legal-about[open]) .legal-prism {opacity:.12;top:10rem}
+    .legal-main .legal-finder:not([hidden]) {
+        display:flex;align-items:center;gap:12px;
+        padding:.4rem 1rem;
+        border:1px solid var(--legal-rule-strong);
+        background:var(--legal-panel);
+        border-radius:12px;
+        color:var(--legal-accent);
+        margin-top:.4rem;
+    }
+    .legal-finder input {
+        width:100%;flex:1;min-width:0;height:40px;
+        background:none;border:0;outline:none;
+        font:400 16px/1.3 var(--legal-text-face);
+        color:var(--legal-text);padding:0;
+        user-select:text;
+    }
+    .legal-finder input::placeholder{color:var(--legal-muted)}
+    .legal-finder output {white-space:nowrap;font:12px var(--legal-mono)}
+    .legal-finder:focus-within {outline:1px solid var(--legal-accent);outline-offset:3px}
+    .legal-index--policies .legal-index-note {max-width:70ch;font-size:.81rem}
+    .legal-main .legal-index--policies a {border-left:2px solid var(--legal-rule-strong)}
+    .legal-main .legal-index--policies a:is(:hover,:focus-visible) {border-left-color:var(--legal-accent)}
+    .legal-header--doc .legal-kicker {color:var(--legal-accent)}
+    .legal-main .legal-index-desc {color:var(--legal-body)}
+    .legal-main .legal-nav-list a[aria-current]{box-shadow:inset 2px 0 var(--legal-accent)}
+}
+@media screen and (prefers-reduced-motion:no-preference) {
+    .legal-prism>div {transition:transform .65s cubic-bezier(.15,.55,.3,1)}
+    .legal-prism,.legal-prism i {transition:opacity .28s}
+}
+@media screen and (max-width:620px) {
+    .legal-header--overview .legal-prism {right:7%;width:18%;top:6.9rem}
+    .legal-prism i{transform:translateZ(calc(var(--sheet)*3px))}
+    .legal-main .legal-finder:not([hidden]) {padding:.2rem .65rem;gap:8px}
+    .legal-finder input::placeholder{font-size:.82rem}
+    .legal-finder output {font-size:10px}
+}
+@media print {
+    .legal-prism,.legal-finder{display:none!important}
+    .legal-main .legal-index--policies li[hidden]{display:list-item!important}
+}

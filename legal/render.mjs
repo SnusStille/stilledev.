@@ -152,7 +152,7 @@ function overviewRows(lang, read) {
             data ? `${t.pages.replace("{n}", data.pages)}` : null,
         ].filter(Boolean).join(" · ");
         return `
-        <li><a href="${legalPath(lang, doc.slug, read)}">
+        <li${read ? "" : ` data-topics="${escape(loadLegalDocument(doc, lang).sections.map(section => section.title).join(" "))}"`}><a href="${legalPath(lang, doc.slug, read)}">
             <span class="legal-index-title">
                 <span class="legal-index-ref">${doc.id}</span>
                 <strong>${escape(doc.title[lang])}</strong>
@@ -175,6 +175,11 @@ function overviewList(lang, read) {
             <p class="legal-index-note">${t.aboutVersions}</p>
         </div>
         ${anyDraft ? `<p class="legal-status legal-status--draft"><span aria-hidden="true">●</span> ${escape(STATUS_LABELS.draft[lang])}</p>` : ""}
+        ${read ? "" : `<div class="legal-finder" hidden>
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M15 15 L22 22"/></svg>
+            <input type="search" autocomplete="off" maxlength="96" aria-label="${lang === "sv" ? "Sök dokument och ämnen" : "Find documents and topics"}" placeholder="${lang === "sv" ? "Sök dokument och ämnen" : "Find documents and topics"}">
+            <output aria-live="polite"></output>
+        </div>`}
         ${overviewRows(lang, read)}
     </section>
     <p class="legal-index-footnote">${t.indexNote}</p>`;
@@ -209,7 +214,9 @@ function documentBody(doc, lang, read, printable) {
             </div>
             <h1 id="stilledev-policy-title" tabindex="-1">${titleWithMark(t.heading)}</h1>
             <p class="legal-subtitle">${t.subtitle}</p>
-            ${printable || read ? introduction : `${engraving()}
+            ${printable || read ? introduction : `<div class="legal-prism" aria-hidden="true">
+                <div>${documents.slice(1).map((_,i) => `<i>${i===0?engraving():""}</i>`).join("")}</div>
+            </div>
             <details class="legal-about">
                 <summary>${detailsLabel}</summary>
                 ${introduction}
@@ -298,7 +305,7 @@ ${printable ? `<style>${styles}</style>` : `
 <link rel="icon" href="/assets/meta/stilledev.svg?v=7" type="image/svg+xml">
 <link rel="stylesheet" href="/assets/css/stilledev-scene-nav.css">
 <link rel="stylesheet" href="/assets/css/stilledev-preferences.css">
-<link rel="stylesheet" href="/assets/css/stilledev-policy-scene.css?v=10">
+<link rel="stylesheet" href="/assets/css/stilledev-policy-scene.css?v=11">
 <script src="/assets/js/stilledev-preferences.js?v=2"></script>
 <script defer src="/assets/js/stilledev-music.js?v=4"></script>
 <script defer src="/assets/js/stilledev-clipboard.js"></script>

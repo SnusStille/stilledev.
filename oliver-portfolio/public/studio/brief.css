@@ -120,3 +120,16 @@ textarea::placeholder{color:#a7bac3}
  main:has(#scope:not([hidden])) aside{display:none}
  main:has(#scope:not([hidden])){grid-template-rows:1fr}
 }
+#print{min-height:40px;color:var(--ice);font:13px Architekt,monospace;text-decoration:underline;text-underline-offset:.3em}
+@media print{
+  :root{color-scheme:light}
+  body.studio-sky,main,section,#summary:not([hidden]){display:block;position:static;height:auto;max-height:none;overflow:visible;color:black;background:white;border:0;padding:0}
+  header,aside,.status,#chat,#back,#scope,#print,#contact,#notice,.studio-sky::before{display:none!important}
+  #summary::before{content:"STILLEDEV   /   CUSTOM WEBSITES   /   PROJECT 01";font:12pt Architekt,monospace}
+  #summary h2{font-size:27pt}
+  #summary dt,#summary p,#quote{color:#213541}
+  #summary dl{display:block}
+  #summary dt{padding:10pt 0 2pt;break-after:avoid}
+  #summary dd{border:0;padding:0 0 6pt}
+  #quote{break-inside:avoid}
+}

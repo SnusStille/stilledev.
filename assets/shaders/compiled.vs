@@ -2585,7 +2585,20 @@ void main() {
     gl_FragColor = vec4((border.rgb * border.a + fill.rgb * fill.a * (1. - border.a)) / alpha, uAlpha * alpha);
 }{@}AboutComposite.fs{@}void main() {
     gl_FragColor = texture2D(tDiffuse, vUv);
-}{@}AboutLogoShader.glsl{@}#!ATTRIBUTES
+}{@}studioMetal.glsl{@}
+// One silver finish for the whole badge, including the bevel on the hoop.
+vec3 studioMetal(vec3 reflected, vec3 N, vec3 V, vec3 point, float t) {
+    vec3 n = normalize(N);
+    vec3 v = normalize(V);
+    float edge = 1.0 - abs(dot(n,v));
+    vec3 env = clamp(reflected, 0.0, 1.4);
+    float y = dot(env, vec3(.2126,.7152,.0722));
+    float sweep = point.y - .37*point.x + .042*n.x - .52*sin(t*.48);
+    float silk = exp(-24.0*abs(sweep));
+    vec3 silver = vec3(.96,.982,1.) * (.18 + .63*y + .24*silk + .36*edge*edge);
+    return silver + (env-vec3(y))*.15;
+}
+{@}AboutLogoShader.glsl{@}#!ATTRIBUTES
 
 #!UNIFORMS
 uniform sampler2D tMap;
@@ -2637,6 +2650,7 @@ void main() {
 #require(range.glsl)
 #require(simplenoise.glsl)
 #require(fresnel.glsl)
+#require(studioMetal.glsl)
 #require(rgbshift.fs)
 #require(radialblur.fs)
 #require(normalmap.glsl)
@@ -2717,6 +2731,7 @@ void main() {
     color.rgb = hsv2rgb(hueShift);
 
     color.rgb = pow(color.rgb*1.0, vec3(1.5));
+    color.rgb = studioMetal(color.rgb, vNormal, vViewDir, vPos, time);
     color.a *= uAlpha;
     
     #drawbuffer Color gl_FragColor = color;
@@ -3967,6 +3982,7 @@ void main() {
 #require(range.glsl)
 #require(simplenoise.glsl)
 #require(fresnel.glsl)
+#require(studioMetal.glsl)
 #require(rgbshift.fs)
 #require(radialblur.fs)
 #require(normalmap.glsl)
@@ -4047,7 +4063,7 @@ void main() {
     float band = abs(vPos.y-.36*vPos.x-.53*sin(time*.61+uScrollDelta*.22));
     color += vec3(.17,.57,.72)*rim*rim + vec3(.28,.39,.45)*exp(-band*30.);
     color += vec3(.16,.22,.28) * (.7+.3*cos(vPos.y*11.+time*.5));
-    gl_FragColor = vec4(color, uAlpha);
+    gl_FragColor = vec4(studioMetal(color, vNormal, vViewDir, vPos, time), uAlpha);
 }{@}HomeVideoShader.glsl{@}#!ATTRIBUTES
 
 #!UNIFORMS

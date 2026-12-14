@@ -1,6 +1,7 @@
 // The west coast seen from the studio, scanner and harbour. Reuse the two
 // existing render passes. No extra framebuffer, lighting pass or frame loop.
 import { Mesh, PlaneGeometry, ShaderMaterial, Vector2 } from "three";
+import { armillary } from "./lab/armillary";
 import { scene } from "../core/scene";
 import { renderTarget } from "../core/renderTarget";
 import { sceneWeights } from "../../animations/scenes";
@@ -20,6 +21,7 @@ const move = (e: PointerEvent) => {
 };
 const planes: Mesh<PlaneGeometry, ShaderMaterial>[] = [];
 function init() {
+  armillary.init();
   window.addEventListener("pointermove", move, { passive: true });
   for (const target of [scene.instance, renderTarget.scene]) {
     const mesh = new Mesh(new PlaneGeometry(2, 2), new ShaderMaterial({
@@ -36,6 +38,7 @@ function init() {
   }
 }
 function tick(time: number) {
+  armillary.tick(time, sceneWeights.about, threeSizes.pixelRatio);
   uniforms.uClock.value = reduced.matches ? 1 : time;
   uniforms.uRatio.value = threeSizes.width / Math.max(1, threeSizes.height);
   uniforms.uHarbour.value = sceneWeights.contact;
@@ -43,6 +46,7 @@ function tick(time: number) {
   else uniforms.uCursor.value.set(0,0);
 }
 function destroy() {
+  armillary.destroy();
   window.removeEventListener("pointermove", move);
   for (const mesh of planes.splice(0)) {
     mesh.removeFromParent();

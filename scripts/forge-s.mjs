@@ -1,4 +1,4 @@
-// The chamber's two arcs also define the solid badge in Home, About and Footer.
+// One solid relief for Home, About, the water chamber and Footer.
 // Build one centered, non-indexed mesh with a circular rim and bevelled faces.
 import { Shape, Path, ExtrudeGeometry } from "../oliver-portfolio/node_modules/three/build/three.module.js";
 import { readFileSync, writeFileSync } from "node:fs";
@@ -51,14 +51,15 @@ mesh.boundingSphere={center:{x:0,y:0,z:0},radius:.35};
 const file="assets/geometry/home/orbit-s.json";
 writeFileSync("dist/"+file,JSON.stringify(mesh,(_,n)=>typeof n==="number"?+n.toFixed(6):n));
 
-// Reject stale scene references and keep the particle outline aligned with the mesh.
+// Check both the editor and production data, including which layers actually render.
 for (const suffix of ["",".1780406240914"]) {
     const config=JSON.parse(readFileSync("dist/assets/data/uil"+suffix+".json","utf8"));
-    for (const layer of ["2_About","8_ParticleTest"]) {
+    for (const layer of ["2_About","8_ParticleTest","18_TreeScene"]) {
         if(config["INPUT_Config_"+layer+"_geometry"].src!==file) throw Error("Unexpected mark on "+layer);
     }
-}
-const shaders=readFileSync("dist/assets/shaders/compiled.vs","utf8");
-for (const token of ["q.y -= "+radius,"vec2("+stretch+", 1.)","arc - "+stroke,"float r = "+ring+" + "+2*rim]) {
-    if(!shaders.includes(token)) throw Error("Check particle mark: "+token);
+    if(config.sl_TreeScene_18_deleted || !config.INPUT_Config_18_TreeScene_visible ||
+       !config.sl_TreeScene_22_deleted ||
+       config.INPUT_Config_18_TreeScene_shader!==config.INPUT_Config_8_ParticleTest_shader.split("|")[0]) {
+        throw Error("The chamber must render the solid studio badge without the particle layer");
+    }
 }

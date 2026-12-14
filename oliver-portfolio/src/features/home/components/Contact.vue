@@ -37,7 +37,7 @@ onUnmounted(() => {
   padding-top: max(var(--space-lg), 105px);
 
   @include mixins.mq("md") {
-    padding-top: var(--space-xxl);
+    padding-top: max(115px, var(--space-xxl));
   }
 
   &-content {
@@ -53,7 +53,7 @@ onUnmounted(() => {
     }
 
     @include mixins.mq("md") {
-      gap: var(--space-xl);
+      gap: clamp(18px, 4vh, var(--space-xl));
       grid-column: 1 / 6;
       padding-top: max(var(--space-lg), 105px);
     }

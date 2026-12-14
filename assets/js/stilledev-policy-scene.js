@@ -66,7 +66,59 @@
         (target || reader.querySelector("h1")).focus({ preventScroll: true });
     }
 
+    function setupArchive(main) {
+        const finder = main.querySelector(".legal-finder");
+        if (!finder || !finder.hidden) return;
+        const sv = main.lang === "sv";
+        const input = finder.querySelector("input");
+        const output = finder.querySelector("output");
+        const fold = text => text.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+        const rows = [...main.querySelectorAll(".legal-index--policies li")].map(node => ({
+            node, terms: fold(node.textContent + " " + node.dataset.topics)
+        }));
+        const prism = main.querySelector(".legal-prism");
+        const plates = prism.querySelectorAll("i");
+        function filter() {
+            const words = fold(input.value.trim()).split(/\s+/);
+            let visible = 0;
+            rows.forEach(({node, terms}, i) => {
+                node.hidden = !words.every(word => terms.includes(word));
+                plates[i].classList.toggle("is-dim", node.hidden);
+                if (!node.hidden) visible++;
+            });
+            output.textContent = visible ? visible + " / " + rows.length : (sv ? "Inga träffar" : "No results");
+        }
+        finder.hidden = false;
+        input.addEventListener("input",filter);
+        input.addEventListener("keydown",event => {
+            if (event.key === "Escape" && input.value) {
+                event.stopPropagation();
+                event.preventDefault();
+                input.value = "";
+                filter();
+            } else if (event.key === "Enter") {
+                const results = rows.filter(row => !row.node.hidden);
+                if (results.length === 1) results[0].node.querySelector("a").click();
+            }
+        });
+        filter();
+        const header = prism.closest("header");
+        header.addEventListener("pointermove", e => {
+            if (reducedMotion.matches || e.pointerType !== "mouse") return;
+            const rect = header.getBoundingClientRect();
+            const x = (e.clientX-rect.left)/rect.width - .5;
+            const y = (e.clientY-rect.top)/rect.height - .5;
+            prism.style.setProperty("--tilt", (y*22)+"deg");
+            prism.style.setProperty("--turn", (x*29)+"deg");
+        });
+        header.addEventListener("pointerleave", () => {
+            prism.style.removeProperty("--tilt");
+            prism.style.removeProperty("--turn");
+        });
+    }
+
     function reveal(main, state, hash, position) {
+        setupArchive(main);
         const entering = !active;
         clearTimeout(closeTimer);
         entry = state;

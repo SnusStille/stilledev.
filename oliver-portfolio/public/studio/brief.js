@@ -32,6 +32,15 @@ function progress() {
 }
 let state={revision:0,transcript:[]},busy=false;
 const input=$("#message"),historyBox=$("#history");
+// Only a preset ID crosses the route. Visitors can edit the suggestion before sending.
+const style = new URLSearchParams(location.hash.slice(1)).get("style");
+const starter = new Map([
+    ["folio","I like an editorial style with warm paper tones, serif type and space for photography."],
+    ["signal","I like an immersive style with dark glass, light effects and subtle motion."],
+    ["graphic","I like strong typography, bold colour and a graphic product grid."],
+]).get(style);
+if (style) window.history.replaceState(null, "", location.pathname);
+$("#print").onclick=()=>window.print();
 function line(parent,tag,value,cls="") {
     const node=document.createElement(tag);
     node.className=cls;
@@ -92,6 +101,7 @@ async function request(action,data={}) {
         } else {
             if(!Array.isArray(result.transcript)) throw 503;
             state=result;
+            if(action==="resume" && !state.revision && starter && !input.value) input.value=starter+" My project is ";
             if(action==="discard") clear();
             render();
         }
@@ -116,7 +126,7 @@ function clear(){
 $("#review").onclick=()=>review(true);
 $("#back").onclick=()=>review(false);
 $("#discard").onclick=()=>{if(confirm("Delete this conversation and draft?")) request("discard");};
-$("#ideas").onclick=e=>{if(e.target.matches("button")){input.value=e.target.textContent+" for ";input.focus();}};
+$("#ideas").onclick=e=>{if(e.target.matches("button")){input.value=(starter && input.value.startsWith(starter) ? starter+" " : "")+e.target.textContent+" for ";input.focus();}};
 input.onkeydown=e=>{
     if(e.key==="Enter"&&!e.shiftKey&&!e.isComposing&&matchMedia("(pointer:fine)").matches){
         e.preventDefault();$("#composer").requestSubmit();

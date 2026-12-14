@@ -777,10 +777,10 @@
 	},
 	"HomeLogoShader/HomeLogoShader/Element_18_TreeScene/_tx_tNormal": {
 		"compressed": false,
-		"filename": "CABLES___PBR_Normal.jpg",
+		"filename": "alien_cracked_2_normal.png",
 		"prefix": "assets/images",
 		"relative": "assets/images",
-		"src": "assets/images/tree_room/CABLES___PBR_Normal.jpg",
+		"src": "assets/images/pbr/alien_cracked_2_normal.png",
 		"useCompressed": false
 	},
 	"HomeLogoShader/HomeLogoShader/Element_18_TreeScene/_txtMRO": {
@@ -792,19 +792,19 @@
 		"useCompressed": false
 	},
 	"HomeLogoShader/HomeLogoShader/Element_18_TreeScene/_txtMap": {
-		"compressed": "ktx2",
+		"compressed": false,
 		"filename": "matcap-test.jpg",
 		"prefix": "assets/images",
 		"relative": "assets/images",
 		"src": "assets/images/room/matcap-test.jpg",
-		"useCompressed": true
+		"useCompressed": false
 	},
 	"HomeLogoShader/HomeLogoShader/Element_18_TreeScene/_txtNormal": {
 		"compressed": false,
-		"filename": "CABLES___PBR_Normal.jpg",
+		"filename": "alien_cracked_2_normal.png",
 		"prefix": "assets/images",
 		"relative": "assets/images",
-		"src": "assets/images/tree_room/CABLES___PBR_Normal.jpg",
+		"src": "assets/images/pbr/alien_cracked_2_normal.png",
 		"useCompressed": false
 	},
 	"HomeLogoShader/HomeLogoShader/Element_2_About/_tx_tMap": {
@@ -1176,13 +1176,13 @@
 	"INPUT_Config_18_CleanRoom_renderOrder": 2,
 	"INPUT_Config_18_CleanRoom_sortIndex": 2,
 	"INPUT_Config_18_TreeScene_transparent": true,
-	"INPUT_Config_18_TreeScene_visible": false,
+	"INPUT_Config_18_TreeScene_visible": true,
 	"INPUT_Config_18_TreeScene_blending": "shader_normal_blending",
 	"INPUT_Config_18_TreeScene_geometry": {
-		"filename": "logo.json",
+		"filename": "orbit-s.json",
 		"prefix": "",
 		"relative": "assets/geometry/home",
-		"src": "assets/geometry/home/logo.json"
+		"src": "assets/geometry/home/orbit-s.json"
 	},
 	"INPUT_Config_18_TreeScene_name": "logo",
 	"INPUT_Config_18_TreeScene_parent": "sl_TreeScene_group_0",
@@ -2996,8 +2996,8 @@
 		1
 	],
 	"MESH_Element_18_TreeSceneposition": [
-		0,
-		0,
+		0.29,
+		4.29,
 		0
 	],
 	"MESH_Element_18_TreeScenerotation": [
@@ -3006,9 +3006,9 @@
 		0
 	],
 	"MESH_Element_18_TreeScenescale": [
-		1,
-		1,
-		1
+		4.4,
+		4.4,
+		4.4
 	],
 	"MESH_Element_18_home_sceneposition": [
 		0,
@@ -7336,7 +7336,6 @@
 	"sl_Work_7_deleted": true,
 	"sl_TreeScene_0_deleted": true,
 	"sl_TreeScene_16_deleted": true,
-	"sl_TreeScene_18_deleted": true,
 	"sl_TreeScene_11_deleted": true,
 	"sl_TreeScene_12_deleted": true,
 	"sl_TreeScene_13_deleted": true,
@@ -7406,5 +7405,9 @@
 		"relative": "assets/images",
 		"src": "assets/images/room/concrete-polished-normal.jpg",
 		"useCompressed": false
-	}
+	},
+	"sl_TreeScene_22_deleted": true,
+	"INPUT_Config_18_TreeScene_depthTest": true,
+	"INPUT_Config_18_TreeScene_depthWrite": true,
+	"HomeLogoShader/HomeLogoShader/Element_18_TreeScene/uAlpha": 1
 }
