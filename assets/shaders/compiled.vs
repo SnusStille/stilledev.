@@ -2732,6 +2732,14 @@ void main() {
 
     color.rgb = pow(color.rgb*1.0, vec3(1.5));
     color.rgb = studioMetal(color.rgb, vNormal, vViewDir, vPos, time);
+    // Keep the type legible while the large moving face crosses it.
+    vec2 screen = gl_FragCoord.xy / resolution;
+    float ink = texture2D(tRefraction, screen).r;
+    vec2 px = 1.15/resolution;
+    float border = max(max(texture2D(tRefraction, screen+px).r, texture2D(tRefraction, screen-px).r),
+                       max(texture2D(tRefraction, screen+vec2(px.x,-px.y)).r, texture2D(tRefraction, screen+vec2(-px.x,px.y)).r));
+    color.rgb *= 1.-.91*smoothstep(.04,.44,border);
+    color.rgb = mix(color.rgb,vec3(.97,.99,1.),smoothstep(.04,.84,ink));
     color.a *= uAlpha;
     
     #drawbuffer Color gl_FragColor = color;
@@ -3928,7 +3936,54 @@ void main() {
     color = adjustContrast(color, uContrast.x, uContrast.y);
     color += texture2D(tVolumetricBlur, vUv).rgb * uVolumetricStrength;
     gl_FragColor = vec4(color, 1.0);
-}{@}HomeLogoShader.glsl{@}#!ATTRIBUTES
+}{@}StudioGrains.glsl{@}#!ATTRIBUTES
+attribute vec3 scatter;
+
+#!UNIFORMS
+uniform float uGather;
+
+#!VARYINGS
+varying float vGlow;
+varying float vOpacity;
+
+#!SHADER: Vertex
+void main() {
+    // Match the back-face correction applied to the parent relief.
+    vec2 xAxis = modelViewMatrix[0].xy;
+    vec2 yAxis = modelViewMatrix[1].xy;
+    float side = xAxis.x*yAxis.y < xAxis.y*yAxis.x ? -1. : 1.;
+    vec3 pos = position * vec3(side, 1., side);
+    float turn = 6.2831853 * scatter.x;
+    float drop = 1. - smoothstep(.02 + .32*scatter.z, .69 + .25*scatter.y, uGather);
+    float phase = turn + 4.8*drop + .76*time;
+    float drift = .012 + .022*scatter.z;
+    float glint = pow(max(0.,cos(time*2.7 + turn + 7.*pos.y)), 12.);
+    float lift = drop*drop*(1.55 + 1.1*scatter.z + 2.4*pow(scatter.x,12.));
+    pos.y += lift + drop*.12*sin(phase) + drift*.32*cos(turn+time);
+    pos.xz += vec2(cos(phase),sin(phase)) * (drop*(.19+.23*scatter.y) + drift*.46);
+    // A few travelling flecks catch the light even after the casting is solid.
+    float glimmer = smoothstep(.81,1.,scatter.y) * glint;
+    pos.y += glimmer * (.012 + .044*scatter.z);
+    vec4 mv = modelViewMatrix * vec4(pos,1.);
+    float projection = resolution.y * abs(projectionMatrix[1][1]) * length(modelViewMatrix[0].xyz) / max(.1,-mv.z);
+    float loose = 1.-smoothstep(.62,.96,uGather);
+    vOpacity = smoothstep(.04,.32,uGather) * max(loose, glimmer);
+    vGlow = .42 + .54*scatter.x + glint*.7;
+    gl_PointSize = clamp(projection * (.003 + scatter.y*.005 + .002*glint),1.,12.);
+    gl_Position = projectionMatrix * mv;
+    if(vOpacity < .015 || pos.y > 1.19) gl_Position = vec4(2.,2.,2.,1.);
+}
+
+#!SHADER: Fragment
+void main() {
+    vec2 uv = gl_PointCoord * 2. - 1.;
+    float rr = dot(uv, uv);
+    if(rr > 1.) discard;
+    float cut = smoothstep(.13, .85, rr);
+    vec3 metal = vec3(.96,.982,1.) * (vGlow + .32*uv.y - .22*cut);
+    gl_FragColor = vec4(metal, vOpacity * (1.-cut));
+}
+{@}HomeLogoShader.glsl{@}#!ATTRIBUTES
 
 #!UNIFORMS
 uniform sampler2D tMap;
@@ -3940,6 +3995,7 @@ uniform float uNormalScale;
 uniform float uScrollDelta;
 uniform float uVisible;
 uniform float uScroll;
+uniform float uScatter;
 uniform float uFooter;
 uniform float uPhone;
 
@@ -4002,6 +4058,8 @@ vec3 rainbowColor(float t) {
 }
 
 void main() {
+    // Cast the metal from the settled particles, from the bottom rim up.
+    if (uScatter > 0. && 1. - uScatter < .64 + .33*(vPos.y + .35)) discard;
     vec2 uv = vUv;
     vec2 screenuv = gl_FragCoord.xy / resolution;
 

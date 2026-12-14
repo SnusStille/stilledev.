@@ -19,6 +19,7 @@ rm -rf dist
 mkdir -p dist
 cp -R assets dist/
 node scripts/forge-s.mjs
+node scripts/test-mark-motion.mjs
 # The scene fetches its CMS data from /cdn at runtime, so the mirror ships with
 # the site. See docs/legal/third-party-licenses.md §7 before changing this.
 cp -R cdn dist/
