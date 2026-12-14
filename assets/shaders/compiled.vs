@@ -3032,15 +3032,31 @@ void main() {
 #require(transformUV.glsl)
 
 void main() {
-    vec2 uv = vUv;
-    vec4 color = texture2D(tMap, uv);
-
-    color.a *= 0.7 + sin(-time + length(uv-0.5) * 10.0) * 0.3;
-
-    color.a = mix(color.a, 1.0, smoothstep(0.8, 1.0, uAlpha));
-    
-    gl_FragColor = color;
-    gl_FragColor.a *= uAlpha;
+    // Gothenburg / 10. A brushed steel jersey pin on the moving silk.
+    vec2 badge = (vUv-.5)*vec2(.55,.27);
+    float radius = length(badge);
+    if(radius>.106) discard;
+    float phase = time*.63 + 4.*uAlpha;
+    float sweep = cos(phase + badge.x * 6.0 - .65 * badge.y);
+    float angle = atan(badge.y, badge.x + .00001);
+    float light = .5+.5*cos(angle*2. - phase);
+    float grain = .047*sin(radius*1800.);
+    vec3 metal = mix(vec3(.23,.36,.45), vec3(.99,1.,1.), light+grain);
+    float ticks = smoothstep(.081,.083,radius)*(1.-smoothstep(.087,.09,radius))*smoothstep(.66,.93,cos(angle*40.));
+    float bezel = smoothstep(.092,.094,radius) + 1.-smoothstep(.0005,.002,abs(radius-.075));
+    vec3 enamel = vec3(.026,.11,.21)+vec3(.04,.16,.21)*light;
+    vec3 pin = mix(enamel,metal,clamp(bezel+ticks,0.,1.));
+    // A chamfered one and a hollow stadium-shaped zero, cut in gold.
+    vec2 q = badge;
+    float one = max(abs(q.x+.032)-.008,abs(q.y)-.041);
+    float cap = max(abs(q.x+.041)-.013,abs(q.y-.033-(q.x+.04)*.55)-.008);
+    vec2 slot = vec2(q.x-.019,max(0.,abs(q.y)-.018));
+    float zero = abs(length(slot)-.017)-.007;
+    float jersey = 1.-smoothstep(-.001,.0017,min(zero,min(cap,one)));
+    pin = mix(pin, mix(vec3(1.,.70,.19),vec3(1.,.98,.8),light),jersey);
+    pin += .31 * pow(max(0.,sweep),48.);
+    float alpha = (1.-smoothstep(.10,.104,radius)) * (.93+.07*uAlpha);
+    gl_FragColor = vec4(pin,alpha);
 }{@}RoomPBR.glsl{@}#!ATTRIBUTES
 
 #!UNIFORMS
@@ -3598,35 +3614,13 @@ void main() {
     vec4 outputColor = color;
     outputColor.rgb += vColor * color.rgb * mix(0.1, 0.2, uHold);
 
-    // Gothenburg / 10. A brushed steel jersey pin on the moving silk.
-    vec2 badge = (videoUV - vec2(0.375, 0.5)) * vec2(1.6, 1.0);
-    float radius = length(badge);
-    float phase = uTime * .68 + 2.2 * uHold + 3.0 * vFluid.x;
-    float sweep = cos(phase + badge.x * 6.0 - .65 * badge.y);
+    // Keep the flag readable between the hexagonal facets. The pin
+    // is rendered on a separate face so waves don't break the numerals.
+    float sweep = cos(uTime*.68 + 2.2*uHold + 3.*vFluid.x + videoUV.x*6. - .65*videoUV.y);
     float weave = sin(uv.x*840.)*sin(uv.y*840.) * (1.-smoothstep(.0008,.003,fwidth(uv.x)));
     outputColor.rgb *= 1. + .042*weave;
+    outputColor.rgb = mix(outputColor.rgb,videoColor*satin,.29);
     outputColor.rgb += vec3(.12,.17,.19) * pow(max(0.,sweep),18.) * (.54 + uHold);
-    if (radius < .146) {
-        float angle = atan(badge.y, badge.x + .00001);
-        float light = .5+.5*cos(angle*2. - phase);
-        float grain = .047*sin(radius*1800.);
-        vec3 metal = mix(vec3(.23,.36,.45), vec3(.99,1.,1.), light+grain);
-        float ticks = smoothstep(.081,.083,radius)*(1.-smoothstep(.087,.09,radius))*smoothstep(.66,.93,cos(angle*40.));
-        float bezel = smoothstep(.092,.094,radius) + 1.-smoothstep(.0005,.002,abs(radius-.075));
-        vec3 enamel = vec3(.026,.11,.21)+vec3(.04,.16,.21)*light;
-        vec3 pin = mix(enamel,metal,clamp(bezel+ticks,0.,1.));
-        // A chamfered one and a hollow stadium-shaped zero, cut in gold.
-        vec2 q = badge*vec2(1.,1.);
-        float one = max(abs(q.x+.032)-.008,abs(q.y)-.041);
-        float cap = max(abs(q.x+.041)-.013,abs(q.y-.033-(q.x+.04)*.55)-.008);
-        vec2 slot = vec2(q.x-.019,max(0.,abs(q.y)-.018));
-        float zero = abs(length(slot)-.017)-.007;
-        float jersey = 1.-smoothstep(-.001,.0017,min(zero,min(cap,one)));
-        pin = mix(pin, mix(vec3(1.,.70,.19),vec3(1.,.98,.8),light),jersey);
-        pin += .31 * pow(max(0.,sweep),48.);
-        outputColor.rgb *= .64+.36*smoothstep(.102,.132,length(badge+vec2(-.003,.009)));
-        outputColor.rgb = mix(outputColor.rgb,pin,1.-smoothstep(.101,.104,radius));
-    }
     outputColor.a = 1.0;
 
 

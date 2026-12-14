@@ -27,10 +27,3 @@ function bind() {
     window.AppState.bind("Router/state",state=>{button.hidden=state!=="work/custom-websites";});
 }
 bind();
-if (window.studioEntryPath?.replace(/\/$/,"")==="/work/custom-websites") {
-    const open=()=>{
-        if(window.AppState?.get("Router/state")==="work") window.AppState.set("ViewController/navigate","work/custom-websites");
-    };
-    if(window.StilledevContact) open();
-    else window.addEventListener("stilledev-scene-ready",open,{once:true});
-}

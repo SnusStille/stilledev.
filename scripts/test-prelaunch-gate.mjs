@@ -272,6 +272,8 @@ for (const pathname of ["/legal", "/legal/privacy", "/legal/terms", "/legal/cook
             response.status === 307 && response.headers.get("location") === "/work?locked=1" &&
             response.headers.get("cache-control").includes("no-store"));
     }
+    check("Project 01 is locked on direct navigation",
+        (await run("/work/custom-websites", {headers:HTML}))?.headers.get("location")==="/work?locked=1");
     const restrictedDocs = ["/oliver-stille", "/oliver-stille/project/budai", "/work"];
     for (const pathname of restrictedDocs) {
         const res = await run(pathname, { headers: HTML });
@@ -493,6 +495,8 @@ for (const pathname of ["/legal", "/legal/privacy", "/legal/terms", "/legal/cook
     const chunk = await run("/oliver-profile/chunks/index-BPvIB4yS.js", {});
     check("once live, the bundle is served", chunk === undefined || chunk === null);
     const labs = await run("/labs", { headers: HTML });
+    check("Project 01 deep link opens the full project after launch",
+        (await run("/work/custom-websites", {headers:HTML}))?.headers.get("location")==="/oliver-stille/project/custom-websites");
     check("once live, visitors can use the Labs alias", labs?.headers.get("location") === "/oliver-stille");
 
     process.env.STILLEDEV_PRELAUNCH_MODE = "locked";

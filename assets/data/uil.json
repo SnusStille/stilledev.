@@ -1473,7 +1473,7 @@
 	"INPUT_Config_21_home_scene_name": "tween_anchor",
 	"INPUT_Config_21_home_scene_renderOrder": 10,
 	"INPUT_Config_22_CleanRoom_transparent": true,
-	"INPUT_Config_22_CleanRoom_blending": "shader_additive_blending",
+	"INPUT_Config_22_CleanRoom_blending": "shader_normal_blending",
 	"INPUT_Config_22_CleanRoom_depthTest": false,
 	"INPUT_Config_22_CleanRoom_depthWrite": false,
 	"INPUT_Config_22_CleanRoom_name": "atlogo",
