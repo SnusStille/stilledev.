@@ -40,7 +40,7 @@ class Vector2 {
     constructor(x=0,y=0){this.x=x;this.y=y;}
     lerp(other,k){this.x+=(other.x-this.x)*k;this.y+=(other.y-this.y)*k;return this;}
 }
-const helpers = runInNewContext(bundle.slice(motionStart) + "\n({studioMarkMotion,studioDPR,studioFrameCap})", {
+const helpers = runInNewContext(bundle.slice(motionStart) + "\n({studioMarkMotion,studioDPR,studioFrameCap,studioPhoneMotion})", {
     Math:math, Vector2, Device:{mobile:false}, Mouse:{down:false,delta:{x:0}}, Render:{TIME:0},
     matchMedia:() => ({matches:false})
 });
@@ -62,16 +62,17 @@ function exercise(phone, fps) {
         for(let i=0;i<frames;i++) { Render.TIME += 1000/fps; tick(); }
     };
     step(fps/2);
-    assert(Math.abs(logo.rotation.y - Math.PI/3) < 1e-9, "About midpoint matches the historic 60-degree face");
+    if (!phone) assert(Math.abs(logo.rotation.y - Math.PI/3) < 1e-9, "Desktop midpoint matches the historic 60-degree face");
     assert.equal(logo.position.y, 0);
     const start = logo.rotation.y;
     step(fps*2);
-    assert.equal(logo.rotation.y, start, "The S must not spin while idle");
+    if (phone) assert(Math.abs(logo.rotation.y - start) > .05, "Phone motion continues when scrolling stops");
+    else assert.equal(logo.rotation.y, start, "Desktop remains unchanged while idle");
     assert.equal(logo.rotation.x, 0, "The S must not rock while idle");
     assert.equal(logo.position.y, 0, "The S must not bob while idle");
     state.scrollProgress=.2;
     step(1);
-    assert(Math.abs(logo.rotation.y - Math.PI*2/3) < 1e-9, "Scroll restores the historic rotation curve");
+    assert(Math.abs(logo.rotation.y - Math.PI*2/3) < (phone ? .56 : 1e-9), "Scroll retains the historic rotation curve");
     Mouse.down=true;
     Mouse.delta.x=1000/fps;
     step(fps);
@@ -82,7 +83,7 @@ function exercise(phone, fps) {
     step(fps*4);
     const settled=logo.rotation.y;
     step(fps);
-    assert(Math.abs(logo.rotation.y-settled) < .02, "Historic drag inertia settles instead of auto-rotating");
+    if (!phone) assert(Math.abs(logo.rotation.y-settled) < .02, "Desktop drag inertia settles");
     reduced.matches=true;
     step(1);
     assert.equal(logo.rotation.y, 0, "Reduced motion holds a readable face");
@@ -100,4 +101,8 @@ assert.equal(helpers.studioDPR(gpu(5), {pixelRatio:3,mobile:false}), 1.5, "Deskt
 assert(bundle.includes("return window.AURA?Device.pixelRatio:World.DPR||studioDPR(GPU,Device)"), "Canvas uses the same DPR as World.NUKE");
 assert.equal(helpers.studioFrameCap(gpu(5)), 60.001, "High-refresh GPUs have a 60 fps render budget");
 assert.equal(helpers.studioFrameCap(gpu(1)), 30.001, "Low-tier GPUs retain their 30 fps budget");
+assert.equal(helpers.studioPhoneMotion(1000, {mobile:false}, false), 0, "Desktop remains unchanged");
+assert.equal(helpers.studioPhoneMotion(1000, {mobile:{phone:true}}, true), 0, "Reduced motion is respected");
+assert.notEqual(helpers.studioPhoneMotion(1000, {mobile:{phone:true}}, false), helpers.studioPhoneMotion(2000, {mobile:{phone:true}}, false), "Phone chamber animates with time");
+assert.equal(bundle.split('studioPhoneMotion(Render.TIME, Device, false)').length - 1, 2, "Both scenes use bounded phone motion");
 console.log("Historic studio mark motion and render budgets passed at 30, 60 and 120 fps");
