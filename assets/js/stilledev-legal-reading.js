@@ -23,7 +23,7 @@
     let theme = "ink";
     let size = "m";
 
-    const lang = () => (document.documentElement.lang === "sv" ? "sv" : "en");
+    const lang = () => (document.querySelector(".legal-main")?.lang === "sv" || document.documentElement.lang === "sv" ? "sv" : "en");
 
     const apply = (root, controls) => {
         const t = LABELS[lang()];

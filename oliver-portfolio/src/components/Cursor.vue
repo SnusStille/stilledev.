@@ -1,102 +1,152 @@
 <script setup lang="ts">
 import { onMounted, onUnmounted, ref, watch } from "vue";
 import { lerp } from "../utils/math";
-import gsap from "gsap";
 import ArrowRightLong from "./icons/ArrowRightLong.vue";
-import { path } from "../composables/useRouteObserver";
+import { path, projectId } from "../composables/useRouteObserver";
 import { raycast } from "../three/utils/raycast";
-import { projectId } from "../composables/useRouteObserver";
+
+type CursorType = "circle-black" | "arrow" | "arrow-external" | "circle-white";
 
 const cursorWrapperRef = ref<HTMLElement | null>(null);
 const cursorScaleRef = ref<HTMLElement | null>(null);
-const mouseX = ref(0);
-const mouseY = ref(0);
-const currentX = ref(0);
-const currentY = ref(0);
-const isVisible = ref(false);
-const cursorType = ref<"circle-black" | "arrow" | "arrow-external" | "circle-white" | null>(null);
-const detectedType = ref<"circle-black" | "arrow" | "arrow-external" | "circle-white" | null>(null);
-
+const cursorType = ref<CursorType | null>(null);
+const finePointer = matchMedia("(hover: hover) and (pointer: fine)");
 const lerpSpeed = 0.1;
 
-const tick = () => {
-  // Lerp the current position towards the mouse position
-  currentX.value = lerp(currentX.value, mouseX.value, lerpSpeed);
-  currentY.value = lerp(currentY.value, mouseY.value, lerpSpeed);
+let mouseX = 0;
+let mouseY = 0;
+let currentX = 0;
+let currentY = 0;
+let visible = false;
+let hoveringObject = false;
+let detectedType: CursorType | null = null;
+let lastTarget: Element | null = null;
+let frame = 0;
+let targetCheckFrame = 0;
+let unsubscribeRaycast: (() => void) | null = null;
 
-  const hoveringBox = raycast.getHoveringBox();
-
-  if (hoveringBox) {
-    if (!isVisible.value) {
-      isVisible.value = true;
-      currentX.value = mouseX.value;
-      currentY.value = mouseY.value;
-    }
-    cursorType.value = "circle-black";
-  } else if (detectedType.value) {
-    if (!isVisible.value) {
-      isVisible.value = true;
-      currentX.value = mouseX.value;
-      currentY.value = mouseY.value;
-    }
-    cursorType.value = detectedType.value;
-  } else {
-    isVisible.value = false;
-    cursorType.value = null;
-  }
-
+const writeTransform = () => {
   if (cursorWrapperRef.value) {
-    cursorWrapperRef.value.style.transform = `translate(${currentX.value}px, ${currentY.value}px)`;
-  }
-
-  if (cursorScaleRef.value) {
-    const scale = isVisible.value ? 1 : 0;
-    cursorScaleRef.value.style.transform = `scale(${scale})`;
+    cursorWrapperRef.value.style.transform = `translate(${currentX}px, ${currentY}px)`;
   }
 };
-
-const checkIfHasCursorAttribute = (
-  element: Element | null,
-): "circle-black" | "arrow" | "arrow-external" | "circle-white" | null => {
-  if (!element) return null;
-  if (element instanceof HTMLElement) {
-    const cursor = element.dataset.cursor;
-    if (cursor === "circle-black" || cursor === "arrow" || cursor === "arrow-external" || cursor === "circle-white") {
-      return cursor;
-    }
-  }
-  return checkIfHasCursorAttribute(element.parentElement);
+const writeScale = () => {
+  if (cursorScaleRef.value) cursorScaleRef.value.style.transform = `scale(${visible ? 1 : 0})`;
 };
 
-const handleMouseMove = (e: MouseEvent) => {
-  mouseX.value = e.clientX;
-  mouseY.value = e.clientY;
-  detectedType.value = checkIfHasCursorAttribute(e.target as Element);
+// Only animate while the cursor is catching up with the pointer. Once it is
+// settled, there is no per-frame Vue/DOM work until the next input event.
+const animate = () => {
+  frame = 0;
+  if (document.hidden) return;
+  currentX = lerp(currentX, mouseX, lerpSpeed);
+  currentY = lerp(currentY, mouseY, lerpSpeed);
+  if (Math.abs(mouseX - currentX) < 0.1) currentX = mouseX;
+  if (Math.abs(mouseY - currentY) < 0.1) currentY = mouseY;
+  writeTransform();
+  if (visible && (currentX !== mouseX || currentY !== mouseY)) wake();
+};
+function wake() {
+  if (!frame && !document.hidden) frame = requestAnimationFrame(animate);
+}
+
+const syncState = () => {
+  const nextType: CursorType | null = hoveringObject ? "circle-black" : detectedType;
+  const nextVisible = nextType !== null;
+  if (nextVisible && !visible) {
+    currentX = mouseX;
+    currentY = mouseY;
+    writeTransform();
+  }
+  const visibilityChanged = visible !== nextVisible;
+  visible = nextVisible;
+  if (cursorType.value !== nextType) cursorType.value = nextType;
+  if (visibilityChanged) writeScale();
+  if (visible) wake();
+};
+
+const checkIfHasCursorAttribute = (element: Element | null): CursorType | null => {
+  const owner = element?.closest("[data-cursor]");
+  if (!(owner instanceof HTMLElement)) return null;
+  const cursor = owner.dataset.cursor;
+  return cursor === "circle-black" || cursor === "arrow" || cursor === "arrow-external" || cursor === "circle-white"
+    ? cursor
+    : null;
+};
+
+const handleMouseMove = (event: MouseEvent) => {
+  mouseX = event.clientX;
+  mouseY = event.clientY;
+  const target = event.target as Element | null;
+  if (target !== lastTarget) {
+    lastTarget = target;
+    detectedType = checkIfHasCursorAttribute(target);
+  }
+  syncState();
+};
+
+// Scrolling can move a data-cursor target under a stationary pointer.
+const checkPointerTarget = () => {
+  targetCheckFrame = 0;
+  if (document.hidden) return;
+  const target = document.elementFromPoint(mouseX, mouseY);
+  lastTarget = target;
+  detectedType = checkIfHasCursorAttribute(target);
+  syncState();
+};
+const scheduleTargetCheck = () => {
+  if (!targetCheckFrame) targetCheckFrame = requestAnimationFrame(checkPointerTarget);
+};
+const onVisibility = () => {
+  if (document.hidden) {
+    cancelAnimationFrame(frame);
+    cancelAnimationFrame(targetCheckFrame);
+    frame = 0;
+    targetCheckFrame = 0;
+  } else {
+    scheduleTargetCheck();
+    wake();
+  }
 };
 
 onMounted(() => {
-  // Initialize position to center of screen
-  mouseX.value = window.innerWidth / 2;
-  mouseY.value = window.innerHeight / 2;
-  currentX.value = mouseX.value;
-  currentY.value = mouseY.value;
+  if (!finePointer.matches) return;
+  mouseX = window.innerWidth / 2;
+  mouseY = window.innerHeight / 2;
+  currentX = mouseX;
+  currentY = mouseY;
+  writeTransform();
+  writeScale();
 
-  window.addEventListener("mousemove", handleMouseMove);
-  gsap.ticker.add(tick);
+  unsubscribeRaycast = raycast.subscribe(box => {
+    hoveringObject = Boolean(box);
+    syncState();
+  });
+  window.addEventListener("mousemove", handleMouseMove, { passive: true });
+  window.addEventListener("scroll", scheduleTargetCheck, { passive: true });
+  window.addEventListener("resize", scheduleTargetCheck, { passive: true });
+  document.addEventListener("visibilitychange", onVisibility);
 });
 
-// Watch for route changes and reset cursor
 watch(
   () => path.value,
   () => {
-    isVisible.value = false;
+    visible = false;
     cursorType.value = null;
+    lastTarget = null;
+    writeScale();
+    scheduleTargetCheck();
   },
 );
 
 onUnmounted(() => {
+  cancelAnimationFrame(frame);
+  cancelAnimationFrame(targetCheckFrame);
+  unsubscribeRaycast?.();
   window.removeEventListener("mousemove", handleMouseMove);
-  gsap.ticker.remove(tick);
+  window.removeEventListener("scroll", scheduleTargetCheck);
+  window.removeEventListener("resize", scheduleTargetCheck);
+  document.removeEventListener("visibilitychange", onVisibility);
 });
 </script>
 

@@ -59,6 +59,9 @@ const RULES = [
     [/^\/privacy\/?$/, () => "/_legal/scene/en/privacy.html"],
     // contact-info.html was retired: the scene at / has the contact view.
     [/^\/(?:contact-info\/?|unsupported\.html)$/, () => "/index.html"],
+    [/^\/oliver-stille\/about\/?$/, () => "/oliver-stille-about.html"],
+    [/^\/create-website\/?$/, () => "/create-website.html"],
+    [/^\/skapa-hemsida\/?$/, () => "/skapa-hemsida.html"],
     [/^\/oliver-stille\/basic\/?$/, () => "/oliver-stille.html"],
     [/^\/oliver-stille(?:\/project\/(?:custom-websites|stilledev|budai|stillemaklarna))?\/?$/, () => "/oliver-profile/index.html"],
 ];

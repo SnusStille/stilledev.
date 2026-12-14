@@ -13,7 +13,7 @@ export default [{
 }, {
   title: "BudAI",
   slug: "budai",
-  thumbnail: "/assets/meta/budai-social.jpg",
+  thumbnail: "/assets/meta/budai-social.jpg?v=2",
   description: "Assistent für das Studio",
 }, {
   title: "StilleMäklarna",

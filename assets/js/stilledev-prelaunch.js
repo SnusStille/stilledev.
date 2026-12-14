@@ -1180,6 +1180,10 @@
         // again. Legal is public in full, on the server and here.
         if (href === "/") return true;
         if (href.indexOf("/legal") === 0) return true;
+        // Lightweight public discovery pages stay available before launch.
+        if (href === "/oliver-stille/about" || href === "/oliver-stille/about/" ||
+            href === "/create-website" || href === "/create-website/" ||
+            href === "/skapa-hemsida" || href === "/skapa-hemsida/") return true;
         if (href.indexOf("/?contact=1") === 0) return true;
         if (href.indexOf("http") === 0) {
             // Off-site is not ours to gate.
@@ -1203,6 +1207,7 @@
      * The address the footer and the scene both aim at, and the one the
      * server answers with the teaser unless Devmode is on. */
     function isLabsPath(pathname) {
+        if (pathname === "/oliver-stille/about" || pathname === "/oliver-stille/about/") return false;
         return pathname === "/oliver-stille" || pathname === "/oliver-stille.html" ||
             pathname.indexOf("/oliver-stille/") === 0 || pathname === "/labs" || pathname === "/labs.html";
     }

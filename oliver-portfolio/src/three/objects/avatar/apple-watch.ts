@@ -89,9 +89,10 @@ const paint = () => {
 };
 
 const refresh = () => {
-  if (!group) return;
+  if (!group || document.hidden) return;
   if (readClock().time !== currentMinute) paint();
 };
+const handleVisibility = () => { if (!document.hidden) refresh(); };
 
 const build = () => {
   const watch = new Group();
@@ -149,6 +150,7 @@ const build = () => {
   watch.visible = false;
 
   timer = window.setInterval(refresh, 15_000);
+  document.addEventListener("visibilitychange", handleVisibility);
   document.fonts?.ready?.then(paint).catch(() => undefined);
 
   return watch;
@@ -201,6 +203,7 @@ export const appleWatch = {
   getGroup: () => group,
   destroy: () => {
     window.clearInterval(timer);
+    document.removeEventListener("visibilitychange", handleVisibility);
     timer = 0;
     if (group?.parent) group.parent.remove(group);
     group?.clear();

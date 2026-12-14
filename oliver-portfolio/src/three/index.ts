@@ -27,6 +27,7 @@ const destroy = () => {
   renderTarget.destroy();
   renderer.destroy();
   objects.destroy();
+  raycast.destroy();
   camera.destroy();
   canvas = null;
 };

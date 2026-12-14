@@ -3704,16 +3704,31 @@ void main() {
     vec4 decodedPos = texture2D(tPos, position.xy);
     vec3 pos = decodedPos.xyz;
 
-    // One point budget for both the letter and the surrounding orbit.
-    float orbit = step(.80,random.y);
-    float theta = random.x * 2. * PI + .075*time;
-    float r = 0.34 + 0.018*(random.z-.5);
-    vec3 halo = vec3(r*cos(theta),r*sin(theta),.024*sin(theta*2.+time*.45));
-    pos = mix(pos,halo,orbit);
-    float fall = 1.-smoothstep(.04,.44,clamp(uScroll,0.,1.));
-    pos.y += fall*fall*(3.8+random.w+5.*pow(random.z,18.))-.12;
-    pos.x += fall*.13*cos(random.y*24.+time);
-    pos.z += .011*sin(time*.8+random.w*12.);
+    vec3 basePos = pos;
+
+    // pos.x += 1.0;
+    // pos.z -= 0.5;
+
+    float offset = pow((1.0 - uScroll), 2.5) * pow(random.x, 20.0) * 6.0;
+    offset *= (0.8 + sin(pos.y * 0.2 + time * 0.02 + uScroll + random.z * 2.0) * 0.2);
+    pos.y += offset;
+    pos.y += pow((1.0 - uScroll), 3.0) * pow(random.w, 1.0);
+    pos.y += pow((1.0 - uScroll), 5.0) * 4.0;
+    pos.y -= 0.12;
+
+    // float radius = mix(0.5, 3.0, pow(random.w, 2.0));
+
+    pos.x -= cos(pos.y * 2.0) * 0.05 * step(0.7, random.y);
+    pos.z -= sin(pos.y * 2.0) * 0.05 * step(0.7, random.y);
+    // pos.y -= pow(uScroll, 2.0) * 30.0 * pow(random.w, 40.0);
+
+
+    pos = mix(pos, basePos, pow(random.z, 200.0));
+    pos.y += pow((1.0 - uScroll), 3.0) * 0.1;
+
+    //pos.y += pow(random.x, 2.0) * 10.0 * uScroll;
+
+    //pos += cnoise(pos*5.0+time*0.2) * 0.005;
 
     vec3 worldPos = vec3(modelMatrix * vec4(pos, 1.0));
     vWorldPos = worldPos;
@@ -3728,7 +3743,7 @@ void main() {
 
     vScale = smoothstep(3.0, 15.0, dist);
     vScale *= 1.0 + (0.5 + sin(time * 5.0 + vRandom.x * 20.0) * 0.5) * 0.5;
-    vScale *= mix(.55, 1.5, random.z) * mix(1.,.46,orbit);
+    vScale *= mix(0.1, 2.0, random.z);
     vScale *= mix(1.0, 3.0, vRipple);
 
     vec4 mvPosition = modelViewMatrix * vec4(pos, 1.0);
@@ -3773,15 +3788,6 @@ void main() {
     color.x += noise * 0.05;
     color = hsv2rgb(color);
 
-    if(vRandom.y>=.8) {
-        float glint = pow(max(0.,cos(vRandom.x*6.2831853-time*.88)),48.);
-        color = mix(color,vec3(.22,.62,.75),.54)+vec3(.95,.88,.61)*glint;
-    } else {
-        // The highlight sweeps across the S in phase with its orbit.
-        float light = dot(vPos.xy + vec2(0.,.12),vec2(cos(.955*time),sin(.955*time)));
-        color += vec3(.19,.235,.255) + vec3(.34,.38,.42) * smoothstep(.065,.30,light);
-        color += vec3(.5,.53,.49)*pow(vRandom.w,14.);
-    }
     gl_FragColor = vec4(color, 1.0);
 }{@}sdfs.glsl{@}vec3 applyQuaternion(vec3 vec, vec4 quat) {
     return vec + 2.0 * cross(quat.xyz, cross(quat.xyz, vec) + quat.w * vec);
@@ -3936,54 +3942,7 @@ void main() {
     color = adjustContrast(color, uContrast.x, uContrast.y);
     color += texture2D(tVolumetricBlur, vUv).rgb * uVolumetricStrength;
     gl_FragColor = vec4(color, 1.0);
-}{@}StudioGrains.glsl{@}#!ATTRIBUTES
-attribute vec3 scatter;
-
-#!UNIFORMS
-uniform float uGather;
-
-#!VARYINGS
-varying float vGlow;
-varying float vOpacity;
-
-#!SHADER: Vertex
-void main() {
-    // Match the back-face correction applied to the parent relief.
-    vec2 xAxis = modelViewMatrix[0].xy;
-    vec2 yAxis = modelViewMatrix[1].xy;
-    float side = xAxis.x*yAxis.y < xAxis.y*yAxis.x ? -1. : 1.;
-    vec3 pos = position * vec3(side, 1., side);
-    float turn = 6.2831853 * scatter.x;
-    float drop = 1. - smoothstep(.02 + .32*scatter.z, .69 + .25*scatter.y, uGather);
-    float phase = turn + 4.8*drop + .76*time;
-    float drift = .012 + .022*scatter.z;
-    float glint = pow(max(0.,cos(time*2.7 + turn + 7.*pos.y)), 12.);
-    float lift = drop*drop*(1.55 + 1.1*scatter.z + 2.4*pow(scatter.x,12.));
-    pos.y += lift + drop*.12*sin(phase) + drift*.32*cos(turn+time);
-    pos.xz += vec2(cos(phase),sin(phase)) * (drop*(.19+.23*scatter.y) + drift*.46);
-    // A few travelling flecks catch the light even after the casting is solid.
-    float glimmer = smoothstep(.81,1.,scatter.y) * glint;
-    pos.y += glimmer * (.012 + .044*scatter.z);
-    vec4 mv = modelViewMatrix * vec4(pos,1.);
-    float projection = resolution.y * abs(projectionMatrix[1][1]) * length(modelViewMatrix[0].xyz) / max(.1,-mv.z);
-    float loose = 1.-smoothstep(.62,.96,uGather);
-    vOpacity = smoothstep(.04,.32,uGather) * max(loose, glimmer);
-    vGlow = .42 + .54*scatter.x + glint*.7;
-    gl_PointSize = clamp(projection * (.003 + scatter.y*.005 + .002*glint),1.,12.);
-    gl_Position = projectionMatrix * mv;
-    if(vOpacity < .015 || pos.y > 1.19) gl_Position = vec4(2.,2.,2.,1.);
-}
-
-#!SHADER: Fragment
-void main() {
-    vec2 uv = gl_PointCoord * 2. - 1.;
-    float rr = dot(uv, uv);
-    if(rr > 1.) discard;
-    float cut = smoothstep(.13, .85, rr);
-    vec3 metal = vec3(.96,.982,1.) * (vGlow + .32*uv.y - .22*cut);
-    gl_FragColor = vec4(metal, vOpacity * (1.-cut));
-}
-{@}HomeLogoShader.glsl{@}#!ATTRIBUTES
+}{@}HomeLogoShader.glsl{@}#!ATTRIBUTES
 
 #!UNIFORMS
 uniform sampler2D tMap;
@@ -3995,7 +3954,6 @@ uniform float uNormalScale;
 uniform float uScrollDelta;
 uniform float uVisible;
 uniform float uScroll;
-uniform float uScatter;
 uniform float uFooter;
 uniform float uPhone;
 
@@ -4058,8 +4016,6 @@ vec3 rainbowColor(float t) {
 }
 
 void main() {
-    // Cast the metal from the settled particles, from the bottom rim up.
-    if (uScatter > 0. && 1. - uScatter < .64 + .33*(vPos.y + .35)) discard;
     vec2 uv = vUv;
     vec2 screenuv = gl_FragCoord.xy / resolution;
 

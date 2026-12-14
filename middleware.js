@@ -30,7 +30,8 @@
 //
 //   /oliver-profile/**        the WebGL scene bundle: the 3D environment, the
 //                             avatar, every shader
-//   /oliver-stille*           the profile page and its project routes
+//   /oliver-stille*           the Labs page and project routes (except the
+//                             explicit public /oliver-stille/about document)
 //   /work                     the studio page's projects section
 //   /chunks, models, audio,   anything only the profile app needs to run
 //     textures
@@ -196,7 +197,14 @@ var PUBLIC_PREFIXES = [
     "/_legal/",
 ];
 
-var PUBLIC_FILES = ["/", "/index.html", "/robots.txt", "/favicon.ico", "/sitemap.xml", "/manifest.json"];
+var PUBLIC_FILES = [
+    "/", "/index.html", "/robots.txt", "/favicon.ico", "/sitemap.xml", "/manifest.json",
+    // Public, WebGL-free discovery pages. Only these explicit paths are exempt;
+    // the rest of /oliver-stille and every project/Labs asset stays restricted.
+    "/oliver-stille/about", "/oliver-stille/about/", "/oliver-stille-about.html",
+    "/create-website", "/create-website/", "/create-website.html",
+    "/skapa-hemsida", "/skapa-hemsida/", "/skapa-hemsida.html"
+];
 
 // The admin panel is not part of the site's information architecture. It is not
 // linked from anywhere, it is not in the sitemap, and a visitor who guesses the
@@ -261,6 +269,9 @@ function readCookie(request, name) {
 }
 
 function isRestricted(pathname) {
+    // One standalone profile document lives below the Labs namespace. Keep
+    // this an exact path check: every other /oliver-stille route remains Labs.
+    if (pathname === "/oliver-stille/about" || pathname === "/oliver-stille-about.html") return false;
     for (var i = 0; i < RESTRICTED_PREFIXES.length; i++) {
         var prefix = RESTRICTED_PREFIXES[i];
         if (pathname === prefix || pathname.indexOf(prefix + "/") === 0 || pathname.indexOf(prefix) === 0) return true;
@@ -514,6 +525,12 @@ async function handle(request) {
     var labsAlias = isLabsAlias(pathname);
     // Older browsers may still replay the previous permanent redirect.
     var legacyLabs = pathname === "/" && new URL(request.url).searchParams.get("labs") === "development";
+
+    // Public documents and non-restricted assets never depend on the release
+    // clock. Avoid a cold database/config lookup before serving them. The
+    // !isRestricted guard is essential where public and protected asset
+    // prefixes overlap (for example BudAI video or Labs JS).
+    if (!labsAlias && !legacyLabs && isPublic(pathname) && !isRestricted(pathname)) return;
 
     var preLaunch;
     try {

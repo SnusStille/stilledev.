@@ -1,6 +1,19 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url><loc>https://stilledev.se/</loc></url>
+  <url><loc>https://stilledev.se/oliver-stille/about</loc></url>
+  <url>
+    <loc>https://stilledev.se/create-website</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://stilledev.se/create-website"/>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://stilledev.se/skapa-hemsida"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://stilledev.se/create-website"/>
+  </url>
+  <url>
+    <loc>https://stilledev.se/skapa-hemsida</loc>
+    <xhtml:link rel="alternate" hreflang="sv" href="https://stilledev.se/skapa-hemsida"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://stilledev.se/create-website"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://stilledev.se/create-website"/>
+  </url>
   <url><loc>https://stilledev.se/legal</loc></url>
   <url><loc>https://stilledev.se/legal/privacy</loc></url>
   <url><loc>https://stilledev.se/legal/cookies</loc></url>

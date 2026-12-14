@@ -110,6 +110,21 @@
       "source": "/legal/data",
       "destination": "/legal/privacy#website",
       "permanent": true
+    },
+    {
+      "source": "/create-website.html",
+      "destination": "/create-website",
+      "permanent": true
+    },
+    {
+      "source": "/skapa-hemsida.html",
+      "destination": "/skapa-hemsida",
+      "permanent": true
+    },
+    {
+      "source": "/oliver-stille-about.html",
+      "destination": "/oliver-stille/about",
+      "permanent": true
     }
   ],
   "rewrites": [
@@ -132,6 +147,30 @@
     {
       "source": "/cdn/:path*",
       "destination": "/cdn/:path*"
+    },
+    {
+      "source": "/oliver-stille/about",
+      "destination": "/oliver-stille-about.html"
+    },
+    {
+      "source": "/oliver-stille/about/",
+      "destination": "/oliver-stille-about.html"
+    },
+    {
+      "source": "/create-website",
+      "destination": "/create-website.html"
+    },
+    {
+      "source": "/create-website/",
+      "destination": "/create-website.html"
+    },
+    {
+      "source": "/skapa-hemsida",
+      "destination": "/skapa-hemsida.html"
+    },
+    {
+      "source": "/skapa-hemsida/",
+      "destination": "/skapa-hemsida.html"
     },
     {
       "source": "/oliver-stille/basic",

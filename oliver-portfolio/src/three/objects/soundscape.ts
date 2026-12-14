@@ -17,6 +17,7 @@ const uniforms = {
 };
 const reduced = matchMedia("(prefers-reduced-motion: reduce)");
 const move = (e: PointerEvent) => {
+  if (reduced.matches || document.hidden || e.pointerType !== "mouse") return;
   pointer.set(e.clientX / innerWidth - .5, .5 - e.clientY / innerHeight);
 };
 const planes: Mesh<PlaneGeometry, ShaderMaterial>[] = [];
