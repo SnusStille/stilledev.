@@ -229,6 +229,18 @@
         ctx.strokeStyle = "#9edce326"; ctx.lineWidth = .0022; strokeOrbit(false);
         disk(0, 0, 1.24, gradient(0, 0, 1.24,
             [0, "#12253300"], [.72, "#76cded08"], [.805, "#8af9e836"], [.86, "#6388d516"], [1, "#76c9e400"]));
+        // The fine edge of scattered light follows the solar vector as the
+        // globe turns. Fall back to the north rim at a head-on projection.
+        const azimuth = Math.atan2(sunView[1],sunView[0]);
+        const limbX = Math.cos(azimuth), limbY = Math.sin(azimuth);
+        const intensity = Math.hypot(sunView[0],sunView[1]);
+        ctx.save();
+        ctx.globalAlpha = .4+.6*intensity;
+        for(const [width,colour,angle] of [[.11,"#55dbfa0c",.92],[.056,"#62f5e614",.74],[.021,"#9dfff244",.54],[.009,"#ddffffb0",.34]]){
+            ctx.beginPath();ctx.arc(0,0,1.001,azimuth-angle,azimuth+angle);
+            ctx.strokeStyle=colour;ctx.lineWidth=width;ctx.stroke();
+        }
+        ctx.restore();
         paintOcean(sunView);
 
         ctx.lineWidth = .0019; ctx.strokeStyle = "#bfe9f32b"; ctx.beginPath();
@@ -269,11 +281,26 @@
         arc.addColorStop(0, "#777fbf88"); arc.addColorStop(.46, "#789cab42"); arc.addColorStop(1, "#e5fff5e0");
         ctx.strokeStyle = arc; ctx.lineWidth = .0045; ctx.beginPath(); ctx.arc(0, 0, 1, 0, tau); ctx.stroke();
 
+        // A grazing point of white light and its two horizontal anamorphic flares.
+        const shine = .85+.15*Math.sin(t*.8);
+        ctx.save();
+        ctx.globalAlpha=shine*(.4+.6*intensity);
+        beacon(limbX,limbY,.151,true);
+        const beam=ctx.createLinearGradient(limbX-.245,0,limbX+.245,0);
+        beam.addColorStop(0,"#95faff00");beam.addColorStop(.5,"#f4fffede");beam.addColorStop(1,"#86ddff00");
+        ctx.fillStyle=beam;
+        ctx.fillRect(limbX-.245,limbY-.001,.49,.0025);
+        ctx.fillRect(limbX-.18,limbY+.009,.3,.0012);
+        ctx.restore();
         ctx.strokeStyle = "#b2f5e582"; ctx.lineWidth = .0026; strokeOrbit(true);
         const satelliteIndex = Math.floor(((reduced.matches ? .14 : (t * .016 + .14) % 1)) * 240);
         const satellite = orbit[satelliteIndex], next = orbit[(satelliteIndex + 1) % 240];
         if (satellite[2] >= 0 || satellite[0] ** 2 + satellite[1] ** 2 >= 1) {
-            beacon(satellite[0], satellite[1], .032, true);
+            for(let step=1;step<=11;step++){
+                const [sx,sy,sz]=orbit[(satelliteIndex+240-step)%240];
+                if(sz>=0 || sx*sx+sy*sy>=1) disk(sx,sy,.006*(1-step/13),"#b5ffefaf");
+            }
+            beacon(satellite[0], satellite[1], .048, true);
             ctx.save(); ctx.translate(satellite[0], satellite[1]);
             ctx.rotate(Math.atan2(next[1] - satellite[1], next[0] - satellite[0]));
             ctx.fillStyle = "#d9fff5"; ctx.fillRect(-.018, -.003, .036, .006);
@@ -295,6 +322,12 @@
         }
         const [x, y, z] = project(base);
         if (z > .01) {
+            if(!reduced.matches) {
+                const pulse=(t*.38)%1;
+                ctx.save();ctx.globalAlpha=(1-pulse)*.67;
+                ctx.strokeStyle="#ffe0a2";ctx.lineWidth=.004;
+                ctx.beginPath();ctx.arc(x,y,.046+.19*pulse,0,tau);ctx.stroke();ctx.restore();
+            }
             beacon(x, y, .115);
             ctx.beginPath(); ctx.arc(x, y, .049 + .011 * Math.sin(t * 2.7), 0, tau);
             ctx.strokeStyle = "#ffe6aa"; ctx.lineWidth = .0045; ctx.stroke();

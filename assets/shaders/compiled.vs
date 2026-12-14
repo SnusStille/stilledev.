@@ -2595,8 +2595,15 @@ vec3 studioMetal(vec3 reflected, vec3 N, vec3 V, vec3 point, float t) {
     float y = dot(env, vec3(.2126,.7152,.0722));
     float sweep = point.y - .37*point.x + .042*n.x - .52*sin(t*.48);
     float silk = exp(-24.0*abs(sweep));
-    vec3 silver = vec3(.96,.982,1.) * (.18 + .63*y + .24*silk + .36*edge*edge);
-    return silver + (env-vec3(y))*.15;
+    vec3 silver = vec3(.96,.982,1.) * (.17 + .53*y + .19*silk + .32*edge*edge);
+    // A broad softbox and a narrow strip catch the cut metal at different
+    // angles. Keep the same neutral finish on the raised lip and the letter.
+    vec3 r = reflect(-v,n);
+    float h = r.y-.36*r.x+.53*point.y+.18*sin(2.4*r.x+t*.47);
+    float strip = .21*exp(-abs(h-.12)*9.)+.36*exp(-abs(h+.42)*42.);
+    float grain = fract(sin(dot(floor(point.xy*1180.),vec2(12.991,78.233)))*43758.54);
+    return silver + (env-vec3(y))*.075 + vec3(.94,.99,1.)*strip
+        + vec3(.021*(grain-.5)+.011*sin(1931.*point.y));
 }
 {@}AboutLogoShader.glsl{@}#!ATTRIBUTES
 
@@ -3701,8 +3708,17 @@ const float PI = 3.1415926535897932384626433832795;
 #require(simplenoise.glsl)
 
 void main() {
-    vec4 decodedPos = texture2D(tPos, position.xy);
-    vec3 pos = decodedPos.xyz;
+    // Uniform area samples of the exact two arcs, round caps and hoop
+    // used by forge-s. No dependence on the old silhouette or its normals.
+    float flip = random.w < .5 ? 1. : -1.;
+    float angle = mix(atan(.56), 1.5*PI, random.x);
+    float radius = sqrt(mix(.074*.074, .17*.17, random.z));
+    vec2 arcPoint = vec2(0.,.122)+radius*vec2(cos(angle),sin(angle));
+    if (random.y < .056) {
+        float a = atan(.56) - PI*.5 - PI*random.x;
+        arcPoint=vec2(.1065,.1815)+.048*sqrt(random.z)*vec2(cos(a),sin(a));
+    }
+    vec3 pos=vec3(flip*arcPoint/vec2(.76,1.),.04*(fract(2.*random.w)-.5));
 
     // Share the studio mark's fine orbital hoop. Keep this ahead of basePos
     // so anchored ring particles return to the hoop, never into the letter.
@@ -3713,30 +3729,11 @@ void main() {
     pos = mix(pos, halo, orbit);
 
     vec3 basePos = pos;
-
-    // pos.x += 1.0;
-    // pos.z -= 0.5;
-
+    float fall = 1.-smoothstep(.055,.408,uScroll);
     float offset = pow((1.0 - uScroll), 2.5) * pow(random.x, 20.0) * 6.0;
-    offset *= (0.8 + sin(pos.y * 0.2 + time * 0.02 + uScroll + random.z * 2.0) * 0.2);
-    pos.y += offset;
-    pos.y += pow((1.0 - uScroll), 3.0) * pow(random.w, 1.0);
-    pos.y += pow((1.0 - uScroll), 5.0) * 4.0;
-    pos.y -= 0.12;
-
-    // float radius = mix(0.5, 3.0, pow(random.w, 2.0));
-
-    pos.x -= cos(pos.y * 2.0) * 0.05 * step(0.7, random.y);
-    pos.z -= sin(pos.y * 2.0) * 0.05 * step(0.7, random.y);
-    // pos.y -= pow(uScroll, 2.0) * 30.0 * pow(random.w, 40.0);
-
-
+    pos.y += fall*(offset + .82*random.w + 1.74*fall);
+    pos.xz += fall*.13*vec2(cos(6.*pos.y+time+random.w*4.),sin(7.*pos.y+time));
     pos = mix(pos, basePos, pow(random.z, 200.0));
-    pos.y += pow((1.0 - uScroll), 3.0) * 0.1;
-
-    //pos.y += pow(random.x, 2.0) * 10.0 * uScroll;
-
-    //pos += cnoise(pos*5.0+time*0.2) * 0.005;
 
     vec3 worldPos = vec3(modelMatrix * vec4(pos, 1.0));
     vWorldPos = worldPos;
@@ -3752,6 +3749,7 @@ void main() {
     vScale = smoothstep(3.0, 15.0, dist);
     vScale *= 1.0 + (0.5 + sin(time * 5.0 + vRandom.x * 20.0) * 0.5) * 0.5;
     vScale *= mix(0.1, 2.0, random.z) * mix(1.0, .46, orbit);
+    vScale *= 1.-smoothstep(.26,.445,uScroll);
     vScale *= mix(1.0, 3.0, vRipple);
 
     vec4 mvPosition = modelViewMatrix * vec4(pos, 1.0);
@@ -3796,11 +3794,9 @@ void main() {
     color.x += noise * 0.05;
     color = hsv2rgb(color);
 
-    if (vRandom.y >= .8) {
-        float glint = pow(max(0., cos(vRandom.x * 6.2831853 - time * .88)), 48.);
-        color = mix(color, vec3(.22, .62, .75), .54) + vec3(.95, .88, .61) * glint;
-    }
-
+    float level=dot(color,vec3(.2126,.7152,.0722));
+    float glint=pow(max(0.,cos(vRandom.x*6.2831853-time*.88)),48.);
+    color=vec3(.96,.982,1.)*(.16+.48*level+.4*glint);
     gl_FragColor = vec4(color, 1.0);
 }{@}sdfs.glsl{@}vec3 applyQuaternion(vec3 vec, vec4 quat) {
     return vec + 2.0 * cross(quat.xyz, cross(quat.xyz, vec) + quat.w * vec);

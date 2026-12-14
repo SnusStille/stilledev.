@@ -68,6 +68,15 @@ function line(parent,tag,value,cls="") {
 function render() {
     progress();
     $("#intro").hidden=!!state.revision;
+    const outline=$("#outline"), list=$("#outline dl");
+    list.replaceChildren();
+    for(const [key,label] of Object.entries(topics)){
+        if(!state.specification?.[key]) continue;
+        line(list,"dt",label);
+        line(list,"dd",state.specification[key]);
+    }
+    outline.hidden=!list.childElementCount;
+    if(outline.hidden) outline.open=false;
     $("#discard").hidden=!state.revision;
     $("#review").hidden=!state.estimate;
     $("#messages").replaceChildren();
@@ -80,14 +89,14 @@ function review(active) {
     $("#summary").hidden=!active;
     $("#chat").hidden=active;
     if(!active) {historyBox.scrollTop=historyBox.scrollHeight;return;}
-    $("dl").replaceChildren();
+    $("#spec").replaceChildren();
     for(const [k,v] of Object.entries(state.specification)){
-        line($("dl"),"dt",topics[k]||k);
-        line($("dl"),"dd",v);
+        line($("#spec"),"dt",topics[k]||k);
+        line($("#spec"),"dd",v);
     }
     const q=state.estimate;
-    const kr=n=>n.toLocaleString("sv-SE");
-    $("#quote").textContent=kr(q.min)+" – "+kr(q.max)+" SEK\n"+q.daysMin+" – "+q.daysMax+" working days\n"+["Website",...q.scope].join(" + ");
+    showPrice($("#quote"),q);
+    line($("#quote"),"small",["Website",...q.scope.map(k=>options[k]||k)].join(" + "));
     $("#summary").scrollTop=0;
 }
 async function request(action,data={}) {
@@ -98,6 +107,7 @@ async function request(action,data={}) {
     const controls=document.querySelectorAll("form button, input, textarea, #discard, #review, #back, #ideas button");
     controls.forEach(n=>n.disabled=true);
     if(action==="message"){
+        $("#outline").open=false;
         line($("#messages"),"p",data.message,"user");
         $("#intro").hidden=true;
         historyBox.scrollTop=historyBox.scrollHeight;
@@ -135,8 +145,11 @@ async function request(action,data={}) {
 function clear(){
     state={revision:0,transcript:[]};
     $("#contact").reset();
+    choices.forEach(item=>{item.checked=false;});
+    planner.close();
+    $("#projection").replaceChildren();
     $("#composer").reset();
-    $("dl").replaceChildren();
+    $("#spec").replaceChildren();
     $("#quote").textContent="";
     review(false);
     render();
@@ -161,6 +174,50 @@ $("#contact").onsubmit=e=>{
 };
 window.addEventListener("pagehide",clear);
 window.addEventListener("pageshow",e=>{if(e.persisted) location.reload();});
+// Local planning is separate from the server-validated quote and never sends
+// an event, message or estimate to the API. Only the editable draft is changed.
+const options={cms:"a content editor (CMS)",commerce:"an online store",accounts:"customer accounts",
+    integration:"an external integration",spatial:"an interactive 3D scene"};
+const planner=$("#planner");
+const choices=Array.from(planner.querySelectorAll("input"));
+const selected=()=>choices.filter(item=>item.checked).map(item=>item.value);
+const kr=n=>n.toLocaleString("sv-SE");
+function showPrice(target,q) {
+    target.replaceChildren();
+    line(target,"b",kr(q.min)+"–"+kr(q.max)+" SEK");
+    line(target,"span",q.daysMin+"–"+q.daysMax+" working days");
+}
+let calculator;
+function project() {
+    if(calculator) showPrice($("#projection"),calculator(selected()));
+}
+$("#explore").onclick=async()=>{
+    planner.showModal();
+    $("#plan-feedback").textContent="";
+    $("#use-plan").disabled=true;
+    try{
+        calculator=(await import("./pricing.js?v=1")).estimate;
+        project();
+        $("#use-plan").disabled=false;
+    } catch { $("#plan-feedback").textContent="Preview unavailable. Ask BudAI for an estimate in the chat."; }
+};
+$("#close-plan").onclick=()=>planner.close();
+planner.onchange=project;
+$("#use-plan").onclick=()=>{
+    if(busy) return;
+    const features=selected().map(k=>options[k]);
+    const sentence=features.length?"I’d like to include "+new Intl.ListFormat("en").format(features)+".":"I’d like a custom website.";
+    const prefix=input.value.trim();
+    const draft=[prefix,prefix.includes(sentence)?"":sentence].filter(Boolean).join(" ");
+    if(draft.length>input.maxLength){
+        $("#plan-feedback").textContent="Shorten your draft first. Your text is unchanged.";
+        return;
+    }
+    input.value=draft;
+    planner.close();
+    input.focus();
+    input.setSelectionRange(draft.length,draft.length);
+};
 request("resume");
 $("#privacy").onclick=()=>$("dialog").showModal();
 $("dialog button").onclick=()=>$("dialog").close();

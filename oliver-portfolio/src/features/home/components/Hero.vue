@@ -1,11 +1,17 @@
 <script setup lang="ts">
+import { temperature } from "../../../three/objects/climate";
 import { ref } from "vue";
 import { t } from "../../../i18n/utils/translate";
 
 const aurora = ref(false);
-// A small chart of the studio mark. Draw in order from the northernmost arc.
-const stars = [[116,30],[99,16],[77,12],[53,18],[41,33],[46,47],[65,56],
-  [90,62],[109,72],[114,86],[104,101],[80,108],[56,104],[38,90]];
+const badge = "/assets/meta/stilledev.svg?v=8";
+// Trace stars along the centre of the same two arcs as the silver casting.
+const stars = [1,-1].flatMap(sign => Array.from({length:7},(_,i) => {
+  const cap = Math.atan(.56);
+  const a = cap+(1.5*Math.PI-cap)*i/7;
+  const r = sign*.122*120/.349*120/256;
+  return [80+r*Math.cos(a)/.76, 60-r*(1+Math.sin(a))];
+}));
 const arc = stars.map(point => point.join(",")).join(" ");
 </script>
 
@@ -19,6 +25,7 @@ const arc = stars.map(point => point.join(",")).join(" ");
         <circle cx="21" cy="107" r=".7"/><circle cx="133" cy="98" r=".6"/>
         <circle cx="39" cy="62" r=".75"/><circle cx="150" cy="35" r=".8"/>
       </g>
+      <image :href="badge" x="20" y="0" height="120" width="120" class="chart-badge" />
       <polyline :points="arc" fill="none" stroke="#92ffdd" stroke-width=".8" pathLength="1" />
       <g v-for="([x,y], i) in stars" :key="i" :style="{ animationDelay: (i * 110) + 'ms' }" class="hero-star">
         <circle :cx="x" :cy="y" r="1.5" fill="#ffffff"/>
@@ -38,6 +45,7 @@ const arc = stars.map(point => point.join(",")).join(" ");
           </button>
           <h1 class="hero-title">Stilledev<span class="hero-title-dot">.</span></h1>
           <span class="hero-edition">{{ t("job-title") }}　/　57°42′ N</span>
+          <a v-if="temperature" class="forecast" href="https://www.smhi.se/" target="_blank" rel="noopener noreferrer" title="Gothenburg forecast · SMHI">{{ temperature }}　/　SMHI <svg viewBox="0 0 16 16" width="10" height="10" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 13L13 3M4 3H13V12"/></svg></a>
         </div>
       </div>
     </div>
@@ -45,6 +53,9 @@ const arc = stars.map(point => point.join(",")).join(" ");
 </template>
 
 <style scoped lang="scss">
+.forecast { pointer-events:auto; font: 12px var(--font-studio); color: #ceeeeb; letter-spacing:.1em; width:fit-content; padding: 6px 0; }
+.forecast:hover { color:white; }
+.hero-content-copys { text-shadow:0 2px 6px #031826ad,0 4px 24px #061828b0; }
 .hero {
   &-edition { font: var(--font-weight-regular) clamp(10px,1vw,13px) var(--font-studio); text-transform: uppercase; letter-spacing: .19em; color: #b7ddd9; }
   max-height: calc(var(--lvh) * 100);
@@ -159,6 +170,7 @@ const arc = stars.map(point => point.join(",")).join(" ");
     width: min(28vw, 12vh);
     pointer-events: none;
     filter: drop-shadow(0 0 4px #68ffe3);
+    .chart-badge { opacity:.62; }
     polyline { opacity: .7; }
     @include mixins.landscape {
       top: 12%;
@@ -166,11 +178,13 @@ const arc = stars.map(point => point.join(",")).join(" ");
       width: min(19vw, 24vh);
     }
     @media (prefers-reduced-motion: no-preference) {
+      .chart-badge { animation: reveal-mark .9s 1.24s ease-out backwards; }
       polyline { stroke-dasharray: 1; animation: trace-stars 1.48s linear both; }
       .hero-star { animation: rise-star .75s ease-out both; }
       .hero-field { animation: rise-star 1.7s ease-out both; }
     }
   }
+  @keyframes reveal-mark { from {opacity:0} }
   @keyframes trace-stars {
     from { stroke-dashoffset: 1; }
     to { stroke-dashoffset: 0; }
@@ -205,5 +219,8 @@ const arc = stars.map(point => point.join(",")).join(" ");
       }
     }
   }
+}
+@media (min-width:701px) and (orientation:landscape) {
+  .hero-title {font-size:min(6.75vw,13.2vh)}
 }
 </style>

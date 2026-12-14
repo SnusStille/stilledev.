@@ -1,9 +1,9 @@
 <script setup lang="ts">
-import Logo from "./Logo.vue";
+
 import { computed, ref } from "vue";
 import { t } from "../i18n/utils/translate";
 import { useHeaderTheme } from "../composables/useHeaderTheme";
-import { lenis } from "../composables/useScroll";
+
 import { projectId } from "../composables/useRouteObserver";
 import ButtonRound from "./ButtonRound.vue";
 import ArrowRight from "./icons/ArrowRight.vue";
@@ -41,11 +41,6 @@ const handleBackClick = () => {
   }
 };
 
-const handleLogoClick = () => {
-  if (!lenis.value) return;
-  lenis.value.scrollTo(0);
-};
-
 const classNames = computed(() => {
   return {
     header: true,
@@ -71,19 +66,6 @@ const classNames = computed(() => {
       >
         <ArrowRight class="header-back-icon" />
       </ButtonRound>
-    </div>
-    <div
-      :class="{
-        'header-logo': true,
-        'header-logo-isProjectPage': projectId !== null,
-        'header-logo-clickable': scrolledPastHeroVisible,
-        'children-unclickable': true,
-      }"
-      @click="handleLogoClick"
-      data-sound="click"
-      data-hoversound="hover"
-    >
-      <Logo class="header-logo-image" />
     </div>
     <div class="header-right">
       <nav class="header-scene-nav" aria-label="Stilledev navigation">

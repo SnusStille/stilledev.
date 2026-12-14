@@ -72,7 +72,7 @@ select jobname,active,schedule from cron.job where jobname='stille-studio-expiry
 
 ## Estimation and testing
 
-Edit the versioned rules in lib/budai.mjs and redeploy. Each tuple is SEK low,
+Edit the versioned rules in lib/studio-pricing.mjs and redeploy. The local planner and the server use the same rules. Only the server calculates the estimate saved with the request. Each tuple is SEK low,
 SEK high, minimum and maximum working days. Base is 14,000–23,000 SEK in
 10–15 working days. CMS, commerce, accounts, integration and 3D add one
 increment each. These are proposed planning assumptions. Estimates are

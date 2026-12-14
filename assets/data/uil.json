@@ -1176,13 +1176,13 @@
 	"INPUT_Config_18_CleanRoom_renderOrder": 2,
 	"INPUT_Config_18_CleanRoom_sortIndex": 2,
 	"INPUT_Config_18_TreeScene_transparent": true,
-	"INPUT_Config_18_TreeScene_visible": false,
+	"INPUT_Config_18_TreeScene_visible": true,
 	"INPUT_Config_18_TreeScene_blending": "shader_normal_blending",
 	"INPUT_Config_18_TreeScene_geometry": {
-		"filename": "logo.json",
+		"filename": "orbit-s.json",
 		"prefix": "",
 		"relative": "assets/geometry/home",
-		"src": "assets/geometry/home/logo.json"
+		"src": "assets/geometry/home/orbit-s.json"
 	},
 	"INPUT_Config_18_TreeScene_name": "logo",
 	"INPUT_Config_18_TreeScene_parent": "sl_TreeScene_group_0",
@@ -3447,12 +3447,12 @@
 	],
 	"MESH_Element_22_TreeSceneposition": [
 		0.29,
-		4.82,
+		4.29,
 		0
 	],
 	"MESH_Element_22_TreeScenerotation": [
 		0,
-		174.31,
+		180,
 		0
 	],
 	"MESH_Element_22_TreeScenescale": [
@@ -7408,6 +7408,5 @@
 	},
 	"INPUT_Config_18_TreeScene_depthTest": true,
 	"INPUT_Config_18_TreeScene_depthWrite": true,
-	"HomeLogoShader/HomeLogoShader/Element_18_TreeScene/uAlpha": 1,
-	"sl_TreeScene_18_deleted": true
+	"HomeLogoShader/HomeLogoShader/Element_18_TreeScene/uAlpha": 1
 }

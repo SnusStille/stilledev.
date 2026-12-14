@@ -977,3 +977,83 @@ html[data-prelaunch-veil="true"] :is(.studio-atlas,.studio-horizon,.studio-code)
     .studio-address .contact-quick,.studio-address .contact-studio-time { display:none; }
 }
 @media print { .contact-quick { display:none!important; } }
+
+/* The studio and its outpost on the globe share one horizon. */
+.studio-horizon {
+  background:
+    radial-gradient(ellipse at 68% 47%,#19455975,transparent 56%),
+    radial-gradient(ellipse at 3% 96%,#2136696b,transparent 51%),
+    linear-gradient(113deg,#02090ff7 16%,#030f19fa 58%,#010b16de);
+  mask-image:linear-gradient(180deg,transparent 0,black 21%,black 95%,transparent 100%);
+}
+.studio-horizon::after {
+  content:"";position:absolute;inset:0;
+  background:repeating-radial-gradient(ellipse at 73% 45%,transparent 0 48px,#8ef9ff0e 49px,transparent 50px 80px);
+  mask-image:linear-gradient(90deg,transparent 10%,black 62%,transparent);
+  transform:skewY(-7deg)
+}
+.studio-address h2 {
+  width:fit-content;
+  letter-spacing:-.054em;
+  background:linear-gradient(108deg,#f7ffff 2%,#c5d8e6 42%,#fff 59%,#accfda 85%);
+  color:transparent;background-clip:text;-webkit-background-clip:text;
+}
+.studio-address .studio-reach {
+  display:flex;align-items:center;gap:14px;max-width:100%;
+}
+.studio-address .studio-reach > a {
+  position:relative;letter-spacing:-.015em;font-size:clamp(18px,1.86vw,30px);
+  color:#e7f7f7;border:0;gap:13px;
+}
+.studio-address .studio-reach > a::after {
+  content:"";position:absolute;left:0;bottom:0;height:1px;width:100%;
+  background:linear-gradient(90deg,#77e9db,transparent 60%,#c9ffff8a);
+  transition:transform .35s;
+  transform-origin:left
+}
+.studio-address .studio-reach > a:is(:hover,:focus-visible)::after {transform:scaleX(.78)}
+.studio-address .contact-quick {position:relative}
+.studio-address .contact-quick button[data-copy-text]:not([hidden]) {
+  justify-content:center;
+  height:38px;width:38px;color:#bce6e3;
+  background:linear-gradient(150deg,#bcf9ff16,#8ae3e205);border:1px solid #c1e5de38;
+  border-radius:50%;transition:background .28s,transform .28s;
+}
+.studio-address .contact-quick button[data-copy-text]:is(:focus-visible,:hover) {
+  background:#96ffea28;transform:translateY(-2px);border-color:#baffed99
+}
+.studio-address .contact-quick [data-copy-feedback] {
+  position:absolute;right:0;bottom:105%;white-space:nowrap;z-index:3;
+  padding:7px 10px;background:#0d2028;border-radius:8px;
+}
+.studio-address .contact-quick button[hidden] {display:none}
+#stilledev-contact-directory .contact-notify-row {
+  background:linear-gradient(117deg,#102531e0,#07111dea);
+  border-color:#9dd7df4d;box-shadow:inset 0 1px 0 #cdfbf319,0 6px 23px #01101c55;
+}
+#stilledev-contact-directory .contact-notify-row:focus-within {border-color:#96ebdf}
+#stilledev-contact-directory .contact-notify-submit {
+  background:linear-gradient(104deg,#effff9,#a1e5dc);
+  box-shadow:inset 0 0 0 1px #efffff8f,0 0 14px #83ffe621;
+  letter-spacing:.045em;
+}
+#stilledev-contact-directory .contact-notify-submit:hover {background:#fff}
+#stilledev-contact-directory .contact-socials a {opacity:.9;transition:opacity .25s,transform .3s}
+#stilledev-contact-directory .contact-socials a:is(:hover,:focus-visible) {opacity:1;transform:translateY(-2px)}
+@media (min-width:701px) and (min-height:620px){
+  .studio-address {gap:clamp(13px,3.2vh,32px);margin-bottom:clamp(18px,3.5vh,41px)}
+  #stilledev-contact-directory:not([hidden]) {row-gap:clamp(13px,2.1vh,23px)}
+  #stilledev-contact-directory .contact-notify {margin-bottom:8px}
+}
+@media (max-width:700px) and (orientation:portrait) {
+  .studio-address .studio-reach {gap:10px;justify-content:center}
+  .studio-address .studio-reach>a {font-size:clamp(15px,4.6vw,19px)}
+  .studio-atlas {width:min(84vw,calc(100dvh - 402px));top:calc(50dvh - 119px)}
+  .studio-address {gap:9px}
+}
+@media (max-height:620px) {
+  .studio-address .studio-reach > a{font-size:15px}
+  .studio-address .contact-quick button[data-copy-text]:not([hidden]) {width:31px;height:31px}
+  .studio-address {gap:4px}
+}
+@media (forced-colors:active) { .studio-address h2 {color:CanvasText} }

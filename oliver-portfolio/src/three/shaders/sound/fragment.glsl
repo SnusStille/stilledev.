@@ -1,6 +1,14 @@
 varying vec2 vUv;
 uniform float uClock, uRatio, uHarbour;
 uniform vec2 uCursor;
+uniform vec4 uSun, uAir;
+float salt(vec2 p);
+float clouds(vec2 p){
+    vec2 i=floor(p),u=fract(p);
+    u=u*u*(3.-2.*u);
+    return mix(mix(salt(i),salt(i+vec2(1,0)),u.x),
+        mix(salt(i+vec2(0,1)),salt(i+1.),u.x),u.y);
+}
 float salt(vec2 p) {
     vec3 q = fract(vec3(p.xyx)*vec3(.1031,.11369,.13787));
     q += dot(q,q.yzx+19.19);
@@ -69,12 +77,25 @@ void main() {
     float dash=exp(-abs(tail.y-.56*tail.x)*901.)*exp(-abs(tail.x)*22.)*step(0.,tail.x);
     col+=vec3(.62,.95,1.)*dash*smoothstep(.04,.18,meteor)*(1.-smoothstep(.48,.72,meteor));
     float sea = sky.y+.115;
-    float west = (vUv.x-.82)*uRatio+.027*uCursor.x;
-    float sun = length(vec2(west,sea-.083));
-    vec3 dusk = vec3(.027,.061,.099)+vec3(.08,.14,.19)*exp(-abs(sea)*4.);
-    dusk += vec3(.78,.32,.13)*exp(-sun*6.)+vec3(.46,.51,.39)*(1.-smoothstep(.041,.043,sun));
-    col = mix(col,dusk,uHarbour);
-    col += vec3(.55,.74,.92)*stars*smoothstep(-.1,.2,sky.y);
+    // The light path and its broken reflection move on the same meridian.
+    float daylight=smoothstep(-.082,.14,uSun.x);
+    float twilight=exp(-abs(uSun.x)*12.);
+    float overcast=uAir.x;
+    float west=sky.x-uRatio*(mix(-.235,.32,uHarbour)+uSun.y*.145);
+    float sun=length(vec2(west,sea-.05-.395*sqrt(max(0.,uSun.x))));
+    vec3 noon=mix(vec3(.74,.878,.961),vec3(.055,.399,.68),smoothstep(.0,.57,sea));
+    noon=mix(noon,vec3(.49,.61,.695),.68*overcast);
+    vec3 haze=vec3(1.,.51,.22)*exp(-abs(sea)*6.)*twilight;
+    col+=vec3(.55,.74,.92)*stars*smoothstep(-.1,.2,sky.y);
+    col=mix(col*(1.-.49*overcast),noon,daylight)+haze;
+    col+=vec3(1.,.83,.56)*(.56*exp(-sun*7.)+.64*exp(-sun*24.)+
+        .93*cut(sun-.041,pix))*smoothstep(-.03,.026,uSun.x);
+    // Two wind-driven strata, stretched toward the horizon.
+    vec2 layer=vec2(x*2.7+t*(.07+.12*uAir.w),sea*7.);
+    float cloud=.61*clouds(layer)+.28*clouds(2.4*layer+t*.026)+.11*clouds(5.1*layer);
+    float vapour=smoothstep(.86-overcast*.58,1.14-overcast*.58,cloud);
+    vec3 mist=mix(vec3(.102,.157,.21),vec3(.99,.98,.955)-.28*overcast,daylight);
+    col=mix(col,mist+haze*.42,vapour*(.35+.47*overcast));
     // Granite skerries and thin, broken reflections across the water.
     float shore = .022*sin(7.*x)+.015*sin(24.*x)+.005*cos(62.*x);
     col = mix(col,vec3(.027,.08,.109),1.-smoothstep(.016,.019,sea-shore));
@@ -84,6 +105,10 @@ void main() {
         float glimmer = smoothstep(.54,.97,rip)*(.6+.4*sin(35.*x+t*4.+rip*26.));
         vec3 reflection = mix(vec3(.032,.21,.23),vec3(.91,.45,.21)*exp(-abs(west+.11*(rip-.5))*13.),uHarbour);
         col = vec3(.015,.039,.054)+exp(sea*7.)*(vec3(.027,.073,.105)+reflection*glimmer);
+        vec3 water=vec3(.056,.241,.335)+vec3(.24,.42,.49)*exp(sea*5.);
+        float caustic=exp(-abs(west+.12*(rip-.5))*11.);
+        col=mix(col,water+glimmer*(.2+caustic*(1.-overcast*.6)),daylight);
+        col+=vec3(.84,.46,.24)*twilight*glimmer*caustic;
     }
     if (uHarbour>.002) {
         float headland=(vUv.x-.178)*uRatio+.027*uCursor.x;
@@ -95,7 +120,7 @@ void main() {
         col=mix(col,vec3(.027,.047,.061),tower*uHarbour);
         float angle=sin(t*1.2);
         float beam=exp(-abs(light.y-.08*abs(light.x)*angle)/(abs(light.x)*.052+.001));
-        vec3 honey=vec3(1.,.72,.34);
+        vec3 honey=vec3(1.,.72,.34)*(1.-.82*daylight);
         col+=uHarbour*honey*(beam*.32*smoothstep(.0,.32,angle)*exp(-abs(headland)*8.)+
            .77*exp(-length(light)*120.)+1.6*cut(length(light)-.003,pix));
         if (sea<0.) {
@@ -111,6 +136,19 @@ void main() {
         float sail=hull(boat,pix);
         col=mix(col,mix(vec3(.04,.06,.10),vec3(.94,.72,.52),smoothstep(-.002,.007,boat.y)),sail*uHarbour);
     }
+    // Snow drifts with the wind, rain streaks fall faster. Skip in dry weather.
+    if(uAir.y>.014){
+        float snow=uAir.z;
+        vec2 rain=vec2(x+sky.y*uAir.w*.21+.018*snow*sin(t*4.+sky.y*8.),
+            sky.y+t*mix(2.3,.24,snow));
+        vec2 cell=rain*vec2(61.,mix(6.,39.,snow));
+        float n=salt(floor(cell));
+        float drop=length(fract(cell)-.5);
+        col+=vec3(.79,.91,1.)*step(1.-uAir.y*.45,n)*(1.-smoothstep(.018,.105,drop))*(.32+.46*snow);
+    }
+    // Preserve white-on-dark type along the reading edge.
+    float textMask=uRatio<.94 ? smoothstep(.44,.82,vUv.y) : 1.-smoothstep(.18,.56,vUv.x);
+    col*=1.-.66*daylight*textMask;
     col *= 1.-.41*smoothstep(.15,.72,length(vUv-.5));
 #endif
     gl_FragColor = vec4(col+(salt(gl_FragCoord.xy)-.5)*.009,1.);

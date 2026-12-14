@@ -1,15 +1,11 @@
 (() => {
-    const time = document.querySelector("[data-studio-time]");
+    const time = document.querySelector(".studio-origin");
     if (!time) return;
 
     const stockholm = new Intl.DateTimeFormat("en-GB", {
         timeZone: "Europe/Stockholm", hourCycle: "h23",
         hour: "2-digit", minute: "2-digit", timeZoneName: "short"
     });
-    const stockholmHour = new Intl.DateTimeFormat("en-GB", {
-        timeZone: "Europe/Stockholm", hourCycle: "h23", hour: "2-digit"
-    });
-    const phase = document.querySelector("[data-studio-phase]");
     let timer;
 
     function active() {
@@ -18,17 +14,9 @@
     }
     function update() {
         clearTimeout(timer);
-        if (!active()) { time.parentElement.hidden = true; return; }
+        if (!active()) return;
         const now = new Date();
-        time.dateTime = now.toISOString();
-        time.textContent = stockholm.format(now);
-        if (phase) {
-            const hour = Number(stockholmHour.format(now));
-            const day = hour >= 7 && hour < 17;
-            phase.textContent = day ? "☀" : "☾";
-            phase.title = day ? "Daytime in Gothenburg" : "After dark in Gothenburg";
-        }
-        time.parentElement.hidden = false;
+        time.title = "Local time " + stockholm.format(now) + " · Studio hours Mon–Fri 09–17";
         timer = setTimeout(update, 60000 - now.getTime() % 60000);
     }
 

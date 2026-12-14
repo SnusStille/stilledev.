@@ -17,6 +17,11 @@ void main() {
     transformed.x -= 0.085 * crown;
     transformed.y += crown * (0.08 - 0.075 * part);
     transformed.z -= crown * 0.07;
+    // Longer, side-swept forelock, with a shorter graduated silhouette at the nape.
+    float sweep = smoothstep(.14,.9,_hairlock)*smoothstep(.08,.64,1.-position.z);
+    transformed.z -= .085*sweep;
+    transformed.x -= .055*sweep;
+    transformed.y += .035*crown - .072*sweep*(1.0-smoothstep(5.8,6.17,position.y));
     #include <skinning_vertex>
 
     #include <project_vertex>

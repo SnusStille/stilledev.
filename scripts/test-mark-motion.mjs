@@ -12,7 +12,7 @@ const motionStart = bundle.indexOf("function studioMarkMotion(");
 assert(motionStart >= 0);
 assert(bundle.includes("_this.startRender(studioMarkMotion(_this));"), "About uses the restored callback");
 assert(!bundle.includes("studioMarkMotion(_this, true)"), "Chamber has no autonomous badge callback");
-assert.equal(scene.sl_TreeScene_18_deleted, true, "Later solid chamber badge is removed");
+assert.equal(scene.sl_TreeScene_18_deleted, undefined, "Chamber casts a shared metal badge");
 assert.equal(scene.sl_TreeScene_22_deleted, undefined, "Original pre-Work LogoParticle layer is restored");
 assert.equal(scene.INPUT_Config_22_TreeScene_custom, "LogoParticle");
 assert(shaders.includes("float offset = pow((1.0 - uScroll), 2.5)"), "Original scroll-driven particle shader is active");
@@ -21,12 +21,17 @@ assert(particleShader.includes("float orbit = step(.80, random.y);"), "The chamb
 assert(particleShader.includes("float r = 0.34 + 0.018 * (random.z - .5);"), "Hoop radius and rim match the solid mark");
 assert(particleShader.indexOf("pos = mix(pos, halo, orbit);") < particleShader.indexOf("vec3 basePos = pos;"),
     "Anchored hoop particles return to the hoop rather than the letter");
-assert(particleShader.includes("mix(1.0, .46, orbit)") && particleShader.includes("if (vRandom.y >= .8)"),
-    "Hoop retains its fine point scale and blue/gold glints");
+assert(particleShader.includes("mix(1.0, .46, orbit)") && particleShader.includes("color=vec3(.96,.982,1.)"),
+    "Hoop retains its fine point scale and neutral silver glints");
 assert(particleShader.includes("pos = mix(pos, basePos, pow(random.z, 200.0));"), "Historic particle anchors remain intact");
-assert(bundle.includes('assets/shaders/compiled.vs?v=argent-4'), "The updated shader is cache-busted with the app");
+assert(bundle.includes('assets/shaders/compiled.vs?v=argent-6'), "The updated shader is cache-busted with the app");
 assert(!shaders.includes("{@}StudioGrains.glsl{@}"), "No duplicate chamber particle simulation remains");
 
+for(const key of ["2_About","8_ParticleTest","18_TreeScene"]) {
+    assert.equal(scene["INPUT_Config_"+key+"_geometry"].src,"assets/geometry/home/orbit-s.json");
+}
+assert(bundle.includes("metal.set(\"uAlpha\",k)") && particleShader.includes("smoothstep(.26,.445,uScroll)"));
+assert.deepEqual(scene.MESH_Element_18_TreeSceneposition,scene.MESH_Element_22_TreeSceneposition);
 const math = Object.create(Math);
 math.radians = x => Math.PI * x / 180;
 math.range = (x,a,b,c,d) => c + (x-a)/(b-a)*(d-c);

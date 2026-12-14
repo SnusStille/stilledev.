@@ -186,16 +186,18 @@ function overviewList(lang, read) {
     <p class="legal-index-footnote">${t.indexNote}</p>`;
 }
 
-// A line engraving for the interactive overview. No image request or layout shift.
+// A mechanical aperture. One blade for each searchable policy. The search
+// index dims unmatched blades; the raised glass and bezel stay independent.
 function engraving() {
-    const rings = Array.from({ length: 28 }, (_, i) =>
-        `<ellipse cx="106" cy="125" rx="74" ry="99" transform="rotate(${i * 360 / 28} 125 125)"/>`
-    );
-    return `<svg class="legal-seal" aria-hidden="true" focusable="false" viewBox="0 0 250 250" fill="none" stroke="currentColor">
-        <g stroke-width=".58">${rings.join("")}</g>
-        <circle cx="125" cy="125" r="118" stroke-width=".8" stroke-dasharray="1 5"/>
-        <path fill="currentColor" stroke="none" d="M125 86L131 112L147 103L138 119L164 125L138 131L147 147L131 138L125 164L119 138L103 147L112 131L86 125L112 119L103 103L119 112Z"/>
-    </svg>`;
+    const blades = documents.slice(1).map((_,i) =>
+        `<i style="--angle:${(i*360/(documents.length-1)).toFixed(4)}deg"></i>`).join("");
+    return `<div class="iris">
+      <div class="iris-barrel"></div><div class="iris-base"></div>
+      <div class="iris-aperture">${blades}</div>
+      <div class="iris-calibration"></div>
+      <div class="iris-hub"><img src="/assets/meta/stilledev.svg?v=8" width="100" height="100" alt=""></div>
+      <div class="iris-crystal"></div>
+    </div>`;
 }
 
 function plainSummary(doc, lang, read) {
@@ -230,7 +232,7 @@ function documentBody(doc, lang, read, printable) {
             <h1 id="stilledev-policy-title" tabindex="-1">${titleWithMark(t.heading)}</h1>
             <p class="legal-subtitle">${t.subtitle}</p>
             ${printable || read ? introduction : `<div class="legal-prism" aria-hidden="true">
-                <div>${documents.slice(1).map((_,i) => `<i>${i===0?engraving():""}</i>`).join("")}</div>
+                ${engraving()}
             </div>
             <details class="legal-about">
                 <summary>${detailsLabel}</summary>
@@ -288,7 +290,7 @@ export function renderMain(doc, lang, read = false, printable = false) {
     return `<main class="legal-main" lang="${lang}" data-legal-path="${path}" data-legal-title="${label} · Stilledev">
         ${printable || read ? "" : `<a class="legal-skip" href="${path}#legal-content">${t.skip}</a>`}
         ${printable ? "" : `<div class="legal-chrome">
-            <a class="legal-home" href="/" aria-label="Stilledev"><img src="/assets/meta/stilledev.svg?v=7" width="21" height="21" alt=""><span class="legal-home-label">Stilledev</span></a>
+            <a class="legal-home" href="/" aria-label="Stilledev"><img src="/assets/meta/stilledev.svg?v=8" width="21" height="21" alt=""><span class="legal-home-label">Stilledev</span></a>
             ${languageNav(lang, doc, read)}
         </div>`}
         <div class="legal-layout">
@@ -318,10 +320,10 @@ ${reviewMode ? '<meta name="robots" content="noindex, nofollow">\n<meta name="go
 <link rel="canonical" href="${origin + legalPath(lang, doc.slug)}">
 ${printable ? `<style>${styles}</style>` : `
 <meta name="robots" content="noindex">
-<link rel="icon" href="/assets/meta/stilledev-icon.svg?v=1" type="image/svg+xml">
+<link rel="icon" href="/assets/meta/stilledev-icon.svg?v=8" type="image/svg+xml">
 <link rel="stylesheet" href="/assets/css/stilledev-scene-nav.css?v=2">
 <link rel="stylesheet" href="/assets/css/stilledev-preferences.css">
-<link rel="stylesheet" href="/assets/css/stilledev-policy-scene.css?v=13">
+<link rel="stylesheet" href="/assets/css/stilledev-policy-scene.css?v=14">
 <script src="/assets/js/stilledev-preferences.js?v=2"></script>
 <script defer src="/assets/js/stilledev-music.js?v=5"></script>
 <script defer src="/assets/js/stilledev-clipboard.js"></script>

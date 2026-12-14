@@ -16,6 +16,7 @@
 import { effectiveRelease, rowsToOverride } from "../lib/release.mjs";
 import { db, isConfigured } from "../lib/supabase.mjs";
 import { publicPresence } from "../lib/presence.mjs";
+import { weather } from "../lib/gothenburg.mjs";
 import { writeTo, isNodeResponse } from "../lib/respond.mjs";
 
 async function override() {
@@ -29,7 +30,8 @@ async function override() {
     }
 }
 
-async function handler() {
+async function handler(request) {
+    if (new URL(request?.url || "/", "https://stilledev.se").searchParams.get("weather") === "got") return weather();
     /* The release is the reason this endpoint exists, but it is also the one
      * public JSON the site already polls, and the Hobby plan will not allow a
      * separate /api/presence. Presence is the same kind of fact — public,

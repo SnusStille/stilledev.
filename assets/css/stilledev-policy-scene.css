@@ -2205,17 +2205,6 @@ body.legal-page[data-legal-theme="light"] { background: #fbfdfd; color: #0b1518;
     .legal-main .legal-header--overview:has(.legal-about)::after {
         opacity: .09;
     }
-    .legal-header--overview .legal-seal {
-        position: absolute;
-        z-index: 0;
-        right: 3%;
-        top: 4.5rem;
-        width: min(32%, 14.5rem);
-        height: auto;
-        pointer-events: none;
-        color: var(--legal-accent);
-        opacity: .65;
-    }
     .legal-header--overview:has(.legal-about) .legal-subtitle {
         max-width: min(30ch, 63%);
         font-size: clamp(1.05rem, 2vw, 1.39rem);
@@ -2252,7 +2241,6 @@ body.legal-page[data-legal-theme="light"] { background: #fbfdfd; color: #0b1518;
         margin-top: .6rem;
         padding-top: 1.2rem;
     }
-    .legal-main .legal-header--overview:has(.legal-about[open]) .legal-seal { opacity: .09; }
     .legal-about summary:focus-visible { outline: 1px solid currentColor; outline-offset: 3px; }
     .legal-header--overview:has(.legal-about) + .legal-index--policies { padding-top: 1.55rem; }
     .legal-main .legal-index--policies a:is(:hover, :focus-visible) {
@@ -2260,12 +2248,9 @@ body.legal-page[data-legal-theme="light"] { background: #fbfdfd; color: #0b1518;
     }
 }
 @media screen and (prefers-reduced-motion: no-preference) {
-    .legal-seal { transition: transform 1.6s cubic-bezier(.2,.8,.2,1), opacity .4s; }
-    .legal-header--overview:is(:hover,:focus-within) .legal-seal { transform: rotate(45deg); }
     .legal-about summary::before { transition: transform .24s; }
 }
 @media screen and (max-width: 620px) {
-    .legal-header--overview .legal-seal { width: 25%; top: 4.1rem; right: 2%; opacity: .5; }
     .legal-header--overview:has(.legal-about) .legal-subtitle {
         max-width: 100%;
         margin-top: 1.4rem;
@@ -2277,7 +2262,7 @@ body.legal-page[data-legal-theme="light"] { background: #fbfdfd; color: #0b1518;
     .legal-about { margin-top: .5rem; }
 }
 @media print {
-    .legal-seal, .legal-about > summary { display: none; }
+    .legal-about > summary { display: none; }
     .legal-about::details-content { content-visibility: visible; }
 }
 
@@ -2291,45 +2276,84 @@ body.legal-page[data-legal-theme="light"] { background: #fbfdfd; color: #0b1518;
         border-radius:20px;
     }
     .legal-main .legal-header--overview:has(.legal-prism)::after {
+        mask-image:radial-gradient(ellipse at 85% 50%,black,transparent 70%);
         background:repeating-linear-gradient(123deg,transparent 0 8px,var(--legal-rule) 8px 9px);
         opacity:.36;
     }
     .legal-header--overview .legal-prism {
-        position:absolute;
-        width:min(24%,11.2rem);
-        aspect-ratio:1;
-        right:10%;
-        top:54%;
-        translate:0 -50%;
-        perspective:560px;
-        z-index:0;
-        pointer-events:none;
-        color:var(--legal-accent);
+        position:absolute; width:min(34%,17rem); aspect-ratio:1;
+        right:5%;top:54%;translate:0 -50%;
+        perspective:800px;z-index:0;pointer-events:none;
+        --steel:conic-gradient(from 13deg,#76929c,#fbffff 6%,#6f919e 11%,#254452 16%,#c9ffff 23%,#47606c 29%,#051b2a 40%,#92b1bf 46%,#f8fffa 48%,#688e9d 54%,#163847 61%,#e0fffd 71%,#a2afb9 75%,#1d3540 81%,#708f93 89%,#e6fbfa 93%,#76929c);
+        --ink:#06101a;
     }
-    .legal-prism>div {
-        width:100%;height:100%;
-        transform-style:preserve-3d;
-        transform:rotateX(calc(54deg + var(--tilt,0deg))) rotateZ(calc(-34deg + var(--turn,0deg)));
+    .legal-prism::before {
+        position:absolute;content:"";inset:-22%;
+        background:radial-gradient(closest-side,#74ffff70,#379d940d 87%,transparent);
     }
-    .legal-prism i {
-        position:absolute;inset:0;
-        display:grid;place-items:center;
-        border-radius:13%;
-        border:1px solid currentColor;
-        background:linear-gradient(115deg,#c8fff85c,#91cbe510 38%,#57bfc712 68%,#5affd84d),#0f303972;
-        box-shadow:inset 1px 2px 1px #fff5, inset -1px -1px 5px #7fefee3b,0 6px 12px #02070c40;
-        transform:translateZ(calc(var(--sheet)*clamp(7px,1.08vw,17px)));
-        opacity:.65;
+    .legal-prism .iris {
+        position:absolute;inset:5%;transform-style:preserve-3d;
+        transform:rotateX(calc(22deg + var(--tilt,0deg))) rotateY(calc(-26deg + var(--turn,0deg))) rotateZ(-11deg);
     }
-    .legal-prism i:nth-child(1){--sheet:3;opacity:1}
-    .legal-prism i:nth-child(2){--sheet:2}
-    .legal-prism i:nth-child(3){--sheet:1}
-    .legal-prism i:nth-child(4){--sheet:0}
-    .legal-prism i:nth-child(5){--sheet:-1}
-    .legal-prism i:nth-child(6){--sheet:-2}
-    .legal-prism i:nth-child(7){--sheet:-3}
-    .legal-prism i.is-dim {opacity:.09}
-    .legal-header--overview .legal-prism .legal-seal {position:static;width:84%;opacity:1;color:#e3fff9}
+    .iris > div,.iris-base::before,.iris-base::after,.iris-hub::before,.iris-calibration::after {
+        position:absolute;content:"";inset:0;border-radius:50%;
+    }
+    .iris-barrel {
+        background:var(--steel);
+        box-shadow:0 23px 34px #000b,0 2px 3px #8bd1ce;
+        transform:translateZ(-12px);
+    }
+    .iris-base {
+        background:var(--steel);
+        box-shadow:inset 0 0 0 1px #efffff80,inset 0 0 4px 2px #172932,0 2px 0 #03121c,0 4px 0 #5c7e85,0 7px 0 #101e28;
+    }
+    .iris-base::before {
+        inset:2.6%;background:repeating-conic-gradient(#93afbb 0 .45deg,#182830 .55deg 1.65deg);
+        box-shadow:0 0 0 1px var(--ink),0 0 0 2px #ddffffa8;
+    }
+    .iris-base::after {inset:5.7%;background:#030e19;box-shadow:0 0 0 2px #24404e,0 0 0 3px #c1e4e6}
+    .iris-aperture {
+        inset:8%!important;overflow:hidden;background:radial-gradient(circle,#091623 16%,#256873 49%,#061218 72%);
+        box-shadow:0 0 1px 1px #a5e8ff7a,inset 0 0 18px #000;
+        transform:translateZ(1px);
+    }
+    .legal-prism .iris-aperture i {
+        position:absolute;inset:0;border-radius:50%;
+        transform:rotate(var(--angle));
+        background:linear-gradient(123deg,#bcebe7 9%,#1a515e 24%,#041624 42%,#316579 59%,#accfc9 68%,#07303b 79%);
+        clip-path:polygon(5% 0,85% 0,65% 12%,53% 24%,47% 34%,45% 45%,44% 64%,31% 55%,23% 43%,17% 30%,11% 15%);
+    }
+    .iris-aperture i::before {
+        content:"";position:absolute;inset:-10% -39% 2% 44%;
+        border:1px solid #affffa;border-radius:50%;
+        box-shadow:-3px 0 10px #5bead455,-6px 1px 20px #0007;
+    }
+    .iris-aperture i::after {
+        content:"";position:absolute;top:6%;left:44%;width:7%;aspect-ratio:1;
+        background:radial-gradient(circle at 34% 30%,#fff,#acffe8 16%,#56bea9 36%,#124058 62%,#020d16 65%);
+        border-radius:50%;box-shadow:0 0 8px #61fcd7;
+    }
+    .iris-aperture i.is-dim {opacity:.12}
+    .iris-calibration {
+        transform:translateZ(6px);inset:14%!important;
+        background:repeating-conic-gradient(#cdfffa 0 .73deg,transparent 1deg 6deg);
+        mask:radial-gradient(closest-side,transparent 93%,#000 94%);
+    }
+    .iris-hub {
+        inset:29%!important;transform:translateZ(12px);background:var(--steel);
+        box-shadow:0 7px 13px #001721,0 0 0 1px #99ffff80,0 0 20px #73ffdc68;
+    }
+    .iris-hub::before {
+        inset:4%;background:radial-gradient(ellipse at 42% 0%,#4a7b86,#071929 57%,#081116 72%,#255159);
+        box-shadow:inset 0 0 5px #020512;
+    }
+    .iris-hub img {position:absolute;width:74%;height:74%;inset:13%;transform:rotate(11deg)}
+    .iris-crystal {
+        inset:7%!important;transform:translateZ(14px);
+        background:linear-gradient(calc(139deg + var(--turn,0deg)),#dbffff50 4%,transparent 35%,#d1fffe18 39%,transparent 40% 72%,#4898a81a 77%);
+        box-shadow:inset 2px 3px 4px #cfffff7d,inset -1px -1px 8px #70aaaa4f;
+    }
+    .legal-chrome .legal-home img {padding:0;border:0;background:none;width:30px;height:30px}
     .legal-header--overview:has(.legal-about[open]) .legal-prism {opacity:.12;top:10rem}
     .legal-main .legal-finder:not([hidden]) {
         display:flex;align-items:center;gap:12px;
@@ -2358,12 +2382,17 @@ body.legal-page[data-legal-theme="light"] { background: #fbfdfd; color: #0b1518;
     .legal-main .legal-nav-list a[aria-current]{box-shadow:inset 2px 0 var(--legal-accent)}
 }
 @media screen and (prefers-reduced-motion:no-preference) {
-    .legal-prism>div {transition:transform .65s cubic-bezier(.15,.55,.3,1)}
+    .legal-prism .iris {transition:transform .42s cubic-bezier(.15,.55,.3,1)}
+    .iris-aperture {animation:iris-turn 45s linear infinite}
+    .iris-calibration {animation:iris-turn 65s linear infinite reverse}
+    .iris-aperture i::after {transition:filter .35s}
+    .legal-header--overview:hover .iris-aperture i::after {filter:brightness(1.6)}
+    @keyframes iris-turn {from {transform:translateZ(2px) rotate(0)} to {transform:translateZ(2px) rotate(360deg)}}
     .legal-prism,.legal-prism i {transition:opacity .28s}
 }
 @media screen and (max-width:620px) {
-    .legal-header--overview .legal-prism {right:7%;width:18%;top:6.9rem}
-    .legal-prism i{transform:translateZ(calc(var(--sheet)*3px))}
+    .legal-header--overview .legal-prism {right:3.4%;width:min(30%,104px);top:6.85rem}
+    .iris-barrel{transform:translateZ(-6px)}
     .legal-main .legal-finder:not([hidden]) {padding:.2rem .65rem;gap:8px}
     .legal-finder input::placeholder{font-size:.82rem}
     .legal-finder output {font-size:10px}

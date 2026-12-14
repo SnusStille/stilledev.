@@ -1,3 +1,4 @@
+import { football } from "./football";
 import { resources } from "../../../utils/resources";
 import { scene } from "../../core/scene";
 import { Euler, Group, Mesh } from "three";
@@ -49,6 +50,7 @@ const init = () => {
   redbull.init();
   deskClock.init();
   props.init();
+  football.init();
 };
 
 const initObjects = () => {
@@ -70,6 +72,20 @@ const initObjects = () => {
     "penguin-wing-left": penguin.children.find((child: Object3D) => child.name === "penguin-wing-left"),
     "penguin-wing-right": penguin.children.find((child: Object3D) => child.name === "penguin-wing-right"),
   };
+
+  // Keep the seat and legs in their original positions. Reshape only the
+  // upholstered backrest, leaving the jersey visible from the desk camera.
+  const chair=objects.chair;
+  if (!chair.userData.lowBack) {
+    const positions=chair.geometry.getAttribute("position");
+    for(let i=0;i<positions.count;i++){
+      const y=positions.getY(i);
+      if(y>1.14) positions.setY(i,1.14+(y-1.14)*.23);
+    }
+    positions.needsUpdate=true;
+    chair.geometry.computeBoundingSphere();
+    chair.userData.lowBack=true;
+  }
 
   Object.values(objects).forEach((object) => {
     if (!object) return;
@@ -100,6 +116,7 @@ const tick = () => {
   }
 
   penguin.tick();
+  football.tick();
   music.tick();
 };
 
@@ -115,6 +132,7 @@ const destroy = () => {
   redbull.destroy();
   deskClock.destroy();
   props.destroy();
+  football.destroy();
 };
 
 export const room = { init, destroy, group, chairScrollRotation };

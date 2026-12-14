@@ -72,12 +72,17 @@
         prism.dataset.legalPrism = "on";
         const header = prism.closest("header");
         header.addEventListener("pointermove", e => {
-            if (reducedMotion.matches || e.pointerType !== "mouse") return;
+            if (reducedMotion.matches || e.pointerType === "touch") return;
             const rect = header.getBoundingClientRect();
             const x = (e.clientX-rect.left)/rect.width - .5;
             const y = (e.clientY-rect.top)/rect.height - .5;
-            prism.style.setProperty("--tilt", (y*22)+"deg");
-            prism.style.setProperty("--turn", (x*29)+"deg");
+            prism.style.setProperty("--tilt", (-y*32)+"deg");
+            prism.style.setProperty("--turn", (x*42)+"deg");
+        });
+        header.addEventListener("pointerup", e => {
+            if (e.pointerType !== "touch" || reducedMotion.matches || e.target.closest("a,summary,button")) return;
+            prism.querySelector(".iris-aperture")?.animate([{rotate:"0deg"},{rotate:"360deg"}],
+                {duration:1250,easing:"cubic-bezier(.18,.75,.22,1)"});
         });
         header.addEventListener("pointerleave", () => {
             prism.style.removeProperty("--tilt");

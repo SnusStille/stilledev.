@@ -6,10 +6,11 @@
 <meta name="robots" content="noindex">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<link rel="icon" href="/assets/meta/stilledev-icon.svg?v=8" type="image/svg+xml">
 <title>01 · Custom Websites — Stilledev</title>
 <link rel="stylesheet" href="atmosphere.css?v=2">
-<link rel="stylesheet" href="brief.css?v=5">
-<script src="brief.js?v=4" defer></script>
+<link rel="stylesheet" href="brief.css?v=6">
+<script src="brief.js?v=5" defer></script>
 </head>
 <body class="studio-sky">
 <header><a href="/oliver-stille/project/custom-websites"><svg class="icon" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M14 8H3M7 3L2 8L7 13"/></svg>　Project 01</a><span>Stilledev　 /　 Website studio</span><button id="discard" hidden>Delete draft</button></header>
@@ -26,9 +27,14 @@
     <span id="next"></span>
   </div>
   <div id="chat">
+    <details id="outline" hidden><summary>My brief so far</summary><dl></dl></details>
     <article id="history" role="log" aria-label="Conversation" tabindex="0">
       <div id="intro"><small>Website brief</small><h2>What would you<br>like to build<span>?</span></h2>
       <p>Who is your site for, and what should they be able to do? Tell me in Swedish or English.</p>
+      <button id="explore" type="button" aria-haspopup="dialog">
+        <svg width="19" height="19" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.45" aria-hidden="true"><path d="M1 6h6m4 0h8M1 14h10m4 0h4"/><circle cx="9" cy="6" r="2"/><circle cx="13" cy="14" r="2"/></svg>
+        Explore cost &amp; delivery <svg class="icon" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 13L13 3M4 3H13V12"/></svg>
+      </button>
       <div id="ideas"><button>A portfolio</button><button>An online store</button><button>A booking site</button></div></div>
       <div id="messages"></div>
     </article>
@@ -40,7 +46,7 @@
   </div>
   <div id="summary" hidden>
     <button id="back"><svg class="icon" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M14 8H3M7 3L2 8L7 13"/></svg>　Refine in chat</button>
-    <h2>Your brief</h2><button id="print" type="button">Save brief as PDF</button><dl></dl>
+    <h2>Your brief</h2><button id="print" type="button">Save brief as PDF</button><dl id="spec"></dl>
     <div id="quote"></div>
     <p>Indicative only. Stilledev reviews scope, price and timing manually. Sending this request creates no order or payment obligation.</p>
     <form id="contact">
@@ -61,5 +67,22 @@
   <p>Only confirmation adds your name and email and makes the full request available in the owner inbox. We keep it for 180 days. Expired records are purged hourly. Resend transmits a notification without the transcript or your contact details. We use pseudonymous network counters for up to a day to prevent abuse in our legitimate interest.</p>
   <p>For access, corrections, deletion or objections contact info@stilledev.se. You can complain to IMY. Read the <a target="_blank" rel="noopener" href="/legal/privacy">general policy</a> for further rights, transfers and providers.</p>
   <button type="button" class="primary">Return to my brief</button>
+</dialog>
+<dialog id="planner" aria-labelledby="plan-title">
+  <div class="plan-bar"><small>01　/　Website studio</small><button aria-label="Close cost preview" id="close-plan">×</button></div>
+  <h2 id="plan-title">What will it cost<span>?</span></h2>
+  <p>Start with a custom website. Choose what your visitors need.</p>
+  <fieldset>
+    <legend>Optional features</legend>
+    <label><input type="checkbox" value="cms"> Content editor <span>CMS</span></label>
+    <label><input type="checkbox" value="commerce"> Online store <span>Checkout</span></label>
+    <label><input type="checkbox" value="accounts"> Customer accounts <span>Sign in</span></label>
+    <label><input type="checkbox" value="integration"> External service <span>API</span></label>
+    <label><input type="checkbox" value="spatial"> Interactive 3D <span>WebGL</span></label>
+  </fieldset>
+  <output id="projection" aria-live="polite" aria-atomic="true"><b></b><span></span></output>
+  <p class="fine">An example only. Stilledev reviews scope, cost and timing before any agreement.</p>
+  <button type="button" id="use-plan" class="primary">Add to my draft　<svg class="icon" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 13L13 3M4 3H13V12"/></svg></button>
+  <small id="plan-feedback" role="status"></small>
 </dialog>
 </body></html>

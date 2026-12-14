@@ -99,7 +99,7 @@ for (const [path, size] of [["assets/meta/apple-touch-icon.png", 180], ["assets/
         "oliver-portfolio/src/content/projects/previews/de.ts",
         "templates/conversation.html",
     ]) check(`changed BudAI social card is cache-busted in ${file}`, read(file).includes("/assets/meta/budai-social.jpg?v=2"));
-    check("manifest uses the current icon set", read("assets/meta/manifest.json").includes("stilledev-512.png?v=7"));
+    check("manifest uses the current icon set", read("assets/meta/manifest.json").includes("stilledev-512.png?v=8"));
 }
 
 if (failures.length) {

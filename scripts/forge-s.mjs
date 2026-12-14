@@ -1,5 +1,4 @@
-// One solid relief for About and Footer. The pre-Work water chamber keeps the
-// historic scroll-driven SDF LogoParticle from a4c0ce6 instead of this mesh.
+// One relief in all three scenes. The chamber casts it from silver particles.
 // Build one centered, non-indexed mesh with a circular rim and bevelled faces.
 import { Shape, Path, ExtrudeGeometry } from "../oliver-portfolio/node_modules/three/build/three.module.js";
 import { readFileSync, writeFileSync } from "node:fs";
@@ -55,12 +54,37 @@ writeFileSync("dist/"+file,JSON.stringify(mesh,(_,n)=>typeof n==="number"?+n.toF
 // Check both the editor and production data, including which layers actually render.
 for (const suffix of ["",".1780406240914"]) {
     const config=JSON.parse(readFileSync("dist/assets/data/uil"+suffix+".json","utf8"));
-    for (const layer of ["2_About","8_ParticleTest"]) {
+    for (const layer of ["2_About","8_ParticleTest","18_TreeScene"]) {
         if(config["INPUT_Config_"+layer+"_geometry"].src!==file) throw Error("Unexpected mark on "+layer);
     }
-    if(!config.sl_TreeScene_18_deleted || config.INPUT_Config_18_TreeScene_visible ||
+    if(config.sl_TreeScene_18_deleted || !config.INPUT_Config_18_TreeScene_visible ||
        config.sl_TreeScene_22_deleted || config.INPUT_Config_22_TreeScene_custom!=="LogoParticle" ||
        config.INPUT_P_Element_0_LogoParticle_config_shader!=="LogoParticleShader") {
-        throw Error("The chamber must keep the historic SDF LogoParticle without the later solid badge");
+        throw Error("The chamber requires both the shared relief and its particle pass");
     }
+}
+
+// Export the very same closed path for browser tabs, search and inline marks.
+// Size the outline stroke to include the mesh bevel in the front projection.
+const scale = 120 / outer;
+const outline = shape.getPoints().map(p =>
+    [128+p.x*scale,128-p.y*scale].map(n=>n.toFixed(2)).join(" ")
+).join("L");
+function badge(tile=false,mono=false) {
+    const ink = mono ? "black" : "url(#silver)";
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="Stilledev">
+<title>Stilledev</title>
+${tile?'<rect width="256" height="256" rx="56" fill="#060f15"/>':''}
+${mono?'':`<defs><linearGradient id="silver" x1="24%" y1="0%" x2="64%" y2="100%">
+<stop stop-color="#fcffff"/><stop offset=".2" stop-color="#aec1cd"/><stop offset=".39" stop-color="#e4faff"/>
+<stop offset=".5" stop-color="#ffffff"/><stop offset=".73" stop-color="#93acbf"/><stop offset=".94" stop-color="#eaffff"/><stop offset="1" stop-color="#b3c2d0"/>
+</linearGradient></defs>`}
+<circle cx="128" cy="128" r="${(ring*scale).toFixed(3)}" fill="none" stroke="${ink}" stroke-width="${(2*rim*scale).toFixed(3)}"/>
+<path d="M${outline}Z" fill="${ink}" stroke="${ink}" stroke-linejoin="round" stroke-width="${(2*bevel*scale).toFixed(3)}"/>
+</svg>\n`;
+}
+for (const [name,svg] of [["stilledev",badge()],["stilledev-icon",badge(true)],["safari-pinned-tab",badge(false,true)]]) {
+    const path="assets/meta/"+name+".svg";
+    if(process.argv.includes("--export-icons")) writeFileSync(path,svg);
+    writeFileSync("dist/"+path,svg);
 }

@@ -18,8 +18,8 @@ const { withSocial = true } = defineProps<Props>();
 </script>
 
 <template>
-  <footer class="footer">
-    <NotchSection class="footer-notch" />
+  <footer class="footer" :class="{ 'footer-overlay': !withSocial }">
+    <NotchSection v-if="withSocial" class="footer-notch" />
     <div class="footer-content">
       <div
         class="footer-back-to-top"
@@ -123,5 +123,12 @@ const { withSocial = true } = defineProps<Props>();
     color: var(--color-background-300, var(--color-beige-400));
     --icon-color: var(--color-background-300, var(--color-beige-400));
   }
+}
+// Keep the full contact scene behind the return control, including at the
+// last scroll pixel. The ordinary project footer remains in document flow.
+.footer-overlay {
+  position:absolute;bottom:0;background:transparent;pointer-events:none;
+  .footer-content {min-height:0;align-items:flex-start;padding:0 var(--space-outer) max(65px,calc(54px + env(safe-area-inset-bottom)))}
+  .footer-back-to-top {pointer-events:auto;position:static;transform:none}
 }
 </style>

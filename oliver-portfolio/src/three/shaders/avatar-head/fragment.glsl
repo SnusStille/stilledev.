@@ -51,16 +51,18 @@ void main() {
     float light = clamp(0.55 + 0.45 * (vLocal.y - 5.75) / 0.58, 0.0, 1.0);
 
     // A chestnut side part with curved locks and finer honey highlights.
-    float sweep = vLocal.y + 0.24 * side * side - 0.12 * side + 0.21 * vLocal.z;
+    float sweep=vLocal.y+.21*side*side-.16*side+.22*vLocal.z+.026*sin(side*9.+vLocal.z*4.);
     float lock = sin(39.0 * sweep + 0.55 * sin(side * 8.0));
     float strand = sin(196.0 * sweep + 1.7 * lock);
     float part = exp(-pow(abs(vLocal.x - 0.88 + 0.1 * (vLocal.z - 0.6)) * 20.0, 2.0));
     float gloss = pow(max(0.0, lock * 0.5 + 0.5), 4.0);
     vec3 hair = mix(vec3(0.11, 0.061, 0.042), vec3(0.34, 0.216, 0.145), light);
-    hair *= 0.96 + 0.046 * lock + 0.025 * strand;
-    hair += vec3(0.069, 0.048, 0.032) * gloss * light;
+    hair *= 0.98 + 0.085 * lock + 0.048 * strand;
+    hair += vec3(0.123, 0.091, 0.062) * gloss * light;
     hair *= 1.0 - 0.4 * part * smoothstep(5.93, 6.18, vLocal.y);
 
+    float fade=smoothstep(5.45,5.92,vLocal.y);
+    hair=mix(hair*.52+vec3(.097,.058,.031),hair,fade);
     vec3 skin = tex.rgb * vec3(1.0, 0.97, 0.94);
     tex.rgb = mix(skin, hair, hairMask);
 

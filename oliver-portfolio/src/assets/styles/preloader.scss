@@ -1,45 +1,26 @@
 .preloader {
-  position: fixed;
-  z-index: var(--z-index-preloader);
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  background-color: var(--color-beige-400);
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  transition: opacity 0.3s ease-in-out;
-  opacity: 1;
+  display:grid;place-items:center;
+  transition:opacity .62s cubic-bezier(.45,0,.2,1);
+  overflow:hidden;
+  font:400 16px/1 nbarchitekt,monospace;
+  letter-spacing:.1em;
+  color:#e0fff6;
+  canvas,pre,span {position:absolute}
+  canvas {width:1000px;height:1000px;max-width:none;pointer-events:none}
+  pre {margin:0;width:220px;height:220px;overflow:hidden;font:400 13px/1 nbarchitekt,monospace;
+    color:#81ecfe;opacity:.38;mask-image:radial-gradient(black 49%,transparent 50%)}
+  span {text-shadow:0 0 12px #0df,0 0 6px black}
+  &-hidden {pointer-events:none;opacity:0}
+  @media (max-width:700px){canvas {width:730px;height:730px}}
+  @media (prefers-reduced-motion:reduce){transition-duration:.15s}
+}
 
-  &-svg {
-    width: 120px;
-    height: 120px;
-    transition:
-      transform 0.2s var(--ease-power2-in),
-      opacity 0.2s var(--ease-power2-in);
-  }
-
-  &-rect {
-    transform-origin: bottom center;
-    transition: transform 0.3s ease-in-out;
-  }
-
-  &-path {
-    fill: var(--color-text-400);
-  }
-
-  &-hidden {
-    opacity: 0;
-    pointer-events: none !important;
-
-    * {
-      pointer-events: none !important;
-    }
-
-    svg {
-      transform: scale(0.4);
-      opacity: 0;
-    }
-  }
+// The studio footer floats over both a bright daytime harbour and a dark lab.
+[data-stilledev-labs-document] .stilledev-site-footer {
+  padding-top: 40px;
+  background: linear-gradient(transparent, #06101cb8 65%, #030c16e0);
+  text-shadow: 0 1px 3px #01090f;
+  a { color: #d3e5ea; }
+  a:hover, a:focus-visible { color: white; }
+  &-identity, &-copyright { color: #a1b5c2; }
 }

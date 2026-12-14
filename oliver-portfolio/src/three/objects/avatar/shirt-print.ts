@@ -1,67 +1,35 @@
 import { CanvasTexture, SRGBColorSpace } from "three";
 
-/**
- * Chest print for the knit: "I ♥ SWE".
- *
- * Painted on a transparent canvas and projected onto the torso in bind space by
- * the garment shader, so it follows the body through every animation.
- */
-
-type Ctx = CanvasRenderingContext2D;
-
+// Separate front and back artwork in one atlas, bound to the moving mesh.
 let texture: CanvasTexture | null = null;
 let canvas: HTMLCanvasElement | null = null;
-
-const heart = (ctx: Ctx, cx: number, cy: number, size: number) => {
-  const s = size / 2;
-  ctx.beginPath();
-  ctx.moveTo(cx, cy + s * 0.85);
-  ctx.bezierCurveTo(cx - s * 1.35, cy + s * 0.05, cx - s * 0.75, cy - s * 0.95, cx, cy - s * 0.3);
-  ctx.bezierCurveTo(cx + s * 0.75, cy - s * 0.95, cx + s * 1.35, cy + s * 0.05, cx, cy + s * 0.85);
-  ctx.closePath();
-  ctx.fill();
-};
-
 const draw = () => {
-  if (!canvas) return;
-  const ctx = canvas.getContext("2d");
+  const ctx=canvas?.getContext("2d");
   if (!ctx) return;
-
-  const w = canvas.width;
-  const h = canvas.height;
-
-  ctx.clearRect(0, 0, w, h);
-  ctx.textAlign = "center";
-  ctx.textBaseline = "middle";
-
-  const font = `600 ${Math.round(h * 0.46)}px nbarchitekt, "Helvetica Neue", Helvetica, Arial, sans-serif`;
-
-  ctx.fillStyle = "#232d33";
-  ctx.font = font;
-
-  // "I"
-  ctx.textAlign = "right";
-  ctx.fillText("I", w * 0.33, h * 0.49);
-
-  // heart
-  ctx.fillStyle = "#a6343c";
-  heart(ctx, w * 0.43, h * 0.47, h * 0.35);
-
-  // "SWE"
-  ctx.fillStyle = "#232d33";
-  ctx.font = font;
-  ctx.textAlign = "left";
-  ctx.fillText("SWE", w * 0.51, h * 0.49, w * 0.36);
-
-  if (texture) texture.needsUpdate = true;
+  ctx.clearRect(0,0,1024,576);
+  ctx.textAlign="center";
+  ctx.fillStyle="#07417b";
+  ctx.font="900 300px Urbanist,Arial,sans-serif";
+  ctx.fillText("10",256,466,312);
+  // Embroidered national colours, drawn without federation or sponsor artwork.
+  ctx.fillRect(335,112,110,69);
+  ctx.fillStyle="#ffdb29";
+  ctx.fillRect(369,112,14,69);
+  ctx.fillRect(335,139,110,14);
+  ctx.fillStyle="#073975";
+  ctx.font="bold 97px Arial,sans-serif";
+  ctx.fillText("STILLE",768,122,425);
+  ctx.font="900 394px Urbanist,Arial,sans-serif";
+  ctx.fillText("10",768,470,410);
+  if (texture) texture.needsUpdate=true;
 };
 
 const init = () => {
   if (texture) return texture;
 
   canvas = document.createElement("canvas");
-  canvas.width = 512;
-  canvas.height = 288;
+  canvas.width = 1024;
+  canvas.height = 576;
 
   texture = new CanvasTexture(canvas);
   texture.colorSpace = SRGBColorSpace;

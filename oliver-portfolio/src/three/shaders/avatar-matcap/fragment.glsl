@@ -38,20 +38,21 @@ void main() {
     }
 
     if (uPrintStrength > 0.5) {
-        // Chest print, projected in bind space so it follows the skinned shirt.
-        vec2 puv = (vRestPosition.xy - uPrintBox.xy) / uPrintBox.zw;
-        float inside = step(0.0, puv.x) * step(puv.x, 1.0) * step(0.0, puv.y) * step(puv.y, 1.0);
-        float facing = smoothstep(0.05, 0.55, -vRestNormal.z);
-        vec4 print = texture2D(uShirtPrint, vec2(1.0 - puv.x, puv.y));
-        float placket = abs(vRestPosition.x - 0.51);
-        float collar = abs(vRestPosition.y - (4.78 + 0.68 * placket));
-        float fold = (1.0 - smoothstep(0.010, 0.028, collar)) * (1.0 - smoothstep(0.17, 0.23, placket));
-        float seam = (1.0 - smoothstep(0.008, 0.017, abs(placket - 0.034))) * step(vRestPosition.y, 4.78);
-        vec2 buttonUV = vec2(placket, mod(vRestPosition.y - 4.08, 0.18) - 0.09);
-        float button = (1.0 - smoothstep(0.016, 0.024, length(buttonUV))) * step(vRestPosition.y, 4.78);
-        matcapColor *= 1.0 - (0.19 * fold + 0.09 * seam + 0.32 * button) * facing * shirtMask;
-        float mask = print.a * inside * facing * shirtMask;
-        matcapColor = mix(matcapColor, print.rgb * (0.5 + 0.7 * lum), mask);
+        vec2 p = (vRestPosition.xy - uPrintBox.xy)/uPrintBox.zw;
+        float chest = step(0.,-vRestNormal.z);
+        vec2 panel=vec2(mix(1.+p.x,1.-p.x,chest)*.5,p.y);
+        float inside = step(0.,min(p.x,p.y))*step(max(p.x,p.y),1.);
+        float facing = smoothstep(.22,.62,abs(vRestNormal.z));
+        vec4 artwork=texture2D(uShirtPrint,panel);
+        float edge=abs(vRestPosition.x-.515);
+        float vNeck=abs(vRestHeight-(4.82+.58*edge*chest+.081*(1.-chest)));
+        float collar=(1.-smoothstep(.022,.035,vNeck))*(1.-smoothstep(.18,.28,edge));
+        float piping=smoothstep(.31,.36,edge)*(1.-smoothstep(.39,.46,edge));
+        float shoulder=piping*smoothstep(4.66,4.91,vRestHeight);
+        float jacquard=.976+.024*cos(90.*edge+1.6*sin(vRestHeight*16.));
+        matcapColor*=jacquard;
+        matcapColor=mix(matcapColor,vec3(.003,.051,.23)*(.4+.9*lum),max(collar,shoulder)*shirtMask);
+        matcapColor=mix(matcapColor,artwork.rgb*(.43+.75*lum),artwork.a*inside*facing*shirtMask);
     }
 
     float progress = getProgress();

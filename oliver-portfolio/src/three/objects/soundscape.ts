@@ -1,3 +1,4 @@
+import { climate, sky, air } from "./climate";
 // The west coast seen from the studio, scanner and harbour. Reuse the two
 // existing render passes. No extra framebuffer, lighting pass or frame loop.
 import { Mesh, PlaneGeometry, ShaderMaterial, Vector2 } from "three";
@@ -10,6 +11,7 @@ import fragmentShader from "../shaders/sound/fragment.glsl";
 
 const pointer = new Vector2();
 const uniforms = {
+  uSun: { value: sky.clone() }, uAir: { value: air.clone() },
   uCursor: { value: new Vector2() },
   uClock: { value: 0 },
   uHarbour: { value: 0 },
@@ -23,6 +25,9 @@ const move = (e: PointerEvent) => {
 const planes: Mesh<PlaneGeometry, ShaderMaterial>[] = [];
 function init() {
   armillary.init();
+  climate.init();
+  uniforms.uSun.value.copy(sky);
+  uniforms.uAir.value.copy(air);
   window.addEventListener("pointermove", move, { passive: true });
   for (const target of [scene.instance, renderTarget.scene]) {
     const mesh = new Mesh(new PlaneGeometry(2, 2), new ShaderMaterial({
@@ -39,6 +44,8 @@ function init() {
   }
 }
 function tick(time: number) {
+  uniforms.uSun.value.lerp(sky,.04);
+  uniforms.uAir.value.lerp(air,.018);
   armillary.tick(time, sceneWeights.about, threeSizes.pixelRatio);
   uniforms.uClock.value = reduced.matches ? 1 : time;
   uniforms.uRatio.value = threeSizes.width / Math.max(1, threeSizes.height);
@@ -48,6 +55,7 @@ function tick(time: number) {
 }
 function destroy() {
   armillary.destroy();
+  climate.destroy();
   window.removeEventListener("pointermove", move);
   for (const mesh of planes.splice(0)) {
     mesh.removeFromParent();

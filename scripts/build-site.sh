@@ -42,6 +42,7 @@ node scripts/test-site-metadata.mjs
 
 # Contact globe projection, inert clicks, orbit controls and interaction gates.
 node scripts/test-atlas.mjs
+node scripts/test-weather.mjs
 node scripts/test-interaction-regressions.mjs
 
 # Contact/footer removals, native-resolution scene labels and Labs typography.

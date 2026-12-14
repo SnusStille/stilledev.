@@ -66,7 +66,7 @@ watchEffect((onInvalidate) => {
   width: 100%;
   display: flex;
   align-items: flex-end;
-  padding-bottom: var(--space-outer);
+  padding-bottom: max(56px, calc(50px + env(safe-area-inset-bottom)));
   justify-content: center;
   z-index: var(--z-index-header);
   pointer-events: none;
