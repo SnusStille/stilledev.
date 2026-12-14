@@ -180,12 +180,26 @@ function overviewList(lang, read) {
     <p class="legal-index-footnote">${t.indexNote}</p>`;
 }
 
+// A line engraving for the interactive overview. No image request or layout shift.
+function engraving() {
+    const rings = Array.from({ length: 28 }, (_, i) =>
+        `<ellipse cx="106" cy="125" rx="74" ry="99" transform="rotate(${i * 360 / 28} 125 125)"/>`
+    );
+    return `<svg class="legal-seal" aria-hidden="true" focusable="false" viewBox="0 0 250 250" fill="none" stroke="currentColor">
+        <g stroke-width=".58">${rings.join("")}</g>
+        <circle cx="125" cy="125" r="118" stroke-width=".8" stroke-dasharray="1 5"/>
+        <path fill="currentColor" stroke="none" d="M125 86L131 112L147 103L138 119L164 125L138 131L147 147L131 138L125 164L119 138L103 147L112 131L86 125L112 119L103 103L119 112Z"/>
+    </svg>`;
+}
+
 function documentBody(doc, lang, read, printable) {
     const t = copy[lang];
     if (doc === overview) {
         const parsed = parseSections(readSource(lang, "overview"), { lang, file: "overview" });
         const introMarkdown = readSource(lang, "overview").split(/^##\s/m)[0].replace(/^# .*$/m, "");
         const introBlocks = parseSections(`<!-- id: intro -->\n## Intro\n\n${introMarkdown}`, { lang, file: "overview" })[0].blocks;
+        const introduction = `<div class="legal-intro">${blocksHtml(introBlocks, lang, { printable })}</div>`;
+        const detailsLabel = lang === "sv" ? "Om studion och våra villkor" : "About the studio and our policies";
         const latestReview = documents.slice(1).map(doc => metadata(doc.slug).reviewDate).filter(Boolean).sort().at(-1);
         return `
         <header class="legal-header legal-header--overview">
@@ -195,7 +209,11 @@ function documentBody(doc, lang, read, printable) {
             </div>
             <h1 id="stilledev-policy-title" tabindex="-1">${titleWithMark(t.heading)}</h1>
             <p class="legal-subtitle">${t.subtitle}</p>
-            <div class="legal-intro">${blocksHtml(introBlocks, lang, { printable })}</div>
+            ${printable || read ? introduction : `${engraving()}
+            <details class="legal-about">
+                <summary>${detailsLabel}</summary>
+                ${introduction}
+            </details>`}
         </header>
         ${overviewList(lang, read)}
         ${legalSections(doc, lang, parsed.filter(section => section.id !== "preamble"), printable)}`;
@@ -280,7 +298,7 @@ ${printable ? `<style>${styles}</style>` : `
 <link rel="icon" href="/assets/meta/stilledev.svg?v=7" type="image/svg+xml">
 <link rel="stylesheet" href="/assets/css/stilledev-scene-nav.css">
 <link rel="stylesheet" href="/assets/css/stilledev-preferences.css">
-<link rel="stylesheet" href="/assets/css/stilledev-policy-scene.css?v=9">
+<link rel="stylesheet" href="/assets/css/stilledev-policy-scene.css?v=10">
 <script src="/assets/js/stilledev-preferences.js?v=2"></script>
 <script defer src="/assets/js/stilledev-music.js?v=4"></script>
 <script defer src="/assets/js/stilledev-clipboard.js"></script>

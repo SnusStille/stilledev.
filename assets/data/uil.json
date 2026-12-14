@@ -1988,10 +1988,10 @@
 	"INPUT_Config_8_ParticleTest_depthWrite": true,
 	"INPUT_Config_8_ParticleTest_depthTest": true,
 	"INPUT_Config_8_ParticleTest_geometry": {
-		"filename": "studio-s.json",
+		"filename": "stille-s.json",
 		"prefix": "",
 		"relative": "assets/geometry/home",
-		"src": "assets/geometry/home/studio-s.json"
+		"src": "assets/geometry/home/stille-s.json"
 	},
 	"INPUT_Config_8_ParticleTest_renderOrder": 6,
 	"INPUT_Config_8_ParticleTest_shader": "HomeLogoShader|home",

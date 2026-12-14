@@ -2196,3 +2196,87 @@ body.legal-page[data-legal-theme="light"] { background: #fbfdfd; color: #0b1518;
         background: linear-gradient(90deg, var(--legal-glow), transparent);
     }
 }
+
+@media screen {
+    .legal-main .legal-header--overview:has(.legal-about) {
+        padding-block: clamp(1.25rem, 3vw, 2.2rem);
+        margin: 0;
+    }
+    .legal-main .legal-header--overview:has(.legal-about)::after {
+        opacity: .09;
+    }
+    .legal-header--overview .legal-seal {
+        position: absolute;
+        z-index: 0;
+        right: 3%;
+        top: 4.5rem;
+        width: min(32%, 14.5rem);
+        height: auto;
+        pointer-events: none;
+        color: var(--legal-accent);
+        opacity: .65;
+    }
+    .legal-header--overview:has(.legal-about) .legal-subtitle {
+        max-width: min(30ch, 63%);
+        font-size: clamp(1.05rem, 2vw, 1.39rem);
+        margin-top: .9rem;
+        text-wrap: balance;
+    }
+    .legal-about { margin-top: .95rem; }
+    .legal-about > summary {
+        display: flex;
+        align-items: center;
+        gap: .75rem;
+        width: fit-content;
+        max-width: 62%;
+        min-height: 44px;
+        cursor: pointer;
+        color: var(--legal-accent);
+        list-style: none;
+        font: 400 .8rem/1.35 var(--legal-mono);
+        letter-spacing: .035em;
+    }
+    .legal-about > summary::-webkit-details-marker { display: none; }
+    .legal-about > summary::before {
+        content: "";
+        width: .56rem;
+        height: .56rem;
+        flex-shrink: 0;
+        border: solid currentColor;
+        border-width: 0 1px 1px 0;
+        transform: rotate(45deg) translate(-2px, -2px);
+    }
+    .legal-about[open] > summary::before { transform: rotate(225deg); }
+    .legal-header .legal-about .legal-intro {
+        border-top: 1px solid var(--legal-rule);
+        margin-top: .6rem;
+        padding-top: 1.2rem;
+    }
+    .legal-main .legal-header--overview:has(.legal-about[open]) .legal-seal { opacity: .09; }
+    .legal-about summary:focus-visible { outline: 1px solid currentColor; outline-offset: 3px; }
+    .legal-header--overview:has(.legal-about) + .legal-index--policies { padding-top: 1.55rem; }
+    .legal-main .legal-index--policies a:is(:hover, :focus-visible) {
+        background: linear-gradient(110deg, var(--legal-glow), transparent 70%), var(--legal-panel);
+    }
+}
+@media screen and (prefers-reduced-motion: no-preference) {
+    .legal-seal { transition: transform 1.6s cubic-bezier(.2,.8,.2,1), opacity .4s; }
+    .legal-header--overview:is(:hover,:focus-within) .legal-seal { transform: rotate(45deg); }
+    .legal-about summary::before { transition: transform .24s; }
+}
+@media screen and (max-width: 620px) {
+    .legal-header--overview .legal-seal { width: 25%; top: 4.1rem; right: 2%; opacity: .5; }
+    .legal-header--overview:has(.legal-about) .legal-subtitle {
+        max-width: 100%;
+        margin-top: 1.4rem;
+    }
+    .legal-main[lang="sv"] .legal-header--overview:has(.legal-about) h1 {
+        font-size: clamp(2.4rem, 13vw, 4.2rem);
+    }
+    .legal-about > summary { max-width: 100%; }
+    .legal-about { margin-top: .5rem; }
+}
+@media print {
+    .legal-seal, .legal-about > summary { display: none; }
+    .legal-about::details-content { content-visibility: visible; }
+}

@@ -3032,31 +3032,28 @@ void main() {
 #require(transformUV.glsl)
 
 void main() {
-    // Gothenburg / 10. A brushed steel jersey pin on the moving silk.
-    vec2 badge = (vUv-.5)*vec2(.55,.27);
-    float radius = length(badge);
-    if(radius>.106) discard;
-    float phase = time*.63 + 4.*uAlpha;
-    float sweep = cos(phase + badge.x * 6.0 - .65 * badge.y);
-    float angle = atan(badge.y, badge.x + .00001);
-    float light = .5+.5*cos(angle*2. - phase);
-    float grain = .047*sin(radius*1800.);
-    vec3 metal = mix(vec3(.23,.36,.45), vec3(.99,1.,1.), light+grain);
-    float ticks = smoothstep(.081,.083,radius)*(1.-smoothstep(.087,.09,radius))*smoothstep(.66,.93,cos(angle*40.));
-    float bezel = smoothstep(.092,.094,radius) + 1.-smoothstep(.0005,.002,abs(radius-.075));
-    vec3 enamel = vec3(.026,.11,.21)+vec3(.04,.16,.21)*light;
-    vec3 pin = mix(enamel,metal,clamp(bezel+ticks,0.,1.));
-    // A chamfered one and a hollow stadium-shaped zero, cut in gold.
-    vec2 q = badge;
-    float one = max(abs(q.x+.032)-.008,abs(q.y)-.041);
-    float cap = max(abs(q.x+.041)-.013,abs(q.y-.033-(q.x+.04)*.55)-.008);
-    vec2 slot = vec2(q.x-.019,max(0.,abs(q.y)-.018));
-    float zero = abs(length(slot)-.017)-.007;
-    float jersey = 1.-smoothstep(-.001,.0017,min(zero,min(cap,one)));
-    pin = mix(pin, mix(vec3(1.,.70,.19),vec3(1.,.98,.8),light),jersey);
-    pin += .31 * pow(max(0.,sweep),48.);
-    float alpha = (1.-smoothstep(.10,.104,radius)) * (.93+.07*uAlpha);
-    gl_FragColor = vec4(pin,alpha);
+    // Eight cut-glass blades, inspired by a folded Swedish paper star.
+    vec2 p = (vUv-.5)*vec2(2.04,1.);
+    float focus = smoothstep(.7,1.,uAlpha);
+    float r = length(p);
+    float a = atan(p.y,p.x+.00001) - focus*.785398;
+    float slice = floor(a/.785398+.5);
+    float side = a-slice*.785398;
+    float tip = mix(.395,.252,mod(slice,2.))+.047*focus;
+    vec2 q = vec2(cos(side),sin(side))*r;
+    float edge = q.x/tip + abs(q.y)/.108;
+    float ray = 1.-smoothstep(.966,1.012,edge);
+    float rim = 1.-smoothstep(.002,.009,abs(r-.319));
+    float spec = .5+.5*cos(slice*1.57+time*.64+3.*focus);
+    float cut = smoothstep(-.003,.003,q.y);
+    vec3 ice = mix(vec3(.067,.20,.33),vec3(.53,.87,1.),abs(spec-cut));
+    ice += vec3(.56,.45,.26)*pow(spec,6.);
+    ice += vec3(.63,.7,.76)*(1.-smoothstep(.0,.006,abs(q.y)));
+    ice += .33*smoothstep(.86,1.,edge);
+    float halo = .22*exp(-r*7.) + .12*exp(-abs(r-.319)*38.);
+    vec3 c = mix(vec3(.6,.9,1.),ice,ray);
+    float alpha = max(max(ray,.74*rim),halo);
+    gl_FragColor = vec4(c,alpha);
 }{@}RoomPBR.glsl{@}#!ATTRIBUTES
 
 #!UNIFORMS
@@ -3619,7 +3616,13 @@ void main() {
     float sweep = cos(uTime*.68 + 2.2*uHold + 3.*vFluid.x + videoUV.x*6. - .65*videoUV.y);
     float weave = sin(uv.x*840.)*sin(uv.y*840.) * (1.-smoothstep(.0008,.003,fwidth(uv.x)));
     outputColor.rgb *= 1. + .042*weave;
-    outputColor.rgb = mix(outputColor.rgb,videoColor*satin,.29);
+    outputColor.rgb = mix(outputColor.rgb,videoColor*satin,.44);
+    // Light curtains in the blue panels leave the gold cross intact.
+    float blue = smoothstep(.04,.34,videoColor.b-videoColor.r);
+    float curtain = videoUV.y-.78+.12*sin(videoUV.x*7.+uTime*.22)+.04*cos(fold*1.5);
+    float ribbons = exp(-abs(curtain)*8.)*(.72+.24*sin(videoUV.x*75.+fold));
+    outputColor.rgb += blue*vec3(.03,.46,.40)*ribbons;
+    outputColor.rgb += (1.-blue)*vec3(.14,.11,.015)*(.6+.4*cos(fold));
     outputColor.rgb += vec3(.12,.17,.19) * pow(max(0.,sweep),18.) * (.54 + uHold);
     outputColor.a = 1.0;
 
@@ -3672,31 +3675,16 @@ void main() {
     vec4 decodedPos = texture2D(tPos, position.xy);
     vec3 pos = decodedPos.xyz;
 
-    vec3 basePos = pos;
-
-    // pos.x += 1.0;
-    // pos.z -= 0.5;
-
-    float offset = pow((1.0 - uScroll), 2.5) * pow(random.x, 20.0) * 6.0;
-    offset *= (0.8 + sin(pos.y * 0.2 + time * 0.02 + uScroll + random.z * 2.0) * 0.2);
-    pos.y += offset;
-    pos.y += pow((1.0 - uScroll), 3.0) * pow(random.w, 1.0);
-    pos.y += pow((1.0 - uScroll), 5.0) * 4.0;
-    pos.y -= 0.12;
-
-    // float radius = mix(0.5, 3.0, pow(random.w, 2.0));
-
-    pos.x -= cos(pos.y * 2.0) * 0.05 * step(0.7, random.y);
-    pos.z -= sin(pos.y * 2.0) * 0.05 * step(0.7, random.y);
-    // pos.y -= pow(uScroll, 2.0) * 30.0 * pow(random.w, 40.0);
-
-
-    pos = mix(pos, basePos, pow(random.z, 200.0));
-    pos.y += pow((1.0 - uScroll), 3.0) * 0.1;
-
-    //pos.y += pow(random.x, 2.0) * 10.0 * uScroll;
-
-    //pos += cnoise(pos*5.0+time*0.2) * 0.005;
+    // One point budget for both the letter and the surrounding orbit.
+    float orbit = step(.80,random.y);
+    float theta = random.x * 2. * PI + .075*time;
+    float r = .365 + .009*(random.z-.5);
+    vec3 halo = vec3(r*cos(theta),r*sin(theta),.024*sin(theta*2.+time*.45));
+    pos = mix(pos,halo,orbit);
+    float fall = 1.-smoothstep(.04,.44,clamp(uScroll,0.,1.));
+    pos.y += fall*fall*(3.8+random.w+5.*pow(random.z,18.))-.12;
+    pos.x += fall*.13*cos(random.y*24.+time);
+    pos.z += .011*sin(time*.8+random.w*12.);
 
     vec3 worldPos = vec3(modelMatrix * vec4(pos, 1.0));
     vWorldPos = worldPos;
@@ -3711,7 +3699,7 @@ void main() {
 
     vScale = smoothstep(3.0, 15.0, dist);
     vScale *= 1.0 + (0.5 + sin(time * 5.0 + vRandom.x * 20.0) * 0.5) * 0.5;
-    vScale *= mix(0.1, 2.0, random.z);
+    vScale *= mix(.55, 1.5, random.z) * mix(1.,.46,orbit);
     vScale *= mix(1.0, 3.0, vRipple);
 
     vec4 mvPosition = modelViewMatrix * vec4(pos, 1.0);
@@ -3756,29 +3744,31 @@ void main() {
     color.x += noise * 0.05;
     color = hsv2rgb(color);
 
+    if(vRandom.y>=.8) {
+        float glint = pow(max(0.,cos(vRandom.x*6.2831853-time*.88)),48.);
+        color = mix(color,vec3(.22,.62,.75),.54)+vec3(.95,.88,.61)*glint;
+    } else {
+        // The highlight sweeps across the S in phase with its orbit.
+        float light = dot(vPos.xy + vec2(0.,.12),vec2(cos(.955*time),sin(.955*time)));
+        color += vec3(.19,.235,.255) + vec3(.34,.38,.42) * smoothstep(.065,.30,light);
+        color += vec3(.5,.53,.49)*pow(vRandom.w,14.);
+    }
     gl_FragColor = vec4(color, 1.0);
 }{@}sdfs.glsl{@}vec3 applyQuaternion(vec3 vec, vec4 quat) {
     return vec + 2.0 * cross(quat.xyz, cross(quat.xyz, vec) + quat.w * vec);
 }
 
-float logoSegmentDistance(vec2 point, vec2 start, vec2 end) {
-        vec2 segment = end - start;
-        float t = clamp(dot(point - start, segment) / dot(segment, segment), 0.0, 1.0);
-        return length(point - (start + segment * t));
-}
-
+// Two continuous bowls. Fold about the centre, then clip the open
+// end of each arc to a round cap. The same curve drives the particle normals.
 float logo_sdf(vec3 p) {
-        vec2 shape = p.xy;
-        float sdf = logoSegmentDistance(shape, vec2(-0.25, 0.27), vec2(0.18, 0.27));
-        sdf = min(sdf, logoSegmentDistance(shape, vec2(0.18, 0.27), vec2(0.26, 0.21)));
-        sdf = min(sdf, logoSegmentDistance(shape, vec2(0.26, 0.21), vec2(0.26, 0.15)));
-        sdf = min(sdf, logoSegmentDistance(shape, vec2(0.26, 0.15), vec2(0.18, 0.09)));
-        sdf = min(sdf, logoSegmentDistance(shape, vec2(0.18, 0.09), vec2(-0.18, -0.09)));
-        sdf = min(sdf, logoSegmentDistance(shape, vec2(-0.18, -0.09), vec2(-0.26, -0.15)));
-        sdf = min(sdf, logoSegmentDistance(shape, vec2(-0.26, -0.15), vec2(-0.26, -0.21)));
-        sdf = min(sdf, logoSegmentDistance(shape, vec2(-0.26, -0.21), vec2(-0.18, -0.27)));
-        sdf = min(sdf, logoSegmentDistance(shape, vec2(-0.18, -0.27), vec2(0.25, -0.27)));
-        return max(sdf - 0.075, abs(p.z) - 0.0256);
+    vec2 q = p.xy * vec2(.76, 1.);
+    if(q.y < 0.) q = -q;
+    q.y -= .122;
+    float arc = abs(length(q)-.122);
+    if(q.x > 0. && q.y < .56*q.x) {
+        arc = min(length(q - vec2(.1065,.0595)),length(q + vec2(0.,.122)));
+    }
+    return max(arc - .048, abs(p.z)-.026);
 }
 
 vec3 logo_norm(vec3 p) {
@@ -4004,7 +3994,7 @@ void main() {
     color += getRGB(tMap, baseUv, 0.2, 0.002).rgb * smoothstep(0.5, 0.4, abs(0.5-uv.x));
 
     color *= smoothstep(0.0, 0.1, vUv.x);
-    color *= 1.0-smoothstep(0.93, 1.0, vUv.x);
+    color *= smoothstep(0.75, 0.65, vUv.x);
 
     // Video Add
     vec3 video = texture2D(tVideo, scaleUV(screenuv, vec2(0.5)) - normal.xy * 0.02).rgb;
@@ -4038,10 +4028,6 @@ void main() {
     color *= mix(0.5, 1.0, uVisible);
     color = pow(color * mix(1.5, 2.5, highlight), vec3(1.8));
 
-    // Frosted silver across both terminals, even against a dark environment.
-    float stroke = abs(vPos.y-.4*vPos.x+.47*sin(.54*time));
-    color += uFooter * (vec3(.21,.32,.4) + vec3(.32,.43,.48)*exp(-stroke*17.)
-        + vec3(.24,.57,.6)*clamp(f*f,0.,1.));
     //color *= highlight;
     
     gl_FragColor = vec4(color, uAlpha);

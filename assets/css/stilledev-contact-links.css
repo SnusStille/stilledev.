@@ -581,15 +581,15 @@ body.stilledev-contact-open .stilledev-footer-links a { display: none; }
     display: grid;
     grid-template-columns: 1fr auto auto;
     grid-template-areas: "status status status" "signup signup signup" "social legal labs";
-    width: min(320px, calc(100vw - 40px));
+    width: min(360px, calc(100vw - 44px));
     max-width: none;
     align-items: center;
-    gap: 12px 20px;
+    gap: 11px 20px;
     text-shadow: 0 1px 5px #000;
 }
 .contact-directory--scene .contact-socials {
     grid-area: social;
-    margin: 0 0 0 -7px;
+    margin: 0 0 0 -11px;
     gap: 4px;
 }
 .contact-directory--scene .contact-socials img { width: 18px; height: 18px; }
@@ -616,12 +616,12 @@ body.stilledev-contact-open .stilledev-footer-links a { display: none; }
 .contact-presence-line:has([data-presence-label][hidden]) { display: none; }
 .contact-directory--scene .contact-presence-line {
     font-size: 11px;
-    letter-spacing: .065em;
+    letter-spacing: .09em;
     gap: 10px;
 }
 .contact-directory--scene .contact-presence-reply {
     margin: 0;
-    color: #9cadb5;
+    color: #b7c8ce;
     font-size: 9px;
     letter-spacing: .025em;
 }
@@ -629,7 +629,7 @@ body.stilledev-contact-open .stilledev-footer-links a { display: none; }
     grid-area: signup;
     margin: 0;
     width: 100%;
-    gap: 7px;
+    gap: 8px;
 }
 .contact-directory--scene .contact-notify-label {
     position: absolute;
@@ -638,35 +638,64 @@ body.stilledev-contact-open .stilledev-footer-links a { display: none; }
     overflow: hidden;
     clip-path: inset(50%);
 }
-.contact-directory--scene .contact-notify-row {
-    box-sizing: border-box;
-    background: linear-gradient(90deg, #0d1b23b0, #060e1390);
-    border-block: 1px solid #a9d8e440;
-    transition: border-color .25s;
-    align-items: center;
-    min-height: 44px;
+/* Keep the scene visible behind one shared surface, even on a bright frame. */
+.contact-directory--scene::before {
+    content: "";
+    position: absolute;
+    inset: -42px -26px -25px;
+    z-index: -1;
+    background: radial-gradient(ellipse at 42% 52%, #010b12c9, #030c1366 54%, transparent 76%);
+    pointer-events: none;
 }
-.contact-directory--scene .contact-notify-row:focus-within { border-color: #9fe8dc; }
+body.stilledev-contact-open:not(.stilledev-policy-open) .stilledev-site-footer-nav :is([href="/legal"],[data-labs-entry]) {
+    display: none;
+}
+.contact-directory--scene .contact-socials a {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+}
+.contact-directory--scene .contact-notify-row {
+    position: relative;
+    align-items: center;
+    box-sizing: border-box;
+    overflow: hidden;
+    border: 1px solid #a2c2d64d;
+    background: linear-gradient(115deg, #10232ae0, #070f16eb);
+    border-radius: 24px;
+    box-shadow: inset 0 1px #ffffff08;
+    transition: border-color .25s, box-shadow .25s;
+    padding: 3px;
+}
+.contact-directory--scene .contact-notify-row:focus-within {
+    border-color: #9fe8dcad;
+    box-shadow: 0 0 20px #68dcc61c;
+}
 .contact-directory--scene .contact-notify-input {
-    padding: 0 10px;
+    padding: 0 12px;
+    height: 38px;
     font-size: 13px;
     letter-spacing: .025em;
 }
-.contact-directory--scene .contact-notify-input::placeholder { color: #90a4ae; font-size: 12px; }
+.contact-directory--scene .contact-notify-input::placeholder { color: #b4c4ca; font-size: 12px; }
 .contact-directory--scene .contact-notify-submit {
-    padding: 0 12px;
-    height: 42px;
-    font-size: 10px;
-    color: #c8efea;
-    letter-spacing: .13em;
+    padding: 0 16px;
+    height: 38px;
+    font-size: 11px;
+    color: #dbfff8;
+    border: 1px solid #adf9e83d;
+    border-radius: 22px;
+    letter-spacing: .085em;
     white-space: nowrap;
-    background: linear-gradient(#9fe8dc60 0 0) left center / 1px 16px no-repeat;
+    background: linear-gradient(120deg, #98ffe41a, #a4d5ff24);
+    transition: box-shadow .25s, color .25s, background-color .25s;
 }
 .contact-directory--scene .contact-notify-submit:is(:hover,:focus-visible) {
-    background-color: #8bd1ce20;
-    color: white;
+    background-color: #a4eddc;
+    box-shadow: 0 0 18px #98e3e22b;
+    color: #0c2026;
 }
-.contact-directory--scene .contact-notify-note { color: #a4b4bb; font-size: 9.5px; letter-spacing: .03em; }
+.contact-directory--scene .contact-notify-note { color: #b7c8ce; font-size: 10px; letter-spacing: .025em; text-wrap: balance; }
 .contact-directory--scene .contact-notify-message:empty { display: none; }
 .contact-notify[data-complete] :is(.contact-notify-row,.contact-notify-note) { display:none; }
 .contact-notify .launch-calendar { color:#b5eee7; font-size:11px; padding:6px 0; }
@@ -690,20 +719,30 @@ html[data-prelaunch-veil="true"] .contact-directory--scene { visibility: hidden;
     .contact-directory--scene .contact-notify-note { white-space: normal; }
 }
 
-.contact-directory--scene .contact-notify-row {
-    border: 1px solid #a2c2d641;
-    background: linear-gradient(115deg, #10232acf, #070f16db);
-    border-radius: 8px;
-    box-shadow: inset 0 1px #ffffff08;
-    overflow: hidden;
-}
-.contact-directory--scene .contact-notify-row:focus-within {
-    border-color: #9fe8dcaa;
-    box-shadow: 0 0 16px #68dcc619;
-}
 .contact-directory--scene .contact-notify-submit:focus-visible { outline-offset: -3px; }
-.contact-directory--scene .contact-notify-input { padding-inline: 13px; }
-.contact-directory--scene .contact-notify-note { color: #b7c8ce; text-wrap: balance; }
+@media (max-width: 370px) {
+    .contact-directory--scene .contact-notify-submit { padding-inline: 12px; }
+    .contact-directory--scene .contact-notify-note { font-size: 9px; }
+    .contact-directory--scene .contact-presence-line { font-size: 10px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+    .contact-directory--scene .contact-notify-row:focus-within::after {
+        content: "";
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        width: 33%;
+        height: 1px;
+        background: linear-gradient(90deg, transparent, #70d8ec 75%, #edfff9);
+        filter: drop-shadow(0 -2px 3px #8fffea);
+        pointer-events: none;
+        animation: notify-trace 1.15s cubic-bezier(.15,.55,.42,1) both;
+    }
+    @keyframes notify-trace {
+        from { transform: translateX(-105%); }
+        to { transform: translateX(310%); }
+    }
+}
 .contact-directory--scene > a { color: #d3dde2; }
 .contact-directory--scene > a:is(:hover,:focus-visible) { color: #a4ffef; }
 .contact-directory--scene .contact-socials a:is(:hover,:focus-visible) {
@@ -728,4 +767,39 @@ html[data-prelaunch-veil="true"] .contact-directory--scene { visibility: hidden;
         from { transform: scaleX(.05); opacity: 1; }
         to { transform: scaleX(1); opacity: 0; }
     }
+}
+
+/* On a tablet the WebGL email occupies the middle 16% of the viewport.
+   Keep the entire contact column to its left, including the focus target. */
+@media (min-width: 701px) and (max-width: 1050px) {
+    .contact-directory--scene:not([hidden]) {
+        left: max(3.75vw, env(safe-area-inset-left));
+        width: min(36vw, 360px);
+        bottom: max(58px, calc(env(safe-area-inset-bottom) + 52px));
+        column-gap: 14px;
+    }
+    .contact-directory--scene .contact-notify-submit { padding-inline: 12px; }
+    .contact-directory--scene .contact-notify-note { font-size: 9px; }
+}
+@media (min-width: 701px) and (max-width: 869px) {
+    .contact-directory--scene .contact-presence-reply { display: none; }
+    .contact-directory--scene .contact-notify-note { letter-spacing: 0; font-size: 8.5px; }
+}
+@media (max-height: 460px) and (orientation: landscape) {
+    .contact-directory--scene:not([hidden]) {
+        left: max(4vw, env(safe-area-inset-left));
+        bottom: max(46px, calc(env(safe-area-inset-bottom) + 38px));
+        width: min(38vw, 340px);
+        transform: none;
+        column-gap: 8px;
+        row-gap: 3px;
+    }
+    .contact-directory--scene .contact-notify-note,
+    .contact-directory--scene .contact-presence { display: none; }
+    .contact-directory--scene .contact-notify-submit { padding-inline: 8px; font-size: 10px; }
+    .contact-directory--scene .contact-notify-input { padding-inline: 7px; }
+    .contact-directory--scene .contact-notify-input::placeholder { font-size: 10px; }
+    .contact-directory--scene .contact-socials a { width: 32px; height: 32px; }
+    .contact-directory--scene .contact-socials { margin-left: -6px; }
+    .contact-directory--scene .contact-notify { gap: 2px; }
 }
