@@ -12,7 +12,7 @@ export default {
       type: "media",
       props: {
         type: "image",
-        src: "/assets/meta/budai-social.jpg",
+        src: "/assets/meta/budai-social.jpg?v=2",
         alt: "BudAI, the AI assistant by Stilledev",
       },
     },

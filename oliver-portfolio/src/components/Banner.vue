@@ -105,7 +105,7 @@ watchEffect((onInvalidate) => {
   &-copy {
     font-weight: 700;
     color: var(--color-white-400);
-    font-family: "ProFontWindows";
+    font-family: var(--font-studio);
     text-transform: uppercase;
 
     &-size {

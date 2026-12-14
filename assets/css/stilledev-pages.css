@@ -1,6 +1,22 @@
 @font-face {
     font-family: nbarchitekt;
+    src: url("/assets/fonts/NBArchitektStd-Light-export/NBArchitektStd-Light.woff2") format("woff2");
+    font-weight: 300;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: nbarchitekt;
     src: url("/assets/fonts/NBArchitektStd-Regular-export/NBArchitektStd-Regular.woff2") format("woff2");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: nbarchitekt;
+    src: url("/assets/fonts/NBArchitektStd-Bold-export/NBArchitektStd-Bold.woff2") format("woff2");
+    font-weight: 700;
+    font-style: normal;
     font-display: swap;
 }
 
@@ -13,7 +29,8 @@
     --muted: #aabec3;
     --accent: #b7efe8;
     --mono: nbarchitekt, monospace;
-    font: 16px/1.65 system-ui, sans-serif;
+    font: 400 16px/1.65 var(--mono);
+    font-synthesis: none;
     background: var(--base);
     color: var(--text);
 }
@@ -42,8 +59,8 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outlin
 .brand img { box-sizing: border-box; padding: 3px; border: 1px solid var(--edge); border-radius: .6rem; }
 .privacy-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem; }
 .header-contact, .page-footer, .privacy-date { font: .9rem/1.4 var(--mono); }
-h1 { margin: 1.7rem 0 .85rem; font-size: clamp(2.5rem, 8vw, 4.5rem); line-height: 1; letter-spacing: -.065em; }
-h2 { margin: 0 0 .65rem; font: 1.2rem/1.4 var(--mono); }
+h1 { margin: 1.7rem 0 .85rem; font-size: clamp(2.5rem, 8vw, 4.5rem); font-weight: 700; line-height: 1; letter-spacing: -.065em; }
+h2 { margin: 0 0 .65rem; font: 700 1.2rem/1.4 var(--mono); }
 p { margin: 0 0 1rem; }
 .visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); }
 
@@ -142,7 +159,7 @@ p { margin: 0 0 1rem; }
     letter-spacing: .22em;
     opacity: .82;
 }
-.profile-lead { max-width: 34ch; color: var(--muted); font-size: clamp(.98rem, 1.5vw, 1.06rem); }
+.profile-lead { max-width: 34ch; color: var(--muted); font-size: clamp(.98rem, 1.5vw, 1.06rem); font-weight: 300; }
 .profile-actions { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: 1.6rem; }
 .profile-button {
     display: inline-flex;

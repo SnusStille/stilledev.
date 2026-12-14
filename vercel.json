@@ -110,6 +110,36 @@
       "source": "/legal/data",
       "destination": "/legal/privacy#website",
       "permanent": true
+    },
+    {
+      "source": "/oliver-stille/about",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/oliver-stille-about.html",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/create-website",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/create-website.html",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/skapa-hemsida",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/skapa-hemsida.html",
+      "destination": "/",
+      "permanent": true
     }
   ],
   "rewrites": [

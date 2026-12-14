@@ -133,7 +133,7 @@ onMounted(loadPreviews);
     align-items: center;
     gap: 12px;
     color: white;
-    font: 500 12px/1.3 monospace;
+    font: var(--font-weight-regular) 12px/1.3 var(--font-studio);
     letter-spacing: .14em;
     text-transform: uppercase;
 
@@ -266,7 +266,7 @@ onMounted(loadPreviews);
     }
 
     &-copy {
-      font-weight: 900;
+      font-weight: var(--font-weight-bold);
       letter-spacing: 0.02em;
       font-size: var(--font-size-title-md);
 

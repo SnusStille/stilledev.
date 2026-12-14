@@ -13,11 +13,11 @@ import HeaderHome from "../../../components/HeaderHome.vue";
 import { preloaderVisible } from "../../../composables/usePreloader";
 import ScrollIcon from "../../../components/ScrollIcon.vue";
 import { raycast } from "../../../three/utils/raycast";
-import gsap from "gsap";
 import { useAgent } from "../../../composables/useAgent";
 import { projectId, projectVisible } from "../../../composables/useRouteObserver";
 import { isTransitioning } from "../../../composables/useProjectTransition";
 import { renderer } from "../../../three/core/renderer";
+import type { ClickableBox3 } from "../../../three/types";
 
 const introRef = ref<HTMLElement | null>(null);
 const stickyObserver = ref<IntersectionObserver | null>(null);
@@ -29,6 +29,7 @@ const isHoveringObject3D = ref<boolean>(false);
 const threeCanvasRef = ref<HTMLCanvasElement | null>(null);
 const threeInitialized = ref<boolean>(false);
 const { isTouch } = useAgent();
+let unsubscribeRaycast: (() => void) | null = null;
 
 const handleIntersection = (entries: IntersectionObserverEntry[]) => {
   scrolledPastIntro.value = entries[0]?.isIntersecting ?? false;
@@ -38,15 +39,11 @@ const isStickyVisible = computed(() => {
   return scrolledPastIntro.value || !projectsLoaded.value;
 });
 
-const updateCursor = () => {
-  if (isTouch.value) return;
-  const hoveringBox = raycast.getHoveringBox();
-  const shouldBePointer = !!hoveringBox;
-
-  if (shouldBePointer !== isHoveringObject3D.value) {
-    isHoveringObject3D.value = shouldBePointer;
-    document.documentElement.style.cursor = shouldBePointer ? "pointer" : "";
-  }
+const updateCursor = (hoveringBox: ClickableBox3 | null) => {
+  const shouldBePointer = !isTouch.value && !!hoveringBox;
+  if (shouldBePointer === isHoveringObject3D.value) return;
+  isHoveringObject3D.value = shouldBePointer;
+  document.documentElement.style.cursor = shouldBePointer ? "pointer" : "";
 };
 
 onMounted(() => {
@@ -58,7 +55,7 @@ onMounted(() => {
     threeInitialized.value = true;
   }
 
-  gsap.ticker.add(updateCursor);
+  unsubscribeRaycast = raycast.subscribe(updateCursor);
 });
 
 onUnmounted(() => {
@@ -67,9 +64,10 @@ onUnmounted(() => {
 
   three.destroy();
 
+  unsubscribeRaycast?.();
+  unsubscribeRaycast = null;
   document.documentElement.style.cursor = "";
 
-  gsap.ticker.remove(updateCursor);
   animations.destroy();
 });
 
@@ -92,10 +90,13 @@ watchEffect((onInvalidate) => {
   });
 });
 
+watch(isTouch, value => { if (value) updateCursor(null); });
+
 watch(
   projectVisible,
   (newVal) => {
     renderer.setIsActive(!newVal);
+    raycast.setActive(!newVal);
   },
   { immediate: true },
 );

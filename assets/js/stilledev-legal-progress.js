@@ -33,7 +33,7 @@
         }
 
         const reader = document.getElementById("stilledev-policy-reader");
-        const inScene = Boolean(reader) && document.body.hasAttribute("data-policy-entry");
+        const inScene = Boolean(reader && reader.contains(article));
         const scroller = inScene ? reader : window;
         const reduce = matchMedia("(prefers-reduced-motion: reduce)");
 
@@ -62,32 +62,34 @@
 
         // ---- active section ----------------------------------------------
         const tocLinks = new Map();
-        for (const link of article.querySelectorAll('.legal-toc a[href^="#"]')) {
-            tocLinks.set(link.getAttribute("href").slice(1), link);
+        for (const link of article.querySelectorAll('.legal-toc a[href*="#"]')) {
+            const hash = new URL(link.href, location.href).hash.slice(1);
+            if (hash) tocLinks.set(hash, link);
         }
         let currentSection = null;
 
-        const progress = () => {
+        const progress = (readerTop = 0) => {
             const rect = article.getBoundingClientRect();
             const view = inScene ? scroller.clientHeight : window.innerHeight;
             const top = inScene ? scroller.scrollTop : window.scrollY;
             const start = inScene
-                ? top + rect.top - scroller.getBoundingClientRect().top
+                ? top + rect.top - readerTop
                 : top + rect.top;
             const total = Math.max(1, article.offsetHeight - view * 0.6);
             return Math.min(1, Math.max(0, (top - start + view * 0.3) / total));
         };
 
         const update = () => {
-            fill.style.transform = `scaleX(${progress().toFixed(4)})`;
+            if (inScene && reader.hidden) return;
+            const held = inScene ? scroller.getBoundingClientRect().top : 0;
+            fill.style.transform = `scaleX(${progress(held).toFixed(4)})`;
 
             const view = inScene ? scroller.clientHeight : window.innerHeight;
-            const line = view * 0.34;
+            const line = held + view * 0.34;
             let active = sections[0];
             for (const section of sections) {
                 const top = section.getBoundingClientRect().top;
-                const held = inScene ? scroller.getBoundingClientRect().top : 0;
-                if (top - held <= line) active = section;
+                if (top <= line) active = section;
                 else break;
             }
             if (active.id === currentSection) return;
@@ -111,11 +113,14 @@
         const target = inScene ? reader : window;
         target.addEventListener("scroll", onScroll, { passive: true });
         window.addEventListener("resize", onScroll, { passive: true });
+        const sizeObserver = new ResizeObserver(onScroll);
+        sizeObserver.observe(article);
         update();
 
         teardown = () => {
             target.removeEventListener("scroll", onScroll);
             window.removeEventListener("resize", onScroll);
+            sizeObserver.disconnect();
             bar.remove();
         };
     }
@@ -126,5 +131,6 @@
         setup();
     }
     document.addEventListener("stilledev-legal-content", setup);
-    window.addEventListener("pagehide", () => { if (teardown) teardown(); });
+    window.addEventListener("pagehide", () => { if (teardown) { teardown(); teardown = null; } });
+    window.addEventListener("pageshow", event => { if (event.persisted) setup(); });
 })();

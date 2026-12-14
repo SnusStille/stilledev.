@@ -1,11 +1,12 @@
 const $ = s=>document.querySelector(s);
 const reduced=matchMedia("(prefers-reduced-motion: reduce)");
 const video=$("video"), motion=$("#motion");
+const motionIcons={"pause":"<svg width=\"14\" height=\"14\" viewBox=\"0 0 16 16\" fill=\"currentColor\" aria-hidden=\"true\"><rect x=\"4\" y=\"3\" width=\"2.5\" height=\"10\" rx=\".5\"/><rect x=\"9.5\" y=\"3\" width=\"2.5\" height=\"10\" rx=\".5\"/></svg>","play":"<svg width=\"14\" height=\"14\" viewBox=\"0 0 16 16\" fill=\"currentColor\" aria-hidden=\"true\"><path d=\"M5 3.5L13 8L5 12.5Z\"/></svg>"};
 function play(active) {
     if(active) video.play().catch(()=>play(false));
     else video.pause();
     $("aside").classList.toggle("paused",!active);
-    motion.textContent=active?"Ⅱ":"▷";
+    motion.innerHTML=active?motionIcons.pause:motionIcons.play;
     motion.setAttribute("aria-label",active?"Pause artwork":"Play artwork");
 }
 play(!reduced.matches && !navigator.connection?.saveData);
@@ -32,14 +33,31 @@ function progress() {
 }
 let state={revision:0,transcript:[]},busy=false;
 const input=$("#message"),historyBox=$("#history");
-// Only a preset ID crosses the route. Visitors can edit the suggestion before sending.
-const style = new URLSearchParams(location.hash.slice(1)).get("style");
-const starter = new Map([
+// Only preset IDs and explicitly chosen globe details cross the route, in the
+// fragment (which is not sent in the HTTP request). Nothing is submitted until
+// the visitor edits and sends the suggestion themselves.
+const route = new URLSearchParams(location.hash.slice(1));
+const style = route.get("style");
+const styleStarter = new Map([
     ["folio","I like an editorial style with warm paper tones, serif type and space for photography."],
     ["signal","I like an immersive style with dark glass, light effects and subtle motion."],
     ["graphic","I like strong typography, bold colour and a graphic product grid."],
 ]).get(style);
-if (style) window.history.replaceState(null, "", location.pathname);
+const place = (route.get("place") || "").replace(/[\u0000-\u001f<>]/g, "").trim().slice(0,90);
+const kilometres = Number(route.get("km"));
+const rawHours = route.get("hours"), hourDifference = rawHours === null ? null : Number(rawHours);
+let remoteStarter = "";
+if (place && route.get("from") && Number.isFinite(kilometres) && kilometres >= 0 && kilometres <= 21000) {
+    let clock = "";
+    if (hourDifference !== null && Number.isFinite(hourDifference) && Math.abs(hourDifference) <= 26) {
+        const absolute = Math.abs(hourDifference), whole = Math.floor(absolute), minutes = Math.round((absolute-whole)*60);
+        const span = [whole ? whole+" h" : "", minutes ? minutes+" min" : ""].filter(Boolean).join(" ");
+        clock = hourDifference === 0 ? " We are in the same time zone as Sweden." : ` We are ${span} ${hourDifference > 0 ? "ahead of" : "behind"} Swedish time.`;
+    }
+    remoteStarter = `I am based in ${place}${kilometres ? `, about ${Math.round(kilometres).toLocaleString("en-US")} km from Gothenburg` : ""}.${clock} I would like to plan a remote website project.`;
+}
+const starter = [styleStarter,remoteStarter].filter(Boolean).join(" ") || undefined;
+if (location.hash) window.history.replaceState(null, "", location.pathname);
 $("#print").onclick=()=>window.print();
 function line(parent,tag,value,cls="") {
     const node=document.createElement(tag);

@@ -48,7 +48,6 @@ onUnmounted(() => {
     class="preview-card children-unclickable"
     :to="`/oliver-stille/project/${props.preview.slug}`"
     :aria-label="t('switch-to-project', { project: props.preview.title })"
-    data-cursor="arrow"
     data-sound="click"
     data-hoversound="hover"
     v-if="props.preview"
@@ -88,7 +87,6 @@ onUnmounted(() => {
     v-else
     class="preview-card children-unclickable"
     href="/?contact=1"
-    data-cursor="arrow"
     data-hoversound="hover"
     data-sound="click"
   >
@@ -241,7 +239,7 @@ onUnmounted(() => {
   &-description {
     font-size: var(--font-size-md);
     color: var(--color-text-300);
-    font-weight: 500;
+    font-weight: var(--font-weight-regular);
   }
 }
 </style>

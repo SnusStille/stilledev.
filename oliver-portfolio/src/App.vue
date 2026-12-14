@@ -2,8 +2,6 @@
 import Header from "./components/Header.vue";
 import { useTranslations } from "./i18n/composables/useTranslations";
 import { usePreloader } from "./composables/usePreloader";
-import Cursor from "./components/Cursor.vue";
-import { useAgent } from "./composables/useAgent";
 import { useMusic } from "./features/sounds/composables/useMusic";
 import { useHowler } from "./features/sounds/composables/useHowler";
 import { useRouteObserver } from "./composables/useRouteObserver";
@@ -26,7 +24,6 @@ useScroll();
 useRouteObserver();
 useClickSound();
 //useHoverSound();
-const { isTouch } = useAgent();
 </script>
 
 <template>
@@ -51,7 +48,6 @@ const { isTouch } = useAgent();
     </div>
   </div>
 
-  <Cursor v-if="!isTouch" />
 </template>
 
 <style lang="scss">

@@ -26,6 +26,7 @@ import { fileURLToPath } from "node:url";
 import { documents, contentDocuments, metadata } from "../legal/manifest.mjs";
 import { COPYRIGHT } from "../legal/brand.mjs";
 import { legalPath } from "../legal/render.mjs";
+import { buildSearchIndex } from "../legal/search.mjs";
 
 const root = resolve(fileURLToPath(new URL("../dist/", import.meta.url)));
 const problems = [];
@@ -72,6 +73,16 @@ for (const doc of documents) {
         for (const file of [base, readFile, contentFile]) {
             check(existsSync(join(root, file)), `${doc.slug} ${lang}: ${file} was not generated`);
         }
+    }
+}
+for (const lang of languages) {
+    const searchFile = join(root, `_legal/search/${lang}.json`);
+    check(existsSync(searchFile), `${lang}: section search index was not generated`);
+    if (existsSync(searchFile)) {
+        const expected = JSON.stringify(buildSearchIndex(lang));
+        check(read(searchFile) === expected, `${lang}: section search index does not match the authored legal text`);
+        check(JSON.parse(read(searchFile)).entries.some(entry => entry.d === "terms" && entry.s === "definitions" && entry.t.includes("Stilledev")),
+            `${lang}: definition lists are missing from section search`);
     }
 }
 
@@ -326,6 +337,13 @@ const JS_ONLY = new Set([
     "legal-reading-controls", "legal-reading-toggle", "legal-reading-size",
     "legal-reading-size-mark", "legal-chrome-right",
     "legal-progress", "legal-progress--animate",
+    "legal-search-trigger", "legal-search-dialog", "legal-search-shell", "legal-search-header",
+    "legal-search-kicker", "legal-search-close", "legal-search-field", "legal-search-options",
+    "legal-search-results", "legal-search-hint", "legal-search-result", "legal-search-result-meta",
+    "legal-search-result-lang", "legal-search-result-overview", "legal-search-message",
+    "legal-search-inline", "legal-search-more",
+    "legal-speech", "legal-speech-toggle", "legal-speech-stop", "legal-speech-progress",
+    "legal-speech-status", "legal-speech-active",
 ]);
 const dead = [...styledClasses]
     .filter(name => !emittedClasses.has(name) && !JS_ONLY.has(name) && !STATE_ONLY.has(name))
@@ -434,13 +452,14 @@ for (const [label, foreground, background, minimum] of CONTRAST_PAIRS) {
 
 const readingScript = read(join(root, "..", "assets/js/stilledev-legal-reading.js"));
 const progressScript = read(join(root, "..", "assets/js/stilledev-legal-progress.js"));
+const speechScript = read(join(root, "..", "assets/js/stilledev-legal-speech.js"));
 
 // Comments in both scripts explain why storage is avoided and so mention the
 // API by name. Strip comments before asserting on the code itself.
 const stripComments = source => source
     .replace(/\/\*[\s\S]*?\*\//g, "")
     .replace(/(^|[^:])\/\/[^\n]*/g, "$1");
-for (const [name, source] of [["reading", readingScript], ["progress", progressScript]]) {
+for (const [name, source] of [["reading", readingScript], ["progress", progressScript], ["speech", speechScript]]) {
     const code = stripComments(source);
     check(/stilledev-legal-content/.test(code),
         `${name} script does not listen for the scene's content swap event`);
@@ -453,11 +472,20 @@ check(/\.legal-chrome-right/.test(readingScript),
     "reading controls do not mount into .legal-chrome-right");
 check(/\.legal-toc a/.test(progressScript),
     "progress script does not track table-of-contents links");
+check(/visibilitychange/.test(speechScript) && /stilledev-legal-leave/.test(speechScript) &&
+    /pagehide/.test(speechScript) && /beforeprint/.test(speechScript),
+    "speech script must cancel on tab hiding, SPA/document exit and print");
+check(/role", "status"/.test(speechScript) && /aria-live", "polite"/.test(speechScript),
+    "speech controls need a polite status region");
+check(/window\.speechSynthesis/.test(speechScript) && /SpeechSynthesisUtterance/.test(speechScript),
+    "speech support is not feature-detected");
 
 // The scene must actually dispatch the event the scripts depend on.
 const sceneScript = read(join(root, "..", "assets/js/stilledev-policy-scene.js"));
 check(/stilledev-legal-content/.test(sceneScript),
     "scene script never dispatches stilledev-legal-content; the controls would go stale");
+check(/stilledev-legal-leave/.test(sceneScript),
+    "scene script never dispatches stilledev-legal-leave; speech could outlive its document");
 
 // 6h. Structural accessibility ---------------------------------------------
 // These are the failures a document page can plausibly acquire: an unlabelled
@@ -556,7 +584,7 @@ if (existsSync(vendorRoot)) {
 // catches the cause in the source, where the fix is cheap.
 
 const gridParents = ["legal-layout"];
-for (const [name, source] of [["reading", readingScript], ["progress", progressScript]]) {
+for (const [name, source] of [["reading", readingScript], ["progress", progressScript], ["speech", speechScript]]) {
     const code = stripComments(source);
     check(!/\.parentElement\b/.test(code),
         `${name} script inserts relative to .parentElement, which is the page grid; append to a known element instead`);

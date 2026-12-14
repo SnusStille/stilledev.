@@ -71,11 +71,22 @@ function lookup(pathname) {
     return null;
 }
 
+const RETIRED = new Set([
+    "/oliver-stille/about", "/oliver-stille-about.html",
+    "/create-website", "/create-website.html",
+    "/skapa-hemsida", "/skapa-hemsida.html",
+]);
+
 const server = createServer((request, response) => {
     // The scene also requests local media as //cdn/… . Keep that first
     // directory instead of treating it as the host of a protocol-relative URL.
     const url = new URL(request.url.replace(/^\/+/, "/"), `http://${request.headers.host ?? "localhost"}`);
     let pathname = decodeURIComponent(url.pathname);
+    const canonical = pathname.length > 1 ? pathname.replace(/\/$/, "") : pathname;
+    if (RETIRED.has(canonical)) {
+        response.writeHead(308, { Location: "/", "Cache-Control": "public, max-age=3600" }).end();
+        return;
+    }
 
     const rewritten = lookup(pathname);
     if (rewritten) pathname = rewritten;

@@ -876,7 +876,7 @@ html[data-prelaunch-veil="true"] :is(.studio-atlas,.studio-horizon,.studio-code)
 .studio-address p::before {content:"";display:inline-block;width:25px;height:1px;vertical-align:middle;background:#d6fff5;margin-right:13px}
 .studio-address h2 {margin:0 0 0 -.044em;color:#eaf3f2;font:400 clamp(46px,7vw,138px)/.93 nbarchitekt,monospace;letter-spacing:-.06em;text-shadow:0 8px 55px #a5e5e324}
 .studio-address h2 span {color:#aceedb}
-.studio-address a {
+.studio-address .studio-reach > a {
     display:inline-flex;
     width:fit-content;
     align-items:center;
@@ -889,7 +889,7 @@ html[data-prelaunch-veil="true"] :is(.studio-atlas,.studio-horizon,.studio-code)
     letter-spacing:.02em;
 }
 .studio-address a span {font:1.04em system-ui;color:#b2e8de;transition:transform .32s}
-.studio-address a:is(:hover,:focus-visible) span {transform:translate(4px,-4px)}
+.studio-address .studio-reach > a:is(:hover,:focus-visible) span {transform:translate(4px,-4px)}
 #stilledev-contact-directory .contact-presence-line {font-size:12px}
 #stilledev-contact-directory .contact-notify-row {background:#0b1c25b8;backdrop-filter:blur(14px)}
 #stilledev-contact-directory .contact-notify-submit {background:linear-gradient(120deg,#c8f6e8,#9bcdd3);color:#07141a;text-shadow:none}
@@ -944,3 +944,36 @@ html[data-prelaunch-veil="true"] :is(.studio-atlas,.studio-horizon,.studio-code)
     .studio-address,.studio-atlas {animation:atlas-in .75s cubic-bezier(.15,.55,.3,1) both}
     @keyframes atlas-in {from {opacity:0;translate:0 12px}to{opacity:1;translate:0 0}}
 }
+
+/* Quick contact actions share one quiet line beneath the email address. */
+.studio-reach { display:grid; justify-items:start; gap:7px; }
+.studio-address .contact-quick {
+    display:flex; align-items:center; flex-wrap:wrap; gap:4px 18px;
+    color:#b9d9d6; font:10px/1.4 nbarchitekt,monospace;
+    letter-spacing:.1em; text-transform:uppercase;
+}
+.studio-address .contact-quick :is(a,button) {
+    display:inline-flex; align-items:center; width:auto; min-height:28px;
+    padding:0; border:0; border-bottom:1px solid #b9d9d63d; border-radius:0;
+    background:none; color:inherit; font:inherit; letter-spacing:inherit;
+    text-decoration:none; text-transform:inherit; cursor:pointer;
+}
+.studio-address .contact-quick :is(a,button):is(:hover,:focus-visible) { color:#fff; border-bottom-color:#c9fff0; }
+.studio-address .contact-quick [data-copy-feedback] { color:#c9fff0; letter-spacing:.03em; text-transform:none; }
+.studio-address .contact-quick [data-copy-feedback]:empty { display:none; }
+.studio-address .contact-studio-time { font-size:10px; letter-spacing:.08em; }
+.studio-address .contact-studio-hours { color:#9fb2b6; }
+
+@media (max-width:700px) and (orientation:portrait) {
+    .studio-reach { justify-items:center; gap:4px; }
+    .studio-address .contact-quick { justify-content:center; gap:2px 15px; font-size:9px; }
+    .studio-address .contact-quick :is(a,button) { min-height:25px; font-size:9px; }
+    .studio-address .contact-studio-time { font-size:9px; }
+}
+@media (max-height:620px) {
+    .studio-address .contact-studio-hours { display:none; }
+}
+@media (max-height:460px) and (orientation:landscape) {
+    .studio-address .contact-quick,.studio-address .contact-studio-time { display:none; }
+}
+@media print { .contact-quick { display:none!important; } }

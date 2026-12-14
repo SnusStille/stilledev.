@@ -8,7 +8,6 @@ const props = defineProps<{
 <template>
   <button
     class="header-link"
-    data-cursor="circle-white"
     :class="{ 'header-link-active': props.isActive, 'header-link-dark': props.isDarkTheme }"
   >
     <slot></slot>

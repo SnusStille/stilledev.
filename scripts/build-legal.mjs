@@ -29,6 +29,7 @@ import { copy } from "../legal/labels.mjs";
 import { loadLegalDocument } from "../legal/content.mjs";
 import { releasePath, docxPath, renderMain, renderRead, renderScene, setReviewMode, version, legalPath } from "../legal/render.mjs";
 import { renderPdf, renderDocx } from "../legal/pdf.mjs";
+import { buildSearchIndex } from "../legal/search.mjs";
 
 const root = new URL("../", import.meta.url);
 const dist = new URL("dist/", root);
@@ -245,6 +246,7 @@ async function build() {
         write(new URL(`_legal/scene/${lang}/overview.html`, dist), renderScene(home, overview, lang));
         write(new URL(`_legal/read/${lang}/overview.html`, dist), renderRead(overview, lang));
         write(new URL(`_legal/content/${lang}/overview.html`, dist), renderMain(overview, lang));
+        write(new URL(`_legal/search/${lang}.json`, dist), JSON.stringify(buildSearchIndex(lang)));
     }
 
     // `releases` already points at legal/releases/, so resolving a path that

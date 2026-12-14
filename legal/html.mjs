@@ -28,6 +28,7 @@ export function blocksText(blocks, lang) {
     return blocks.map(block => {
         if (block.type === "p" || block.type === "note") return inlinePlain(block.text, lang);
         if (block.type === "ul" || block.type === "ol") return block.items.map(item => "– " + inlinePlain(item, lang)).join("\n");
+        if (block.type === "dl") return block.items.map(([term, description]) => `${inlinePlain(term, lang)}: ${inlinePlain(description, lang)}`).join("\n");
         if (block.type === "table") return [block.head, ...block.rows].filter(Boolean).map(row => row.map(cell => inlinePlain(cell, lang)).join(" | ")).join("\n");
         return "";
     }).join("\n\n");

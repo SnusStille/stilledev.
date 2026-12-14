@@ -5,16 +5,15 @@ window.studioProject = {
     video:{url:"/oliver-profile/studio/loom.mp4",thumbnail:"/oliver-profile/studio/loom.jpg"}
 };
 window.dispatchEvent(new Event("stilledev-studio-ready"));
-document.querySelector("#selected-work nav")?.insertAdjacentHTML("afterbegin",
-    '<a href="/oliver-stille/project/custom-websites"><strong>01　Custom Websites</strong><small>Powered by BudAI</small><span aria-hidden="true">↗</span></a>');
 const button = document.createElement("a");
-button.textContent = "Start with BudAI　↗";
+button.textContent = "Start with BudAI　";
+button.insertAdjacentHTML("beforeend", '<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 13L13 3M4 3H13V12"/></svg>');
 button.href = "/oliver-profile/studio/brief.html";
 button.hidden = true;
 button.className = "studio-start";
 const sheet=document.createElement("style");
 sheet.textContent=`
-.studio-start{position:fixed;right:5vw;bottom:max(16vh,78px);white-space:nowrap;z-index:2000;padding:15px 20px;color:#0a1c24;background:#aee9da;border-radius:32px;font:14px nbarchitekt,monospace;text-decoration:none;pointer-events:auto;transition:background .24s,box-shadow .24s}
+.studio-start{display:inline-flex;align-items:center;gap:10px;position:fixed;right:5vw;bottom:max(16vh,78px);white-space:nowrap;z-index:2000;padding:15px 20px;color:#0a1c24;background:#aee9da;border-radius:32px;font:14px nbarchitekt,monospace;text-decoration:none;pointer-events:auto;transition:background .24s,box-shadow .24s}
 .studio-start:hover,.studio-start:focus-visible{background:#e2fff9;box-shadow:0 0 34px #8dfde338}
 .studio-start[hidden],.stilledev-contact-open .studio-start{display:none}
 @media(max-width:680px){.studio-start{right:18px;top:max(14vh,88px);bottom:auto;font-size:12px;padding:13px 15px}}

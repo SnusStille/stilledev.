@@ -83,7 +83,7 @@ onUnmounted(() => {
   }
 
   &-title {
-    font-weight: 900;
+    font-weight: var(--font-weight-bold);
     letter-spacing: 0.02em;
     font-size: var(--font-size-title-md);
 

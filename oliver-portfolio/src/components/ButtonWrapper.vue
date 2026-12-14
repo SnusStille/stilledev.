@@ -28,7 +28,7 @@ const classes = computed(() => [
   border-radius: 100px;
   letter-spacing: 0.02em;
   font-size: var(--font-size-md);
-  font-weight: 800;
+  font-weight: var(--font-weight-bold);
   text-align: center;
   white-space: nowrap;
   text-transform: uppercase;

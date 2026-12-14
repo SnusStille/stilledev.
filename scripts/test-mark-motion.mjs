@@ -1,71 +1,98 @@
-// Exercise the shipped frame callback with the built relief, without a GPU.
+// Exercise the shipped frame callback with the real scene data, without a GPU.
+// The reference is the scroll/drag-driven S from ~10 updates before HEAD
+// (a4c0ce6), not the later autonomous spinning badge.
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { runInNewContext } from "node:vm";
 
 const bundle = readFileSync("dist/assets/js/app.1780406240914.js", "utf8");
-const relief = JSON.parse(readFileSync("dist/assets/geometry/home/orbit-s.json", "utf8"));
+const scene = JSON.parse(readFileSync("dist/assets/data/uil.json", "utf8"));
+const shaders = readFileSync("dist/assets/shaders/compiled.vs", "utf8");
 const motionStart = bundle.indexOf("function studioMarkMotion(");
 assert(motionStart >= 0);
-for (const chamber of [false, true]) {
-    assert(bundle.includes("_this.startRender(studioMarkMotion(_this, " + chamber + "))"));
-}
+assert(bundle.includes("_this.startRender(studioMarkMotion(_this));"), "About uses the restored callback");
+assert(!bundle.includes("studioMarkMotion(_this, true)"), "Chamber has no autonomous badge callback");
+assert.equal(scene.sl_TreeScene_18_deleted, true, "Later solid chamber badge is removed");
+assert.equal(scene.sl_TreeScene_22_deleted, undefined, "Original pre-Work LogoParticle layer is restored");
+assert.equal(scene.INPUT_Config_22_TreeScene_custom, "LogoParticle");
+assert(shaders.includes("float offset = pow((1.0 - uScroll), 2.5)"), "Original scroll-driven particle shader is active");
+const particleShader = shaders.slice(shaders.indexOf("LogoParticleShader.glsl{@}"), shaders.indexOf("{@}sdfs.glsl{@}"));
+assert(particleShader.includes("float orbit = step(.80, random.y);"), "The chamber S shares the studio's particle hoop");
+assert(particleShader.includes("float r = 0.34 + 0.018 * (random.z - .5);"), "Hoop radius and rim match the solid mark");
+assert(particleShader.indexOf("pos = mix(pos, halo, orbit);") < particleShader.indexOf("vec3 basePos = pos;"),
+    "Anchored hoop particles return to the hoop rather than the letter");
+assert(particleShader.includes("mix(1.0, .46, orbit)") && particleShader.includes("if (vRandom.y >= .8)"),
+    "Hoop retains its fine point scale and blue/gold glints");
+assert(particleShader.includes("pos = mix(pos, basePos, pow(random.z, 200.0));"), "Historic particle anchors remain intact");
+assert(bundle.includes('assets/shaders/compiled.vs?v=argent-4'), "The updated shader is cache-busted with the app");
+assert(!shaders.includes("{@}StudioGrains.glsl{@}"), "No duplicate chamber particle simulation remains");
+
 const math = Object.create(Math);
 math.radians = x => Math.PI * x / 180;
-math.clamp = (x,a,b) => Math.min(b,Math.max(a,x));
+math.range = (x,a,b,c,d) => c + (x-a)/(b-a)*(d-c);
 math.lerp = (to,from,k) => from + (to-from)*k;
-math.smoothStep = (a,b,x) => {
-    const t = math.clamp((x-a)/(b-a),0,1);
-    return t*t*(3-2*t);
-};
+class Vector2 {
+    constructor(x=0,y=0){this.x=x;this.y=y;}
+    lerp(other,k){this.x+=(other.x-this.x)*k;this.y+=(other.y-this.y)*k;return this;}
+}
+const helpers = runInNewContext(bundle.slice(motionStart) + "\n({studioMarkMotion,studioDPR,studioFrameCap})", {
+    Math:math, Vector2, Device:{mobile:false}, Mouse:{down:false,delta:{x:0}}, Render:{TIME:0},
+    matchMedia:() => ({matches:false})
+});
 
-function exercise(phone, fps, chamber) {
+function exercise(phone, fps) {
     const reduced = {matches:false};
     const Mouse = {down:false, delta:{x:0}}, Render = {TIME:0};
     const motion = runInNewContext(bundle.slice(motionStart) + "\nstudioMarkMotion", {
-        Math:math, Device:{mobile:phone ? {phone} : false}, Mouse, Render,
-        matchMedia:() => reduced,
-        Geometry:class { addAttribute(key, value) {this[key]=value;} },
-        GeometryAttribute:class { constructor(array) {this.array=array;} },
-        Shader:class { constructor(name, uniforms) {this.uniforms=uniforms;} },
-        Points:class { constructor(geometry, shader) {Object.assign(this,{geometry,shader});} }
+        Math:math, Vector2, Device:{mobile:phone ? {phone} : false}, Mouse, Render,
+        matchMedia:() => reduced
     });
-    const rest = chamber ? Math.PI : 0;
     const logo = {
-        position:{y:chamber ? 4.29 : 0}, rotation:{x:0,y:rest}, renderOrder:1,
-        shader:{uniforms:{uScrollDelta:{value:0},uScatter:{value:0}}},
-        geometry:{attributes:{position:{array:relief.position}}}, add(child){this.child=child;}
+        position:{y:0}, rotation:{x:0,y:0},
+        shader:{uniforms:{uScrollDelta:{value:0}}}
     };
-    const scene = {layers:{logo},scrollProgress:.5};
-    const tick = motion(scene,chamber);
+    const state = {layers:{logo},scrollProgress:.5};
+    const tick = motion(state);
     const step = frames => {
         for(let i=0;i<frames;i++) { Render.TIME += 1000/fps; tick(); }
     };
     step(fps/2);
-    if(chamber) {
-        assert(logo.child.geometry.position.array.every(Number.isFinite));
-        assert(logo.child.visible && logo.shader.uniforms.uScatter.value > .2);
-    }
+    assert(Math.abs(logo.rotation.y - Math.PI/3) < 1e-9, "About midpoint matches the historic 60-degree face");
+    assert.equal(logo.position.y, 0);
     const start = logo.rotation.y;
     step(fps*2);
-    assert(Math.abs(logo.rotation.y-start)>.08, "Idle motion stopped");
-    assert.equal(logo.shader.uniforms.uScatter.value,0);
+    assert.equal(logo.rotation.y, start, "The S must not spin while idle");
+    assert.equal(logo.rotation.x, 0, "The S must not rock while idle");
+    assert.equal(logo.position.y, 0, "The S must not bob while idle");
+    state.scrollProgress=.2;
+    step(1);
+    assert(Math.abs(logo.rotation.y - Math.PI*2/3) < 1e-9, "Scroll restores the historic rotation curve");
     Mouse.down=true;
     Mouse.delta.x=1000/fps;
     step(fps);
-    assert(Math.abs(logo.rotation.y-start)>1, "Drag travel is restricted");
+    assert(Math.abs(logo.rotation.y-Math.PI*2/3) > .8, "Direct drag still turns the S");
     Mouse.down=false;
-    scene.scrollProgress=.2;
+    Mouse.delta.x=0;
+    const released=logo.rotation.y;
+    step(fps*4);
+    const settled=logo.rotation.y;
     step(fps);
-    if(chamber) assert(logo.shader.uniforms.uScatter.value>.5, "Reverse scroll did not release the grains");
+    assert(Math.abs(logo.rotation.y-settled) < .02, "Historic drag inertia settles instead of auto-rotating");
     reduced.matches=true;
-    step(fps);
-    assert.equal(logo.rotation.y,rest);
-    assert.equal(logo.shader.uniforms.uScatter.value,0);
-    if(chamber) assert.equal(logo.child.visible,false);
+    step(1);
+    assert.equal(logo.rotation.y, 0, "Reduced motion holds a readable face");
+    assert.equal(logo.shader.uniforms.uScrollDelta.value, 0);
 }
-for (const fps of [30,60,120]) for (const phone of [false,true]) {
-    exercise(phone,fps,false);
-    exercise(phone,fps,true);
-}
-console.log("Studio mark motion passed at 30, 60 and 120 fps");
+for (const fps of [30,60,120]) for (const phone of [false,true]) exercise(phone,fps);
+
+const gpu = tier => ({
+    OVERSIZED:false,
+    lt:n => tier < n,
+    mobileLT:() => false
+});
+assert.equal(helpers.studioDPR(gpu(5), {pixelRatio:1,mobile:false}), 1, "Never supersample a 1x display");
+assert.equal(helpers.studioDPR(gpu(5), {pixelRatio:3,mobile:false}), 1.5, "Desktop post-processing and canvas share a bounded DPR");
+assert(bundle.includes("return window.AURA?Device.pixelRatio:World.DPR||studioDPR(GPU,Device)"), "Canvas uses the same DPR as World.NUKE");
+assert.equal(helpers.studioFrameCap(gpu(5)), 60.001, "High-refresh GPUs have a 60 fps render budget");
+assert.equal(helpers.studioFrameCap(gpu(1)), 30.001, "Low-tier GPUs retain their 30 fps budget");
+console.log("Historic studio mark motion and render budgets passed at 30, 60 and 120 fps");

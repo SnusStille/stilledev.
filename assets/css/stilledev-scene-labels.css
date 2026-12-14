@@ -1,0 +1,38 @@
+/* Native-resolution labels for the two 2D NavUIItems. The WebGL hit areas and
+   GLA11y links remain the only controls; these spans only paint their text. */
+.stilledev-scene-labels {
+    position: fixed;
+    inset: 0;
+    z-index: 999996;
+    overflow: hidden;
+    pointer-events: none;
+}
+
+.stilledev-scene-labels [data-scene-label] {
+    position: absolute;
+    left: 0;
+    top: 0;
+    margin: 0;
+    color: #fff;
+    /* GLTextThread scales its 42px font by size / common.base (12 / 35).
+       14.4px and this advance correction reproduce those exact glyph metrics. */
+    font: 400 14.4px/14.4px nbarchitekt, monospace;
+    letter-spacing: -.1175px;
+    font-kerning: normal;
+    font-variant-ligatures: none;
+    font-synthesis: none;
+    white-space: pre;
+    opacity: 0;
+    pointer-events: none;
+    user-select: none;
+}
+
+html:is([data-prelaunch-veil="true"], [data-prelaunch-hold="true"]) .stilledev-scene-labels,
+body.stilledev-policy-open .stilledev-scene-labels {
+    opacity: 0 !important;
+    visibility: hidden;
+}
+
+@media print {
+    .stilledev-scene-labels { display: none !important; }
+}

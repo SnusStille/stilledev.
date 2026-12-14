@@ -1,14 +1,14 @@
-@font-face{font-family:Urbanist;src:url(../fonts/urbanist-400.woff2) format("woff2");font-weight:400;font-display:swap}
-@font-face{font-family:Urbanist;src:url(../fonts/urbanist-900.woff2) format("woff2");font-weight:900;font-display:swap}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 :root{color-scheme:dark;--ice:#9ce7da;--ink:#071015;--dim:#a1b6bb;--edge:#27383e}
-body{margin:0;background:var(--ink);color:#eaf1f2;font:16px/1.5 Urbanist,sans-serif;display:flex;flex-direction:column;height:100dvh}
+body{margin:0;background:var(--ink);color:#eaf1f2;font:400 16px/1.5 nbarchitekt,monospace;font-synthesis:none;display:flex;flex-direction:column;height:100dvh}
 button,a{cursor:pointer;background:none;color:inherit;text-decoration:none;border:0;padding:0;font:inherit;transition:color .25s,background .25s,transform .25s}
+.icon{display:inline-block;vertical-align:-.12em;flex:none}
+#motion,.send{display:grid;place-items:center}
 button:hover,a:hover,.status strong span,h1 span,h2 span{color:var(--ice)}
 button:disabled,textarea:disabled{opacity:.55;cursor:wait}
 :focus-visible{outline:2px solid var(--ice);outline-offset:3px}
-header,.status,small,#ideas,dt,#back,#notice,#motion{font:12px/1.5 Architekt,monospace;letter-spacing:.065em;text-transform:uppercase}
+header,.status,small,#ideas,dt,#back,#notice,#motion{font:12px/1.5 nbarchitekt,monospace;letter-spacing:.065em;text-transform:uppercase}
 header,.status{display:flex;align-items:center;justify-content:space-between;gap:12px}
 header{height:74px;padding:0 4vw;border-bottom:1px solid var(--edge)}
 header span,#step,small,dt,#back{color:var(--dim)}
@@ -18,11 +18,11 @@ aside{position:relative;overflow:hidden;background:radial-gradient(ellipse at 49
 video{position:absolute;width:138%;mix-blend-mode:screen;mask-image:radial-gradient(ellipse 42% 50%,black 58%,transparent)}
 .caption{position:absolute;inset:auto 4vw 6vh}
 #motion{position:absolute;bottom:0;right:0;border:1px solid #ffffff38;border-radius:50%;width:40px;height:40px}
-h1,h2{font-weight:900;letter-spacing:-.042em;line-height:.98;margin:.25em 0}
+h1,h2{font-weight:700;letter-spacing:-.042em;line-height:.98;margin:.25em 0}
 h1{font-size:min(6.7vw,10vh)}
 section{position:relative;border-left:1px solid var(--edge);min-height:0;display:flex;flex-direction:column;padding:0 clamp(28px,5vw,110px) 2vh;min-width:0}
 .status{padding:21px 0;border-bottom:1px solid var(--edge);margin-bottom:10px}
-.status strong{font:900 25px Urbanist,sans-serif;letter-spacing:-.06em;text-transform:none}
+.status strong{font:700 25px/1.2 nbarchitekt,monospace;letter-spacing:-.06em;text-transform:none}
 #chat{flex:1;min-height:0;display:flex;flex-direction:column}
 article,#summary,#receipt{overflow:auto;scrollbar-width:thin;scrollbar-color:#32545a transparent;overscroll-behavior:contain;padding:12px 8px 18px 1px}
 article{flex:1;display:flex;flex-direction:column;overflow-anchor:none}
@@ -38,7 +38,7 @@ textarea,input{font:inherit;color:inherit;background:transparent;min-width:0;wid
 textarea{resize:none}
 textarea:focus-visible{outline:0}
 .primary,.send{border-radius:26px;background:var(--ice);color:var(--ink);padding:13px 22px}
-.primary{font:14px/1.3 Architekt,monospace;margin:10px 0;width:100%}
+.primary{font:14px/1.3 nbarchitekt,monospace;margin:10px 0;width:100%}
 .send{padding:0;width:44px;height:44px;font-size:26px;flex-shrink:0}
 .primary:hover,.send:hover{background:white;color:var(--ink);transform:translateY(-2px)}
 .fine{font-size:12px;max-width:none;margin-bottom:0}
@@ -46,11 +46,11 @@ textarea:focus-visible{outline:0}
 #messages{margin-top:auto}
 #messages p{white-space:pre-wrap;overflow-wrap:anywhere;width:fit-content;color:inherit;max-width:92%;margin:16px 0;animation:rise .35s ease-out}
 #messages .user{border:1px solid #9fece42a;background:#132930d6;padding:12px 18px;border-radius:18px 18px 3px 18px;margin-left:auto}
-.assistant:before{content:"BudAI";font:12px Architekt,monospace;color:var(--ice);display:block;margin-bottom:7px}
+.assistant:before{content:"BudAI";font:12px nbarchitekt,monospace;color:var(--ice);display:block;margin-bottom:7px}
 dl{overflow-wrap:anywhere}
 dt{margin:14px 0 3px}
 dd{margin:0;white-space:pre-wrap}
-#quote{border-block:1px solid #365253;color:var(--ice);padding:18px 0;font:16px/1.6 Architekt,monospace;white-space:pre-line}
+#quote{border-block:1px solid #365253;color:var(--ice);padding:18px 0;font:16px/1.6 nbarchitekt,monospace;white-space:pre-line}
 #contact label{display:block;color:var(--dim);font-size:14px;margin:12px 0}
 #contact input:not([type=checkbox]){display:block;margin-top:5px;border:1px solid #345055;border-radius:10px;padding:12px;color:white;font-size:16px}
 #contact label.check{display:flex;gap:12px}
@@ -90,14 +90,14 @@ section{background:linear-gradient(135deg,#050c106b,#060f15e8);padding-bottom:ma
 .status{border-color:#b1d6e332}
 #intro{margin:auto 0}
 #intro:not([hidden])+#messages:empty{margin-top:0}
-#intro p{font-size:clamp(16px,1.3vw,20px);line-height:1.55;max-width:42ch}
+#intro p{font-weight:300;font-size:clamp(16px,1.3vw,20px);line-height:1.55;max-width:42ch}
 #ideas button{background:#83dfef06;min-height:40px}
 #ideas button:hover{border-color:var(--mist)}
 #composer{transition:border-color .25s,box-shadow .3s}
 #composer:focus-within{box-shadow:0 0 28px #79ecd915}
 textarea::placeholder{color:#a7bac3}
 .send,.primary{background:linear-gradient(112deg,#bbf8df,#99dede)}
-#scope{display:grid;gap:8px;padding:4px 0 12px;color:#bed3d9;font:11px/1.5 Architekt,monospace;letter-spacing:.04em}
+#scope{display:grid;gap:8px;padding:4px 0 12px;color:#bed3d9;font:11px/1.5 nbarchitekt,monospace;letter-spacing:.04em}
 .track{display:flex;gap:4px}
 .track i{height:2px;flex:1;background:#3c5159}
 .track .filled{background:var(--mist);box-shadow:0 0 9px #8cf7df60}
@@ -120,12 +120,12 @@ textarea::placeholder{color:#a7bac3}
  main:has(#scope:not([hidden])) aside{display:none}
  main:has(#scope:not([hidden])){grid-template-rows:1fr}
 }
-#print{min-height:40px;color:var(--ice);font:13px Architekt,monospace;text-decoration:underline;text-underline-offset:.3em}
+#print{min-height:40px;color:var(--ice);font:13px nbarchitekt,monospace;text-decoration:underline;text-underline-offset:.3em}
 @media print{
   :root{color-scheme:light}
   body.studio-sky,main,section,#summary:not([hidden]){display:block;position:static;height:auto;max-height:none;overflow:visible;color:black;background:white;border:0;padding:0}
   header,aside,.status,#chat,#back,#scope,#print,#contact,#notice,.studio-sky::before{display:none!important}
-  #summary::before{content:"STILLEDEV   /   CUSTOM WEBSITES   /   PROJECT 01";font:12pt Architekt,monospace}
+  #summary::before{content:"STILLEDEV   /   CUSTOM WEBSITES   /   PROJECT 01";font:12pt nbarchitekt,monospace}
   #summary h2{font-size:27pt}
   #summary dt,#summary p,#quote{color:#213541}
   #summary dl{display:block}

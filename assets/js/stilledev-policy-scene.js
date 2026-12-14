@@ -3,7 +3,7 @@
     const direct = document.body.hasAttribute("data-policy-entry");
     const routePattern = /^\/legal(?:\/(sv))?(?:\/([a-z][a-z0-9-]*))?\/?$/;
     const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
-    const baseTitle = "Stilledev · Creative Digital Experiences";
+    const baseTitle = "Stilledev — Websites, Software & AI by Oliver Stille";
     const content = new Map();
     const positions = new Map();
     let active = false;
@@ -67,41 +67,9 @@
     }
 
     function setupArchive(main) {
-        const finder = main.querySelector(".legal-finder");
-        if (!finder || !finder.hidden) return;
-        const sv = main.lang === "sv";
-        const input = finder.querySelector("input");
-        const output = finder.querySelector("output");
-        const fold = text => text.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
-        const rows = [...main.querySelectorAll(".legal-index--policies li")].map(node => ({
-            node, terms: fold(node.textContent + " " + node.dataset.topics)
-        }));
         const prism = main.querySelector(".legal-prism");
-        const plates = prism.querySelectorAll("i");
-        function filter() {
-            const words = fold(input.value.trim()).split(/\s+/);
-            let visible = 0;
-            rows.forEach(({node, terms}, i) => {
-                node.hidden = !words.every(word => terms.includes(word));
-                plates[i].classList.toggle("is-dim", node.hidden);
-                if (!node.hidden) visible++;
-            });
-            output.textContent = visible ? visible + " / " + rows.length : (sv ? "Inga träffar" : "No results");
-        }
-        finder.hidden = false;
-        input.addEventListener("input",filter);
-        input.addEventListener("keydown",event => {
-            if (event.key === "Escape" && input.value) {
-                event.stopPropagation();
-                event.preventDefault();
-                input.value = "";
-                filter();
-            } else if (event.key === "Enter") {
-                const results = rows.filter(row => !row.node.hidden);
-                if (results.length === 1) results[0].node.querySelector("a").click();
-            }
-        });
-        filter();
+        if (!prism || prism.dataset.legalPrism === "on") return;
+        prism.dataset.legalPrism = "on";
         const header = prism.closest("header");
         header.addEventListener("pointermove", e => {
             if (reducedMotion.matches || e.pointerType !== "mouse") return;
@@ -124,7 +92,6 @@
         entry = state;
         if (reader.firstElementChild !== main) reader.replaceChildren(main);
         main.querySelectorAll("[data-cookie-settings]").forEach(button => { button.hidden = false; });
-        main.dispatchEvent(new Event("stilledev-legal-content", { bubbles: true }));
         document.title = main.dataset.legalTitle;
         if (entering) {
             active = true;
@@ -136,9 +103,13 @@
             window.dispatchEvent(new Event("stilledev-policy-change"));
         }
         focusContent(hash, position);
+        // Notify reading controls only after the reader is visible and the
+        // deep-link scroll has settled, so progress and search measure layout once.
+        main.dispatchEvent(new Event("stilledev-legal-content", { bubbles: true }));
     }
 
     function dismiss(restoreContact) {
+        window.dispatchEvent(new Event("stilledev-legal-leave"));
         active = false;
         entry = undefined;
         reader.inert = true;
@@ -197,6 +168,9 @@
         const route = routeFor(url.pathname);
         if (!route) return;
         const token = ++request;
+        if (active && reader.firstElementChild?.dataset.legalPath !== route.path) {
+            window.dispatchEvent(new Event("stilledev-legal-leave"));
+        }
         reader.setAttribute("aria-busy", "true");
         try {
             const current = reader.firstElementChild;

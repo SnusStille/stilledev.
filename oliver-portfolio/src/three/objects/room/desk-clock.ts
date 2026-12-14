@@ -23,9 +23,12 @@ let clock: Group | null = null;
 let texture: CanvasTexture | null = null;
 let canvas: HTMLCanvasElement | null = null;
 let timer: number | null = null;
+let currentMinute = "";
 
-const draw = () => {
+const draw = (force = false) => {
   if (!canvas) return;
+  const minute = timeFormat.format(new Date());
+  if (!force && minute === currentMinute) return;
   const ctx = canvas.getContext("2d");
   if (!ctx) return;
 
@@ -48,17 +51,21 @@ const draw = () => {
   ctx.strokeRect(14, 14, w - 28, h - 28);
 
   ctx.fillStyle = "#e8fffb";
-  ctx.font = "700 166px ui-monospace, monospace";
+  ctx.font = "700 166px nbarchitekt, monospace";
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
-  ctx.fillText(timeFormat.format(new Date()), w / 2, h / 2 - 16, w - 80);
+  ctx.fillText(minute, w / 2, h / 2 - 16, w - 80);
 
   ctx.fillStyle = "rgba(183, 239, 232, 0.62)";
-  ctx.font = "400 26px nbarchitekt, ui-monospace, monospace";
+  ctx.font = "400 26px nbarchitekt, monospace";
   ctx.fillText("GOTHENBURG · SE", w / 2, h - 48);
 
+  currentMinute = minute;
   if (texture) texture.needsUpdate = true;
 };
+
+const refresh = () => { if (!document.hidden) draw(); };
+const handleVisibility = () => { if (!document.hidden) draw(); };
 
 const build = () => {
   const group = new Group();
@@ -108,14 +115,18 @@ const init = () => {
     clock.rotation.y = YAW;
     room.group.add(clock);
   }
-  draw();
-  if (timer === null) timer = window.setInterval(draw, 10000);
-  document.fonts?.ready.then(draw).catch(() => undefined);
+  draw(true);
+  if (timer === null) {
+    timer = window.setInterval(refresh, 10000);
+    document.addEventListener("visibilitychange", handleVisibility);
+  }
+  document.fonts?.ready.then(() => draw(true)).catch(() => undefined);
 };
 
 const destroy = () => {
   if (timer !== null) window.clearInterval(timer);
   timer = null;
+  document.removeEventListener("visibilitychange", handleVisibility);
 };
 
 export const deskClock = { init, destroy, update: draw, getMesh: () => clock };

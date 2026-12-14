@@ -4,8 +4,8 @@
     font-display: swap;
 }
 @font-face {
-    font-family: Urbanist;
-    src: url("/oliver-profile/fonts/urbanist-700.woff2") format("woff2");
+    font-family: nbarchitekt;
+    src: url("/assets/fonts/NBArchitektStd-Bold-export/NBArchitektStd-Bold.woff2") format("woff2");
     font-weight: 700;
     font-display: swap;
 }
@@ -56,7 +56,7 @@
     background: #102027;
     border-color: #1c323b;
     box-shadow: none;
-    font: 700 .875rem/1 Urbanist, system-ui, sans-serif;
+    font: 700 .875rem/1 nbarchitekt, monospace;
     letter-spacing: .02em;
 }
 [data-music-track="oliver"] .stilledev-scene-nav :is(a, button) {

@@ -7,23 +7,23 @@ import { sizes } from "../../../utils/sizes";
 import { playSound } from "../../../features/sounds/utils/sounds";
 import { sprites } from "../../../features/sounds/definitions/sprites";
 
-let ctx: gsap.Context | null = null;
+let loopCall: gsap.core.Tween | null = null;
+let activeTimeline: gsap.core.Timeline | null = null;
 let currentId: number | undefined;
+let stopped = true;
 const isActive = { value: false };
 
 const INTERVAL_DURATION = 7;
 
-const init = () => {
-  startInterval();
-  sizes.on("show", handleWindowVisible);
-};
-
-const handleWindowVisible = () => {
-  if (!isActive.value) return;
-  if (currentId) {
+const stopSound = () => {
+  if (currentId !== undefined) {
     sprites.room.howl.stop(currentId);
     currentId = undefined;
   }
+};
+
+const handleWindowVisible = () => {
+  if (isActive.value) stopSound();
 };
 
 const startInterval = () => {
@@ -33,54 +33,63 @@ const startInterval = () => {
   if (!leftDesktop || !idle) return;
   const clip = leftDesktop.getClip();
 
-  if (ctx) ctx.kill();
+  const calcDelay = () => Math.floor(INTERVAL_DURATION + Math.random() * 6 + clip.duration);
 
-  const calcDelay = () => {
-    return Math.floor(INTERVAL_DURATION + Math.random() * 6 + clip.duration);
+  const schedule = () => {
+    if (stopped) return;
+    loopCall = gsap.delayedCall(calcDelay(), playAnimation);
   };
 
   const playAnimation = () => {
-    const delay = calcDelay();
-    gsap.delayedCall(delay, playAnimation);
-
+    loopCall = null;
+    if (stopped) return;
+    // Store every recursively scheduled call so destroy() owns the whole chain.
+    schedule();
     if (sceneWeights.hero < 0.95 || !sizes.visible) return;
 
-    const tl = gsap.timeline({
+    activeTimeline?.kill();
+    const timeline = gsap.timeline({
       duration: clip.duration + 0.2,
       onComplete: () => {
         avatarAnimations.play("desktop-idle", 0.3);
         isActive.value = false;
+        if (activeTimeline === timeline) activeTimeline = null;
       },
     });
-
+    activeTimeline = timeline;
     isActive.value = true;
 
-    tl.add(() => {
+    timeline.add(() => {
       avatarAnimations.play("left-desktop", 0.3);
     }, 0.2);
 
-    if (currentId) {
-      sprites.room.howl.stop(currentId);
-      currentId = undefined;
-    }
-
-    tl.add(() => {
-      currentId = playSound("keyboard");
+    stopSound();
+    timeline.add(() => {
+      if (!stopped) currentId = playSound("keyboard");
     }, 1.6);
 
     desktops.showMessage();
     messagePopup.show();
   };
 
-  ctx = gsap.context(() => {
-    const initialDelay = calcDelay();
-    gsap.delayedCall(initialDelay, playAnimation);
-  });
+  stopped = false;
+  schedule();
+};
+
+const init = () => {
+  if (!stopped) return;
+  startInterval();
+  sizes.on("show", handleWindowVisible);
 };
 
 const destroy = () => {
-  ctx?.kill();
-  ctx = null;
+  stopped = true;
+  loopCall?.kill();
+  activeTimeline?.kill();
+  loopCall = null;
+  activeTimeline = null;
+  isActive.value = false;
+  stopSound();
   sizes.off("show", handleWindowVisible);
 };
 

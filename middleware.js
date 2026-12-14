@@ -30,7 +30,7 @@
 //
 //   /oliver-profile/**        the WebGL scene bundle: the 3D environment, the
 //                             avatar, every shader
-//   /oliver-stille*           the profile page and its project routes
+//   /oliver-stille*           the Labs page and every project route
 //   /work                     the studio page's projects section
 //   /chunks, models, audio,   anything only the profile app needs to run
 //     textures
@@ -196,7 +196,17 @@ var PUBLIC_PREFIXES = [
     "/_legal/",
 ];
 
-var PUBLIC_FILES = ["/", "/index.html", "/robots.txt", "/favicon.ico", "/sitemap.xml", "/manifest.json"];
+var PUBLIC_FILES = [
+    "/", "/index.html", "/robots.txt", "/favicon.ico", "/sitemap.xml", "/manifest.json"
+];
+
+// Retired discovery pages must never fall through to the SPA catch-all under
+// their old URLs. pathOf() removes a trailing slash before this table is read.
+var RETIRED_PATHS = [
+    "/oliver-stille/about", "/oliver-stille-about.html",
+    "/create-website", "/create-website.html",
+    "/skapa-hemsida", "/skapa-hemsida.html"
+];
 
 // The admin panel is not part of the site's information architecture. It is not
 // linked from anywhere, it is not in the sitemap, and a visitor who guesses the
@@ -511,9 +521,21 @@ async function sessionRole(request) {
 
 async function handle(request) {
     var pathname = pathOf(request);
+    if (RETIRED_PATHS.indexOf(pathname) !== -1) {
+        return new Response(null, {
+            status: 308,
+            headers: { Location: "/", "Cache-Control": "public, max-age=3600", "X-Robots-Tag": "noindex, nofollow" },
+        });
+    }
     var labsAlias = isLabsAlias(pathname);
     // Older browsers may still replay the previous permanent redirect.
     var legacyLabs = pathname === "/" && new URL(request.url).searchParams.get("labs") === "development";
+
+    // Public documents and non-restricted assets never depend on the release
+    // clock. Avoid a cold database/config lookup before serving them. The
+    // !isRestricted guard is essential where public and protected asset
+    // prefixes overlap (for example BudAI video or Labs JS).
+    if (!labsAlias && !legacyLabs && isPublic(pathname) && !isRestricted(pathname)) return;
 
     var preLaunch;
     try {

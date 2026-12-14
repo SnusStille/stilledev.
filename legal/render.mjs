@@ -7,6 +7,7 @@ import { copy } from "./labels.mjs";
 import { loadLegalDocument } from "./content.mjs";
 import { blocksHtml } from "./html.mjs";
 import { parseSections, readSource } from "./source.mjs";
+import { summaries } from "./summaries.mjs";
 
 export const overview = documents[0];
 export const editions = documents;
@@ -152,7 +153,7 @@ function overviewRows(lang, read) {
             data ? `${t.pages.replace("{n}", data.pages)}` : null,
         ].filter(Boolean).join(" · ");
         return `
-        <li${read ? "" : ` data-topics="${escape(loadLegalDocument(doc, lang).sections.map(section => section.title).join(" "))}"`}><a href="${legalPath(lang, doc.slug, read)}">
+        <li data-document="${doc.slug}"${read ? "" : ` data-topics="${escape(loadLegalDocument(doc, lang).sections.map(section => section.title).join(" "))}"`}><a href="${legalPath(lang, doc.slug, read)}">
             <span class="legal-index-title">
                 <span class="legal-index-ref">${doc.id}</span>
                 <strong>${escape(doc.title[lang])}</strong>
@@ -177,7 +178,7 @@ function overviewList(lang, read) {
         ${anyDraft ? `<p class="legal-status legal-status--draft"><span aria-hidden="true">●</span> ${escape(STATUS_LABELS.draft[lang])}</p>` : ""}
         ${read ? "" : `<div class="legal-finder" hidden>
             <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M15 15 L22 22"/></svg>
-            <input type="search" autocomplete="off" maxlength="96" aria-label="${lang === "sv" ? "Sök dokument och ämnen" : "Find documents and topics"}" placeholder="${lang === "sv" ? "Sök dokument och ämnen" : "Find documents and topics"}">
+            <input type="search" autocomplete="off" maxlength="96" aria-keyshortcuts="Control+K Meta+K" aria-label="${lang === "sv" ? "Sök i alla dokument och avsnitt" : "Search every document and section"}" placeholder="${lang === "sv" ? "Sök i alla avsnitt…" : "Search every section…"}">
             <output aria-live="polite"></output>
         </div>`}
         ${overviewRows(lang, read)}
@@ -195,6 +196,20 @@ function engraving() {
         <circle cx="125" cy="125" r="118" stroke-width=".8" stroke-dasharray="1 5"/>
         <path fill="currentColor" stroke="none" d="M125 86L131 112L147 103L138 119L164 125L138 131L147 147L131 138L125 164L119 138L103 147L112 131L86 125L112 119L103 103L119 112Z"/>
     </svg>`;
+}
+
+function plainSummary(doc, lang, read) {
+    const points = summaries[doc.slug]?.[lang];
+    if (!points) return "";
+    const heading = lang === "sv" ? "Kort sagt" : "In brief";
+    const note = lang === "sv"
+        ? "Tre viktiga punkter. Fulltexten nedan är alltid det som gäller."
+        : "Three key points. The full document below always governs.";
+    return `<details class="legal-plain-summary" open>
+        <summary>${heading}<span>${lang === "sv" ? "Läs först" : "Start here"}</span></summary>
+        <p class="legal-plain-summary-note">${note}</p>
+        <ul>${points.map(([id, text]) => `<li><a href="${read ? "" : legalPath(lang, doc.slug)}#${id}">${escape(text)}</a></li>`).join("")}</ul>
+    </details>`;
 }
 
 function documentBody(doc, lang, read, printable) {
@@ -261,6 +276,7 @@ function documentBody(doc, lang, read, printable) {
             ${action}
         </div>`}
     </header>
+    ${printable ? "" : plainSummary(doc, lang, read)}
     ${!printable && links.length > 3 ? `<details class="legal-toc" open><summary>${t.contents}</summary><ol>${links.join("")}</ol></details>` : ""}
     ${legalSections(doc, lang, sections, printable)}`;
 }
@@ -302,16 +318,18 @@ ${reviewMode ? '<meta name="robots" content="noindex, nofollow">\n<meta name="go
 <link rel="canonical" href="${origin + legalPath(lang, doc.slug)}">
 ${printable ? `<style>${styles}</style>` : `
 <meta name="robots" content="noindex">
-<link rel="icon" href="/assets/meta/stilledev.svg?v=7" type="image/svg+xml">
-<link rel="stylesheet" href="/assets/css/stilledev-scene-nav.css">
+<link rel="icon" href="/assets/meta/stilledev-icon.svg?v=1" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/css/stilledev-scene-nav.css?v=2">
 <link rel="stylesheet" href="/assets/css/stilledev-preferences.css">
-<link rel="stylesheet" href="/assets/css/stilledev-policy-scene.css?v=11">
+<link rel="stylesheet" href="/assets/css/stilledev-policy-scene.css?v=13">
 <script src="/assets/js/stilledev-preferences.js?v=2"></script>
-<script defer src="/assets/js/stilledev-music.js?v=4"></script>
+<script defer src="/assets/js/stilledev-music.js?v=5"></script>
 <script defer src="/assets/js/stilledev-clipboard.js"></script>
 <script defer src="/assets/js/stilledev-policy-doc.js?v=6"></script>
-<script defer src="/assets/js/stilledev-legal-reading.js?v=2"></script>
-<script defer src="/assets/js/stilledev-legal-progress.js?v=4"></script>`}
+<script defer src="/assets/js/stilledev-legal-reading.js?v=3"></script>
+<script defer src="/assets/js/stilledev-legal-progress.js?v=5"></script>
+<script defer src="/assets/js/stilledev-legal-speech.js?v=1"></script>
+<script defer src="/assets/js/stilledev-legal-search.js?v=1"></script>`}
 </head>
 <body class="privacy-page legal-page"${lang === "sv" ? ' data-legal-language="sv"' : ""}>
 ${printable ? "" : `<a class="legal-skip" href="#legal-content">${t.skip}</a>

@@ -212,6 +212,32 @@ for (const pathname of ["/legal", "/legal/privacy", "/legal/terms", "/legal/cook
 }
 
 /* ------------------------------------------------------------------ *
+ * Retired discovery pages leave cleanly instead of becoming SPA aliases
+ * ------------------------------------------------------------------ */
+
+for (const pathname of [
+    "/oliver-stille/about", "/oliver-stille/about/", "/oliver-stille-about.html",
+    "/create-website", "/create-website/", "/create-website.html",
+    "/skapa-hemsida", "/skapa-hemsida/", "/skapa-hemsida.html",
+]) {
+    const res = await run(pathname, { headers: HTML });
+    check(`retired page redirects home without a config lookup: ${pathname}`,
+        res instanceof Response && res.status === 308 && res.headers.get("location") === "/" && fetched.length === 0,
+        res ? `status ${res.status}` : "request reached origin");
+}
+
+for (const pathname of [
+    "/oliver-stille", "/oliver-stille/experiment/secret", "/oliver-stille/project/custom-websites",
+    "/assets/js/oliver-profile/index.js", "/assets/video/budai-showcase.mp4",
+    "/assets/meta/stillemaklarna-social.jpg",
+]) {
+    const res = await run(pathname, { headers: HTML });
+    check(`overlapping public prefixes do not expose Labs: ${pathname}`,
+        res instanceof Response,
+        res ? `unexpected pass-through` : "request reached origin");
+}
+
+/* ------------------------------------------------------------------ *
  * The site opens itself, and the countdown leaves with the gate
  * ------------------------------------------------------------------ */
 

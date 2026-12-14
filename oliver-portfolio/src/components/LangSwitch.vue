@@ -13,7 +13,6 @@ const handleLangSwitch = () => {
     variant="border"
     size="sm"
     @click="handleLangSwitch"
-    data-cursor="circle-white"
     data-sound="click"
     data-hoversound="hover"
     >{{ locale === "de" ? "EN" : "DE" }}</Button

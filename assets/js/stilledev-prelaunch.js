@@ -872,6 +872,10 @@
     function closeDevScreen() {
         if (!state.running || !veil) return;
         state.running = false;
+        // WorkItem dispatches its cancelable project event one rAF after the
+        // engine's mouseup. Keep that tail from reopening the screen after
+        // this dismissal click; a fresh deliberate press works afterwards.
+        state.cooldown = true;
         hideVeil();
         restoreAudio();
         unlockScroll();
@@ -885,7 +889,7 @@
     }
 
     function runMoment(options) {
-        if (state.developer || !state.active) return Promise.resolve();
+        if (state.developer || !state.active || state.cooldown) return Promise.resolve();
         if (state.running) return Promise.resolve();
 
         // The screen the owner asked for: black, three lines, nothing
@@ -1326,12 +1330,12 @@
             // the nav chrome: anything the visitor is meant to operate.
             if (el.closest && el.closest(controls)) return false;
 
-            // Everything else over the stage belongs to the scene: the canvas
-            // itself, and the engine's own DOM layer that answers
-            // elementFromPoint first. Accepting only CANVAS meant that layer
-            // always won, the shield never armed, and a tap on a project
-            // opened it.
-            return Boolean(el.closest && (el.closest("canvas") || el.closest("#Stage")));
+            // Only the WebGL stage belongs to this shield. Contact's atlas is
+            // a canvas too, but its pointerup places a pin and must reach its
+            // own controller even while the prelaunch layer is active.
+            if (el.closest && el.closest(".studio-atlas")) return false;
+            var canvas = el.closest && el.closest("canvas");
+            return Boolean((el.closest && el.closest("#Stage")) || (canvas && canvas.closest("#Stage")));
         }
 
         function swallow(event) {
@@ -1447,8 +1451,17 @@
                 if (event.type === "click" && (gateReturn.pressed || event.detail === 0)) closeDevScreen();
                 return;
             }
-            // Same dismissal as the canvas path: the screen goes down on
-            // the next deliberate click, never on the one that raised it.
+            // Consume pointerdown/up without closing yet. Compatibility
+            // mousedown/mouseup are separate events: hiding the veil on
+            // pointerdown let that pair start a scene click underneath us.
+            // Keep the veil flag up through mouseup/touchend, then dismiss on
+            // the trailing click so the whole gesture belongs to the dialog.
+            if (event.type !== "click") {
+                event.preventDefault();
+                event.stopImmediatePropagation();
+                event.stopPropagation();
+                return;
+            }
             if (veil && Date.now() - (state.screenShownAt || 0) > 350) {
                 closeDevScreen();
             }
@@ -1472,12 +1485,14 @@
         window.addEventListener("pointerup", releaseTap, true);
         window.addEventListener("click", swallowWhileVeiled, true);
         window.addEventListener("pointerdown", swallowWhileVeiled, true);
+        window.addEventListener("pointerup", swallowWhileVeiled, true);
         state.teardown.push(function () {
             window.removeEventListener("click", swallow, true);
             window.removeEventListener("pointerdown", armTap, true);
             window.removeEventListener("pointerup", releaseTap, true);
             window.removeEventListener("click", swallowWhileVeiled, true);
             window.removeEventListener("pointerdown", swallowWhileVeiled, true);
+            window.removeEventListener("pointerup", swallowWhileVeiled, true);
         });
     }
 
@@ -1963,7 +1978,7 @@
     }
 
     function openGateInPlace(link, target) {
-        if (state.running || !state.active || state.developer) return;
+        if (state.running || !state.active || state.developer || state.cooldown) return;
         gateReturn = {
             link: link,
             scroll: lockableScrollers().map(function (node) {

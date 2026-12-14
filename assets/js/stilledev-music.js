@@ -54,6 +54,7 @@
     let filter;
     let seekTime;
     let suspendedForNavigation = false;
+    let speechDucked = false;
     let currentSrc = singleSrc;
 
     // --- Playlist state (main site only) ---
@@ -133,6 +134,17 @@
         applyEnvironment();
     }
 
+    const desiredVolume = () => speechDucked ? TARGET_VOLUME * 0.18 : TARGET_VOLUME;
+
+    // Temporary speech ducking is deliberately memory-only: it neither mutes
+    // nor changes the visitor's saved audio preference, and never starts audio.
+    function setDucked(active) {
+        const next = Boolean(active);
+        if (speechDucked === next) return;
+        speechDucked = next;
+        if (!audio.paused) fadeVolume(desiredVolume(), next ? 160 : 450);
+    }
+
     function update(playing) {
         window.AppState?.set?.("Global/audioEnabled", playing);
         document.querySelectorAll("[data-document-music]").forEach(control => {
@@ -172,7 +184,7 @@
         audio.volume = 0;
         try {
             await audio.play();
-            fadeVolume(TARGET_VOLUME, 900);
+            fadeVolume(desiredVolume(), speechDucked ? 160 : 900);
         } catch {
             // A newer track may already be playing (e.g. after skipping a
             // missing file). Only report stopped if nothing is playing.
@@ -319,5 +331,5 @@
     document.addEventListener("click", event => {
         if (event.target.closest("[data-document-music]")) void toggle();
     });
-    window.StilledevMusic = { toggle, setEnvironment };
+    window.StilledevMusic = { toggle, setEnvironment, setDucked };
 })();

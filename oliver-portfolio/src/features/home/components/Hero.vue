@@ -45,9 +45,8 @@ const arc = stars.map(point => point.join(",")).join(" ");
 </template>
 
 <style scoped lang="scss">
-@font-face { font-family: nb; src: url("/assets/fonts/NBArchitektStd-Regular-export/NBArchitektStd-Regular.woff2") format("woff2"); font-display: swap; }
 .hero {
-  &-edition { font: 400 clamp(10px,1vw,13px) "nb",monospace; text-transform: uppercase; letter-spacing: .19em; color: #b7ddd9; }
+  &-edition { font: var(--font-weight-regular) clamp(10px,1vw,13px) var(--font-studio); text-transform: uppercase; letter-spacing: .19em; color: #b7ddd9; }
   max-height: calc(var(--lvh) * 100);
   height: calc(var(--lvh) * 100);
   width: 100%;
@@ -141,7 +140,7 @@ const arc = stars.map(point => point.join(",")).join(" ");
     cursor: pointer;
     gap: 12px;
     color: #b7cdd5;
-    font: 500 clamp(10px, 0.8vw, 13px)/1.4 monospace;
+    font: var(--font-weight-regular) clamp(10px, 0.8vw, 13px)/1.4 var(--font-studio);
     letter-spacing: .16em;
     text-transform: uppercase;
     svg { color: #a5eaff; transition: transform .75s, color .45s; }
@@ -183,7 +182,7 @@ const arc = stars.map(point => point.join(",")).join(" ");
   }
 
   &-title {
-    font-weight: 900;
+    font-weight: var(--font-weight-bold);
     letter-spacing: -0.035em;
     font-size: var(--font-size-title-lg);
 

@@ -23,7 +23,7 @@ node scripts/test-mark-motion.mjs
 # The scene fetches its CMS data from /cdn at runtime, so the mirror ships with
 # the site. See docs/legal/third-party-licenses.md §7 before changing this.
 cp -R cdn dist/
-cp index.html oliver-stille.html qrious.min.js.map dist/
+cp index.html oliver-stille.html favicon.ico qrious.min.js.map dist/
 cp robots.txt sitemap.xml dist/
 # The admin panel. Static HTML + one script; all of its authority is in api/.
 mkdir -p dist/admin
@@ -34,6 +34,18 @@ mkdir -p dist/oliver-profile
 cp -R oliver-portfolio/dist/. dist/oliver-profile/
 
 node scripts/check-legal.mjs
+node scripts/test-legal-search.mjs
+node scripts/test-legal-speech.mjs
+
+# Public metadata, retired routes and deterministic brand assets.
+node scripts/test-site-metadata.mjs
+
+# Contact globe projection, inert clicks, orbit controls and interaction gates.
+node scripts/test-atlas.mjs
+node scripts/test-interaction-regressions.mjs
+
+# Contact/footer removals, native-resolution scene labels and Labs typography.
+node scripts/test-ui-refinements.mjs
 
 # The pre-launch gate decides who receives the restricted bytes and how long a
 # developer session lives. Both are pure functions with no browser in them, so

@@ -1176,13 +1176,13 @@
 	"INPUT_Config_18_CleanRoom_renderOrder": 2,
 	"INPUT_Config_18_CleanRoom_sortIndex": 2,
 	"INPUT_Config_18_TreeScene_transparent": true,
-	"INPUT_Config_18_TreeScene_visible": true,
+	"INPUT_Config_18_TreeScene_visible": false,
 	"INPUT_Config_18_TreeScene_blending": "shader_normal_blending",
 	"INPUT_Config_18_TreeScene_geometry": {
-		"filename": "orbit-s.json",
+		"filename": "logo.json",
 		"prefix": "",
 		"relative": "assets/geometry/home",
-		"src": "assets/geometry/home/orbit-s.json"
+		"src": "assets/geometry/home/logo.json"
 	},
 	"INPUT_Config_18_TreeScene_name": "logo",
 	"INPUT_Config_18_TreeScene_parent": "sl_TreeScene_group_0",
@@ -7406,8 +7406,8 @@
 		"src": "assets/images/room/concrete-polished-normal.jpg",
 		"useCompressed": false
 	},
-	"sl_TreeScene_22_deleted": true,
 	"INPUT_Config_18_TreeScene_depthTest": true,
 	"INPUT_Config_18_TreeScene_depthWrite": true,
-	"HomeLogoShader/HomeLogoShader/Element_18_TreeScene/uAlpha": 1
+	"HomeLogoShader/HomeLogoShader/Element_18_TreeScene/uAlpha": 1,
+	"sl_TreeScene_18_deleted": true
 }
