@@ -156,6 +156,14 @@
     color-scheme: dark;
 }
 
+.legal-read-nav {
+    display: flex;
+    justify-content: flex-end;
+    max-width: 82rem;
+    margin-inline: auto;
+    padding: 1.15rem clamp(1.25rem, 5vw, 4rem) 0;
+}
+
 /* --------------------------------------------------------------------------
    3. Chrome: skip link, home link, language switch
    -------------------------------------------------------------------------- */
@@ -977,7 +985,7 @@
         --legal-measure: none;
     }
 
-    .legal-skip, .legal-chrome, .legal-sidebar,
+    .legal-read-nav, .legal-skip, .legal-chrome, .legal-sidebar,
     .legal-mobile-nav, .legal-section-share, .legal-feedback, .legal-control,
     .legal-toc, .legal-actions, .legal-request { display: none !important; }
 

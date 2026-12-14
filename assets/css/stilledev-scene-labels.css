@@ -27,8 +27,7 @@
     user-select: none;
 }
 
-html:is([data-prelaunch-veil="true"], [data-prelaunch-hold="true"]) .stilledev-scene-labels,
-body.stilledev-policy-open .stilledev-scene-labels {
+html:is([data-prelaunch-veil="true"], [data-prelaunch-hold="true"]) .stilledev-scene-labels {
     opacity: 0 !important;
     visibility: hidden;
 }
