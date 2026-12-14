@@ -75,7 +75,6 @@ onMounted(loadPreviews);
         :to="`/oliver-stille/project/${nextProject.slug}`"
         replace
         class="project-content-next-project"
-        data-cursor="arrow"
         data-sound="click"
       >
         <NextProject :project="nextProject" />

@@ -836,6 +836,21 @@ html[data-prelaunch-veil="true"] :is(.studio-atlas,.studio-horizon,.studio-code)
     -webkit-tap-highlight-color:transparent;
 }
 #studio-earth:active {cursor:grabbing}
+.atlas-hint {
+    position:absolute;
+    left:50%;
+    bottom:calc(100% + 15px);
+    transform:translateX(-50%);
+    margin:0;
+    color:#8daeb3;
+    font:9px/1.4 nbarchitekt,monospace;
+    letter-spacing:.17em;
+    text-transform:uppercase;
+    white-space:nowrap;
+    text-shadow:0 2px 12px #000;
+    pointer-events:none;
+}
+.atlas-hint span {margin:0 .65em;color:#d9c492}
 .atlas-controls {
     display:flex;
     align-items:center;
@@ -1022,6 +1037,7 @@ html[data-prelaunch-veil="true"] :is(.studio-atlas,.studio-horizon,.studio-code)
     .atlas-planner-card { max-height:min(410px,58dvh); overflow:auto; }
 }
 @media (max-height:620px) {
+    .atlas-hint { display:none; }
     .studio-address .contact-studio-hours { display:none; }
     .atlas-planner { top:82%; }
     .atlas-planner-card { max-height:62dvh; overflow:auto; padding:12px 14px; gap:6px; }

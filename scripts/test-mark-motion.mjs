@@ -16,6 +16,15 @@ assert.equal(scene.sl_TreeScene_18_deleted, true, "Later solid chamber badge is 
 assert.equal(scene.sl_TreeScene_22_deleted, undefined, "Original pre-Work LogoParticle layer is restored");
 assert.equal(scene.INPUT_Config_22_TreeScene_custom, "LogoParticle");
 assert(shaders.includes("float offset = pow((1.0 - uScroll), 2.5)"), "Original scroll-driven particle shader is active");
+const particleShader = shaders.slice(shaders.indexOf("LogoParticleShader.glsl{@}"), shaders.indexOf("{@}sdfs.glsl{@}"));
+assert(particleShader.includes("float orbit = step(.80, random.y);"), "The chamber S shares the studio's particle hoop");
+assert(particleShader.includes("float r = 0.34 + 0.018 * (random.z - .5);"), "Hoop radius and rim match the solid mark");
+assert(particleShader.indexOf("pos = mix(pos, halo, orbit);") < particleShader.indexOf("vec3 basePos = pos;"),
+    "Anchored hoop particles return to the hoop rather than the letter");
+assert(particleShader.includes("mix(1.0, .46, orbit)") && particleShader.includes("if (vRandom.y >= .8)"),
+    "Hoop retains its fine point scale and blue/gold glints");
+assert(particleShader.includes("pos = mix(pos, basePos, pow(random.z, 200.0));"), "Historic particle anchors remain intact");
+assert(bundle.includes('assets/shaders/compiled.vs?v=argent-4'), "The updated shader is cache-busted with the app");
 assert(!shaders.includes("{@}StudioGrains.glsl{@}"), "No duplicate chamber particle simulation remains");
 
 const math = Object.create(Math);

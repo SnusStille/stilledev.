@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Build deterministic Stilledev raster icons and social cards.
 
-Uses only the repository's S path, portrait, NB Architekt fonts and ImageMagick.
+Uses only the repository's S path, NB Architekt fonts and ImageMagick.
 Run from the repository root: python3 scripts/build-brand-assets.py
 """
 from pathlib import Path
@@ -146,31 +146,6 @@ def budai_card(temp):
     annotate(marked, META / "budai-social.jpg", text)
 
 
-def about_card(temp):
-    portrait = temp / "portrait.jpg"
-    # A tighter crop keeps the focus on Oliver rather than the crowd behind him.
-    run(META / "oliver-stille.jpg", "-crop", "760x1113+110+20", "+repage",
-        "-resize", "430x630!", "-modulate", "92,78,100", portrait)
-    base = temp / "about-base.png"
-    run("-size", "1200x630", "radial-gradient:#15332b-#050c0d", base)
-    composed = temp / "about-composed.png"
-    run(base, portrait, "-geometry", "+770+0", "-compose", "Over", "-composite",
-        "-fill", "none", "-stroke", "rgba(184,234,214,0.24)", "-strokewidth", "1",
-        "-draw", "line 770,45 770,585", composed)
-    commands = [
-        "-font", str(FONT_REGULAR), "-fill", "#b8ead6", "-pointsize", "18",
-        "-annotate", "+76+100", "STILLEDEV  /  FOUNDER & CREATIVE DEVELOPER",
-        "-font", str(FONT_LIGHT), "-fill", "#f1f8f4", "-pointsize", "84",
-        "-annotate", "+72+280", "OLIVER",
-        "-annotate", "+72+368", "STILLE.",
-        "-font", str(FONT_REGULAR), "-fill", "#b8ead6", "-pointsize", "23",
-        "-annotate", "+78+429", "WEBSITES · SOFTWARE · AI",
-        "-stroke", "none", "-font", str(FONT_LIGHT), "-fill", "#b2c2bb", "-pointsize", "21",
-        "-annotate", "+78+511", "Gothenburg, Sweden",
-    ]
-    annotate(composed, META / "oliver-stille-social.jpg", commands)
-
-
 def main():
     for size, name, rounded in [
         (16, "favicon-16x16.png", True),
@@ -182,15 +157,11 @@ def main():
     ]:
         icon(size, META / name, rounded)
     run(META / "favicon-16x16.png", META / "favicon-32x32.png", META / "favicon-48x48.png", ROOT / "favicon.ico")
-    run(META / "oliver-stille.jpg", "-crop", "820x1025+50+20", "+repage",
-        "-resize", "640x800", "-modulate", "96,82,100", "-strip", "-quality", "86",
-        META / "oliver-stille-portrait.jpg")
     with tempfile.TemporaryDirectory() as directory:
         temp = Path(directory)
         stilledev_card(temp)
         budai_card(temp)
-        about_card(temp)
-    print("Built 6 PNG icons, favicon.ico, portrait and 3 social cards (1200×630).")
+    print("Built 6 PNG icons, favicon.ico and 2 social cards (1200×630).")
 
 
 if __name__ == "__main__":

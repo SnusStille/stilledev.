@@ -3704,6 +3704,14 @@ void main() {
     vec4 decodedPos = texture2D(tPos, position.xy);
     vec3 pos = decodedPos.xyz;
 
+    // Share the studio mark's fine orbital hoop. Keep this ahead of basePos
+    // so anchored ring particles return to the hoop, never into the letter.
+    float orbit = step(.80, random.y);
+    float theta = random.x * 2. * PI + .075 * time;
+    float r = 0.34 + 0.018 * (random.z - .5);
+    vec3 halo = vec3(r * cos(theta), r * sin(theta), .024 * sin(theta * 2. + time * .45));
+    pos = mix(pos, halo, orbit);
+
     vec3 basePos = pos;
 
     // pos.x += 1.0;
@@ -3743,7 +3751,7 @@ void main() {
 
     vScale = smoothstep(3.0, 15.0, dist);
     vScale *= 1.0 + (0.5 + sin(time * 5.0 + vRandom.x * 20.0) * 0.5) * 0.5;
-    vScale *= mix(0.1, 2.0, random.z);
+    vScale *= mix(0.1, 2.0, random.z) * mix(1.0, .46, orbit);
     vScale *= mix(1.0, 3.0, vRipple);
 
     vec4 mvPosition = modelViewMatrix * vec4(pos, 1.0);
@@ -3787,6 +3795,11 @@ void main() {
     color = rgb2hsv(color);
     color.x += noise * 0.05;
     color = hsv2rgb(color);
+
+    if (vRandom.y >= .8) {
+        float glint = pow(max(0., cos(vRandom.x * 6.2831853 - time * .88)), 48.);
+        color = mix(color, vec3(.22, .62, .75), .54) + vec3(.95, .88, .61) * glint;
+    }
 
     gl_FragColor = vec4(color, 1.0);
 }{@}sdfs.glsl{@}vec3 applyQuaternion(vec3 vec, vec4 quat) {

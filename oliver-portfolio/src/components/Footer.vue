@@ -29,7 +29,6 @@ const { withSocial = true } = defineProps<Props>();
         @click="handleBackToTop"
         @keydown.enter="handleBackToTop"
         @keydown.space.prevent="handleBackToTop"
-        data-cursor="circle-white"
         data-sound="click"
       >
         <ButtonRound renderAs="div" variant="border" class="children-unclickable" data-hoversound="hover">

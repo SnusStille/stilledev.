@@ -30,8 +30,7 @@
 //
 //   /oliver-profile/**        the WebGL scene bundle: the 3D environment, the
 //                             avatar, every shader
-//   /oliver-stille*           the Labs page and project routes (except the
-//                             explicit public /oliver-stille/about document)
+//   /oliver-stille*           the Labs page and every project route
 //   /work                     the studio page's projects section
 //   /chunks, models, audio,   anything only the profile app needs to run
 //     textures
@@ -198,12 +197,15 @@ var PUBLIC_PREFIXES = [
 ];
 
 var PUBLIC_FILES = [
-    "/", "/index.html", "/robots.txt", "/favicon.ico", "/sitemap.xml", "/manifest.json",
-    // Public, WebGL-free discovery pages. Only these explicit paths are exempt;
-    // the rest of /oliver-stille and every project/Labs asset stays restricted.
-    "/oliver-stille/about", "/oliver-stille/about/", "/oliver-stille-about.html",
-    "/create-website", "/create-website/", "/create-website.html",
-    "/skapa-hemsida", "/skapa-hemsida/", "/skapa-hemsida.html"
+    "/", "/index.html", "/robots.txt", "/favicon.ico", "/sitemap.xml", "/manifest.json"
+];
+
+// Retired discovery pages must never fall through to the SPA catch-all under
+// their old URLs. pathOf() removes a trailing slash before this table is read.
+var RETIRED_PATHS = [
+    "/oliver-stille/about", "/oliver-stille-about.html",
+    "/create-website", "/create-website.html",
+    "/skapa-hemsida", "/skapa-hemsida.html"
 ];
 
 // The admin panel is not part of the site's information architecture. It is not
@@ -269,9 +271,6 @@ function readCookie(request, name) {
 }
 
 function isRestricted(pathname) {
-    // One standalone profile document lives below the Labs namespace. Keep
-    // this an exact path check: every other /oliver-stille route remains Labs.
-    if (pathname === "/oliver-stille/about" || pathname === "/oliver-stille-about.html") return false;
     for (var i = 0; i < RESTRICTED_PREFIXES.length; i++) {
         var prefix = RESTRICTED_PREFIXES[i];
         if (pathname === prefix || pathname.indexOf(prefix + "/") === 0 || pathname.indexOf(prefix) === 0) return true;
@@ -522,6 +521,12 @@ async function sessionRole(request) {
 
 async function handle(request) {
     var pathname = pathOf(request);
+    if (RETIRED_PATHS.indexOf(pathname) !== -1) {
+        return new Response(null, {
+            status: 308,
+            headers: { Location: "/", "Cache-Control": "public, max-age=3600", "X-Robots-Tag": "noindex, nofollow" },
+        });
+    }
     var labsAlias = isLabsAlias(pathname);
     // Older browsers may still replay the previous permanent redirect.
     var legacyLabs = pathname === "/" && new URL(request.url).searchParams.get("labs") === "development";

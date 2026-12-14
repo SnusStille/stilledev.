@@ -23,7 +23,7 @@ node scripts/test-mark-motion.mjs
 # The scene fetches its CMS data from /cdn at runtime, so the mirror ships with
 # the site. See docs/legal/third-party-licenses.md §7 before changing this.
 cp -R cdn dist/
-cp index.html oliver-stille.html oliver-stille-about.html create-website.html skapa-hemsida.html favicon.ico qrious.min.js.map dist/
+cp index.html oliver-stille.html favicon.ico qrious.min.js.map dist/
 cp robots.txt sitemap.xml dist/
 # The admin panel. Static HTML + one script; all of its authority is in api/.
 mkdir -p dist/admin
@@ -37,10 +37,12 @@ node scripts/check-legal.mjs
 node scripts/test-legal-search.mjs
 node scripts/test-legal-speech.mjs
 
-# Public discovery pages, bilingual metadata, brand assets and the private
-# website-brief contract. These pages deliberately do not load the 3D engine.
-node scripts/test-public-pages.mjs
-node scripts/test-website-brief.mjs
+# Public metadata, retired routes and deterministic brand assets.
+node scripts/test-site-metadata.mjs
+
+# Contact globe projection, pin gestures and interaction-gate regressions.
+node scripts/test-atlas.mjs
+node scripts/test-interaction-regressions.mjs
 
 # The pre-launch gate decides who receives the restricted bytes and how long a
 # developer session lives. Both are pure functions with no browser in them, so

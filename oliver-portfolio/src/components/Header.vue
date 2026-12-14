@@ -66,7 +66,6 @@ const classNames = computed(() => {
         @click="handleBackClick"
         :aria-label="t('back-to-home')"
         :class="{ 'header-back': true, 'header-back-isProjectPage': projectId !== null }"
-        data-cursor="circle-white"
         data-sound="click"
         data-hoversound="hover"
       >
@@ -83,7 +82,6 @@ const classNames = computed(() => {
       @click="handleLogoClick"
       data-sound="click"
       data-hoversound="hover"
-      data-cursor="circle-white"
     >
       <Logo class="header-logo-image" />
     </div>

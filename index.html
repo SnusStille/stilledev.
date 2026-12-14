@@ -50,7 +50,7 @@
             // handler. It cancels touchstart, which suppresses the click on
             // touch laptops and mobile browsers using desktop mode.
             function keepNativeTap(event) {
-                if (event.target.closest?.(".contact-directory, .stilledev-site-footer, .prelaunch-release-actions, .prelaunch-reveal")) {
+                if (event.target.closest?.(".contact-directory, .studio-atlas, .stilledev-site-footer, .prelaunch-release-actions, .prelaunch-reveal")) {
                     event.stopImmediatePropagation();
                 }
             }
@@ -63,9 +63,9 @@
         })();
     </script>
     <link rel="stylesheet" href="/assets/css/stilledev-preferences.css?v=2">
-    <link rel="stylesheet" href="/assets/css/stilledev-contact-links.css?v=19">
+    <link rel="stylesheet" href="/assets/css/stilledev-contact-links.css?v=21">
     <script src="/assets/js/stilledev-preferences.js?v=2"></script>
-    <script>!function(){window._ENV_='production';window._CMS_="%CMS%";window._UNSUPPORTED_PAGE_=window.StilledevPolicyEntry?window.StilledevLegalFallback+location.hash:"/unsupported.html";try{eval("let obj = {}; obj?.prop")}catch(e){window.location.replace(window._UNSUPPORTED_PAGE_);return}window._CACHE_="1780406240914",window.UIL_STATIC_PATH="assets/data/uil.1780406240914.json?v=9";var p,s="assets/js/app."+window._CACHE_+".js?v=argent-2",h=document.head,e=document.createElement("link");e.href=s,e.rel="preload",e.as="script",h.appendChild(e),(e=document.createElement("script")).src=s,e.async=!0,h.appendChild(e)}();</script>
+    <script>!function(){window._ENV_='production';window._CMS_="%CMS%";window._UNSUPPORTED_PAGE_=window.StilledevPolicyEntry?window.StilledevLegalFallback+location.hash:"/unsupported.html";try{eval("let obj = {}; obj?.prop")}catch(e){window.location.replace(window._UNSUPPORTED_PAGE_);return}window._CACHE_="1780406240914",window.UIL_STATIC_PATH="assets/data/uil.1780406240914.json?v=9";var p,s="assets/js/app."+window._CACHE_+".js?v=argent-4",h=document.head,e=document.createElement("link");e.href=s,e.rel="preload",e.as="script",h.appendChild(e),(e=document.createElement("script")).src=s,e.async=!0,h.appendChild(e)}();</script>
     <style>
     .stilledev-signature, .stilledev-cookie-settings {
         position: fixed;
@@ -164,7 +164,6 @@
     <link rel="stylesheet" href="/assets/css/stilledev-prelaunch.css?v=30">
     <link rel="stylesheet" href="/assets/css/stilledev-launch-tools.css?v=2">
     <script defer src="/assets/js/stilledev-page-transition.js?v=3"></script>
-    <script defer src="/assets/js/stilledev-cursor-trail.js?v=1"></script>
     <link rel="stylesheet" href="/assets/css/stilledev-policy-scene.css?v=13">
     <script type="application/ld+json">
     {
@@ -181,7 +180,7 @@
           "image": "https://stilledev.se/assets/meta/stilledev-social.jpg",
           "email": "info@stilledev.se",
           "foundingDate": "2019",
-          "founder": { "@id": "https://stilledev.se/oliver-stille/about#person" },
+          "founder": { "@id": "https://stilledev.se/#person" },
           "address": { "@type": "PostalAddress", "addressLocality": "Gothenburg", "addressCountry": "SE" },
           "areaServed": ["Sweden", "Worldwide"],
           "knowsAbout": ["Website design", "Web development", "Software development", "Artificial intelligence", "WebGL", "Motion design"],
@@ -192,10 +191,8 @@
         },
         {
           "@type": "Person",
-          "@id": "https://stilledev.se/oliver-stille/about#person",
+          "@id": "https://stilledev.se/#person",
           "name": "Oliver Stille",
-          "url": "https://stilledev.se/oliver-stille/about",
-          "image": "https://stilledev.se/assets/meta/oliver-stille-portrait.jpg",
           "jobTitle": "Creative Developer and Founder",
           "worksFor": { "@id": "https://stilledev.se/#studio" },
           "sameAs": [
@@ -231,14 +228,12 @@
     <noscript><main style="max-width:44rem;margin:15vh auto;padding:2rem;font-family:Helvetica,Arial,sans-serif;color:#eef5f1">
         <h1>Stilledev — websites, software &amp; AI by Oliver Stille</h1>
         <p>Independent digital studio in Gothenburg, Sweden. Custom websites, software and AI solutions designed around your business.</p>
-        <p>JavaScript is only required for the interactive 3D studio. You can still <a href="/oliver-stille/about">read about Oliver Stille</a>, <a href="/create-website">create a website</a>, <a href="/skapa-hemsida" lang="sv">skapa en hemsida</a>, or <a href="mailto:info@stilledev.se">email info@stilledev.se</a>.</p>
+        <p>JavaScript is only required for the interactive 3D studio. You can still <a href="mailto:info@stilledev.se">email info@stilledev.se</a> or read our <a href="/legal">legal and privacy information</a>.</p>
     </main></noscript>
     <div class="stilledev-site-footer">
         <span class="stilledev-site-footer-identity">Stilledev EF · Gothenburg, Sweden</span>
         <nav class="stilledev-site-footer-nav" aria-label="Site">
             <a href="/">Studio</a>
-            <a href="/oliver-stille/about">About Oliver</a>
-            <a href="/create-website">Websites</a>
             <a href="#selected-work" data-release-only aria-haspopup="dialog">Projects</a>
             <a href="/oliver-stille" data-labs-entry>Labs</a>
             <a href="/legal">Legal</a>
@@ -247,7 +242,8 @@
     </div>
     <div class="studio-horizon" aria-hidden="true"></div>
     <div class="studio-atlas">
-        <canvas id="studio-earth" role="img" aria-label="Rotating globe centred on Gothenburg, Sweden. Use Remote project to add your city or drop a pin."></canvas>
+        <canvas id="studio-earth" role="img" aria-label="Interactive globe centred on Gothenburg, Sweden. Drag to orbit, tap the globe to drop a pin, or use Remote project to choose a city."></canvas>
+        <p class="atlas-hint" aria-hidden="true">Drag to orbit <span>·</span> Tap to drop a pin</p>
         <div class="atlas-controls">
             <button type="button" aria-label="Turn globe west" data-turn="-1">←</button>
             <button type="button" aria-label="Centre the globe on Gothenburg" data-turn="0">57°42′ N　11°58′ E</button>
@@ -342,9 +338,9 @@
     <script defer src="/assets/js/stilledev-legal-progress.js?v=5"></script>
     <script defer src="/assets/js/stilledev-legal-speech.js?v=1"></script>
     <script defer src="/assets/js/stilledev-legal-search.js?v=1"></script>
-    <script defer src="/assets/js/stilledev-prelaunch.js?v=41"></script>
+    <script defer src="/assets/js/stilledev-prelaunch.js?v=42"></script>
     <script defer src="/assets/js/stilledev-contact-notify.js?v=4"></script>
-    <script defer src="/assets/js/stilledev-atlas.js?v=2"></script>
+    <script defer src="/assets/js/stilledev-atlas.js?v=3"></script>
     <script defer src="/assets/js/stilledev-studio-time.js?v=3"></script>
     <script defer src="/assets/js/stilledev-presence.js?v=3"></script>
     <script defer src="/assets/js/stilledev-delight.js?v=1"></script>
