@@ -64,7 +64,7 @@ updateLayout().then(updateContactLabels),active?(_this.ui.show(),_this.ui.shader
         const p=Math.min(1,Math.max(0,_this.scrollProgress||0));
         const f=reduced.matches?1:Math.min(1,Math.max(0,(p-.26)/.185));
         const k=f*f*(3-2*f);
-        const turn=Math.PI+(reduced.matches?0:(1-k)*1.24+.52*Math.sin((p-.58)*7));
+        const turn=Math.PI+(reduced.matches?0:(1-k)*1.24+.52*Math.sin((p-.58)*7)+studioPhoneMotion(Render.TIME, Device, false));
         logo.rotation.y=turn;
         if(logo_particle?.rotation)logo_particle.rotation.y=turn;
         logo.visible=k>.001;
@@ -91,9 +91,8 @@ window._MINIFIED_=true;
 window._BUILT_=true;
 
 // Restored from the pre-launch scene circa a4c0ce6 (ten updates back):
-// About is driven by scroll and direct drag only. It never auto-spins, rocks
-// or adds a second particle simulation. Its original damping and drag gain
-// are kept intact; only the reduced-motion readable-face guard is added.
+// Desktop retains its scroll/drag curve. On phones, restore the small idle
+// movement present in a14f0e0 without changing the mark geometry or materials.
 function studioMarkMotion(scene) {
     const logo = scene.layers.logo;
     const restX = logo.rotation.x, restY = logo.rotation.y;
@@ -109,12 +108,20 @@ function studioMarkMotion(scene) {
         logo.rotation.x = restX;
         logo.position.y = Math.range(p, -1, 1, 6, -2);
         logo.rotation.y = still ? restY :
-            -Math.radians(200) * (-.5 + p) + Math.radians(60) + 2 * rotation;
+            -Math.radians(200) * (-.5 + p) + Math.radians(60) + 2 * rotation + studioPhoneMotion(Render.TIME, Device, false);
         const dif = scrollDelta - p;
         scrollDelta = p;
         const uniform = logo.shader.uniforms.uScrollDelta;
         uniform.value = still ? 0 : Math.lerp(100 * dif, uniform.value, .1);
     };
+}
+
+// The former chamber animation used the same slow rocking frequencies. Keep
+// this bounded and frame-rate independent, and do not animate on desktop.
+function studioPhoneMotion(time, device, reduced) {
+    if (!device.mobile?.phone || reduced) return 0;
+    const seconds = time * .001;
+    return .46 * Math.sin(seconds * 1.13) + .09 * Math.sin(seconds * 2.26);
 }
 
 // One DPR for the canvas and every post-processing target. Never supersample a
