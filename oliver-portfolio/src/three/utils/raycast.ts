@@ -29,8 +29,9 @@ const lastBounds: number[] = [];
 const isTouchDevice = "ontouchstart" in window || navigator.maxTouchPoints > 0;
 
 const updatePointer = (clientX: number, clientY: number) => {
-  pointer.x = (clientX / Math.max(1, threeSizes.width)) * 2 - 1;
-  pointer.y = -(clientY / Math.max(1, threeSizes.height)) * 2 + 1;
+  const rect = threeSizes.canvas?.getBoundingClientRect();
+  pointer.x = ((clientX - (rect?.left ?? 0)) / Math.max(1, rect?.width ?? threeSizes.width)) * 2 - 1;
+  pointer.y = -((clientY - (rect?.top ?? 0)) / Math.max(1, rect?.height ?? threeSizes.height)) * 2 + 1;
   pointerDirty = true;
 };
 
@@ -109,7 +110,9 @@ const performRaycast = (withSound = true) => {
 };
 
 const handleClick = (event: MouseEvent) => {
-  if (!active) return;
+  if (!active || (event.target instanceof Element && event.target.closest("a, button, input, select, textarea, [role=button]"))) return;
+  const rect = threeSizes.canvas?.getBoundingClientRect();
+  if (!rect || event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) return;
   updatePointer(event.clientX, event.clientY);
   performRaycast(false);
   hoveringBox?.onClick?.();

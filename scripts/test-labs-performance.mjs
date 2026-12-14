@@ -9,4 +9,5 @@ assert(read('oliver-portfolio/src/components/AppearingText.vue').includes('inset
 assert(read('oliver-portfolio/src/three/core/renderTarget/index.ts').includes('pixelRatio * 0.7'));
 assert(!read('oliver-portfolio/src/three/shaders/sound/fragment.glsl').includes('vec2 rain='));
 assert(read('assets/js/app.1780406240914.js').includes('_this.ui.group.visible=!document.body.classList.contains("stilledev-policy-open")'));
+assert(!read("legal/render.mjs").includes('class="legal-read-nav"'), "Legal reading fallback must not show scene navigation");
 console.log('Labs navigation, typography, render budget and Legal navigation checks passed.');

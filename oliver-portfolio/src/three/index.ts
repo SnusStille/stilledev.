@@ -7,29 +7,39 @@ import { resources } from "../utils/resources";
 import { raycast } from "./utils/raycast";
 
 let canvas: HTMLCanvasElement | null = null;
+let initialized = false;
+
+const start = () => {
+  resources.off("ready", start);
+  if (!canvas || initialized) return;
+  initialized = true;
+  threeSizes.init(canvas);
+  camera.init();
+  renderTarget.init();
+  renderer.init(canvas);
+  objects.init();
+  raycast.init();
+};
 
 const init = (_canvas: HTMLCanvasElement) => {
+  if (canvas) return;
   canvas = _canvas;
-
-  resources.once("ready", () => {
-    threeSizes.init(_canvas);
-    camera.init();
-    renderTarget.init();
-    renderer.init(canvas);
-
-    objects.init();
-    raycast.init();
-  });
+  // Loading can finish before Vue mounts (or after the component unmounts).
+  if (resources.isReady) start();
+  else resources.on("ready", start);
 };
 
 const destroy = () => {
+  resources.off("ready", start);
+  canvas = null;
+  if (!initialized) return;
+  initialized = false;
   threeSizes.destroy();
   renderTarget.destroy();
   renderer.destroy();
   objects.destroy();
   raycast.destroy();
   camera.destroy();
-  canvas = null;
 };
 
 export const three = { init, destroy };

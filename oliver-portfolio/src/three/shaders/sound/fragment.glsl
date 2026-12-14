@@ -33,7 +33,8 @@ void main() {
     float t = uClock * .33;
     vec2 p = (vUv-.5)*vec2(uRatio,1.);
     vec2 sky = p + .045*uCursor;
-    float stars = dust(sky*19.,t*4.)+.64*dust((p+.02*uCursor)*29.,t*2.);
+    // One subtle star layer instead of two full-screen noise layers.
+    float stars = dust(sky*19.,t*4.);
 #if SCANNER
     // A survey instrument behind the hologram, calibrated to the shorter axis.
     vec2 dial = (p-.012*uCursor)/min(1.,uRatio);

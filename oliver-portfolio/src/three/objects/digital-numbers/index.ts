@@ -46,7 +46,7 @@ export class DigitalNumbers {
     this.uniforms.uColor.value = this.color;
     this.init();
 
-    gsap.ticker.add(this.tick.bind(this));
+    gsap.ticker.add(this.tick);
   }
 
   private init() {
@@ -115,12 +115,19 @@ export class DigitalNumbers {
     this.frameAttribute.needsUpdate = true;
   }
 
-  private tick() {
+  private tick = () => {
     if (!this.mesh) return;
     this.mesh.visible = sizes.isLandscape;
-  }
+  };
 
   public destroy() {
     gsap.ticker.remove(this.tick);
+    this.mesh?.removeFromParent();
+    this.geometry?.dispose();
+    this.material?.dispose();
+    this.mesh = null;
+    this.geometry = null;
+    this.material = null;
+    this.frameAttribute = null;
   }
 }

@@ -13,6 +13,7 @@ import headVertexShader from "../../shaders/avatar-head/vertex.glsl";
 import headFragmentShader from "../../shaders/avatar-head/fragment.glsl";
 import gsap from "gsap";
 import { aboutProgress } from "../../../animations/transitions/about";
+import { projectVisible } from "../../../composables/useRouteObserver";
 //import { avatarHologram } from "./hologram";
 
 import type { Material, Bone, Texture } from "three";
@@ -152,6 +153,8 @@ const setupMesh = () => {
 };
 
 const tick = () => {
+  // The 3D canvas is hidden behind project pages; do not update both rigs there.
+  if (document.hidden || projectVisible.value) return;
   animations.update();
 
   const isContact = sceneWeights.contact > 0.001;
