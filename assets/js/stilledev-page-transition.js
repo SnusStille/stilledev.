@@ -8,10 +8,11 @@
     }
 
     function mark(transition, from, to) {
+        // A browser may abort a cross-document transition even on routes that
+        // do not opt in. Always consume that rejection, not just Labs entries.
+        transition?.ready?.catch(() => {});
         if (transition?.types && crossesProfile(from, to)) {
             transition.types.add("oliver");
-            // A second click or browser navigation can cancel a snapshot without affecting the destination.
-            transition.ready.catch(() => {});
         }
     }
 

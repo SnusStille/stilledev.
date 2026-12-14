@@ -44,6 +44,7 @@ node scripts/test-site-metadata.mjs
 node scripts/test-atlas.mjs
 node scripts/test-weather.mjs
 node scripts/test-labs-performance.mjs
+node scripts/test-labs-lifecycle.mjs
 node scripts/test-interaction-regressions.mjs
 
 # Contact/footer removals, native-resolution scene labels and Labs typography.

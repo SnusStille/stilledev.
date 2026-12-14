@@ -687,7 +687,7 @@ for (const lang of languages) {
     check(html.includes(STRAPLINE[lang]), `${lang}: overview strapline is missing`);
     // The overview links to reading pages when rendered as a reading page, and
     // to scene pages when rendered as the scene fragment.
-    const readContext = html.includes('class="legal-read-nav"') || html.includes("stilledev-scene-nav");
+    const readContext = html.includes('class="privacy-page legal-page"');
     const linkFor = slug => legalPath(lang, slug, readContext);
     for (const doc of contentDocuments) {
         check(html.includes(linkFor(doc.slug)), `${lang}: overview does not link to ${doc.slug}`);

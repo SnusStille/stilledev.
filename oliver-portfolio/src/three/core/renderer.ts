@@ -111,6 +111,7 @@ const compileScene = async (camera: Camera, sceneToCompile: Scene) => {
 const destroy = () => {
   if (!instance) return;
   instance.dispose();
+  threeSizes.off("resize", resize);
   gsap.ticker.remove(tick);
   instance = null;
   visible = true;

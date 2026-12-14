@@ -216,12 +216,13 @@ const handleTimelineCreated = (timeline: gsap.core.Timeline, delay: number) => {
     align-items: center;
     gap: var(--space-xs);
     flex-direction: row;
-    white-space: nowrap;
-    height: var(--icon-size-sm);
+    min-width: 0;
+    min-height: var(--icon-size-sm);
   }
 
   &-icon {
     width: var(--icon-size-xxs);
+    flex: none;
     transform: translateY(-1px);
     --icon-color: var(--color-white-400);
 
@@ -249,6 +250,8 @@ const handleTimelineCreated = (timeline: gsap.core.Timeline, delay: number) => {
   }
 
   &-location {
+    min-width: 0;
+    overflow-wrap: anywhere;
     color: inherit;
     text-decoration: none;
     border-bottom: 1px solid transparent;
