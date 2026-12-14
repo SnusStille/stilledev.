@@ -125,7 +125,7 @@ watchEffect(async (onInvalidate) => {
     }
 
     .project-media-caption-copy {
-      font-weight: 500;
+      font-weight: var(--font-weight-regular);
     }
 
     .project-media-caption-notch {

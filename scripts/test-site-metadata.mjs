@@ -23,7 +23,7 @@ check("homepage has stable studio, person and website IDs",
 check("founder points to the local Person entity", studio?.founder?.["@id"] === "https://stilledev.se/#person");
 check("footer keeps Studio, Labs and Legal without the unrequested pages",
     /href="\/">Studio<\//.test(home) && /data-labs-entry>Labs<\//.test(home) && /href="\/legal">Legal<\//.test(home) &&
-    !/About Oliver|>Websites<|href="\/create-website"|href="\/oliver-stille\/about"/.test(home));
+    !/About Oliver|>Websites<|>Projects<|#selected-work|href="\/create-website"|href="\/oliver-stille\/about"/.test(home));
 
 const retiredFiles = [
     "oliver-stille-about.html", "create-website.html", "skapa-hemsida.html",

@@ -1,77 +1,35 @@
-// Orthographic projection and a local-only remote-project planner. The land
-// points are sampled from Natural Earth public-domain 1:110m data. Choosing a
-// city or dropping a pin never calls geolocation, a map API or analytics.
+// Orthographic solar globe. The land points are sampled from Natural Earth
+// public-domain 1:110m data. Dragging only changes the local camera; the globe
+// opens no menu, requests no location and sends no map or analytics traffic.
 (() => {
     const canvas = document.querySelector("#studio-earth");
     const shell = canvas?.parentElement;
     const ctx = canvas?.getContext("2d", { alpha: true });
     if (!ctx || !shell) return;
 
-    const planner = shell.querySelector("#atlas-planner");
-    const summary = shell.querySelector("[data-atlas-summary]");
-    const input = shell.querySelector("#atlas-city");
-    const result = shell.querySelector("[data-atlas-result]");
-    const brief = shell.querySelector("[data-atlas-brief]");
-    const clearButton = shell.querySelector("[data-atlas-clear]");
-    const pinButton = shell.querySelector("[data-pin-mode]");
     const reduced = matchMedia("(prefers-reduced-motion: reduce)");
     const rad = Math.PI / 180, tau = Math.PI * 2;
     const home = [11.97, 57.7];
 
-    // A compact offline gazetteer. Coordinates and IANA zones are enough to
-    // answer the two questions a remote client actually has: how far away is
-    // the studio, and what does the clock difference look like today (DST included).
-    const cities = [
-        ["gothenburg", "Gothenburg", "Sweden", 11.97, 57.7, "Europe/Stockholm", ["göteborg", "goteborg"]],
-        ["stockholm", "Stockholm", "Sweden", 18.07, 59.33, "Europe/Stockholm"],
-        ["malmo", "Malmö", "Sweden", 13.0, 55.6, "Europe/Stockholm", ["malmo"]],
-        ["uppsala", "Uppsala", "Sweden", 17.64, 59.86, "Europe/Stockholm"],
-        ["vasteras", "Västerås", "Sweden", 16.55, 59.61, "Europe/Stockholm", ["vasteras"]],
-        ["umea", "Umeå", "Sweden", 20.26, 63.83, "Europe/Stockholm", ["umea"]],
-        ["oslo", "Oslo", "Norway", 10.75, 59.91, "Europe/Oslo"],
-        ["bergen", "Bergen", "Norway", 5.32, 60.39, "Europe/Oslo"],
-        ["copenhagen", "Copenhagen", "Denmark", 12.57, 55.68, "Europe/Copenhagen", ["københavn", "kobenhavn"]],
-        ["helsinki", "Helsinki", "Finland", 24.94, 60.17, "Europe/Helsinki"],
-        ["reykjavik", "Reykjavík", "Iceland", -21.9, 64.14, "Atlantic/Reykjavik", ["reykjavik"]],
-        ["london", "London", "United Kingdom", -0.13, 51.51, "Europe/London"],
-        ["dublin", "Dublin", "Ireland", -6.26, 53.35, "Europe/Dublin"],
-        ["amsterdam", "Amsterdam", "Netherlands", 4.9, 52.37, "Europe/Amsterdam"],
-        ["berlin", "Berlin", "Germany", 13.4, 52.52, "Europe/Berlin"],
-        ["munich", "Munich", "Germany", 11.58, 48.14, "Europe/Berlin", ["münchen", "munchen"]],
-        ["paris", "Paris", "France", 2.35, 48.86, "Europe/Paris"],
-        ["zurich", "Zürich", "Switzerland", 8.54, 47.38, "Europe/Zurich", ["zurich"]],
-        ["vienna", "Vienna", "Austria", 16.37, 48.21, "Europe/Vienna", ["wien"]],
-        ["prague", "Prague", "Czechia", 14.42, 50.08, "Europe/Prague", ["praha"]],
-        ["warsaw", "Warsaw", "Poland", 21.01, 52.23, "Europe/Warsaw", ["warszawa"]],
-        ["tallinn", "Tallinn", "Estonia", 24.75, 59.44, "Europe/Tallinn"],
-        ["madrid", "Madrid", "Spain", -3.7, 40.42, "Europe/Madrid"],
-        ["barcelona", "Barcelona", "Spain", 2.17, 41.39, "Europe/Madrid"],
-        ["lisbon", "Lisbon", "Portugal", -9.14, 38.72, "Europe/Lisbon", ["lisboa"]],
-        ["rome", "Rome", "Italy", 12.5, 41.9, "Europe/Rome", ["roma"]],
-        ["new-york", "New York", "United States", -74.0, 40.71, "America/New_York"],
-        ["boston", "Boston", "United States", -71.06, 42.36, "America/New_York"],
-        ["toronto", "Toronto", "Canada", -79.38, 43.65, "America/Toronto"],
-        ["vancouver", "Vancouver", "Canada", -123.12, 49.28, "America/Vancouver"],
-        ["chicago", "Chicago", "United States", -87.63, 41.88, "America/Chicago"],
-        ["austin", "Austin", "United States", -97.74, 30.27, "America/Chicago"],
-        ["san-francisco", "San Francisco", "United States", -122.42, 37.77, "America/Los_Angeles"],
-        ["los-angeles", "Los Angeles", "United States", -118.24, 34.05, "America/Los_Angeles"],
-        ["sao-paulo", "São Paulo", "Brazil", -46.63, -23.55, "America/Sao_Paulo", ["sao paulo"]],
-        ["buenos-aires", "Buenos Aires", "Argentina", -58.38, -34.6, "America/Argentina/Buenos_Aires"],
-        ["dubai", "Dubai", "United Arab Emirates", 55.27, 25.2, "Asia/Dubai"],
-        ["cape-town", "Cape Town", "South Africa", 18.42, -33.93, "Africa/Johannesburg"],
-        ["singapore", "Singapore", "Singapore", 103.82, 1.35, "Asia/Singapore"],
-        ["hong-kong", "Hong Kong", "China", 114.17, 22.32, "Asia/Hong_Kong"],
-        ["tokyo", "Tokyo", "Japan", 139.7, 35.68, "Asia/Tokyo"],
-        ["seoul", "Seoul", "South Korea", 126.98, 37.57, "Asia/Seoul"],
-        ["sydney", "Sydney", "Australia", 151.21, -33.87, "Australia/Sydney"],
-        ["melbourne", "Melbourne", "Australia", 144.96, -37.81, "Australia/Melbourne"],
-    ].map(([id, name, country, lon, lat, zone, aliases = []]) => ({ id, name, country, lon, lat, zone, aliases }));
+    // Night-side city lights are decorative; there is no selectable gazetteer.
+    const cityCoordinates = [
+        [11.97, 57.7], [18.07, 59.33], [13.0, 55.6], [17.64, 59.86],
+        [16.55, 59.61], [20.26, 63.83], [10.75, 59.91], [5.32, 60.39],
+        [12.57, 55.68], [24.94, 60.17], [-21.9, 64.14], [-0.13, 51.51],
+        [-6.26, 53.35], [4.9, 52.37], [13.4, 52.52], [11.58, 48.14],
+        [2.35, 48.86], [8.54, 47.38], [16.37, 48.21], [14.42, 50.08],
+        [21.01, 52.23], [24.75, 59.44], [-3.7, 40.42], [2.17, 41.39],
+        [-9.14, 38.72], [12.5, 41.9], [-74.0, 40.71], [-71.06, 42.36],
+        [-79.38, 43.65], [-123.12, 49.28], [-87.63, 41.88], [-97.74, 30.27],
+        [-122.42, 37.77], [-118.24, 34.05], [-46.63, -23.55], [-58.38, -34.6],
+        [55.27, 25.2], [18.42, -33.93], [103.82, 1.35], [114.17, 22.32],
+        [139.7, 35.68], [126.98, 37.57], [151.21, -33.87], [144.96, -37.81],
+    ];
 
     const points = [], routes = [];
     let started = false, running = false, frame = 0, last = 0, hold = null;
     let yaw = 2, pitch = 40, toYaw = yaw, toPitch = pitch, drawnTurn = yaw, sway = 0;
-    let sy, cy, sx, cx, pixels = 0, pin = null, pinMode = false, dragged = false;
+    let sy, cy, sx, cx, pixels = 0;
     let solarAt = -Infinity, sun = null;
     let lightCanvas, lightContext, lightImage, lightKey = "";
 
@@ -80,16 +38,10 @@
         const x = clamp01((value - from) / (to - from));
         return x * x * (3 - 2 * x);
     };
-    const nearestTurn = lon => lon + 360 * Math.round((yaw - lon) / 360);
 
     function unit(lon, lat) {
         const c = Math.cos(lat * rad);
         return [c * Math.sin(lon * rad), Math.sin(lat * rad), c * Math.cos(lon * rad)];
-    }
-    function distanceKm(aLon, aLat, bLon = home[0], bLat = home[1]) {
-        const p1 = aLat * rad, p2 = bLat * rad, dp = (bLat - aLat) * rad, dl = (bLon - aLon) * rad;
-        const h = Math.sin(dp / 2) ** 2 + Math.cos(p1) * Math.cos(p2) * Math.sin(dl / 2) ** 2;
-        return 12742 * Math.asin(Math.min(1, Math.sqrt(h)));
     }
     function routeTo(destination) {
         const right = unit(destination[0], destination[1]);
@@ -105,36 +57,6 @@
         }
         return path;
     }
-    function zoneOffset(zone, date) {
-        try {
-            const parts = new Intl.DateTimeFormat("en-CA", {
-                timeZone: zone, hourCycle: "h23", year: "numeric", month: "2-digit",
-                day: "2-digit", hour: "2-digit", minute: "2-digit"
-            }).formatToParts(date);
-            const get = type => Number(parts.find(part => part.type === type)?.value);
-            return (Date.UTC(get("year"), get("month") - 1, get("day"), get("hour"), get("minute")) -
-                Math.floor(date.getTime() / 60000) * 60000) / 3600000;
-        } catch { return null; }
-    }
-    function timeDifference(zone) {
-        if (!zone) return null;
-        const now = new Date(), local = zoneOffset(zone, now), studio = zoneOffset("Europe/Stockholm", now);
-        return local == null || studio == null ? null : Math.round((local - studio) * 4) / 4;
-    }
-    function describeDifference(hours) {
-        if (hours == null) return "Select the nearest city for a time-zone estimate";
-        if (hours === 0) return "Same time as Gothenburg";
-        const absolute = Math.abs(hours), whole = Math.floor(absolute), minutes = Math.round((absolute - whole) * 60);
-        const span = [whole ? `${whole} h` : "", minutes ? `${minutes} min` : ""].filter(Boolean).join(" ");
-        return `${span} ${hours > 0 ? "ahead of" : "behind"} Gothenburg`;
-    }
-    function normalise(value) {
-        return value.trim().toLocaleLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
-    }
-    function findCity(value) {
-        const query = normalise(value);
-        return cities.find(city => [city.name, `${city.name}, ${city.country}`, ...city.aliases].some(name => normalise(name) === query));
-    }
     const base = unit(...home);
     for (const city of [[-74, 40.71], [-21.9, 64.14], [55.27, 25.2], [139.7, 35.6], [-46.6, -23.55]]) routes.push(routeTo(city));
 
@@ -142,17 +64,7 @@
         const d = z * cy + x * sy;
         return [x * cy - z * sy, d * sx - y * cx, d * cx + y * sx];
     }
-    function unproject(x, y) {
-        if (x * x + y * y > 1) return null;
-        const z = Math.sqrt(Math.max(0, 1 - x * x - y * y));
-        const turn = drawnTurn * rad, c = Math.cos(turn), s = Math.sin(turn);
-        const d = y * sx + z * cx;
-        const worldY = z * sx - y * cx;
-        const worldX = x * c + d * s;
-        const worldZ = d * c - x * s;
-        return [Math.atan2(worldX, worldZ) / rad, Math.asin(Math.max(-1, Math.min(1, worldY))) / rad];
-    }
-    const cityNodes = cities.map(city => ({ city, point: unit(city.lon, city.lat), sun: 0 }));
+    const cityNodes = cityCoordinates.map(([lon, lat]) => ({ point: unit(lon, lat), sun: 0 }));
     const grid = [];
     for (let lat = -75; lat <= 75; lat += 15) grid.push(Array.from({ length: 121 }, (_, i) => unit(i * 3, lat)));
     for (let lon = 0; lon < 360; lon += 15) grid.push(Array.from({ length: 61 }, (_, i) => unit(lon, i * 3 - 90)));
@@ -297,7 +209,7 @@
         const delta = Math.min(64, Math.max(0, ms - last)); last = ms;
         const damping = hold || reduced.matches ? 1 : 1 - Math.exp(-delta * .009);
         yaw += (toYaw - yaw) * damping; pitch += (toPitch - pitch) * damping;
-        const swayTarget = hold || pin || reduced.matches ? 0 : 5 * Math.sin(t * .21);
+        const swayTarget = hold || reduced.matches ? 0 : 5 * Math.sin(t * .21);
         sway += (swayTarget - sway) * (reduced.matches ? 1 : 1 - Math.exp(-delta * .012));
         drawnTurn = yaw + sway;
         sy = Math.sin(drawnTurn * rad); cy = Math.cos(drawnTurn * rad);
@@ -381,46 +293,12 @@
             const [x, y, z] = project(path[j]);
             if (z > 0 || x * x + y * y > 1) beacon(x, y, .03);
         }
-        if (pin) {
-            const age = Math.max(0, ms - pin.at);
-            const progress = reduced.matches ? 1 : Math.min(1, age / 1100);
-            const eased = 1 - Math.pow(1 - progress, 3);
-            if (pin.km > 0) {
-                ctx.save(); ctx.strokeStyle = "#8fffe13d"; ctx.lineWidth = .0025;
-                ctx.setLineDash([.018, .014]); ctx.beginPath(); line(pin.path); ctx.stroke(); ctx.restore();
-                const count = reduced.matches ? pin.path.length : Math.max(2, Math.ceil(eased * pin.path.length));
-                ctx.beginPath(); ctx.strokeStyle = "#7fffd426"; ctx.lineWidth = .012; line(pin.path, 0, count); ctx.stroke();
-                ctx.beginPath(); ctx.strokeStyle = "#b5ffebde"; ctx.lineWidth = .0042; line(pin.path, 0, count); ctx.stroke();
-                if (!reduced.matches) {
-                    const phase = progress < 1 ? eased : ((age - 1100) / 4600) % 1;
-                    const spark = project(pin.path[Math.min(72, Math.floor(phase * 72))]);
-                    if (spark[2] > 0) beacon(spark[0], spark[1], .052, true);
-                }
-            }
-            const [x, y, z] = project(pin.point);
-            if (z > -.02) {
-                beacon(x, y, .125, true);
-                ctx.beginPath(); ctx.arc(x, y, .042, 0, tau); ctx.strokeStyle = "#b5ffeb"; ctx.lineWidth = .0045; ctx.stroke();
-                if (!reduced.matches && age < 1800) {
-                    const wave = age / 1800;
-                    ctx.globalAlpha = (1 - wave) ** 2;
-                    ctx.beginPath(); ctx.arc(x, y, .045 + .13 * (1 - (1 - wave) ** 2), 0, tau);
-                    ctx.strokeStyle = "#a8ffea"; ctx.lineWidth = .004; ctx.stroke(); ctx.globalAlpha = 1;
-                }
-                if (pin.km > 0) label(pin.shortName.toUpperCase(), x, y, "#d9fff4");
-            }
-        }
         const [x, y, z] = project(base);
         if (z > .01) {
             beacon(x, y, .115);
             ctx.beginPath(); ctx.arc(x, y, .049 + .011 * Math.sin(t * 2.7), 0, tau);
             ctx.strokeStyle = "#ffe6aa"; ctx.lineWidth = .0045; ctx.stroke();
             label("GOTHENBURG", x, y, "#fff6d5");
-        }
-        if (pinMode) {
-            ctx.beginPath(); ctx.arc(0, 0, .032, 0, tau); ctx.moveTo(-.07, 0); ctx.lineTo(-.018, 0);
-            ctx.moveTo(.018, 0); ctx.lineTo(.07, 0); ctx.moveTo(0, -.07); ctx.lineTo(0, -.018);
-            ctx.moveTo(0, .018); ctx.lineTo(0, .07); ctx.strokeStyle = "#c8fff0cc"; ctx.lineWidth = .004; ctx.stroke();
         }
     }
     function animate(now) {
@@ -457,134 +335,35 @@
         }
         resize(); refresh();
     }
-    function setPinMode(active) {
-        pinMode = active; canvas.classList.toggle("is-pinning", active);
-        pinButton.setAttribute("aria-pressed", String(active));
-        pinButton.textContent = active ? "Tap anywhere on the globe…" : "Drop a pin on the globe";
-        if (active) { planner.open = false; summary.textContent = "Tap anywhere on the globe · Esc to cancel"; }
-        else if (!pin) summary.innerHTML = "Remote project <span aria-hidden=\"true\">↗</span>";
-        refresh();
-    }
-    function selectPin({ lon, lat, name, shortName, zone = null, id = "" }) {
-        const km = Math.round(distanceKm(lon, lat)), hours = timeDifference(zone);
-        pin = { point: unit(lon, lat), path: routeTo([lon, lat]), at: performance.now(), shortName, km };
-        toYaw = nearestTurn(lon); toPitch = Math.max(-74, Math.min(74, lat));
-        setPinMode(false); planner.open = true;
-        summary.textContent = `${shortName} → Gothenburg · ${km.toLocaleString("en-US")} km`;
-        result.textContent = km === 0
-            ? `${name} · You’re at the studio. Mon–Fri 09:00–17:00 Swedish time.`
-            : `${name} · ${km.toLocaleString("en-US")} km to Gothenburg · ${describeDifference(hours)}.`;
-        const params = new URLSearchParams({ from: id || "pin", place: name.slice(0, 90), km: String(km) });
-        if (hours != null) params.set("hours", String(hours));
-        brief.href = `/oliver-profile/studio/brief.html#${params}`;
-        brief.hidden = clearButton.hidden = false;
-        canvas.setAttribute("aria-label", `Route from ${name} to Gothenburg, ${km} kilometres. ${describeDifference(hours)}.`);
-        refresh();
-    }
-    function chooseCity(city) {
-        input.value = `${city.name}, ${city.country}`;
-        selectPin({ ...city, shortName: city.name, name: `${city.name}, ${city.country}` });
-    }
-    function clearPin() {
-        pin = null; input.value = ""; brief.hidden = clearButton.hidden = true;
-        result.textContent = "Choose a city to see distance and time difference to Gothenburg.";
-        summary.innerHTML = "Remote project <span aria-hidden=\"true\">↗</span>";
-        toYaw = 2 + 360 * Math.round((yaw - 2) / 360); toPitch = 40;
-        canvas.setAttribute("aria-label", "Interactive globe centred on Gothenburg, Sweden. Drag to orbit, tap the globe to drop a pin, or use Remote project to choose a city.");
-        refresh(); input.focus();
-    }
-
-    const list = shell.querySelector("#atlas-cities");
-    const fragment = document.createDocumentFragment();
-    for (const city of cities) {
-        const option = document.createElement("option");
-        option.value = `${city.name}, ${city.country}`; option.label = city.country;
-        fragment.append(option);
-    }
-    list.append(fragment);
-    input.addEventListener("input", () => { const city = findCity(input.value); if (city) chooseCity(city); });
-    input.addEventListener("keydown", event => {
-        if (event.key !== "Enter") return;
-        event.preventDefault();
-        const query = normalise(input.value);
-        const city = findCity(query) || cities.find(item => normalise(item.name).startsWith(query) && query.length > 1);
-        if (city) chooseCity(city);
-        else result.textContent = "Choose a listed city, or drop a pin anywhere on the globe.";
-    });
-    pinButton.addEventListener("click", () => {
-        const next = !pinMode; setPinMode(next);
-        // The card closes to uncover the globe; do not leave keyboard focus in
-        // the now-closed details element.
-        if (next) summary.focus({ preventScroll: true });
-    });
-    clearButton.addEventListener("click", clearPin);
-    document.addEventListener("keydown", event => {
-        if (event.key !== "Escape" || !pinMode) return;
-        setPinMode(false); summary.focus({ preventScroll: true });
-    });
-    planner.addEventListener("toggle", () => { if (pinMode && planner.open) setPinMode(false); });
-
     const watcher = new MutationObserver(sync);
     watcher.observe(document.body, { attributes: true, attributeFilter: ["class"] });
     watcher.observe(document.documentElement, { attributes: true, attributeFilter: ["data-prelaunch-veil"] });
     new ResizeObserver(() => { sync(); if (running) resize(); }).observe(canvas);
     document.addEventListener("visibilitychange", sync);
     reduced.addEventListener("change", refresh);
-    function coordinateAt(clientX, clientY) {
-        const box = canvas.getBoundingClientRect();
-        if (!box.width || !box.height) return null;
-        const x = ((clientX - box.left) / box.width - .5) / .397;
-        const y = ((clientY - box.top) / box.height - .5) / .397;
-        return unproject(x, y);
-    }
-    function placePinAt(clientX, clientY) {
-        const coordinate = coordinateAt(clientX, clientY);
-        if (!coordinate) {
-            // The square canvas includes space around the sphere. In explicit
-            // targeting mode, keep the mode armed so the next tap can succeed.
-            if (pinMode) summary.textContent = "Tap inside the globe to place your pin · Esc to cancel";
-            return false;
-        }
-        const [lon, lat] = coordinate;
-        const nearest = cities.reduce((best, city) =>
-            distanceKm(lon, lat, city.lon, city.lat) < distanceKm(lon, lat, best.lon, best.lat) ? city : best, cities[0]);
-        const nearby = distanceKm(lon, lat, nearest.lon, nearest.lat) <= 250;
-        const ns = `${Math.abs(lat).toFixed(1)}° ${lat >= 0 ? "N" : "S"}`;
-        const ew = `${Math.abs(lon).toFixed(1)}° ${lon >= 0 ? "E" : "W"}`;
-        const name = nearby ? `Near ${nearest.name}, ${nearest.country}` : `Custom pin · ${ns}, ${ew}`;
-        selectPin({ lon, lat, name, shortName: nearby ? `Near ${nearest.name}` : `${ns}, ${ew}`, zone: nearby ? nearest.zone : null });
-        input.value = "";
-        return true;
-    }
     canvas.addEventListener("pointerdown", event => {
         if (!event.isPrimary || event.button !== 0 || document.documentElement.hasAttribute("data-prelaunch-veil")) return;
         canvas.setPointerCapture?.(event.pointerId);
         // Take over at the exact rendered angle. Folding the idle sway into
-        // yaw avoids a visual jump and keeps inverse projection tap-exact.
+        // yaw avoids a visual jump when a drag begins.
         yaw = toYaw = drawnTurn; toPitch = pitch; sway = 0;
         hold = { x: event.clientX, y: event.clientY, yaw, pitch, id: event.pointerId };
-        dragged = false;
     });
     canvas.addEventListener("pointermove", event => {
         if (!hold || event.pointerId !== hold.id || !canvas.hasPointerCapture(event.pointerId)) return;
         const dx = event.clientX - hold.x, dy = event.clientY - hold.y;
-        // Finger jitter must not turn an intended pin tap into a drag.
-        if (dx * dx + dy * dy > 144) dragged = true;
         toYaw = hold.yaw - dx * 180 / canvas.clientWidth;
         toPitch = Math.max(-74, Math.min(74, hold.pitch + dy * 130 / canvas.clientHeight));
         if (reduced.matches) refresh();
     });
     canvas.addEventListener("pointerup", event => {
         if (!hold || event.pointerId !== hold.id) return;
-        const wasDragged = dragged;
-        // Release before selectPin(): keeping hold set forces damping to 1 and
-        // used to make a pointer-placed pin snap instead of glide into view.
-        hold = null; dragged = false;
+        // A press without movement is intentionally inert: only orbit, never pin or open UI.
+        hold = null;
         if (canvas.hasPointerCapture(event.pointerId)) canvas.releasePointerCapture?.(event.pointerId);
-        if (!wasDragged) placePinAt(event.clientX, event.clientY);
     });
-    canvas.addEventListener("pointercancel", () => { hold = null; dragged = false; });
-    canvas.addEventListener("lostpointercapture", () => { hold = null; dragged = false; });
+    canvas.addEventListener("pointercancel", () => { hold = null; });
+    canvas.addEventListener("lostpointercapture", () => { hold = null; });
     shell.querySelectorAll("button[data-turn]").forEach(button => button.addEventListener("click", () => {
         const turn = Number(button.dataset.turn);
         if (turn) toYaw += turn * 28;

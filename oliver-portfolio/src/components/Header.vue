@@ -181,7 +181,7 @@ const classNames = computed(() => {
       border-radius: 100px;
       color: inherit;
       background: none;
-      font: 700 var(--font-size-sm)/1 Urbanist, sans-serif;
+      font: var(--font-weight-bold) var(--font-size-sm)/1 var(--font-studio);
       letter-spacing: .02em;
       text-transform: uppercase;
       text-decoration: none;
@@ -245,7 +245,7 @@ const classNames = computed(() => {
     }
 
     &-text {
-      font-weight: 900;
+      font-weight: var(--font-weight-bold);
       font-size: 18px;
 
       @include mixins.mq("md") {

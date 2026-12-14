@@ -1,11 +1,12 @@
 const $ = s=>document.querySelector(s);
 const reduced=matchMedia("(prefers-reduced-motion: reduce)");
 const video=$("video"), motion=$("#motion");
+const motionIcons={"pause":"<svg width=\"14\" height=\"14\" viewBox=\"0 0 16 16\" fill=\"currentColor\" aria-hidden=\"true\"><rect x=\"4\" y=\"3\" width=\"2.5\" height=\"10\" rx=\".5\"/><rect x=\"9.5\" y=\"3\" width=\"2.5\" height=\"10\" rx=\".5\"/></svg>","play":"<svg width=\"14\" height=\"14\" viewBox=\"0 0 16 16\" fill=\"currentColor\" aria-hidden=\"true\"><path d=\"M5 3.5L13 8L5 12.5Z\"/></svg>"};
 function play(active) {
     if(active) video.play().catch(()=>play(false));
     else video.pause();
     $("aside").classList.toggle("paused",!active);
-    motion.textContent=active?"Ⅱ":"▷";
+    motion.innerHTML=active?motionIcons.pause:motionIcons.play;
     motion.setAttribute("aria-label",active?"Pause artwork":"Play artwork");
 }
 play(!reduced.matches && !navigator.connection?.saveData);

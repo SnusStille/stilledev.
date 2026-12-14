@@ -201,11 +201,13 @@ onBeforeUnmount(() => {
 </template>
 
 <style scoped>
+/* Artwork-only face for the Signal website mockup; never used by Labs UI. */
+@font-face{font-family:DirectionPreviewSans;src:url("/oliver-profile/fonts/urbanist-900.woff2") format("woff2");font-weight:900;font-style:normal;font-display:swap}
 .directions{box-sizing:border-box;display:grid;grid-template-columns:42% 58%;align-items:center;width:100%;padding:5vw 7vw 7vw;color:#e3eff1;background:radial-gradient(ellipse at 75% 47%,#223b42,transparent 54%),#080f14;scroll-margin-top:24px}
 .copy{display:grid;align-content:center;justify-items:start;gap:20px;min-width:0;padding-right:2vw}
-small,.options,.device,.copy a,.studio-tools,.share-style{font:400 12px/1.45 Architekt,monospace;text-transform:uppercase;letter-spacing:.065em}
+small,.options,.device,.copy a,.studio-tools,.share-style{font:400 12px/1.45 nbarchitekt,monospace;text-transform:uppercase;letter-spacing:.065em}
 small,h2 span{color:#a7e6df}
-h2{font:900 clamp(40px,5vw,110px)/.98 Urbanist,sans-serif;letter-spacing:-.04em}
+h2{font:var(--font-weight-bold) clamp(40px,5vw,110px)/.98 var(--font-studio);letter-spacing:-.04em}
 .options,.device{display:flex;flex-wrap:wrap;gap:20px}
 button{color:#9cb0b4;display:inline-flex;align-items:center;gap:9px;min-height:44px;background:none;border:0;border-bottom:1px solid transparent;padding:0;cursor:pointer;font:inherit;letter-spacing:inherit;text-transform:inherit}
 button:hover,button[aria-pressed=true]{color:white;border-color:#94d8d1}
@@ -213,7 +215,7 @@ button:focus-visible,select:focus-visible,.copy a:focus-visible{outline:2px soli
 .options i{width:11px;height:11px;border-radius:50%;background:var(--paper);box-shadow:inset 0 0 0 1px #fff3}
 .options .signal{background:#58b9f4}
 .options .graphic{background:#fe683e}
-.copy p{color:#c6d6d9;font:17px/1.55 Urbanist,sans-serif;max-width:min(36ch,90%);min-height:4.7em;margin:0}
+.copy p{color:#c6d6d9;font:var(--font-weight-light) 17px/1.55 var(--font-studio);max-width:min(36ch,90%);min-height:4.7em;margin:0}
 .copy a{display:flex;align-items:center;gap:18px;color:#c0f6ea;text-decoration:none;padding:12px 0;border-bottom:1px solid #c0f6ea69}
 .copy a:hover{color:white}
 .studio-tools{display:flex;align-items:center;flex-wrap:wrap;gap:8px 18px;min-height:44px}
@@ -225,7 +227,7 @@ button:focus-visible,select:focus-visible,.copy a:focus-visible{outline:2px soli
 .previews{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
 .previews.comparing{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
 .preview{min-width:0;margin:0}
-.preview figcaption{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:28px;color:#c6d6d9;font:400 11px/1.3 Architekt,monospace;letter-spacing:.08em;text-transform:uppercase}
+.preview figcaption{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:28px;color:#c6d6d9;font:400 11px/1.3 nbarchitekt,monospace;letter-spacing:.08em;text-transform:uppercase}
 .preview figcaption small{color:#78969e;font-size:9px}
 .device{justify-content:center;margin-top:12px}
 .bench{width:100%;aspect-ratio:1.45;display:grid;place-items:center;perspective:1050px}
@@ -246,12 +248,12 @@ button:focus-visible,select:focus-visible,.copy a:focus-visible{outline:2px soli
 .page{height:92%;background:var(--paper);color:var(--ink);isolation:isolate;overflow:hidden;padding:5%;display:flex;flex-direction:column;justify-content:space-between;position:relative}
 .page::after{content:"";position:absolute;inset:0;background:url('/oliver-profile/studio/grain.svg');opacity:.23;pointer-events:none}
 .phone .page{height:100%;padding:20% 8% 10%}
-.mast,.mini{font:400 2.1cqw/1 Architekt,monospace;letter-spacing:.04em}
+.mast,.mini{font:400 2.1cqw/1 nbarchitekt,monospace;letter-spacing:.04em}
 .mast i{width:5%;border-block:1px solid;height:1.3cqw}
 .mini{border-top:1px solid;padding-top:3%}
 strong{font:italic 400 19cqw/1 Georgia,serif;letter-spacing:-.09em}
 sup{font:400 .16em Arial;vertical-align:top;display:inline-block;margin:.9em 0 0 .45em}
-.signal strong{font:900 19cqw/.95 Urbanist,sans-serif;letter-spacing:-.065em}
+.window.signal strong{font:900 19cqw/.95 DirectionPreviewSans,sans-serif;letter-spacing:-.065em}
 .graphic strong{font:900 14cqw/.93 Arial,sans-serif;text-transform:uppercase;letter-spacing:-.096em}
 .object{position:absolute;inset:0;z-index:-1;perspective:900px;transform-style:preserve-3d}
 .object i{display:block;position:absolute;left:71%;top:47%;width:40%;aspect-ratio:1;border-radius:50%;background:linear-gradient(125deg,#563e32,#fffcdf 32%,#8c624c 68%,#291e1a);box-shadow:0 1px 3px #44281b4d;transform:translate(-50%,calc(-85% + var(--n)*2%)) rotateX(68deg) scale(calc(.78 + .22 * sin(var(--n)*.21rad)))}

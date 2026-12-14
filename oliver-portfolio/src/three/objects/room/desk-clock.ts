@@ -51,13 +51,13 @@ const draw = (force = false) => {
   ctx.strokeRect(14, 14, w - 28, h - 28);
 
   ctx.fillStyle = "#e8fffb";
-  ctx.font = "700 166px ui-monospace, monospace";
+  ctx.font = "700 166px nbarchitekt, monospace";
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
   ctx.fillText(minute, w / 2, h / 2 - 16, w - 80);
 
   ctx.fillStyle = "rgba(183, 239, 232, 0.62)";
-  ctx.font = "400 26px nbarchitekt, ui-monospace, monospace";
+  ctx.font = "400 26px nbarchitekt, monospace";
   ctx.fillText("GOTHENBURG · SE", w / 2, h - 48);
 
   currentMinute = minute;

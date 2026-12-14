@@ -319,7 +319,7 @@ ${reviewMode ? '<meta name="robots" content="noindex, nofollow">\n<meta name="go
 ${printable ? `<style>${styles}</style>` : `
 <meta name="robots" content="noindex">
 <link rel="icon" href="/assets/meta/stilledev-icon.svg?v=1" type="image/svg+xml">
-<link rel="stylesheet" href="/assets/css/stilledev-scene-nav.css">
+<link rel="stylesheet" href="/assets/css/stilledev-scene-nav.css?v=2">
 <link rel="stylesheet" href="/assets/css/stilledev-preferences.css">
 <link rel="stylesheet" href="/assets/css/stilledev-policy-scene.css?v=13">
 <script src="/assets/js/stilledev-preferences.js?v=2"></script>

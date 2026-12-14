@@ -7,17 +7,17 @@
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <title>01 · Custom Websites — Stilledev</title>
-<link rel="stylesheet" href="atmosphere.css?v=1">
-<link rel="stylesheet" href="brief.css?v=3">
-<script src="brief.js?v=3" defer></script>
+<link rel="stylesheet" href="atmosphere.css?v=2">
+<link rel="stylesheet" href="brief.css?v=5">
+<script src="brief.js?v=4" defer></script>
 </head>
 <body class="studio-sky">
-<header><a href="/oliver-stille/project/custom-websites">←　Project 01</a><span>Stilledev　 /　 Website studio</span><button id="discard" hidden>Delete draft</button></header>
+<header><a href="/oliver-stille/project/custom-websites"><svg class="icon" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M14 8H3M7 3L2 8L7 13"/></svg>　Project 01</a><span>Stilledev　 /　 Website studio</span><button id="discard" hidden>Delete draft</button></header>
 <main>
 <aside>
   <div class="art"><video muted playsinline loop preload="none" poster="loom.jpg" src="loom.mp4" aria-hidden="true"></video><div class="meridian" aria-hidden="true"></div></div>
   <div class="caption"><small>01　/　Powered by BudAI</small><h1>Custom<br>Websites<span>.</span></h1>
-  <button id="motion" aria-label="Pause artwork">Ⅱ</button></div>
+  <button id="motion" aria-label="Pause artwork"><svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><rect x="4" y="3" width="2.5" height="10" rx=".5"/><rect x="9.5" y="3" width="2.5" height="10" rx=".5"/></svg></button></div>
 </aside>
 <section>
   <div class="status"><strong>BudAI<span>.</span></strong><span id="step">Studio assistant</span></div>
@@ -33,13 +33,13 @@
       <div id="messages"></div>
     </article>
     <div>
-      <button id="review" class="primary" hidden>Review specification & estimate　↗</button>
-      <form id="composer"><textarea id="message" rows="2" required maxlength="1600" placeholder="Describe your idea…" aria-label="Message to BudAI"></textarea><button type="submit" class="send" aria-label="Send message">↑</button></form>
+      <button id="review" class="primary" hidden>Review specification & estimate　<svg class="icon" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 13L13 3M4 3H13V12"/></svg></button>
+      <form id="composer"><textarea id="message" rows="2" required maxlength="1600" placeholder="Describe your idea…" aria-label="Message to BudAI"></textarea><button type="submit" class="send" aria-label="Send message"><svg class="icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M8 14V3M3.5 7.5L8 3L12.5 7.5"/></svg></button></form>
       <p class="fine">Sending shares this chat with Anthropic for AI processing. Drafts are stored for 24 hours with a necessary session cookie. Leave contact details and sensitive information out of chat. <button id="privacy" type="button">Project privacy</button></p>
     </div>
   </div>
   <div id="summary" hidden>
-    <button id="back">←　Refine in chat</button>
+    <button id="back"><svg class="icon" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M14 8H3M7 3L2 8L7 13"/></svg>　Refine in chat</button>
     <h2>Your brief</h2><button id="print" type="button">Save brief as PDF</button><dl></dl>
     <div id="quote"></div>
     <p>Indicative only. Stilledev reviews scope, price and timing manually. Sending this request creates no order or payment obligation.</p>
@@ -47,10 +47,10 @@
       <label>Name<input name="name" autocomplete="name" minlength="2" maxlength="100" required></label>
       <label>Email<input name="email" type="email" autocomplete="email" maxlength="254" required></label>
       <label class="check"><input type="checkbox" required>Send my contact details, full conversation, brief and estimate to Stilledev for review. Requests are kept for 180 days. </label>
-      <button class="primary" type="submit">Send non-binding request　↗</button>
+      <button class="primary" type="submit">Send non-binding request　<svg class="icon" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 13L13 3M4 3H13V12"/></svg></button>
     </form>
   </div>
-  <div id="receipt" hidden><small>03　/　Request received</small><h2>Over to Stilledev<span>.</span></h2><p>Your brief is in the studio inbox for personal review. No purchase has been made.</p><a href="/">Return to the studio　↗</a></div>
+  <div id="receipt" hidden><small>03　/　Request received</small><h2>Over to Stilledev<span>.</span></h2><p>Your brief is in the studio inbox for personal review. No purchase has been made.</p><a href="/">Return to the studio　<svg class="icon" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 13L13 3M4 3H13V12"/></svg></a></div>
   <div id="notice" role="status"></div>
 </section>
 </main>

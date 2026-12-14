@@ -40,9 +40,12 @@ node scripts/test-legal-speech.mjs
 # Public metadata, retired routes and deterministic brand assets.
 node scripts/test-site-metadata.mjs
 
-# Contact globe projection, pin gestures and interaction-gate regressions.
+# Contact globe projection, inert clicks, orbit controls and interaction gates.
 node scripts/test-atlas.mjs
 node scripts/test-interaction-regressions.mjs
+
+# Contact/footer removals, native-resolution scene labels and Labs typography.
+node scripts/test-ui-refinements.mjs
 
 # The pre-launch gate decides who receives the restricted bytes and how long a
 # developer session lives. Both are pure functions with no browser in them, so

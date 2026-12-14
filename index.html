@@ -63,9 +63,10 @@
         })();
     </script>
     <link rel="stylesheet" href="/assets/css/stilledev-preferences.css?v=2">
-    <link rel="stylesheet" href="/assets/css/stilledev-contact-links.css?v=21">
+    <link rel="stylesheet" href="/assets/css/stilledev-contact-links.css?v=22">
+    <link rel="stylesheet" href="/assets/css/stilledev-scene-labels.css?v=1">
     <script src="/assets/js/stilledev-preferences.js?v=2"></script>
-    <script>!function(){window._ENV_='production';window._CMS_="%CMS%";window._UNSUPPORTED_PAGE_=window.StilledevPolicyEntry?window.StilledevLegalFallback+location.hash:"/unsupported.html";try{eval("let obj = {}; obj?.prop")}catch(e){window.location.replace(window._UNSUPPORTED_PAGE_);return}window._CACHE_="1780406240914",window.UIL_STATIC_PATH="assets/data/uil.1780406240914.json?v=9";var p,s="assets/js/app."+window._CACHE_+".js?v=argent-4",h=document.head,e=document.createElement("link");e.href=s,e.rel="preload",e.as="script",h.appendChild(e),(e=document.createElement("script")).src=s,e.async=!0,h.appendChild(e)}();</script>
+    <script>!function(){window._ENV_='production';window._CMS_="%CMS%";window._UNSUPPORTED_PAGE_=window.StilledevPolicyEntry?window.StilledevLegalFallback+location.hash:"/unsupported.html";try{eval("let obj = {}; obj?.prop")}catch(e){window.location.replace(window._UNSUPPORTED_PAGE_);return}window._CACHE_="1780406240914",window.UIL_STATIC_PATH="assets/data/uil.1780406240914.json?v=9";var p,s="assets/js/app."+window._CACHE_+".js?v=argent-5",h=document.head,e=document.createElement("link");e.href=s,e.rel="preload",e.as="script",h.appendChild(e),(e=document.createElement("script")).src=s,e.async=!0,h.appendChild(e)}();</script>
     <style>
     .stilledev-signature, .stilledev-cookie-settings {
         position: fixed;
@@ -234,7 +235,6 @@
         <span class="stilledev-site-footer-identity">Stilledev EF · Gothenburg, Sweden</span>
         <nav class="stilledev-site-footer-nav" aria-label="Site">
             <a href="/">Studio</a>
-            <a href="#selected-work" data-release-only aria-haspopup="dialog">Projects</a>
             <a href="/oliver-stille" data-labs-entry>Labs</a>
             <a href="/legal">Legal</a>
         </nav>
@@ -242,28 +242,16 @@
     </div>
     <div class="studio-horizon" aria-hidden="true"></div>
     <div class="studio-atlas">
-        <canvas id="studio-earth" role="img" aria-label="Interactive globe centred on Gothenburg, Sweden. Drag to orbit, tap the globe to drop a pin, or use Remote project to choose a city."></canvas>
-        <p class="atlas-hint" aria-hidden="true">Drag to orbit <span>·</span> Tap to drop a pin</p>
+        <canvas id="studio-earth" role="img" aria-label="Interactive globe centred on Gothenburg, Sweden. Drag to orbit or use the globe controls."></canvas>
         <div class="atlas-controls">
             <button type="button" aria-label="Turn globe west" data-turn="-1">←</button>
             <button type="button" aria-label="Centre the globe on Gothenburg" data-turn="0">57°42′ N　11°58′ E</button>
             <button type="button" aria-label="Turn globe east" data-turn="1">→</button>
         </div>
-        <details class="atlas-planner" id="atlas-planner">
-            <summary data-atlas-summary>Remote project <span aria-hidden="true">↗</span></summary>
-            <div class="atlas-planner-card">
-                <label for="atlas-city">Where are you working from?</label>
-                <input id="atlas-city" list="atlas-cities" placeholder="Type a city…" autocomplete="off" spellcheck="false">
-                <datalist id="atlas-cities"></datalist>
-                <p class="atlas-privacy">Local only · no location access or map requests</p>
-                <button type="button" class="atlas-pin-button" data-pin-mode aria-pressed="false">Drop a pin on the globe</button>
-                <output class="atlas-result" data-atlas-result aria-live="polite">Choose a city to see distance and time difference to Gothenburg.</output>
-                <div class="atlas-planner-actions">
-                    <a href="/oliver-profile/studio/brief.html" data-atlas-brief data-labs-entry hidden>Add to project brief ↗</a>
-                    <button type="button" data-atlas-clear hidden>Clear</button>
-                </div>
-            </div>
-        </details>
+    </div>
+    <div class="stilledev-scene-labels" aria-hidden="true">
+        <span data-scene-label="work">Work</span>
+        <span data-scene-label="contact">Contact</span>
     </div>
     <nav class="contact-directory contact-directory--scene" aria-label="Contact links" id="stilledev-contact-directory" hidden>
         <div class="studio-address">
@@ -273,7 +261,6 @@
                 <a href="mailto:info@stilledev.se?subject=Project%20inquiry">info@stilledev.se <span aria-hidden="true"><svg width="16" height="16" viewBox="0 0 16 16" stroke="currentColor" stroke-width="1.4" fill="none"><path d="M2 14L14 2M3 2H14V13"/></svg></span></a>
                 <div class="contact-quick">
                     <button type="button" data-copy-text="info@stilledev.se" data-copy-done="Email copied" hidden>Copy email</button>
-                    <a href="/assets/meta/stilledev.vcf" download="Oliver-Stille.vcf">Save contact</a>
                     <span data-copy-feedback role="status"></span>
                 </div>
                 <p class="contact-studio-time" hidden><span class="contact-studio-phase" data-studio-phase aria-hidden="true">◐</span> Gothenburg · <time data-studio-time></time> <span class="contact-studio-hours">· Mon–Fri 09–17</span></p>
@@ -312,23 +299,6 @@
         <span class="stilledev-home-intro-sub">Designed around your business. Built for your future.</span>
     </p>
     <section class="stilledev-policy-reader" id="stilledev-policy-reader" aria-labelledby="stilledev-policy-title" hidden></section>
-    <dialog id="selected-work" class="launch-projects" aria-labelledby="selected-work-title" data-release-only>
-        <header>
-            <h2 id="selected-work-title">Selected projects</h2>
-            <form method="dialog"><button autofocus aria-label="Close projects">×</button></form>
-        </header>
-        <nav aria-label="Selected projects">
-            <a href="/oliver-stille/project/stilledev">
-                <strong>Stilledev</strong><small>Interactive studio site</small><span aria-hidden="true">↗</span>
-            </a>
-            <a href="/oliver-stille/project/budai">
-                <strong>BudAI</strong><small>Studio AI assistant</small><span aria-hidden="true">↗</span>
-            </a>
-            <a href="/oliver-stille/project/stillemaklarna">
-                <strong>StilleMäklarna</strong><small>Real estate website concept</small><span aria-hidden="true">↗</span>
-            </a>
-        </nav>
-    </dialog>
     <!-- stilledev-conversation-dialog -->
     <script defer src="/assets/js/stilledev-conversation.js?v=4"></script>
     <script defer src="/assets/js/stilledev-music.js?v=5"></script>
@@ -340,11 +310,11 @@
     <script defer src="/assets/js/stilledev-legal-search.js?v=1"></script>
     <script defer src="/assets/js/stilledev-prelaunch.js?v=42"></script>
     <script defer src="/assets/js/stilledev-contact-notify.js?v=4"></script>
-    <script defer src="/assets/js/stilledev-atlas.js?v=3"></script>
+    <script defer src="/assets/js/stilledev-atlas.js?v=4"></script>
     <script defer src="/assets/js/stilledev-studio-time.js?v=3"></script>
     <script defer src="/assets/js/stilledev-presence.js?v=3"></script>
     <script defer src="/assets/js/stilledev-delight.js?v=1"></script>
-    <script defer src="/assets/js/stilledev-launch-tools.js?v=2"></script>
+    <script defer src="/assets/js/stilledev-launch-tools.js?v=3"></script>
     <!-- One page view, reported once. No cookie, no identifier, and it stands
          down for Do Not Track, for a devmode session and in the panel. -->
     <script defer src="/assets/js/stilledev-visits.js?v=1"></script>
