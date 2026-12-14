@@ -68,7 +68,7 @@ const classNames = computed(() => {
       </ButtonRound>
     </div>
     <div class="header-right">
-      <nav class="header-scene-nav" aria-label="Stilledev navigation">
+      <nav class="stilledev-scene-nav" aria-label="Stilledev navigation">
         <a href="/">Home</a>
         <button
           type="button"
@@ -142,52 +142,6 @@ const classNames = computed(() => {
     display: flex;
     align-items: center;
     gap: var(--space-sm);
-  }
-
-  &-scene-nav {
-    display: flex;
-    align-items: center;
-    gap: clamp(4px, 1vw, 10px);
-    padding: 3px 6px;
-    border: 1px solid var(--color-beige-700);
-    border-radius: 100px;
-    background: var(--color-beige-500);
-    color: var(--color-text-400);
-
-    :is(a, button) {
-      display: grid;
-      place-items: center;
-      min-height: 38px;
-      padding: 0 clamp(6px, .7vw, 12px);
-      border: 0;
-      border-radius: 100px;
-      color: inherit;
-      background: none;
-      font: var(--font-weight-bold) var(--font-size-sm)/1 var(--font-studio);
-      letter-spacing: .02em;
-      text-transform: uppercase;
-      text-decoration: none;
-      cursor: pointer;
-    }
-
-    :is(a, button):hover { background: var(--color-beige-700); }
-    :focus-visible { outline: 2px solid var(--color-orange-400); outline-offset: 2px; }
-
-    button {
-      min-width: 44px;
-      padding-inline: 5px;
-    }
-
-    img {
-      width: clamp(32px, 3.8vw, 44px);
-      height: 17px;
-      transform: scaleY(.22);
-      opacity: .68;
-      transition: transform .22s ease, opacity .22s ease;
-    }
-
-    button:hover img,
-    button[aria-pressed="true"] img { transform: none; opacity: 1; }
   }
 
   &-dark {

@@ -142,9 +142,12 @@ onBeforeUnmount(() => {
 
 .appearing-text-value {
   position: absolute;
+  inset-inline: 0;
+  overflow-wrap: anywhere;
 }
 
 .appearing-text-clone {
+  overflow-wrap: anywhere;
   visibility: hidden;
 }
 </style>

@@ -1,6 +1,6 @@
 import EventEmitter from "../../utils/EventEmitter";
 
-const maxCanvasPixels = 1920 * 1080;
+const maxCanvasPixels = 1600 * 900;
 
 class ThreeSizes extends EventEmitter<{
   resize: { width: number; height: number; pixelRatio: number };

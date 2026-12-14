@@ -136,16 +136,7 @@ void main() {
         float sail=hull(boat,pix);
         col=mix(col,mix(vec3(.04,.06,.10),vec3(.94,.72,.52),smoothstep(-.002,.007,boat.y)),sail*uHarbour);
     }
-    // Snow drifts with the wind, rain streaks fall faster. Skip in dry weather.
-    if(uAir.y>.014){
-        float snow=uAir.z;
-        vec2 rain=vec2(x+sky.y*uAir.w*.21+.018*snow*sin(t*4.+sky.y*8.),
-            sky.y+t*mix(2.3,.24,snow));
-        vec2 cell=rain*vec2(61.,mix(6.,39.,snow));
-        float n=salt(floor(cell));
-        float drop=length(fract(cell)-.5);
-        col+=vec3(.79,.91,1.)*step(1.-uAir.y*.45,n)*(1.-smoothstep(.018,.105,drop))*(.32+.46*snow);
-    }
+    // Weather still affects cloud cover and lighting, without a screen-wide precipitation layer.
     // Preserve white-on-dark type along the reading edge.
     float textMask=uRatio<.94 ? smoothstep(.44,.82,vUv.y) : 1.-smoothstep(.18,.56,vUv.x);
     col*=1.-.66*daylight*textMask;
