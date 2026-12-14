@@ -56,7 +56,13 @@ void main() {
 
     float progress = getProgress();
 
+    float rim = pow(1.-clamp(abs(dot(normalize(vNormal),viewDir)),0.,1.),3.);
+    matcapColor += rim*mix(vec3(.13,.42,.49),vec3(.48,.27,.11),smoothstep(-.4,.7,vNormal.x));
     matcapColor = applyAmbient(matcapColor);
 
-    gl_FragColor = vec4(matcapColor, progress);
+    // Keep an underpainting on the real skeleton when the additive pass
+    // crosses a depth edge or the camera moves between scan frames.
+    float scan = .5+.5*cos(vModelProgress*480.0);
+    vec3 plate = vec3(.016,.35,.47)*(.66+.34*scan)+.28*matcapColor;
+    gl_FragColor = vec4(mix(plate,matcapColor,progress),mix(.46,1.,progress));
 }

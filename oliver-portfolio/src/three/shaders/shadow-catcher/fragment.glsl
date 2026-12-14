@@ -8,8 +8,9 @@ void main() {
     vec4 shadow = texture2D(uTexture, vUv);
 
     float intensity = shadow.r;
+    if (intensity >= .99) discard;
 
     vec3 color = mix(uColorShadow.rgb, uColorBackground.rgb, intensity);
 
-    gl_FragColor = vec4(color, 1.);
+    gl_FragColor = vec4(color, 1. - smoothstep(.1, .99, intensity));
 }

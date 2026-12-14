@@ -150,6 +150,10 @@
       "destination": "/oliver-profile/index.html"
     },
     {
+      "source": "/oliver-stille/project/custom-websites",
+      "destination": "/oliver-profile/index.html"
+    },
+    {
       "source": "/oliver-stille/project/stilledev",
       "destination": "/oliver-profile/index.html"
     },

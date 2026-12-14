@@ -38,6 +38,7 @@ const TYPES = {
     ".pdf": "application/pdf",
     ".docx": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
     ".wasm": "application/wasm",
+    ".mp4": "video/mp4",
     ".mp3": "audio/mpeg",
     ".glb": "model/gltf-binary",
     ".ktx2": "image/ktx2",
@@ -59,7 +60,7 @@ const RULES = [
     // contact-info.html was retired: the scene at / has the contact view.
     [/^\/(?:contact-info\/?|unsupported\.html)$/, () => "/index.html"],
     [/^\/oliver-stille\/basic\/?$/, () => "/oliver-stille.html"],
-    [/^\/oliver-stille(?:\/project\/(?:stilledev|budai|stillemaklarna))?\/?$/, () => "/oliver-profile/index.html"],
+    [/^\/oliver-stille(?:\/project\/(?:custom-websites|stilledev|budai|stillemaklarna))?\/?$/, () => "/oliver-profile/index.html"],
 ];
 
 function lookup(pathname) {

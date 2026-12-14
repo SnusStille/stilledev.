@@ -290,6 +290,9 @@ for (const pathname of ["/legal", "/legal/privacy", "/legal/terms", "/legal/cook
         "/oliver-profile/chunks/index-BPvIB4yS.js",
         "/oliver-profile/index.html",
         "/oliver-profile/fonts/urbanist-400.woff2",
+        "/oliver-profile/studio/brief.js",
+        "/oliver-profile/studio/loom.mp4",
+        "/oliver-profile/studio/entry.js",
         "/assets/video/budai-showcase.mp4",
         "/assets/meta/stillemaklarna-social.jpg",
     ]) {

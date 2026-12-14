@@ -1,0 +1,53 @@
+// The west coast seen from the studio, scanner and harbour. Reuse the two
+// existing render passes. No extra framebuffer, lighting pass or frame loop.
+import { Mesh, PlaneGeometry, ShaderMaterial, Vector2 } from "three";
+import { scene } from "../core/scene";
+import { renderTarget } from "../core/renderTarget";
+import { sceneWeights } from "../../animations/scenes";
+import { threeSizes } from "../utils/sizes";
+import fragmentShader from "../shaders/sound/fragment.glsl";
+
+const pointer = new Vector2();
+const uniforms = {
+  uCursor: { value: new Vector2() },
+  uClock: { value: 0 },
+  uHarbour: { value: 0 },
+  uRatio: { value: 1 },
+};
+const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+const move = (e: PointerEvent) => {
+  pointer.set(e.clientX / innerWidth - .5, .5 - e.clientY / innerHeight);
+};
+const planes: Mesh<PlaneGeometry, ShaderMaterial>[] = [];
+function init() {
+  window.addEventListener("pointermove", move, { passive: true });
+  for (const target of [scene.instance, renderTarget.scene]) {
+    const mesh = new Mesh(new PlaneGeometry(2, 2), new ShaderMaterial({
+      depthTest: false, depthWrite: false, uniforms,
+      defines: { SCANNER: target === renderTarget.scene ? 1 : 0 },
+      vertexShader: `varying vec2 vUv;
+        void main(){ vUv=uv; gl_Position=vec4(position.xy, .999, 1.); }`,
+      fragmentShader,
+    }));
+    mesh.renderOrder = -2000;
+    mesh.frustumCulled = false;
+    planes.push(mesh);
+    target.add(mesh);
+  }
+}
+function tick(time: number) {
+  uniforms.uClock.value = reduced.matches ? 1 : time;
+  uniforms.uRatio.value = threeSizes.width / Math.max(1, threeSizes.height);
+  uniforms.uHarbour.value = sceneWeights.contact;
+  if (!reduced.matches) uniforms.uCursor.value.lerp(pointer, .045);
+  else uniforms.uCursor.value.set(0,0);
+}
+function destroy() {
+  window.removeEventListener("pointermove", move);
+  for (const mesh of planes.splice(0)) {
+    mesh.removeFromParent();
+    mesh.material.dispose();
+    mesh.geometry.dispose();
+  }
+}
+export const soundscape = { init, tick, destroy };

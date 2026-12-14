@@ -23,8 +23,8 @@ void main() {
 
     vec3 viewDir = normalize(cameraPosition - vWorldPos);
 
-    float fresnel = pow(1.0 - dot(viewDir, normal), 2.);
-    float falloff = smoothstep(.8, 0.4, fresnel);
+    float fresnel = pow(max(0.,1.0 - dot(viewDir, normal)), 2.);
+    float falloff = 1. - smoothstep(.4, .8, fresnel);
 
     float holographic = stripes * fresnel;
     holographic += fresnel;

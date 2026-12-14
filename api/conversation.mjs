@@ -1,3 +1,5 @@
+import studio from "../lib/studio.mjs";
+import { query } from "../lib/request.mjs";
 import { createHash } from "node:crypto";
 import { db, isConfigured } from "../lib/supabase.mjs";
 
@@ -80,6 +82,7 @@ async function askBudAI(message) {
 }
 
 export default async function handler(req, res) {
+    if (query(req,"studio")==="1") return studio(req,res);
     res.setHeader("Cache-Control", "no-store");
     if (req.method !== "POST") {
         res.setHeader("Allow", "POST");

@@ -18,6 +18,8 @@
 //                               the panel's override of the release
 //   send-release-email —        the opening email, to the un-notified
 
+import { notify } from "../../lib/studio.mjs";
+import { header, origin } from "../../lib/request.mjs";
 import { verifySession, ROLE, devToken } from "../../lib/session.mjs";
 import { report as visitReport, today } from "../../lib/visits.mjs";
 import { snapshot as presenceSnapshot, replyStats } from "../../lib/presence.mjs";
@@ -218,6 +220,29 @@ async function handler(request) {
         if (request.method === "POST") {
             const body = await readBody(request);
             const action = String(body.action || "");
+
+            if (action.startsWith("brief-")) {
+                if (!header(request,"origin") || header(request,"origin") !== origin(request)) return json(403,{error:"origin"});
+                if (action === "brief-list") {
+                    const offset = Number.isSafeInteger(body.offset) && body.offset > 0 ? body.offset : 0;
+                    const rows = await db.select("stille_requests","?select=thread_id,customer_name,submitted_at,notified_at&order=submitted_at.desc&limit=25&offset="+offset);
+                    return json(200,{rows});
+                }
+                const id = body.id;
+                if (typeof id !== "string" || !/^[0-9a-f-]{36}$/.test(id)) return json(400,{error:"id"});
+                const [row] = await db.select("stille_requests","?thread_id=eq."+id+"&select=*,stille_threads(transcript,specification,estimate)");
+                if (!row) return json(404,{error:"missing"});
+                if (action === "brief-read") return json(200,{row});
+                if (action === "brief-delete") {
+                    await db.remove("stille_threads","?id=eq."+id+"&token_hash=is.null");
+                    return json(200,{ok:true});
+                }
+                if (action === "brief-retry" && !row.notified_at) {
+                    await notify(id);
+                    return json(200,{ok:true});
+                }
+                return json(400,{error:"invalid_action"});
+            }
 
             if (action === "revoke-dev") {
                 const id = String(body.id || "");

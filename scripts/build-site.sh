@@ -18,6 +18,7 @@ npm run --prefix oliver-portfolio build
 rm -rf dist
 mkdir -p dist
 cp -R assets dist/
+node scripts/forge-s.mjs
 # The scene fetches its CMS data from /cdn at runtime, so the mirror ships with
 # the site. See docs/legal/third-party-licenses.md §7 before changing this.
 cp -R cdn dist/
@@ -113,5 +114,6 @@ node scripts/test-gate-visible.mjs
 node scripts/test-admin-actions.mjs
 
 node scripts/test-admin-routes.mjs
+node scripts/test-studio.mjs
 
 echo "Build complete: dist/ ($(du -sh dist | cut -f1))"

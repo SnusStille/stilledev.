@@ -66,5 +66,9 @@ void main() {
 
     float progress = getProgress();
 
-    gl_FragColor = vec4(applyAmbient(tex.rgb), progress);
+    // Keep an underpainting on the real skeleton when the additive pass
+    // crosses a depth edge or the camera moves between scan frames.
+    float scan = .5+.5*cos(vModelProgress*480.0);
+    vec3 plate = vec3(.016,.35,.47)*(.66+.34*scan)+.28*applyAmbient(tex.rgb);
+    gl_FragColor = vec4(mix(plate,applyAmbient(tex.rgb),progress),mix(.46,1.,progress));
 }

@@ -2669,8 +2669,8 @@ void main() {
 
     vec4 color = getRGB(tMap, uv, 0.2, 0.001) * 0.6;
     //color *= smoothstep(0.0, 0.1, vUv.x);
-    //color *= smoothstep(0.75, 0.65, vUv.x);
-    //color *= smoothstep(0.75, 0.65, vUv.x);
+    //color *= 1.0-smoothstep(0.93, 1.0, vUv.x);
+    //color *= 1.0-smoothstep(0.93, 1.0, vUv.x);
 
     float center = smoothstep(0.35, 0.25, length(vPos));
 
@@ -2691,7 +2691,11 @@ void main() {
     //refractionuv = rotateUV(refractionuv, vNormal.y * 1.0);
 
     vec3 refractionTex = radialBlur(tRefraction, refractionuv, 8.0, 8.0).rgb;
-    color.rgb += refractionTex * 0.6;//blendOverlay(color.rgb, refractionTex, refractionTex.r * 10.0);//radialBlur(tRefraction, screenuv, 5.0, 5.0) * 0.8;
+    // Cool edge and travelling reflection on the two milled curves.
+    float rim = 1.0-abs(dot(normalize(vNormal),normalize(vViewDir)));
+    float band = abs(vPos.y-.36*vPos.x-.53*sin(time*.61+uScrollDelta*.22));
+    color.rgb += vec3(.17,.57,.72)*rim*rim + vec3(.28,.39,.45)*exp(-band*30.);
+    color.rgb += refractionTex * 0.48;//blendOverlay(color.rgb, refractionTex, refractionTex.r * 10.0);//radialBlur(tRefraction, screenuv, 5.0, 5.0) * 0.8;
 
     color += texture2D(tMap, vMUV);
     color.rgb = blendOverlay(color.rgb, rainbowColor(f * 0.3), 0.1);
@@ -3594,23 +3598,35 @@ void main() {
     vec4 outputColor = color;
     outputColor.rgb += vColor * color.rgb * mix(0.1, 0.2, uHold);
 
-    // A chrome compass star engraved in the Swedish Labs panel.
-    // Its UVs follow the same tile motion and refraction as the flag.
+    // Gothenburg / 10. A brushed steel jersey pin on the moving silk.
     vec2 badge = (videoUV - vec2(0.375, 0.5)) * vec2(1.6, 1.0);
     float radius = length(badge);
-    float dial = 1.0 - smoothstep(0.072, 0.075, radius);
-    float edge = 1.0 - smoothstep(0.001, 0.003, abs(radius - 0.073));
-    float ticks = smoothstep(0.056, 0.06, radius) * (1.0 - smoothstep(0.064, 0.067, radius))
-        * smoothstep(0.78, 0.97, cos(atan(badge.y, badge.x + 0.00001) * 32.0));
-    outputColor.rgb = mix(outputColor.rgb, vec3(0.035, 0.15, 0.23), dial * 0.94);
-    outputColor.rgb += vec3(0.74, 0.86, 0.91) * (0.65 * edge + 0.8 * ticks);
-    vec2 arms = abs(badge) / vec2(0.048, 0.044);
-    float starDistance = sqrt(arms.x) + sqrt(arms.y);
-    float star = 1.0 - smoothstep(0.89, 1.02, starDistance);
-    float ring = 1.0 - smoothstep(0.0007, 0.0026, abs(length(badge) - 0.055));
-    float reflection = 0.5 + 0.5 * sin((badge.x - badge.y) * 62.0 + uTime * 0.55);
-    vec3 chrome = mix(vec3(0.38, 0.55, 0.64), vec3(0.94, 0.97, 0.92), reflection);
-    outputColor.rgb = mix(outputColor.rgb, chrome, max(star * 0.88, ring * 0.65));
+    float phase = uTime * .68 + 2.2 * uHold + 3.0 * vFluid.x;
+    float sweep = cos(phase + badge.x * 6.0 - .65 * badge.y);
+    float weave = sin(uv.x*840.)*sin(uv.y*840.) * (1.-smoothstep(.0008,.003,fwidth(uv.x)));
+    outputColor.rgb *= 1. + .042*weave;
+    outputColor.rgb += vec3(.12,.17,.19) * pow(max(0.,sweep),18.) * (.54 + uHold);
+    if (radius < .146) {
+        float angle = atan(badge.y, badge.x + .00001);
+        float light = .5+.5*cos(angle*2. - phase);
+        float grain = .047*sin(radius*1800.);
+        vec3 metal = mix(vec3(.23,.36,.45), vec3(.99,1.,1.), light+grain);
+        float ticks = smoothstep(.081,.083,radius)*(1.-smoothstep(.087,.09,radius))*smoothstep(.66,.93,cos(angle*40.));
+        float bezel = smoothstep(.092,.094,radius) + 1.-smoothstep(.0005,.002,abs(radius-.075));
+        vec3 enamel = vec3(.026,.11,.21)+vec3(.04,.16,.21)*light;
+        vec3 pin = mix(enamel,metal,clamp(bezel+ticks,0.,1.));
+        // A chamfered one and a hollow stadium-shaped zero, cut in gold.
+        vec2 q = badge*vec2(1.,1.);
+        float one = max(abs(q.x+.032)-.008,abs(q.y)-.041);
+        float cap = max(abs(q.x+.041)-.013,abs(q.y-.033-(q.x+.04)*.55)-.008);
+        vec2 slot = vec2(q.x-.019,max(0.,abs(q.y)-.018));
+        float zero = abs(length(slot)-.017)-.007;
+        float jersey = 1.-smoothstep(-.001,.0017,min(zero,min(cap,one)));
+        pin = mix(pin, mix(vec3(1.,.70,.19),vec3(1.,.98,.8),light),jersey);
+        pin += .31 * pow(max(0.,sweep),48.);
+        outputColor.rgb *= .64+.36*smoothstep(.102,.132,length(badge+vec2(-.003,.009)));
+        outputColor.rgb = mix(outputColor.rgb,pin,1.-smoothstep(.101,.104,radius));
+    }
     outputColor.a = 1.0;
 
 
@@ -3994,7 +4010,7 @@ void main() {
     color += getRGB(tMap, baseUv, 0.2, 0.002).rgb * smoothstep(0.5, 0.4, abs(0.5-uv.x));
 
     color *= smoothstep(0.0, 0.1, vUv.x);
-    color *= smoothstep(0.75, 0.65, vUv.x);
+    color *= 1.0-smoothstep(0.93, 1.0, vUv.x);
 
     // Video Add
     vec3 video = texture2D(tVideo, scaleUV(screenuv, vec2(0.5)) - normal.xy * 0.02).rgb;
@@ -4028,6 +4044,10 @@ void main() {
     color *= mix(0.5, 1.0, uVisible);
     color = pow(color * mix(1.5, 2.5, highlight), vec3(1.8));
 
+    // Frosted silver across both terminals, even against a dark environment.
+    float stroke = abs(vPos.y-.4*vPos.x+.47*sin(.54*time));
+    color += uFooter * (vec3(.21,.32,.4) + vec3(.32,.43,.48)*exp(-stroke*17.)
+        + vec3(.24,.57,.6)*clamp(f*f,0.,1.));
     //color *= highlight;
     
     gl_FragColor = vec4(color, uAlpha);

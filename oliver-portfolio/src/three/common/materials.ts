@@ -1,4 +1,4 @@
-import { MeshBasicMaterial, ShaderMaterial } from "three";
+import { MeshBasicMaterial, ShaderMaterial, CustomBlending, SrcAlphaFactor, OneMinusSrcAlphaFactor } from "three";
 import { resources } from "../../utils/resources";
 import shadowVertexShader from "../shaders/shadow-catcher/vertex.glsl";
 import shadowFragmentShader from "../shaders/shadow-catcher/fragment.glsl";
@@ -35,6 +35,7 @@ export const getShadowMaterial = (): ShaderMaterial => {
   shadowMaterial = new ShaderMaterial({
     vertexShader: shadowVertexShader,
     fragmentShader: shadowFragmentShader,
+    blending: CustomBlending, blendSrc: SrcAlphaFactor, blendDst: OneMinusSrcAlphaFactor,
     depthWrite: false,
     depthTest: false,
     uniforms: {

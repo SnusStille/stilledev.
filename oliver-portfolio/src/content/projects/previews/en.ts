@@ -1,6 +1,11 @@
 import type { ProjectPreview } from "../../types";
 
 export default [{
+  title: "Custom Websites",
+  slug: "custom-websites",
+  thumbnail: "/oliver-profile/studio/loom.jpg",
+  description: "01　/　Powered by BudAI",
+}, {
   title: "Stilledev",
   slug: "stilledev",
   thumbnail: "/assets/meta/stilledev-social.jpg",

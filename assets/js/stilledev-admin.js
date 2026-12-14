@@ -266,6 +266,8 @@
         })
             .then(function () {
                 state.data = null;
+                const inbox = document.getElementById("studio-inbox");
+                if(inbox) {inbox.open=false;inbox.querySelector("[data-briefs]").textContent="";}
                 state.filter = "";
                 if (els.signupSearch) els.signupSearch.value = "";
                 if (els.health) els.health.hidden = true;
@@ -1703,6 +1705,60 @@
         els.liveMeta = $("[data-live-meta]");
         els.liveSpark = $("[data-live-spark]");
 
+        const inbox = document.querySelector("#studio-inbox");
+        if (inbox) {
+            const panel = inbox.querySelector("[data-briefs]");
+            let generation = 0;
+            let offset = 0;
+            function add(tag, text, click) {
+                const node = document.createElement(tag);
+                node.textContent = text;
+                if (click) {
+                    node.className = "admin-button";
+                    node.style.cssText = "cursor:pointer;display:block;margin:10px 0;text-align:left;height:auto;white-space:normal";
+                    node.onclick = click;
+                }
+                panel.appendChild(node);
+            }
+            async function briefs(action = "list", id) {
+                const current = ++generation;
+                panel.textContent = "Loading…";
+                try {
+                    const result = await request("/api/admin/data", {
+                        method:"POST",body:JSON.stringify({action:"brief-"+action,id,offset})
+                    });
+                    if (current !== generation || !inbox.open) return;
+                    panel.textContent = "";
+                    if (result.ok) return briefs();
+                    if (result.rows) {
+                        if (!result.rows.length) add("p","No requests on this page.");
+                        for (const item of result.rows) {
+                            add("button",item.submitted_at.slice(0,10)+"　"+item.customer_name+(item.notified_at?"":" · Email pending"),()=>briefs("read",item.thread_id));
+                        }
+                        if(offset) add("button","Previous",()=>{offset-=25;briefs();});
+                        if(result.rows.length===25) add("button","Next",()=>{offset+=25;briefs();});
+                        return;
+                    }
+                    const row = result.row, thread = row.stille_threads;
+                    add("button","← Requests",()=>briefs());
+                    add("h3",row.customer_name+" · "+row.customer_email);
+                    add("p","Non-binding · "+row.submitted_at);
+                    for (const [k,v] of Object.entries(thread.specification)) add("p",k.toUpperCase()+"　"+v);
+                    const q=thread.estimate;
+                    add("p",q.min+"–"+q.max+" SEK · "+q.daysMin+"–"+q.daysMax+" working days · "+["base",...q.scope].join(" + "));
+                    for (const m of thread.transcript) {
+                        add("strong",(m.role==="user"?"Customer":"BudAI")+" · "+m.at);
+                        add("p",m.content);
+                    }
+                    if(!row.notified_at) add("button","Retry notification",()=>briefs("retry",id));
+                    add("button","Delete request",()=>{if(confirm("Permanently delete this request and conversation?")) briefs("delete",id);});
+                } catch {
+                    if(current===generation) panel.textContent="Could not load requests. Check the studio migration and connection.";
+                }
+            }
+            inbox.ontoggle=()=>{generation++; panel.textContent=""; if(inbox.open) briefs();};
+            window.addEventListener("pagehide",()=>{inbox.open=false;panel.textContent="";});
+        }
         // Messages
         els.messages = $("[data-messages]");
         els.messagesWrap = $("[data-messages-wrap]");

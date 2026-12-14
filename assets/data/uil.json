@@ -1519,10 +1519,10 @@
 	"INPUT_Config_2_CleanRoom_visible": false,
 	"INPUT_Config_2_About_blending": "shader_normal_blending",
 	"INPUT_Config_2_About_geometry": {
-		"filename": "stille-s.json",
+		"filename": "studio-s.json",
 		"prefix": "",
 		"relative": "assets/geometry/home",
-		"src": "assets/geometry/home/stille-s.json"
+		"src": "assets/geometry/home/studio-s.json"
 	},
 	"INPUT_Config_2_About_depthTest": true,
 	"INPUT_Config_2_About_depthWrite": true,
@@ -1988,10 +1988,10 @@
 	"INPUT_Config_8_ParticleTest_depthWrite": true,
 	"INPUT_Config_8_ParticleTest_depthTest": true,
 	"INPUT_Config_8_ParticleTest_geometry": {
-		"filename": "stille-s.json",
+		"filename": "studio-s.json",
 		"prefix": "",
 		"relative": "assets/geometry/home",
-		"src": "assets/geometry/home/stille-s.json"
+		"src": "assets/geometry/home/studio-s.json"
 	},
 	"INPUT_Config_8_ParticleTest_renderOrder": 6,
 	"INPUT_Config_8_ParticleTest_shader": "HomeLogoShader|home",

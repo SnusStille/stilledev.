@@ -1,3 +1,4 @@
+import { soundscape } from "./soundscape";
 import { avatar } from "./avatar";
 import { avatarHologram } from "./avatar/hologram";
 import { contact } from "./contact";
@@ -9,6 +10,7 @@ import { sleepingSprite } from "./contact/sleeping-sprite";
 import { renderer } from "../core/renderer";
 
 const init = () => {
+  soundscape.init();
   avatarHologram.init();
   avatar.init();
   contact.init();
@@ -22,6 +24,7 @@ const init = () => {
 };
 
 const destroy = () => {
+  soundscape.destroy();
   avatarHologram.destroy();
   avatar.destroy();
   contact.destroy();

@@ -46,5 +46,8 @@ void main() {
     vec3 finalColor = mix(uColor, uLineColor, pattern);
     finalColor = mix(finalColor, SHADOW_COLOR, centerAlpha);
 
+    float wave = fract(uTime*.17);
+    float trace = exp(-110.*abs(centerDist-.43*wave))*(1.-wave);
+    finalColor += uLineColor*trace*(.15+.62*pattern);
     gl_FragColor = vec4(finalColor, alpha * uOpacity);
 }

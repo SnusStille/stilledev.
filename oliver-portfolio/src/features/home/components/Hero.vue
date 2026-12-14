@@ -1,7 +1,5 @@
 <script setup lang="ts">
 import { ref } from "vue";
-import Banner from "../../../components/Banner.vue";
-import { preloaderVisible } from "../../../composables/usePreloader";
 import { t } from "../../../i18n/utils/translate";
 
 const aurora = ref(false);
@@ -13,11 +11,11 @@ const aurora = ref(false);
     <div class="hero-content grid">
       <div class="hero-content-inner" id="hero-content-inner">
         <div class="hero-content-copys">
-          <button type="button" class="hero-origin" :aria-pressed="aurora" title="Zlatan · No. 10" aria-label="Toggle northern lights over Gothenburg, a tribute to Zlatan" @click="aurora = !aurora">
+          <button type="button" class="hero-origin" :aria-pressed="aurora" title="No. 10 · Northern lights" aria-label="Toggle northern lights over Gothenburg" @click="aurora = !aurora">
             <span aria-hidden="true">10</span>Gothenburg &nbsp; / &nbsp; Sweden
           </button>
           <h1 class="hero-title">Stilledev<span class="hero-title-dot">.</span></h1>
-          <Banner class="hero-banner" :copy="t('job-title')" v-if="!preloaderVisible" animated />
+          <span class="hero-edition">{{ t("job-title") }}　/　57°42′ N</span>
         </div>
       </div>
     </div>
@@ -25,7 +23,9 @@ const aurora = ref(false);
 </template>
 
 <style scoped lang="scss">
+@font-face { font-family: nb; src: url("/assets/fonts/NBArchitektStd-Regular-export/NBArchitektStd-Regular.woff2") format("woff2"); font-display: swap; }
 .hero {
+  &-edition { font: 400 clamp(10px,1vw,13px) "nb",monospace; text-transform: uppercase; letter-spacing: .19em; color: #b7ddd9; }
   max-height: calc(var(--lvh) * 100);
   height: calc(var(--lvh) * 100);
   width: 100%;
@@ -186,24 +186,6 @@ const aurora = ref(false);
       @include mixins.mq("xl") {
         font-size: var(--font-size-title-xxl);
       }
-    }
-  }
-
-  &-banner {
-    position: absolute;
-    bottom: 0;
-    right: -16px;
-    z-index: 10;
-    transform: rotate(-5deg) translate(0, 65%);
-
-    @include mixins.mq("sm") {
-      right: -24px;
-      transform: rotate(-5deg) translate(0, 70%);
-    }
-
-    @include mixins.mq("lg") {
-      right: -32px;
-      transform: rotate(-5deg) translate(0, 80%);
     }
   }
 }

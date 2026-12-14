@@ -1,3 +1,4 @@
+import { soundscape } from "../objects/soundscape";
 import { WebGLRenderer, Vector3 } from "three";
 import gsap from "gsap";
 import { scene } from "./scene";
@@ -50,6 +51,7 @@ const tick = () => {
 
   if (!instance || !shouldBeVisible || document.hidden) return;
 
+  soundscape.tick(gsap.ticker.time);
   if (sceneWeights.about > 0.001) {
     renderTarget.render();
   }

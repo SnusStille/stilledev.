@@ -1,0 +1,117 @@
+const $ = s=>document.querySelector(s);
+const reduced=matchMedia("(prefers-reduced-motion: reduce)");
+const video=$("video"), motion=$("#motion");
+function play(active) {
+    if(active) video.play().catch(()=>play(false));
+    else video.pause();
+    motion.textContent=active?"Ⅱ":"▷";
+    motion.setAttribute("aria-label",active?"Pause artwork":"Play artwork");
+}
+play(!reduced.matches && !navigator.connection?.saveData);
+motion.onclick=()=>play(video.paused);
+$("aside").onpointermove=e=>{
+    if(!reduced.matches && innerWidth>800) $(".art").style.transform="translate("+(e.clientX/innerWidth-.22)*10+"%,"+(-9+(e.clientY/innerHeight-.5)*6)+"%)";
+};
+let state={revision:0,transcript:[]},busy=false;
+const input=$("#message"),historyBox=$("#history");
+function line(parent,tag,value,cls="") {
+    const node=document.createElement(tag);
+    node.className=cls;
+    node.textContent=value;
+    parent.append(node);
+}
+function render() {
+    $("#intro").hidden=!!state.revision;
+    $("#discard").hidden=!state.revision;
+    $("#review").hidden=!state.estimate;
+    $("#messages").replaceChildren();
+    for(const m of state.transcript) line($("#messages"),"p",m.content,m.role);
+    historyBox.scrollTop=historyBox.scrollHeight;
+    $("#step").textContent=state.estimate?"Ready to review":state.revision?
+        Object.values(state.specification).filter(Boolean).length+" / 7 details":"Studio assistant";
+}
+function review(active) {
+    $("#summary").hidden=!active;
+    $("#chat").hidden=active;
+    if(!active) {historyBox.scrollTop=historyBox.scrollHeight;return;}
+    $("dl").replaceChildren();
+    for(const [k,v] of Object.entries(state.specification)){
+        line($("dl"),"dt",k);
+        line($("dl"),"dd",v);
+    }
+    const q=state.estimate;
+    const kr=n=>n.toLocaleString("sv-SE");
+    $("#quote").textContent=kr(q.min)+" – "+kr(q.max)+" SEK\n"+q.daysMin+" – "+q.daysMax+" working days\n"+["Website",...q.scope].join(" + ");
+    $("#summary").scrollTop=0;
+}
+async function request(action,data={}) {
+    if(busy) return;
+    busy=true;
+    $("#notice").textContent=action==="message"?"BudAI is shaping your brief…":"";
+    const controls=document.querySelectorAll("form button, input, textarea, #discard, #review, #back, #ideas button");
+    controls.forEach(n=>n.disabled=true);
+    if(action==="message"){
+        line($("#messages"),"p",data.message,"user");
+        $("#intro").hidden=true;
+        historyBox.scrollTop=historyBox.scrollHeight;
+        input.value="";
+    }
+    try {
+        const res=await fetch("/api/conversation?studio=1",{
+            method:"POST",cache:"no-store",headers:{"Content-Type":"application/json"},
+            body:JSON.stringify({action,revision:state.revision,...data}),signal:AbortSignal.timeout(55000)
+        });
+        if(!res.ok) throw res.status;
+        const result=await res.json();
+        $("#notice").textContent="";
+        if(result.submitted){
+            clear();
+            $("#chat").hidden=true;
+            $("#receipt").hidden=false;
+            $("#step").textContent="Submitted";
+        } else {
+            if(!Array.isArray(result.transcript)) throw 503;
+            state=result;
+            if(action==="discard") clear();
+            render();
+        }
+    } catch(code) {
+        if(action==="message") {input.value=data.message;render();}
+        $("#notice").textContent=code===429?"Message limit reached. Try later.":code===409?"Draft changed or expired. Reload to continue.":code===400?"Check the details or start a new draft after 30 turns.":action==="submit"?"Could not confirm receipt. Check with info@stilledev.se before retrying.":"Studio unavailable. Try again or email info@stilledev.se.";
+    } finally {
+        controls.forEach(n=>n.disabled=false);
+        busy=false;
+    }
+}
+function clear(){
+    state={revision:0,transcript:[]};
+    $("#contact").reset();
+    $("#composer").reset();
+    $("dl").replaceChildren();
+    $("#quote").textContent="";
+    review(false);
+    render();
+}
+$("#review").onclick=()=>review(true);
+$("#back").onclick=()=>review(false);
+$("#discard").onclick=()=>{if(confirm("Delete this conversation and draft?")) request("discard");};
+$("#ideas").onclick=e=>{if(e.target.matches("button")){input.value=e.target.textContent+" for ";input.focus();}};
+input.onkeydown=e=>{
+    if(e.key==="Enter"&&!e.shiftKey&&!e.isComposing&&matchMedia("(pointer:fine)").matches){
+        e.preventDefault();$("#composer").requestSubmit();
+    }
+};
+$("#composer").onsubmit=e=>{
+    e.preventDefault();
+    if(input.value.trim()) request("message",{message:input.value,notice:true});
+};
+$("#contact").onsubmit=e=>{
+    e.preventDefault();
+    const data=new FormData(e.target);
+    request("submit",{name:data.get("name"),email:data.get("email"),confirm:true});
+};
+window.addEventListener("pagehide",clear);
+window.addEventListener("pageshow",e=>{if(e.persisted) location.reload();});
+request("resume");
+$("#privacy").onclick=()=>$("dialog").showModal();
+$("dialog button").onclick=()=>$("dialog").close();

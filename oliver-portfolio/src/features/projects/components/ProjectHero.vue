@@ -35,6 +35,9 @@ watch(projectId, () => {
     </div>
     <p class="project-hero-description" v-html="content.description"></p>
     <div class="project-hero-buttons">
+      <a v-if="projectId === 'custom-websites'" href="/oliver-profile/studio/brief.html" class="project-hero-button" data-cursor="arrow-external">
+        <Button renderAs="div" variant="accent" class="children-unclickable">Start with BudAI</Button>
+      </a>
       <Link v-if="content.live" :href="content.live" external class="project-hero-button" data-cursor="arrow-external">
         <Button renderAs="div" variant="accent" class="children-unclickable" data-hoversound="hover">{{
           t("live-view")
