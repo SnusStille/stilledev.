@@ -3,8 +3,7 @@
     const oliverProfile = document.body.dataset.musicTrack === "oliver";
     const usePlaylist = !oliverProfile;
 
-    // Original 144 BPM half-time instrumental, 32 bars.
-    const SONGS = [{ title: "Stilledev — After Hours", src: "/assets/music/stilledev-after-hours.mp3" }];
+    const SONGS = [{ title: "Blinding Lights", src: "/assets/music/Blinding%20Lights.mp3" }];
 
     const TARGET_VOLUME = 0.25;
     const singleSrc = SONGS[0].src;
