@@ -19,13 +19,15 @@ varying vec3 vViewPosition;
 varying vec3 vNormal;
 
 void main() {
-    vec3 viewDir = normalize(vViewPosition);
+    vec3 viewDir = normalize(-vViewPosition);
 
     vec3 x = normalize(vec3(viewDir.z, 0.0, -viewDir.x));
     vec3 y = cross(viewDir, x);
     vec2 uv = vec2(dot(x, vNormal), dot(y, vNormal)) * 0.495 + 0.5;
 
-    float shirtMask = uWhiteShirt * smoothstep(4.0, 4.08, vRestHeight);
+    // In bind space the folded hem and waistband overlap vertically.
+    // A flat Y cutoff split the back panel and bled onto the trousers.
+    float shirtMask = uWhiteShirt * step(3.5, vRestHeight);
 
     vec3 matcapColor = mix(texture2D(uMatcap, uv).rgb, texture2D(uShirtMatcap, uv).rgb, shirtMask);
 
@@ -39,25 +41,28 @@ void main() {
 
     if (uPrintStrength > 0.5) {
         vec2 p = (vRestPosition.xy - uPrintBox.xy)/uPrintBox.zw;
-        float chest = step(0.,-vRestNormal.z);
+        // Project in the torso's rest frame. Normals flip at folds and seams.
+        float chest = step(vRestPosition.z, .34 + .45*(vRestHeight-4.25));
         vec2 panel=vec2(mix(1.+p.x,1.-p.x,chest)*.5,p.y);
         float inside = step(0.,min(p.x,p.y))*step(max(p.x,p.y),1.);
-        float facing = smoothstep(.22,.62,abs(vRestNormal.z));
+        float facing = 1.-smoothstep(.28,.35,abs(vRestPosition.x-.51));
         vec4 artwork=texture2D(uShirtPrint,panel);
         float edge=abs(vRestPosition.x-.515);
         float vNeck=abs(vRestHeight-(4.82+.58*edge*chest+.081*(1.-chest)));
         float collar=(1.-smoothstep(.022,.035,vNeck))*(1.-smoothstep(.18,.28,edge));
-        float piping=smoothstep(.31,.36,edge)*(1.-smoothstep(.39,.46,edge));
-        float shoulder=piping*smoothstep(4.66,4.91,vRestHeight);
-        float jacquard=.976+.024*cos(90.*edge+1.6*sin(vRestHeight*16.));
+        float piping=smoothstep(.314,.321,edge)*(1.-smoothstep(.349,.357,edge));
+        float shoulder=piping*smoothstep(4.83,4.85,vRestHeight);
+        float cuff = smoothstep(.84,.854,edge)*(1.-smoothstep(.932,.948,edge));
+        float jacquard=1.-.03*(.5+.5*cos(68.*edge+1.3*sin(vRestHeight*15.)))*shirtMask;
+        float pipingTrim = smoothstep(.89,.895,edge)*(1.-smoothstep(.905,.912,edge));
         matcapColor*=jacquard;
-        matcapColor=mix(matcapColor,vec3(.003,.051,.23)*(.4+.9*lum),max(collar,shoulder)*shirtMask);
+        matcapColor=mix(matcapColor,vec3(.003,.051,.23)*(.4+.9*lum),max(max(collar,shoulder),cuff-pipingTrim)*shirtMask);
         matcapColor=mix(matcapColor,artwork.rgb*(.43+.75*lum),artwork.a*inside*facing*shirtMask);
     }
 
     float progress = getProgress();
 
-    float rim = pow(1.-clamp(abs(dot(normalize(vNormal),viewDir)),0.,1.),3.);
+    float rim = pow(1.-clamp(abs(dot(normalize(vNormal),viewDir)),0.,1.),3.)*.55;
     matcapColor += rim*mix(vec3(.13,.42,.49),vec3(.48,.27,.11),smoothstep(-.4,.7,vNormal.x));
     matcapColor = applyAmbient(matcapColor);
 

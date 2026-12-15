@@ -1,6 +1,8 @@
     <dialog id="stilledev-conversation" class="stilledev-conversation" aria-labelledby="conversation-title">
         <header class="conversation-top">
             <div class="conversation-heading">
+                <img class="channel-portrait" src="/assets/meta/oliver-stille.jpg" width="46" height="46" alt="" loading="lazy">
+                <img class="channel-bud" src="/assets/images/conversation/knot.webp" width="48" height="48" alt="" loading="lazy">
                 <img class="conversation-mark" src="/assets/meta/stilledev.svg?v=8" width="32" height="32" alt="">
                 <div>
                     <p class="conversation-kicker" data-conversation-kicker>Stilledev</p>
@@ -10,30 +12,34 @@
             <form method="dialog"><button class="conversation-close" aria-label="Close dialog">×</button></form>
         </header>
 
+        <div class="conversation-trace" aria-hidden="true"></div>
         <div data-conversation-choices>
             <div class="conversation-options">
                 <button type="button" class="conversation-choice conversation-choice--private" data-select-mode="private" aria-keyshortcuts="1">
                     <span class="conversation-art conversation-portrait" aria-hidden="true">
-                        <img src="/assets/meta/oliver-stille.jpg" width="1170" height="2026" alt="" loading="lazy">
+                        <img src="/assets/images/conversation/letter.webp" width="512" height="512" alt="" loading="lazy">
                     </span>
-                    <span class="conversation-choice-label">Private message</span>
+                    <span class="conversation-choice-label">01　/　Private</span>
                     <strong>Message Oliver</strong>
-                    <span class="conversation-choice-detail">Send your idea or a private note straight to my inbox.</span>
+                    <span class="conversation-choice-detail">Send a note straight to my inbox.</span>
                     <span class="conversation-arrow" aria-hidden="true">→</span>
                 </button>
                 <button type="button" class="conversation-choice conversation-choice--ai" data-select-mode="ai" aria-keyshortcuts="2">
                     <span class="conversation-art conversation-artwork" aria-hidden="true">
-                        <img src="/assets/meta/budai-social.jpg?v=2" width="1200" height="630" alt="" loading="lazy">
+                        <picture>
+                            <source srcset="/assets/images/conversation/knot.webp" type="image/webp">
+                            <img src="/assets/meta/budai-social.jpg?v=2" width="512" height="512" alt="" loading="lazy">
+                        </picture>
                     </span>
-                    <span class="conversation-choice-label">AI assistant by Stilledev</span>
+                    <span class="conversation-choice-label">02　/　AI assistant</span>
                     <strong>Ask BudAI</strong>
-                    <span class="conversation-choice-detail">Explore a service, get an answer or try an idea on the spot.</span>
+                    <span class="conversation-choice-detail">Explore an idea or ask about a service.</span>
                     <span class="conversation-arrow" aria-hidden="true">→</span>
                 </button>
             </div>
             <div class="conversation-shortcuts">
-                <button type="button" data-conversation-brief>Start with a project brief <span aria-hidden="true">↗</span></button>
-                <button type="button" data-conversation-example>Try an example with BudAI <span aria-hidden="true">↗</span></button>
+                <button type="button" data-conversation-brief>Start a project brief <span aria-hidden="true">↗</span></button>
+                <button type="button" data-conversation-example>Try a sample question <span aria-hidden="true">↗</span></button>
             </div>
             <p class="conversation-hint"><kbd>1</kbd> Oliver <kbd>2</kbd> BudAI <kbd>Esc</kbd> Close</p>
         </div>

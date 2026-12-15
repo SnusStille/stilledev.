@@ -1,3 +1,4 @@
+import { terminal } from "./terminal";
 import { resources } from "../../../utils/resources";
 import { BufferAttribute, LinearSRGBColorSpace, Mesh, RepeatWrapping, ShaderMaterial } from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
@@ -16,16 +17,16 @@ let material: Material | null = null;
 let geometry: BufferGeometry | null = null;
 
 let messageTween: gsap.core.Tween | null = null;
-let scrollInterval: gsap.core.Tween | null = null;
+
 
 const uniforms = {
-  uScrollDepth: { value: 0 },
+
   uMessageIntensity: { value: 0 },
 };
 
 const init = () => {
   setupMesh();
-  startScrollInterval();
+
 };
 
 const setupMesh = () => {
@@ -34,22 +35,19 @@ const setupMesh = () => {
   const desktop1 = resource.scene.children.find((child: Object3D) => child.name === "desktop-plane-0");
   const desktop2 = resource.scene.children.find((child: Object3D) => child.name === "desktop-plane-1");
 
-  desktop1.geometry.translate(desktop1.position);
-  desktop2.geometry.translate(desktop2.position);
-
-  // Add scrollIntensity attribute to geometries
-  const scrollIntensity1 = new Float32Array(desktop1.geometry.attributes.position.count).fill(1);
-  const scrollIntensity2 = new Float32Array(desktop2.geometry.attributes.position.count).fill(0);
-  desktop1.geometry.setAttribute("scrollIntensity", new BufferAttribute(scrollIntensity1, 1));
-  desktop2.geometry.setAttribute("scrollIntensity", new BufferAttribute(scrollIntensity2, 1));
+  // GLB resources are shared across visits. Transform private copies only.
+  const g1 = desktop1.geometry.clone().applyMatrix4(desktop1.matrix);
+  const g2 = desktop2.geometry.clone().applyMatrix4(desktop2.matrix);
 
   // add messageIntensity attribute to geometries
-  const messageIntensity1 = new Float32Array(desktop1.geometry.attributes.position.count).fill(0);
-  const messageIntensity2 = new Float32Array(desktop2.geometry.attributes.position.count).fill(1);
-  desktop1.geometry.setAttribute("messageIntensity", new BufferAttribute(messageIntensity1, 1));
-  desktop2.geometry.setAttribute("messageIntensity", new BufferAttribute(messageIntensity2, 1));
+  const messageIntensity1 = new Float32Array(g1.attributes.position.count).fill(0);
+  const messageIntensity2 = new Float32Array(g2.attributes.position.count).fill(1);
+  g1.setAttribute("messageIntensity", new BufferAttribute(messageIntensity1, 1));
+  g2.setAttribute("messageIntensity", new BufferAttribute(messageIntensity2, 1));
 
-  geometry = mergeGeometries([desktop1.geometry, desktop2.geometry]);
+  geometry = mergeGeometries([g1,g2]);
+  g1.dispose();
+  g2.dispose();
 
   const texture = resources.items["desktops-texture"];
   texture.colorSpace = LinearSRGBColorSpace;
@@ -61,6 +59,7 @@ const setupMesh = () => {
     fragmentShader,
     vertexShader,
     uniforms: {
+      uEditor: { value: terminal.init() },
       uTexture: { value: texture },
       ...uniforms,
     },
@@ -71,38 +70,9 @@ const setupMesh = () => {
   room.group.add(mesh);
 };
 
-const startScrollInterval = () => {
-  if (scrollInterval) scrollInterval.kill();
-
-  scrollInterval = gsap.delayedCall(Math.random() * 2 + 3, () => {
-    startScrollInterval();
-
-    if (sceneWeights.hero < 0.95) return;
-
-    const idleAction = avatarAnimations.actions.get("desktop-idle");
-    if (!idleAction || idleAction.weight < 0.95) return;
-
-    const isAtLeftDesktop = avatarLeftDesktop.getIsActive();
-    if (isAtLeftDesktop) return;
-
-    scroll();
-
-    //double scroll
-    if (Math.random() <= 0.33) {
-      gsap.delayedCall(0.6, () => {
-        if (sceneWeights.hero < 0.2) return;
-        if (!idleAction || idleAction.weight < 0.95) return;
-        scroll();
-      });
-    }
-  });
-};
-
-const scroll = () => {
-  const scrollDepth = Math.random() * (-0.25 - 0.25) + 0.25;
-
-  gsap.to(uniforms.uScrollDepth, { value: scrollDepth, duration: 1 });
-
+const tick = () => {
+  if (mesh) terminal.tick(mesh, sceneWeights.hero > .94 && !avatarLeftDesktop.getIsActive()
+    && (avatarAnimations.actions.get("desktop-idle")?.weight ?? 0) > .9);
 };
 
 const showMessage = () => {
@@ -115,11 +85,11 @@ const destroy = () => {
   material = null;
   geometry?.dispose();
   geometry = null;
+  mesh?.removeFromParent();
   mesh = null;
-  scrollInterval?.kill();
-  scrollInterval = null;
+  terminal.destroy();
   messageTween?.kill();
   messageTween = null;
 };
 
-export const desktops = { init, destroy, scroll, showMessage };
+export const desktops = { init, destroy, tick, showMessage };

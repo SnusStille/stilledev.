@@ -267,6 +267,50 @@
         disk(0,-.031,.009,"#f8fffe");
     }
 
+    // An inclined brass meridian and its engraved minute divisions. The rear
+    // and near parts straddle the actual earth pass, so the limb occludes it.
+    function meridian(t,front) {
+        const angle = -.68 + .065 * Math.sin(.26*t) + .002*(pitch-40);
+        const c = Math.cos(angle), s = Math.sin(angle);
+        const projection = .47+.1*Math.sin(t*.17+drawnTurn*rad);
+        const baseAngle = front?0:Math.PI;
+        ctx.save();
+        ctx.rotate(angle);
+        const metal = ctx.createLinearGradient(-1.21,0,1.21,0);
+        for(const [p,col] of [[0,"#ffd9a8"],[.14,"#945a35"],[.24,"#ffffd8"],[.36,"#ba8851"],[.55,"#543733"],[.76,"#dda675"],[.88,"#fff4cd"],[1,"#e3ac69"]])
+            metal.addColorStop(p,col);
+        ctx.strokeStyle=metal;
+        ctx.globalAlpha=front?.76:.48;
+        for (const [radius,weight] of [[1.168,.003],[1.193,.009],[1.207,.0025]]) {
+            ctx.lineWidth=weight;
+            ctx.beginPath();
+            for(let i=0;i<=105;i++){
+                const a=baseAngle+Math.PI*i/105;
+                const x=radius*Math.cos(a),y=projection*radius*Math.sin(a);
+                if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);
+            }
+            ctx.stroke();
+        }
+        ctx.lineWidth=.003;
+        ctx.beginPath();
+        for(let i=0;i<120;i++){
+            const a=baseAngle+i*Math.PI/120;
+            const x=Math.cos(a),y=projection*Math.sin(a);
+            const length=i%10===0?.049:i%5===0?.032:.019;
+            ctx.moveTo(x*1.193,y*1.193);ctx.lineTo(x*(1.193+length),y*(1.193+length));
+        }
+        ctx.stroke();
+        ctx.restore();
+        const theta=(t*.21+1.79)%tau;
+        if((theta<Math.PI)===front) {
+            const x=1.19*Math.cos(theta),y=projection*1.19*Math.sin(theta);
+            beacon(x*c-y*s,x*s+y*c,.065);
+        }
+    }
+
+    // On return to Gothenburg a front of light travels over the real coast.
+    // The dot product is the cosine of spherical distance to the studio.
+    let returnAt = -10;
     function draw(ms) {
         if (!pixels) return;
         const t = reduced.matches ? 0 : ms * .001;
@@ -305,19 +349,31 @@
             ctx.strokeStyle=colour;ctx.lineWidth=width;ctx.stroke();
         }
         ctx.restore();
+        meridian(t,false);
+        ctx.save();
+        ctx.globalAlpha=.87;
         paintOcean(sunView);
+        ctx.restore();
 
         ctx.lineWidth = .0019; ctx.strokeStyle = "#bfe9f32b"; ctx.beginPath();
         for (const path of grid) line(path);
         ctx.stroke();
+        const age=t-returnAt;
+        const echo=age>=0 && age<2.8 && !reduced.matches;
+        const crest=Math.cos(1.11*age);
         for (const v of points) {
             const d = v[2] * cy + v[0] * sy, z = d * cx + v[1] * sx;
             if (z <= 0) continue;
             const x = v[0] * cy - v[2] * sy, y = d * sx - v[1] * cx;
             const day = smooth(-.16, .3, v[3]), directional = clamp01(.46 + v[3] * .5 - x * .1 - y * .13);
-            ctx.fillStyle = day < .18 ? "#2a3c61" : day < .48 ? "#527b91" :
+            ctx.fillStyle = day < .18 ? "#446c82" : day < .48 ? "#527b91" :
                 directional > .72 ? "#d2fff0" : directional > .43 ? "#91ced0" : "#6396aa";
-            const size = (.0055 + .0085 * z) * (day < .18 ? .86 : 1);
+            let size = (.006 + .009 * z) * (day < .18 ? .93 : 1);
+            if(echo){
+                const arc=v[0]*base[0]+v[1]*base[1]+v[2]*base[2];
+                const near=Math.abs(arc-crest);
+                if(near<.105){ctx.fillStyle=near<.025?"#fff4cd":"#70e1d3";size*=1.93-9*near;}
+            }
             ctx.fillRect(x - size * .5, y - size * .5, size, size);
         }
 
@@ -346,6 +402,7 @@
         ctx.strokeStyle = arc; ctx.lineWidth = .0045; ctx.beginPath(); ctx.arc(0, 0, 1, 0, tau); ctx.stroke();
 
         polarLight(t);
+        meridian(t,true);
         // A grazing point of white light and its two horizontal anamorphic flares.
         const shine = .85+.15*Math.sin(t*.8);
         ctx.save();
@@ -459,6 +516,7 @@
     });
     canvas.addEventListener("pointerup", event => {
         if (!hold || event.pointerId !== hold.id) return;
+        if (!reduced.matches && Math.abs(hold.yaw-toYaw)>8) returnAt=performance.now()/1000;
         // A press without movement is intentionally inert: only orbit, never pin or open UI.
         hold = null;
         if (canvas.hasPointerCapture(event.pointerId)) canvas.releasePointerCapture?.(event.pointerId);
@@ -467,6 +525,7 @@
     canvas.addEventListener("lostpointercapture", () => { hold = null; });
     shell.querySelectorAll("button[data-turn]").forEach(button => button.addEventListener("click", () => {
         const turn = Number(button.dataset.turn);
+        if (!reduced.matches) returnAt=performance.now()/1000;
         if (turn) toYaw += turn * 28;
         else { toYaw = 2 + 360 * Math.round((yaw - 2) / 360); toPitch = 40; }
         if (reduced.matches) refresh();

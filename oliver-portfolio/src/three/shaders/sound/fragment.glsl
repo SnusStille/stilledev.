@@ -1,4 +1,5 @@
 varying vec2 vUv;
+uniform float uMeteor;
 uniform float uClock, uRatio, uHarbour, uBeacon;
 uniform vec2 uCursor;
 uniform vec4 uSun, uAir;
@@ -136,6 +137,21 @@ void main() {
         vec2 boat=vec2((vUv.x-.275)*uRatio-.061*sin(.42*t),sea+.039+.0016*sin(t*4.));
         float sail=hull(boat,pix);
         col=mix(col,mix(vec3(.04,.06,.10),vec3(.94,.72,.52),smoothstep(-.002,.007,boat.y)),sail*uHarbour);
+    }
+    // A brass signal from the schooner, reflected in the same sea.
+    if (uMeteor>=0.0 && uHarbour>.01) {
+        for(int i=0;i<5;i++){
+            float id=float(i);
+            float a=clamp((uMeteor-.63*id)*.6,0.,1.);
+            float pulse=sin(3.14159265*a);
+            vec2 head=vec2(.98-.84*a,.82-.26*a+.069*sin(4.3*id));
+            vec2 trail=(vUv-head)*vec2(uRatio,1.);
+            float side=trail.y-trail.x*.31/uRatio;
+            float tail=exp(-430.*abs(side)-12.*abs(trail.x))*smoothstep(-.003,.002,trail.x);
+            vec3 tint=mix(vec3(.58,.93,1.),vec3(1.,.67,.31),mod(id,2.));
+            col+=pulse*tint*(.74*tail+1.6*exp(-190.*length(trail)));
+            if (sea<0.) col+=pulse*.37*tint*exp(-32.*abs(trail.x+.02*sin(610.*sea+id)));
+        }
     }
     // Weather still affects cloud cover and lighting, without a screen-wide precipitation layer.
     // Preserve white-on-dark type along the reading edge.

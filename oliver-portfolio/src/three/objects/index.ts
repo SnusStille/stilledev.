@@ -8,7 +8,6 @@ import { darkPlane } from "./dark-plane";
 import { gridFloor } from "./grid-floor";
 import { lab } from "./lab";
 import { room } from "./room";
-import { sleepingSprite } from "./contact/sleeping-sprite";
 import { renderer } from "../core/renderer";
 
 const init = () => {
@@ -22,7 +21,6 @@ const init = () => {
   room.init();
   architecture.init();
   post.init();
-  sleepingSprite.init();
 
   renderer.compile();
 };
@@ -38,7 +36,6 @@ const destroy = () => {
   post.destroy();
   architecture.destroy();
   room.destroy();
-  sleepingSprite.destroy();
 };
 
 export const objects = { init, destroy };

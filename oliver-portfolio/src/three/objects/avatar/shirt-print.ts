@@ -19,8 +19,8 @@ const draw = () => {
   ctx.fillStyle="#073975";
   ctx.font="bold 97px Arial,sans-serif";
   ctx.fillText("STILLE",768,122,425);
-  ctx.font="900 394px Urbanist,Arial,sans-serif";
-  ctx.fillText("10",768,470,410);
+  ctx.font="900 348px Urbanist,Arial,sans-serif";
+  ctx.fillText("10",768,430,395);
   if (texture) texture.needsUpdate=true;
 };
 

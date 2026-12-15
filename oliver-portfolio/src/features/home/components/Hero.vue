@@ -1,7 +1,16 @@
 <script setup lang="ts">
 import { sampleTime, toggleDay } from "../../../three/objects/daylight";
 import { temperature } from "../../../three/objects/climate";
-import { ref } from "vue";
+import { ref, watch } from "vue";
+import { terminal, editorOpen, paused, offset, saveTide, code } from "../../../three/objects/room/terminal";
+const viewer = ref<HTMLDialogElement>();
+watch(offset, () => { if(editorOpen.value) terminal.paint(); });
+watch(editorOpen, open => {
+  if(open) {
+    viewer.value?.showModal();
+    terminal.paint();
+  } else viewer.value?.close();
+});
 import { t } from "../../../i18n/utils/translate";
 
 const aurora = ref(false);
@@ -52,13 +61,60 @@ const arc = stars.map(point => point.join(",")).join(" ");
             <span v-if="sampleTime">{{ sampleTime }}　/　Preview</span>
           </button>
           <a v-if="temperature && !sampleTime" class="forecast" href="https://www.smhi.se/" target="_blank" rel="noopener noreferrer" title="Gothenburg forecast · SMHI">{{ temperature }}　/　SMHI <svg viewBox="0 0 16 16" width="10" height="10" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 13L13 3M4 3H13V12"/></svg></a>
+          <button type="button" class="view-code" title="Open studio screens" aria-label="View live code" @click="editorOpen = true">&lt;/&gt;</button>
           </div>
         </div>
       </div>
     </div>
+  <Teleport to="body">
+    <dialog ref="viewer" class="screen-view" aria-label="Live studio screens" data-lenis-prevent
+      @wheel.stop @touchmove.stop @click.stop @click.self="viewer?.close()" @close="editorOpen = paused = false">
+      <header>Stilledev　 /　 Tide.ts
+        <button type="button" @click="paused = !paused">{{ paused ? 'Play' : 'Pause' }}</button>
+        <button type="button" autofocus @click="viewer?.close()">Close ×</button>
+      </header>
+      <section>
+        <canvas id="tide-output" width="540" height="360" aria-label="Live geometric drawing" />
+        <pre aria-hidden="true"></pre>
+        <span class="source-copy">{{ code }}</span>
+      </section>
+      <footer>
+        <label>Phase <input v-model.number="offset" type="range" min="0" max="6.28" step=".01"></label>
+        <button type="button" @click="saveTide">Save SVG ↓</button>
+      </footer>
+    </dialog>
+  </Teleport>
   </div>
 </template>
 
+<style scoped lang="scss">
+.view-code { background:none; color:#b2e8de; font:14px var(--font-studio); padding:10px; cursor:pointer; border:0 }
+.view-code:hover {color:white}
+.screen-view {
+  position:fixed; margin:auto; inset:0; color:#acf5e6; border:1px solid #6abda56b; border-radius:17px;
+  max-height:88dvh; width:min(94vw,1020px); padding:0; background:#071421; pointer-events:auto;
+  font:13px var(--font-studio); box-shadow:0 24px 120px #000b; overflow:auto;
+  &::backdrop {background:#020811ce;backdrop-filter:blur(8px)}
+  header {padding:8px 18px;display:flex;align-items:center;text-transform:uppercase;border-bottom:1px solid #a2edfd2b}
+  button {color:inherit;background:none;border:0;cursor:pointer;font:inherit;text-transform:inherit;padding:12px}
+  button:first-of-type {margin-left:auto}
+  section {display:grid;grid-template-columns:1fr 1fr;align-items:center}
+  footer, label {display:flex;align-items:center;gap:12px;text-transform:uppercase}
+  footer {border-top:1px solid #a2edfd2b;padding:6px 16px}
+  input {accent-color:#79f6dc;width:min(28vw,210px);cursor:ew-resize}
+  button:focus-visible,input:focus-visible {outline:1px solid #acffed;outline-offset:1px}
+  canvas {width:100%;height:auto;position:static;pointer-events:none}
+  pre {margin:0;color:#e3f5ff;min-height:14em;font:clamp(11px,1.46vw,16px)/2 var(--mono,ui-monospace),monospace;text-transform:none;white-space:pre;letter-spacing:0;}
+  pre::after {content:"";display:inline-block;width:2px;height:1em;background:#6afad4;}
+  .source-copy {position:absolute;width:1px;height:1px;overflow:hidden}
+  @media(max-width:740px) {
+    section {grid-template-columns:1fr}
+    pre {font-size:clamp(9px,2.96vw,15px);padding:4vw}
+    header {padding:6px 10px;font-size:11px}
+  }
+}
+:global(body:has(.screen-view[open])) {overflow:hidden}
+</style>
 <style scoped lang="scss">
 .exposure,.sun-dial,.forecast {display:flex;align-items:center;gap:8px;white-space:nowrap;pointer-events:auto}
 .sun-dial {background:none;border:0;padding:0 6px;min-width:36px;margin-left:-6px;color:#cef6ef;min-height:38px;font:12px var(--font-studio);text-transform:uppercase;cursor:pointer}

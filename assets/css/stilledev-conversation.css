@@ -101,67 +101,72 @@ body:has(.stilledev-conversation[open]) { overflow: hidden; }
     transition: transform .2s ease;
 }
 .conversation-choice:is(:hover, :focus-visible) .conversation-arrow { transform: translateX(3px); }
-.conversation-art { position: absolute; z-index: -1; pointer-events: none; }
-.conversation-portrait {
-    inset: 0 0 auto auto;
-    width: 72%;
-    height: calc(100% - 1rem);
-    overflow: hidden;
-    mask-image: radial-gradient(ellipse at 70% 22%, black 25%, transparent 76%);
-    opacity: .8;
+/* Two objects on a common optical plane. The ripple and the cast light
+   follow focus, including keyboard focus, without another WebGL context. */
+.conversation-art {
+    position:absolute; pointer-events:none; z-index:-1;
+    top:1%; left:50%; width:166px; height:166px;
+    transform:translateX(-50%);
 }
-.conversation-portrait img {
-    width: 100%; height: 100%; object-fit: cover; object-position: 51% 25%;
-    filter: saturate(.58) brightness(.77);
+.conversation-art::before,.conversation-art::after {
+    content:""; position:absolute; inset:5%; border-radius:50%;
+    border:1px solid color-mix(in srgb,var(--channel) 22%,transparent);
+    transform:rotate(-16deg) scale(1.64,.52);
 }
-/* The BudAI card carries its own project artwork, next to the portrait on the
-   private card. It is a wide 1200x630 still, so it is anchored to the right
-   corner and faded out towards the copy the same way the portrait is: the text
-   never sits on top of a busy part of the image. */
-.conversation-artwork {
-    /* Anchored to the top-right and allowed to bleed off the corner. The copy in
-       this card runs full width, so the art must stay out of its way: it is
-       smaller than the portrait on the private card for exactly that reason. */
-    inset: -6% -4% auto auto;
-    width: 58%;
-    height: 96%;
-    overflow: hidden;
-    mask-image: radial-gradient(ellipse at 78% 32%, black 12%, transparent 68%);
-    opacity: .78;
+.conversation-art::after {
+    inset:11%;border-style:dashed;opacity:.65;transform:rotate(22deg) scale(1.69,.55);
+    z-index:-1;
 }
-.conversation-artwork img {
-    width: 100%;
-    height: 100%;
-    /* The ring sits right of centre in the artwork; keep it in frame. */
-    object-fit: cover;
-    object-position: 100% 50%;
-    filter: saturate(.7) brightness(.82);
+.conversation-art img {
+    width:100%;height:100%;object-fit:contain;position:relative;z-index:1;
+    filter:drop-shadow(0 9px 13px #000b);transition:transform .65s cubic-bezier(.17,.8,.2,1);
 }
-
-.conversation-signal {
-    display: grid;
-    place-items: center;
-    width: 154px;
-    aspect-ratio: 1;
-    top: -25px;
-    right: -9px;
-    border: 1px solid rgb(147 222 208 / 28%);
-    border-radius: 50%;
-    box-shadow: 0 0 0 13px rgb(147 222 208 / 6%), 0 0 0 26px rgb(147 222 208 / 4%);
-    opacity: .88;
+.conversation-artwork img {scale:.88}
+.conversation-art picture {display:contents}
+.stilledev-conversation {
+    width:min(770px,calc(100vw - 1.5rem));margin:auto;
+    --accent:#b4ffed;
+    background:radial-gradient(ellipse at 86% 0%,#1b475461,transparent 58%),
+      linear-gradient(132deg,#101d24ef,#040910fa 78%);
+    border-color:#cfe9fd45;box-shadow:inset 0 1px #fff1,0 30px 130px #000a;
+    backdrop-filter:blur(19px);
 }
-.conversation-signal > span {
-    display: flex; align-items: center; justify-content: center; gap: 5px;
-    width: 92px; aspect-ratio: 1;
-    border: 1px dashed rgb(147 222 208 / 35%); border-radius: 50%;
+.stilledev-conversation[data-mode="private"] {--accent:#ffdcac;background:radial-gradient(ellipse at 70% 0%,#61463770,transparent 57%),#0a1116f7}
+.stilledev-conversation[data-mode="ai"] {background:radial-gradient(ellipse at 70% 0%,#20625c70,transparent 61%),#081117f7}
+.conversation-top {margin:0;padding:0;border:0;align-items:center}
+.conversation-heading h2 {text-transform:uppercase; font-weight:300;letter-spacing:-.055em}
+.conversation-mark {border:0;padding:0;width:44px;height:44px}
+.channel-portrait,.channel-bud {display:none}
+.channel-portrait {border-radius:50%;object-fit:cover;object-position:50% 7%;filter:grayscale(1)}
+[data-mode="private"] .channel-portrait,[data-mode="ai"] .channel-bud {display:block}
+:is([data-mode="private"],[data-mode="ai"]) .conversation-mark {display:none}
+.stilledev-conversation .conversation-close {background:transparent}
+.conversation-trace {height:35px;margin:6px 0 10px;overflow:hidden}
+.conversation-trace svg {display:block;width:100%;height:100%}
+.conversation-trace path {transform-origin:center;stroke:var(--accent);opacity:.37;fill:none;stroke-width:.7;vector-effect:non-scaling-stroke}
+.stilledev-conversation .conversation-choice {
+    --channel:#b1ffed; min-height:300px; padding:1.26rem 2rem 1.26rem 1.35rem;
+    border-radius:16px;box-shadow:inset 0 1px #f4fffe12;
+    background:radial-gradient(ellipse at var(--light-x,50%) 24%,color-mix(in srgb,var(--channel) 18%,transparent),transparent 60%),
+      repeating-linear-gradient(110deg, transparent 0 12px,#ffffff03 13px,transparent 14px),#07191d;
 }
-.conversation-signal-core i {
-    width: 3px; height: 12px; border-radius: 2px;
-    background: #ade9df; box-shadow: 0 0 12px rgb(117 235 215 / 45%);
+.stilledev-conversation .conversation-choice--private {--channel:#ffdaaa;background-color:#1b1715}
+.conversation-choice-label {letter-spacing:.13em;font-size:10px;}
+.conversation-choice strong {font-size:clamp(20px,3vw,28px);text-transform:uppercase;letter-spacing:-.05em}
+.conversation-choice-detail {min-height:0;max-width:none;color:#b1c6ce;font:14px/1.45 system-ui,sans-serif}
+.conversation-arrow {top:11px;right:17px;font:24px var(--mono);bottom:auto;rotate:-40deg}
+.stilledev-conversation .conversation-shortcuts button {text-decoration:none;padding-left:4px;}
+.conversation-shortcuts span {color:var(--accent)}
+@media (prefers-reduced-motion:no-preference) {
+    .conversation-choice:is(:hover,:focus-visible) .conversation-art img {
+        transform:translate(var(--shift,4px),-5px) rotate(5deg) scale(1.09);
+    }
+    .conversation-choice--ai:is(:hover,:focus-visible) .conversation-art img {
+        transform:translateX(var(--shift,0px)) rotate(32deg) scale(1.1);
+    }
+    .stilledev-conversation[open] .conversation-trace path {animation:wire-breathe 4s ease-in-out infinite alternate}
+    @keyframes wire-breathe {to {transform:scaleY(-.74)}}
 }
-.conversation-signal-core i:nth-child(even) { height: 23px; }
-.conversation-signal-core i:nth-child(3) { height: 34px; }
-
 .conversation-shortcuts {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -218,13 +223,17 @@ body:has(.stilledev-conversation[open]) { overflow: hidden; }
 @media (max-width: 540px) {
     .stilledev-conversation { border-radius: 16px; }
     .conversation-fields, .conversation-options, .conversation-shortcuts { grid-template-columns: minmax(0, 1fr); }
-    .stilledev-conversation .conversation-choice { min-height: 130px; }
+    .stilledev-conversation .conversation-choice { min-height: 144px; padding:16px 35% 16px 15px;align-content:center;gap:6px }
+    .conversation-art {top:50%;left:81%;width:32%;height:auto;aspect-ratio:1;transform:translate(-50%,-50%)}
+    .conversation-choice-detail {font-size:13px}
+    .conversation-arrow {display:none}
+    .conversation-heading h2 {font-size:clamp(17px,5.6vw,27px)}
+    .conversation-heading {gap:8px}
+    .conversation-mark,.channel-portrait,.channel-bud {width:32px;height:32px}
+    .conversation-trace {height:24px}
+    .stilledev-conversation .conversation-shortcuts button {font-size:12px;padding:0 6px}
+    .conversation-shortcuts span {float:right}
     .conversation-choice-detail { min-height: 0; }
-    .conversation-portrait { width: 59%; height: 100%; }
-    .conversation-artwork { width: 100%; height: 100%; }
-    .conversation-artwork img { object-position: 78% 50%; }
-    .conversation-signal { width: 120px; right: 4px; top: -15px; }
-    .conversation-signal > span { width: 76px; }
     .conversation-shortcuts { row-gap: 0; }
 }
 @media (hover: none) { .conversation-hint { display: none; } }
@@ -233,9 +242,13 @@ body:has(.stilledev-conversation[open]) { overflow: hidden; }
     .stilledev-conversation form[data-mode]:not([hidden]), .conversation-options {
         animation: conversation-show .24s cubic-bezier(.2,.7,.2,1) backwards;
     }
-    .conversation-choice:is(:hover, :focus-visible) .conversation-signal > span {
-        animation: conversation-wave 2.4s ease-in-out infinite;
-    }
     @keyframes conversation-show { from { opacity: 0; transform: translateY(7px); } }
-    @keyframes conversation-wave { 50% { transform: scale(1.13); opacity: .62; } }
+
 }
+
+.stilledev-conversation label:focus-within {color:var(--accent)}
+.stilledev-conversation :is(input,textarea):focus {box-shadow:0 0 28px color-mix(in srgb,var(--accent) 8%,transparent)}
+.stilledev-conversation .conversation-prompts button {background:transparent;border-radius:22px}
+.stilledev-conversation .conversation-prompts button:hover {color:var(--accent)}
+#Stage textarea[data-open-conversation] {cursor:pointer!important;caret-color:transparent;}
+#Stage textarea[data-open-conversation]::placeholder {color:#dcfff8;opacity:1}

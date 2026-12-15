@@ -2497,3 +2497,46 @@ body.legal-page[data-legal-theme="light"] { background: #fbfdfd; color: #0b1518;
   .legal-main .legal-header--overview:has(.legal-prism) .legal-subtitle {max-width:min(26ch,55%)}
   .legal-main[lang="sv"] .legal-header--overview:has(.legal-prism) h1 {font-size:clamp(2.8rem,6.65vw,6.3rem)}
 }
+
+/* Keep the same dark harbour light under the reading surface, without a
+   horizontal cut across the camera. The light reading theme stays opaque. */
+@media screen {
+    body.stilledev-policy-open:not(:has(.legal-main[data-legal-theme="light"]))::before {
+        content:""; pointer-events:none; position:fixed; z-index:999996; inset:0;
+        background:
+          radial-gradient(ellipse at 77% 40%,#1d53594d,transparent 48%),
+          radial-gradient(ellipse at 20% 65%,#0d1b32b8,transparent 59%),
+          linear-gradient(180deg,transparent,#040e17a1 24%,#040c15d9 78%,transparent);
+    }
+    .stilledev-policy-reader:has(.legal-main:not([data-legal-theme="light"])) {
+        background:linear-gradient(180deg,transparent,#020a1170 19%,#030a12ac 86%,transparent);
+    }
+    .legal-main:not([data-legal-theme="light"]) .legal-header--overview:has(.legal-prism) {
+        background:radial-gradient(ellipse at 75% 55%,#5ed8cc10,transparent 64%);
+        border-color:transparent; box-shadow:none;
+    }
+    .legal-main:not([data-legal-theme="light"]) .legal-header--overview:has(.legal-prism)::after {
+        background:repeating-radial-gradient(ellipse closest-side at 80% 47%,transparent 0 11px,#a0f4e533 12px,transparent 13px 22px);
+        mask-image:radial-gradient(ellipse closest-side at 72% 54%,transparent 9%,#0008 58%,transparent 96%);
+        opacity:.65;
+    }
+    .legal-main:not([data-legal-theme="light"]) .legal-sidebar {
+        background:linear-gradient(95deg,#060d17a1,transparent);
+        border-color:transparent;box-shadow:none;
+    }
+    .legal-main:not([data-legal-theme="light"]) .legal-prism::before {
+        background:radial-gradient(closest-side,#ffc17022,#4ccbc31c 56%,transparent 88%);
+    }
+    .legal-main:not([data-legal-theme="light"]) .balance::after {
+        inset:87% 2% 2%;
+        background:radial-gradient(ellipse closest-side at 50% 44%,#ffcf8775,transparent 77%),
+          repeating-radial-gradient(ellipse closest-side,#86ece452 0 1px,transparent 2px 6px);
+        mask-image:radial-gradient(ellipse closest-side,black 24%,transparent);
+    }
+}
+@media screen and (prefers-reduced-motion:no-preference) {
+    body.stilledev-policy-open::before {animation:archive-fade .7s ease-out both}
+    @keyframes archive-fade {from {opacity:0}}
+    .balance[data-moving]::after {animation:archive-water 1.8s ease-out infinite}
+    @keyframes archive-water {from {scale:.5;opacity:.9}to {scale:1.26;opacity:.05}}
+}

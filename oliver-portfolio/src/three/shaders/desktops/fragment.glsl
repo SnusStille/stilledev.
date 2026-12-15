@@ -1,15 +1,16 @@
 uniform sampler2D uTexture;
-uniform float uScrollDepth;
+uniform sampler2D uEditor;
 uniform float uMessageIntensity;
 
 varying vec2 vUv;
-varying float vScrollIntensity;
+
 varying float vMessageIntensity;
 
 void main() {
-    vec2 scrollUv = vec2(vUv.x, vUv.y + uScrollDepth * vScrollIntensity);
-    vec4 color = texture2D(uTexture, scrollUv);
-
+    // Monitor 0 (right) has U in [0,.5]. The imported atlas allocates
+    // different heights to the two panels.
+    vec2 panel = vec2(vUv.x + .5 - vMessageIntensity, vUv.y / mix(.329,.355,vMessageIntensity));
+    vec4 color = texture2D(uEditor, panel);
     vec2 messageUv = vec2(vUv.x, vUv.y + 0.5);
     vec4 messageColor = texture2D(uTexture, messageUv);
 

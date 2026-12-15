@@ -11,7 +11,7 @@ const PARALLAX_INTENSITY = 1;
 const PARALLAX_SPEED = 0.6;
 const contactPosition = {
   portrait: new Vector3(0, -8, 12),
-  landscape: new Vector3(0, -8.5, 10.1),
+  landscape: new Vector3(0, -8.5, 10.7),
 };
 const contactFocus = {
   portrait: new Vector3(0, -9.4, 0),

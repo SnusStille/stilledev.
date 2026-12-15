@@ -15,7 +15,6 @@ const FRAME_INDEXES = {
   "default-1": 1,
   "default-2": 2,
   "default-3": 3,
-  sleeping: 4,
   "proud-0": 12,
   "proud-1": 13,
   "proud-2": 14,
@@ -31,7 +30,7 @@ const uniforms = { uFrame: { value: 0 } };
 
 const sceneFrames: Record<"intro" | "contact", keyof typeof FRAME_INDEXES> = {
   intro: "default-0",
-  contact: "sleeping",
+  contact: "proud-0",
 };
 
 const init = () => {
@@ -39,8 +38,9 @@ const init = () => {
   scheduleBlinkInterval();
 };
 
+let blinkTimer: gsap.core.Tween | undefined;
 const scheduleBlinkInterval = () => {
-  gsap.delayedCall(3 + Math.random() * 3, () => {
+  blinkTimer = gsap.delayedCall(3 + Math.random() * 3, () => {
     scheduleBlinkInterval();
     blink();
   });
@@ -84,15 +84,6 @@ const canBlink = (): boolean => {
   return false;
 };
 
-const wakeUp = () => {
-  sceneFrames.contact = "proud-0";
-  const tl = gsap.timeline();
-  tl.set(sceneFrames, { contact: "contact-transition-0" }, 0);
-  tl.set(sceneFrames, { contact: "contact-transition-1" }, 0.4);
-  tl.set(sceneFrames, { contact: "contact-transition-2" }, 0.43);
-  tl.set(sceneFrames, { contact: "proud-0" }, 0.46);
-};
-
 const wave = () => {
   const tl = gsap.timeline();
 
@@ -124,16 +115,10 @@ const tick = () => {
 };
 
 const destroy = () => {
+  blinkTimer?.kill();
+  gsap.killTweensOf(blinkFrame);
+  blinkFrame.value = 0;
   gsap.ticker.remove(tick);
 };
 
-// Back to the sleeping face without tearing anything down. The scene is rebuilt
-// on every route change, and the frame it inherits from the previous visit was
-// "proud" — awake and smiling while the body was asleep again.
-const reset = () => {
-  sceneFrames.intro = "default-0";
-  sceneFrames.contact = "sleeping";
-  blinkFrame.value = 0;
-};
-
-export const face = { init, destroy, reset, getMaterial, FRAME_INDEXES, wakeUp, wave };
+export const face = { init, destroy, getMaterial, FRAME_INDEXES, wave };

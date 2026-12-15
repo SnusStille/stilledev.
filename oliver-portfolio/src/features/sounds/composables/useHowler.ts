@@ -4,7 +4,6 @@ import { Howler } from "howler";
 import { lerp } from "../../../utils/math";
 import { isFeatureEnabled } from "../../../utils/features";
 import { projectId } from "../../../composables/useRouteObserver";
-import { tick as contactTick, stopSnoreRepetition } from "../core/contact";
 import { tick as roomTick } from "../core/room";
 import { sounds } from "../definitions/sounds";
 import { getSoundsHowl, playSound } from "../utils/sounds";
@@ -65,7 +64,6 @@ export const useHowler = () => {
 
   const tick = () => {
     if (!howlerUnlocked.value) return;
-    contactTick(soundsEnabled.value && !document.hidden);
     roomTick();
 
     const target = soundsEnabled.value ? 1 : 0;
@@ -135,6 +133,5 @@ export const useHowler = () => {
     window.removeEventListener("wheel", handleWheel);
     document.removeEventListener("visibilitychange", updateMediaMute);
     for (const event of mediaEvents) document.removeEventListener(event, updateMediaMute, true);
-    stopSnoreRepetition();
   });
 };

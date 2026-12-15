@@ -23,15 +23,23 @@ void main() {
 
     // 0 on the face, 1 at the back of the skull. The skull is deepest at the
     // back, which is where the hairline needs to sit lowest.
-    float back = smoothstep(0.92, 1.32, vLocal.z);
+
     float front = 1.0 - smoothstep(0.52, 1.02, vLocal.z);
     float temple = smoothstep(0.42, 0.82, absSide);
 
     // The sculpted fringe in the mesh carries the front shape, so the cap's
     // front hairline sits above it and only closes the crown. At the back and
     // sides — where the exported hair geometry stops — it drops to the nape.
-    float hairlineY = mix(5.56, 6.00, front) - 0.09 * temple * front;
-    float cap = smoothstep(hairlineY - 0.05, hairlineY + 0.06, vLocal.y);
+    // Follow the occipital curve down to a soft nape and arc above each ear.
+    // Preserve the full coverage of the sculpted part over the forehead.
+    float occipital = smoothstep(.91, 1.35, vLocal.z);
+    float taper = occipital * (1.0 - .28 * temple);
+    float hairlineY = mix(5.56,6.0,front) - .09*temple*front
+                    - .455*taper - .068*temple*(1.-front)
+                    + .078*temple*exp(-pow(abs(vLocal.z-.84)*5.5,2.));
+    float height = vLocal.y - hairlineY;
+    float width = mix(.079, .31, max(taper, temple*(1.-front)));
+    float cap = smoothstep(-.016, width, height);
 
     // Keep the ears clear. The sculpted hair mask is also removed around them.
     vec3 earCenter = side < 0.0 ? vec3(-0.122, 5.46, 0.89) : vec3(1.115, 5.48, 0.73);
@@ -44,7 +52,12 @@ void main() {
     // painted straight across the forehead.
     float sculpted = smoothstep(0.12, 0.62, vHairLock);
     float hairMask = max(cap, sculpted * (1.0 - ear));
-    hairMask = smoothstep(0.02, 0.14, hairMask);
+    // Soft, fixed-in-bind-space stubble. Strong only through the fade.
+    vec3 hash = fract(vLocal*vec3(132.47, 215.7, 152.9));
+    hash += dot(hash,hash.yzx+19.19);
+    float fiber = fract((hash.x+hash.y)*hash.z)-.5;
+    float detail = 1.-smoothstep(.004,.019,length(fwidth(vLocal)));
+    hairMask = clamp(hairMask + fiber*.52*hairMask*(1.-hairMask)*detail,0.,1.);
 
     // Soft form shading from the surface normal: a soft light from above and
     // slightly in front of the head, never skin colour bleeding into the hair.
@@ -62,7 +75,8 @@ void main() {
     hair *= 1.0 - 0.4 * part * smoothstep(5.93, 6.18, vLocal.y);
 
     float fade=smoothstep(5.45,5.92,vLocal.y);
-    hair=mix(hair*.52+vec3(.097,.058,.031),hair,fade);
+    vec3 crop=vec3(.154,.091,.063)+vec3(.075,.052,.043)*fiber*detail;
+    hair=mix(crop,hair, max(fade,sculpted));
     vec3 skin = tex.rgb * vec3(1.0, 0.97, 0.94);
     tex.rgb = mix(skin, hair, hairMask);
 

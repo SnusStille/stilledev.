@@ -17,6 +17,45 @@
     let sceneLock;
     let stageLock;
 
+    // A small signal made only from local geometry. No audio or message data.
+    const trace = dialog.querySelector(".conversation-trace");
+    const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+    const svgNS = "http://www.w3.org/2000/svg";
+    const wire = document.createElementNS(svgNS,"svg");
+    wire.setAttribute("viewBox","0 0 680 36");
+    wire.setAttribute("preserveAspectRatio","none");
+    for (let i=0;i<8;i++) {
+        const path = document.createElementNS(svgNS,"path");
+        let d = "";
+        for(let x=0;x<=680;x+=4) {
+            const u=(x-340)/75;
+            const y=18+(9+1.1*i)*Math.sin(3*u+i*.42)*Math.exp(-u*u*.35);
+            d+=(x?"L":"M")+x+","+y.toFixed(2);
+        }
+        path.setAttribute("d",d);
+        path.style.animationDelay=(-.21*i)+"s";
+        wire.appendChild(path);
+    }
+    trace.appendChild(wire);
+    for(const choice of choices.querySelectorAll(".conversation-choice")){
+        choice.addEventListener("pointermove",e=>{
+            if(reduced.matches || e.pointerType==="touch") return;
+            const box=choice.getBoundingClientRect();
+            const p=(e.clientX-box.left)/box.width;
+            choice.style.setProperty("--light-x",p*100+"%");
+            choice.style.setProperty("--shift",(p-.5)*24+"px");
+        });
+        choice.addEventListener("pointerleave",()=>{
+            choice.style.removeProperty("--light-x");choice.style.removeProperty("--shift");
+        });
+    }
+    let pulse;
+    dialog.addEventListener("input",()=>{
+        if(reduced.matches || !wire.animate) return;
+        pulse?.cancel();
+        pulse=wire.animate([{transform:"scaleY(.5)"},{transform:"scaleY(1.18)"},{transform:"scaleY(1)"}],{duration:380});
+    });
+
     function select(mode) {
         choices.hidden = Boolean(mode);
         for (const form of forms) form.hidden = form.dataset.mode !== mode;
@@ -172,7 +211,13 @@
         button.addEventListener("click", () => select(button.dataset.selectMode));
     });
     dialog.addEventListener("keydown", event => {
-        if (event.key === "Escape" || isTyping(event.target)) return;
+        if (event.key === "Escape" && !event.isComposing) {
+            event.preventDefault();
+            if(dialog.dataset.mode==="menu") dialog.close();
+            else select("");
+            return;
+        }
+        if (isTyping(event.target)) return;
         if (dialog.dataset.mode !== "menu") return;
         if (event.key === "1" || event.key === "2") {
             event.preventDefault();

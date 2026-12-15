@@ -1,3 +1,4 @@
+import { schooner, meteor } from "./contact/schooner";
 import { post } from "./post";
 import { exposure, updateDay, endDay } from "./daylight";
 import { architecture } from "./architecture";
@@ -17,7 +18,7 @@ const uniforms = {
   uSun: { value: sky.clone() }, uAir: { value: air.clone() },
   uCursor: { value: new Vector2() },
   uClock: { value: 0 },
-  uBeacon: { value: 0 },
+  uBeacon: { value: 0 }, uMeteor: meteor,
   uHarbour: { value: 0 },
   uRatio: { value: 1 },
 };
@@ -29,6 +30,7 @@ const move = (e: PointerEvent) => {
 const planes: Mesh<PlaneGeometry, ShaderMaterial>[] = [];
 function init() {
   armillary.init();
+  schooner.init();
   climate.init();
   endDay();
   uniforms.uSun.value.copy(sky);
@@ -56,6 +58,7 @@ function tick(time: number) {
   uniforms.uBeacon.value = reduced.matches ? 1 : Number(callsign[Math.floor(time/.18)%callsign.length]);
   architecture.tick();
   post.tick(time);
+  schooner.tick(time);
   uniforms.uSun.value.copy(exposure);
   uniforms.uAir.value.lerp(air,.018);
   armillary.tick(time, sceneWeights.about, threeSizes.pixelRatio);
@@ -67,6 +70,7 @@ function tick(time: number) {
 }
 function destroy() {
   armillary.destroy();
+  schooner.destroy();
   climate.destroy();
   endDay();
   window.removeEventListener("pointermove", move);

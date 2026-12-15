@@ -1057,3 +1057,32 @@ html[data-prelaunch-veil="true"] :is(.studio-atlas,.studio-horizon,.studio-code)
   .studio-address {gap:4px}
 }
 @media (forced-colors:active) { .studio-address h2 {color:CanvasText} }
+
+/* Extend the sky underneath the navigation. Keep both ends of the photograph
+   open to the lights in the actual 3D scene. */
+.studio-horizon {
+  background:
+    radial-gradient(ellipse at 68% 53%,#2255584a,transparent 58%),
+    radial-gradient(ellipse at 6% 60%,#030d17b0,transparent 60%),
+    linear-gradient(115deg,#05152077,#06142141 68%,#130e155e);
+  mask-image:linear-gradient(180deg,transparent 0,#000b 23%,black 73%,transparent 100%);
+}
+.studio-horizon::after {
+  inset:1% 0;
+  background:linear-gradient(113deg,transparent 40%,#b4eaff0b 51%,transparent 62%),
+    radial-gradient(ellipse at 86% 67%,#ffb26c19,transparent 45%);
+  transform:none; mask-image:radial-gradient(closest-side at 68% 55%,black,transparent);
+}
+.studio-atlas::before {
+  content:""; position:absolute; inset:-9%;pointer-events:none;z-index:-1;
+  background:radial-gradient(closest-side,#040d16cc 24%,#07203470 66%,#48869b27 72%,transparent);
+}
+#studio-earth {
+  mask-image:radial-gradient(circle closest-side,black 93%,#000b 99%,transparent 116%);
+}
+@media (prefers-reduced-motion:no-preference) {
+    .studio-horizon {animation:coast-fade .82s ease-out both}
+    @keyframes coast-fade {from {opacity:0}}
+    .atlas-controls button {transition:color .3s ease,text-shadow .3s ease}
+    .atlas-controls button:is(:hover,:focus-visible) {text-shadow:0 0 16px #91ffe2;color:#fff4d4}
+}
