@@ -1057,10 +1057,24 @@ html[data-prelaunch-veil="true"] :is(.studio-atlas,.studio-horizon,.studio-code)
   .studio-address {gap:4px}
 }
 @media (forced-colors:active) { .studio-address h2 {color:CanvasText} }
-/* Single opaque backdrop: no moving scene showing through the contact page. */
+/* The shared Work / audio / Close pill is drawn in the scene underneath.
+   Reserve the same clear strip as Legal, keeping the opaque panel below it. */
 body.stilledev-contact-open:not(.stilledev-policy-open) .studio-horizon {
-  background:radial-gradient(ellipse at 70% 50%,#153446,#081421 51%,#03090f 92%);
+  top:clamp(96px,15vh,150px);
+  background:radial-gradient(ellipse 75% 48% at 70% 50%,#153446,#081421 51%,#03090f 100%);
   mask-image:none;
 }
-.studio-horizon::after {display:none}
+.studio-horizon::after {
+  inset:auto 0 100%;
+  height:20px;
+  background:linear-gradient(transparent,#03090f);
+  transform:none;
+  mask-image:none;
+}
+@media (max-width:620px) {
+  body.stilledev-contact-open:not(.stilledev-policy-open) .studio-horizon {
+    top:max(78px,calc(env(safe-area-inset-top) + 64px));
+  }
+  .studio-horizon::after {height:12px}
+}
 #studio-earth {contain:paint}
