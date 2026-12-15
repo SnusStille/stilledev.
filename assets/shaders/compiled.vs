@@ -2612,6 +2612,8 @@ uniform sampler2D tMap;
 uniform sampler2D tVideo;
 uniform sampler2D tNormal;
 uniform sampler2D tRefraction;
+uniform float uBadgeMotion;
+uniform float uBadgePulse;
 uniform float uAlpha;
 uniform float uNormalScale;
 uniform float uScrollDelta;
@@ -2639,13 +2641,21 @@ void main() {
     float side = axisX.x*axisY.y < axisX.y*axisY.x ? -1.0 : 1.0;
     vec3 orient = vec3(side, 1.0, side);
     vec3 pos = position * orient;
+    // In-plane pendulum and a breathing lens. These run from the renderer
+    // clock, independently of touch deltas and CPU-side Euler updates.
+    float swing = uBadgeMotion*(.34*sin(time*1.83)+.075*sin(time*3.66));
+    mat2 swivel=mat2(cos(swing),sin(swing),-sin(swing),cos(swing));
+    pos.xy=swivel*pos.xy;
+    pos*=1.+uBadgeMotion*(.092*cos(time*1.83)+.023*uBadgePulse);
+    vec3 turnedNormal = normal * orient;
+    turnedNormal.xy = swivel*turnedNormal.xy;
 
     //pos.x -= cos(pos.y * 8.0) * 0.02 * uScrollDelta;
     //pos.z -= sin(pos.y * 8.0) * 0.02 * uScrollDelta;
 
     vPos = pos;
     vWorldPos = vec3(modelMatrix * vec4(pos, 1.0));
-    vNormal = normalMatrix * (normal * orient);
+    vNormal = normalMatrix * turnedNormal;
     vCameraPos = cameraPosition;
     vViewDir = -vec3(modelViewMatrix * vec4(pos, 1.0));
     vMUV = reflectMatcap(vWorldPos, vNormal);
@@ -2739,6 +2749,9 @@ void main() {
 
     color.rgb = pow(color.rgb*1.0, vec3(1.5));
     color.rgb = studioMetal(color.rgb, vNormal, vViewDir, vPos, time);
+    float polish=abs(vPos.y+.45*vPos.x-.43*sin(1.83*time));
+    vec3 flash=vec3(.62,.85,.96)*uBadgeMotion*(.52+.48*uBadgePulse)*exp(-polish*42.);
+    color.rgb+=flash;
     // Keep the type legible while the large moving face crosses it.
     vec2 screen = gl_FragCoord.xy / resolution;
     float ink = texture2D(tRefraction, screen).r;
@@ -3958,6 +3971,8 @@ uniform sampler2D tMap;
 uniform sampler2D tVideo;
 uniform sampler2D tNormal;
 uniform sampler2D tRefraction;
+uniform float uBadgeMotion;
+uniform float uBadgePulse;
 uniform float uAlpha;
 uniform float uNormalScale;
 uniform float uScrollDelta;
@@ -3987,13 +4002,21 @@ void main() {
     float side = axisX.x*axisY.y < axisX.y*axisY.x ? -1.0 : 1.0;
     vec3 orient = vec3(side, 1.0, side);
     vec3 pos = position * orient;
+    // In-plane pendulum and a breathing lens. These run from the renderer
+    // clock, independently of touch deltas and CPU-side Euler updates.
+    float swing = uBadgeMotion*(.34*sin(time*1.83)+.075*sin(time*3.66));
+    mat2 swivel=mat2(cos(swing),sin(swing),-sin(swing),cos(swing));
+    pos.xy=swivel*pos.xy;
+    pos*=1.+uBadgeMotion*(.092*cos(time*1.83)+.023*uBadgePulse);
+    vec3 turnedNormal = normal * orient;
+    turnedNormal.xy = swivel*turnedNormal.xy;
 
     pos.x += cos(pos.y * 6.0 + uScrollDelta * 2.0) * 0.005 * uScrollDelta;
     pos.z += sin(pos.y * 6.0 + uScrollDelta * 2.0) * 0.005 * uScrollDelta;
 
     vPos = pos;
     vWorldPos = vec3(modelMatrix * vec4(pos, 1.0));
-    vNormal = normalMatrix * (normal * orient);
+    vNormal = normalMatrix * turnedNormal;
     vCameraPos = cameraPosition;
     vViewDir = -vec3(modelViewMatrix * vec4(pos, 1.0));
     vMUV = reflectMatcap(vWorldPos, vNormal);
@@ -4086,7 +4109,9 @@ void main() {
     float band = abs(vPos.y-.36*vPos.x-.53*sin(time*.61+uScrollDelta*.22));
     color += vec3(.17,.57,.72)*rim*rim + vec3(.28,.39,.45)*exp(-band*30.);
     color += vec3(.16,.22,.28) * (.7+.3*cos(vPos.y*11.+time*.5));
-    gl_FragColor = vec4(studioMetal(color, vNormal, vViewDir, vPos, time), uAlpha);
+    float polish=abs(vPos.y+.45*vPos.x-.43*sin(1.83*time));
+    vec3 flash=vec3(.62,.85,.96)*uBadgeMotion*(.52+.48*uBadgePulse)*exp(-polish*42.);
+    gl_FragColor = vec4(flash+studioMetal(color, vNormal, vViewDir, vPos, time), uAlpha);
 }{@}HomeVideoShader.glsl{@}#!ATTRIBUTES
 
 #!UNIFORMS

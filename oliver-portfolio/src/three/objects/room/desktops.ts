@@ -46,6 +46,7 @@ const setupMesh = () => {
   g2.setAttribute("messageIntensity", new BufferAttribute(messageIntensity2, 1));
 
   geometry = mergeGeometries([g1,g2]);
+  const editor=terminal.init([g1,g2]);
   g1.dispose();
   g2.dispose();
 
@@ -59,7 +60,7 @@ const setupMesh = () => {
     fragmentShader,
     vertexShader,
     uniforms: {
-      uEditor: { value: terminal.init() },
+      uEditor: { value: editor },
       uTexture: { value: texture },
       ...uniforms,
     },

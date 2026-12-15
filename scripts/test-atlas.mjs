@@ -221,7 +221,7 @@ const close = (a, b, epsilon = 1e-8) => assert(Math.abs(a - b) < epsilon, `${a} 
 {
     const app = await boot({ reduced: true, iso: "2026-07-14T12:00:00Z", width: 900, dpr: 3 });
     const { api } = app;
-    assert.equal(api.state().pixels, 1050, "Canvas backing store is capped at 1050px");
+    assert.equal(api.state().pixels, 840, "Canvas backing store is capped at 840px");
     assert.equal(app.raf.size, 0, "Reduced motion schedules no perpetual frame loop");
     const turn = api.state().drawnTurn;
     app.tick(4000);

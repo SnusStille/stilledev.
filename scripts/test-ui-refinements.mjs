@@ -27,8 +27,8 @@ const bundle = read("assets/js/app.1780406240914.js");
     assert.equal((home.match(/button type="button" aria-label="[^"]+" data-turn=/g) || []).length, 3,
         "West, centre and east turn controls remain");
     assert(/id="studio-earth"[^>]+Drag to orbit or use the globe controls/.test(home));
-    assert(home.includes('stilledev-atlas.js?v=7') && home.includes('stilledev-contact-links.css?v=24'));
-    assert(home.includes('stilledev-scene-labels.css?v=2') && home.includes('window._CACHE_="1780406240914"') && home.includes('.js?v=argent-9'));
+    assert(home.includes('stilledev-atlas.js?v=8') && home.includes('stilledev-contact-links.css?v=25'));
+    assert(home.includes('stilledev-scene-labels.css?v=2') && home.includes('window._CACHE_="1780406240914"') && home.includes('.js?v=argent-10'));
 }
 
 /* Labs, basic Labs and BudAI all use the landing page's real NB Architekt weights. */

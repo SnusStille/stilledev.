@@ -1,9 +1,10 @@
-import { Box3, CanvasTexture, LinearFilter, Mesh } from "three";
+import { Box3, CanvasTexture, LinearFilter, Mesh, type BufferGeometry } from "three";
 import { ref } from "vue";
 import { raycast } from "../../utils/raycast";
 import type { ClickableBox3 } from "../../types";
 import { tide } from "./tide";
-import source from "./tide.ts?raw";
+import source from "./stille.ts?raw";
+import { stille } from "./stille";
 import { sceneWeights } from "../../../animations/scenes";
 
 // The editor and its output share one unlit atlas and the actual imported
@@ -13,16 +14,24 @@ export const editorOpen = ref(false);
 export const paused = ref(false);
 export const offset = ref(0);
 const still = matchMedia("(prefers-reduced-motion: reduce)");
-const hit: ClickableBox3 = new Box3();
-hit.hoverSound = "hover";
-hit.onClick = () => { editorOpen.value = true; };
+export const art = ref(false);
+export function openScreen(design:boolean) {
+  art.value=design;
+  editorOpen.value=true;
+}
+const screens = [false,true].map(design=>{
+  const hit:ClickableBox3=new Box3();
+  hit.hoverSound="hover";
+  hit.onClick=()=>openScreen(design);
+  return {hit,local:new Box3()};
+});
 const surface = document.createElement("canvas");
 surface.width = 1080;
 surface.height = 360;
 const ctx = surface.getContext("2d")!;
 let texture: CanvasTexture | null = null;
 let elapsed = 0, last = 0;
-const tokens = /(\b(?:export|const|function|return|as)\b|\b(?:cos|sin|tide)\b|\d+|number)/g;
+const tokens = /(\b(?:export|const|function|return|as)\b|\b(?:cos|sin|stille)\b|\d+|number)/g;
 
 function paint() {
   const phase = elapsed * .68 + offset.value;
@@ -30,8 +39,8 @@ function paint() {
   ctx.fillRect(0,0,1080,360);
   ctx.font = "16px monospace";
   ctx.fillStyle="#a5c4db";
-  ctx.fillText("01  /  OUTPUT", 26, 34);
-  ctx.fillText("02  /  tide.ts", 568, 34);
+  ctx.fillText("01  /  STILLEDEV   •   TIDE", 26, 34);
+  ctx.fillText("02  /  stille.ts", 568, 34);
   ctx.fillStyle = "#5affd3";
   ctx.fillRect(567,48,143,2);
   ctx.fillRect(1018,23,11,11);
@@ -62,7 +71,7 @@ function paint() {
     let x=595;
     for (const token of line.split(tokens)) {
       ctx.fillStyle= /^(export|const|function|as|return)$/.test(token)?"#f59dca":
-        /^(cos|sin|tide)$/.test(token)?"#70f9e4":/^(\d+|number)$/.test(token)?"#ffd482":"#d6edff";
+        /^(cos|sin|stille)$/.test(token)?"#70f9e4":/^(\d+|number)$/.test(token)?"#ffd482":"#d6edff";
       ctx.fillText(token,x,y);
       x+=ctx.measureText(token).width;
     }
@@ -73,7 +82,25 @@ function paint() {
   if(texture) texture.needsUpdate = true;
   if(editorOpen.value) {
     const target = document.querySelector<HTMLCanvasElement>("#tide-output");
-    target?.getContext("2d")?.drawImage(surface,0,0,540,360,0,0,540,360);
+    const preview=target?.getContext("2d");
+    if(preview && art.value)preview.drawImage(surface,0,0,540,360,0,0,540,360);
+    if(preview && !art.value){
+      preview.fillStyle="#071421";
+      preview.fillRect(0,0,540,360);
+      preview.save();
+      preview.translate(270,180);
+      preview.scale(.86+.14*Math.cos(phase),1);
+      preview.strokeStyle="#a5efed";
+      preview.lineWidth=4;
+      preview.beginPath();preview.arc(0,0,126,0,Math.PI*2);preview.stroke();
+      preview.beginPath();
+      for(let k=-100;k<=100;k++)preview.lineTo(...stille(k/100));
+      preview.lineWidth=34;
+      preview.lineCap="round";
+      const foil=preview.createLinearGradient(-40,-80,60,90);
+      foil.addColorStop(0,"#fff");foil.addColorStop(.38,"#87b1c7");foil.addColorStop(.7,"#defcf3");foil.addColorStop(1,"#86a2b1");
+      preview.strokeStyle=foil;preview.stroke();preview.restore();
+    }
     target?.parentElement?.querySelector("pre")?.replaceChildren(code.slice(0,end));
   }
 }
@@ -98,19 +125,27 @@ export function saveTide(){
   const url=link.href;
   window.setTimeout(()=>URL.revokeObjectURL(url),1200);
 }
-function init(){
+function init(panels:BufferGeometry[]){
   texture = new CanvasTexture(surface);
   texture.flipY=false;
   texture.generateMipmaps=false;
   texture.minFilter=LinearFilter;
-  if(!raycast.boxesToCheck.includes(hit)) raycast.boxesToCheck.push(hit);
+  screens.forEach(({hit,local},i)=>{
+    const panel=panels[i]!;
+    panel.computeBoundingBox();
+    local.copy(panel.boundingBox!);
+    if(!raycast.boxesToCheck.includes(hit))raycast.boxesToCheck.push(hit);
+  });
   paint();
   return texture;
 }
 function tick(mesh:Mesh, typing:boolean) {
-  if(document.hidden || sceneWeights.hero < .85) { hit.makeEmpty();return; }
-  if(editorOpen.value) hit.makeEmpty();
-  else hit.setFromObject(mesh);
+  const hidden=document.hidden || sceneWeights.hero < .85;
+  for(const {hit,local} of screens) {
+    if(hidden || editorOpen.value)hit.makeEmpty();
+    else hit.copy(local).applyMatrix4(mesh.matrixWorld);
+  }
+  if(hidden)return;
   const now=performance.now();
   if (still.matches || paused.value || (!typing && !editorOpen.value)) {last=now;return;}
   if(now-last<90) return;
@@ -119,8 +154,10 @@ function tick(mesh:Mesh, typing:boolean) {
   paint();
 }
 function destroy(){
-  const index=raycast.boxesToCheck.indexOf(hit);
-  if(index>=0) raycast.boxesToCheck.splice(index,1);
+  for(const {hit} of screens) {
+    const index=raycast.boxesToCheck.indexOf(hit);
+    if(index>=0) raycast.boxesToCheck.splice(index,1);
+  }
   editorOpen.value=false;
   texture?.dispose();
   texture=null;

@@ -351,7 +351,7 @@
         ctx.restore();
         meridian(t,false);
         ctx.save();
-        ctx.globalAlpha=.87;
+        ctx.globalAlpha=1;
         paintOcean(sunView);
         ctx.restore();
 
@@ -404,7 +404,23 @@
         polarLight(t);
         meridian(t,true);
         // A grazing point of white light and its two horizontal anamorphic flares.
-        const shine = .85+.15*Math.sin(t*.8);
+        // The studio's signal travels out from the illuminated limb.
+        const bass=reduced.matches ? 0 : (globalThis.StilledevMusic?.pulse?.()||0);
+        const shine = .76+.12*Math.sin(t*.8)+.12*bass;
+        ctx.save();
+        ctx.globalCompositeOperation="lighter";
+        const burn=ctx.createLinearGradient(-1.22,0,1.22,0);
+        burn.addColorStop(0,"#ff954200");burn.addColorStop(.5,"#ffd28c88");burn.addColorStop(1,"#69f5ff00");
+        ctx.strokeStyle=burn;
+        const passage=(t*.105+.12)%1;
+        for(let i=0;i<6;i++) {
+            ctx.lineWidth=.002+i*.00065;
+            ctx.globalAlpha=(1-i/6)*(.35+.55*bass);
+            ctx.beginPath();
+            ctx.arc(0,0,1.014+i*.012,passage*tau-.52+i*.02,passage*tau+.61-i*.07);
+            ctx.stroke();
+        }
+        ctx.restore();
         ctx.save();
         ctx.globalAlpha=shine*(.4+.6*intensity);
         beacon(limbX,limbY,.151,true);
@@ -461,11 +477,11 @@
     }
     function animate(now) {
         if (!running) return;
-        if (now - last >= (hold ? 16 : 42)) draw(now);
+        if (now - last >= (hold ? 24 : 50)) draw(now);
         if (!reduced.matches) frame = requestAnimationFrame(animate);
     }
     function resize() {
-        const next = Math.min(1050, Math.round(canvas.clientWidth * Math.min(devicePixelRatio, 2)));
+        const next = Math.min(840, Math.round(canvas.clientWidth * Math.min(devicePixelRatio, 1.65)));
         if (next === pixels) return;
         pixels = canvas.height = canvas.width = next; refresh();
     }

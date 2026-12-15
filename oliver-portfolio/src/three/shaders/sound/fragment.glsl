@@ -1,3 +1,4 @@
+uniform float uFin,uKick;
 varying vec2 vUv;
 uniform float uMeteor;
 uniform float uClock, uRatio, uHarbour, uBeacon;
@@ -53,7 +54,7 @@ void main() {
     float bezel=1.-smoothstep(0.,aa*1.6,abs(r-.456));
     float ticks=step(.73,cos(48.*a+t))*(1.-smoothstep(.001,.005,abs(r-.45)));
     float head=length(dial-.414*vec2(cos(.68*t),sin(.68*t)));
-    col += vec3(.08,.38,.49)*(bezel*.52+ticks*.88);
+    col += vec3(.08,.38,.49)*(bezel*.52+ticks*.88)*(1.+uKick);
     col += vec3(.56,1.,.81)*exp(-head*85.);
     col += vec3(.19,.62,.7)*stars;
 #else
@@ -65,7 +66,7 @@ void main() {
     float glow = exp(-abs(h)*(h<0.?29.:7.))*silk;
     float farGlow = exp(-16.*abs(sky.y-.31+.15*sin(x*3.1+t*.45)));
     vec3 col = vec3(.016,.039,.061)+vec3(.018,.074,.11)*exp(-abs(p.y)*4.);
-    col += (.54+.46*sin(x*4.+t*.35))*(vec3(.06,.48,.41)*glow + vec3(.13,.18,.46)*farGlow);
+    col += (.54+.16*uKick+.46*sin(x*4.+t*.35))*(vec3(.06,.48,.41)*glow + vec3(.13,.18,.46)*farGlow);
     // Folds of emissive light around a crescent above the desk.
     float striation = .5+.5*cos(150.*x + 4.*sin(18.*x+.5*t));
     float fold = h+.076*cos(x*9.+t*.67);
@@ -137,6 +138,22 @@ void main() {
         vec2 boat=vec2((vUv.x-.275)*uRatio-.061*sin(.42*t),sea+.039+.0016*sin(t*4.));
         float sail=hull(boat,pix);
         col=mix(col,mix(vec3(.04,.06,.10),vec3(.94,.72,.52),smoothstep(-.002,.007,boat.y)),sail*uHarbour);
+    }
+    if(uFin>=0.) {
+        // Curved dorsal, submerged shadow and a widening wake. Position
+        // relative to the shore so the dorsal breaks the moving waterline.
+        vec2 q=vec2((vUv.x-mix(-.24,1.24,uFin))*uRatio,sea+.050+.003*sin(uFin*27.));
+        float w=min(1.,uRatio*1.72);
+        q/=w;
+        float h=clamp(q.y/.067,0.,1.);
+        float left=-.032+.047*h-.06*h*h;
+        float right=.048-.093*pow(h,1.32);
+        float blade=cut(max(max(left-q.x,q.x-right),max(-q.y,q.y-.067)),pix);
+        float shadow=exp(-abs(q.y+.003)*137.-abs(q.x)*16.);
+        float foam=exp(-abs(q.y+.008+.09*q.x)*390.)*exp(-abs(q.x)*8.);
+        col=mix(col,vec3(.008,.025,.048),shadow*.87);
+        col=mix(col,vec3(.016,.043,.066)+vec3(.18,.28,.31)*smoothstep(right-.009,right,q.x),blade);
+        col+=vec3(.47,.86,.92)*foam*(.5+.45*sin(263.*q.x-4.*t));
     }
     // A brass signal from the schooner, reflected in the same sea.
     if (uMeteor>=0.0 && uHarbour>.01) {

@@ -1,3 +1,4 @@
+import { surprise } from "../contact/visitor";
 import { resources } from "../../../utils/resources";
 import { Mesh, Vector3, Vector4, Euler, Group, ShaderMaterial, LinearSRGBColorSpace } from "three";
 import { scene } from "../../core/scene";
@@ -162,6 +163,10 @@ const tick = () => {
   if (isContact) {
     transform.position.copy(contactPosition);
     transform.rotation.copy(contactRotation);
+    const jump=surprise();
+    transform.position.y+=jump*.32;
+    transform.rotation.z+=jump*.116;
+    transform.rotation.y+=jump*.58;
     uniforms.uProgress.value = 0;
     uniforms.uAmbientStrength.value = 0;
     transform.visible = true;

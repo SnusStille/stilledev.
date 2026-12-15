@@ -8,7 +8,7 @@ import { runInNewContext } from "node:vm";
 const bundle = readFileSync("dist/assets/js/app.1780406240914.js", "utf8");
 const scene = JSON.parse(readFileSync("dist/assets/data/uil.json", "utf8"));
 const shaders = readFileSync("dist/assets/shaders/compiled.vs", "utf8");
-const motionStart = bundle.indexOf("function studioMarkMotion(");
+const motionStart = bundle.indexOf("function studioPaneCopy(");
 assert(motionStart >= 0);
 assert(bundle.includes("_this.startRender(studioMarkMotion(_this));"), "About uses the restored callback");
 assert(!bundle.includes("studioMarkMotion(_this, true)"), "Chamber has no autonomous badge callback");
@@ -24,7 +24,7 @@ assert(particleShader.indexOf("pos = mix(pos, halo, orbit);") < particleShader.i
 assert(particleShader.includes("mix(1.0, .46, orbit)") && particleShader.includes("color=vec3(.96,.982,1.)"),
     "Hoop retains its fine point scale and neutral silver glints");
 assert(particleShader.includes("pos = mix(pos, basePos, pow(random.z, 200.0));"), "Historic particle anchors remain intact");
-assert(bundle.includes('assets/shaders/compiled.vs?v=argent-6'), "The updated shader is cache-busted with the app");
+assert(bundle.includes('assets/shaders/compiled.vs?v=argent-7'), "The updated shader is cache-busted with the app");
 assert(!shaders.includes("{@}StudioGrains.glsl{@}"), "No duplicate chamber particle simulation remains");
 
 for(const key of ["2_About","8_ParticleTest","18_TreeScene"]) {
@@ -40,10 +40,19 @@ class Vector2 {
     constructor(x=0,y=0){this.x=x;this.y=y;}
     lerp(other,k){this.x+=(other.x-this.x)*k;this.y+=(other.y-this.y)*k;return this;}
 }
-const helpers = runInNewContext(bundle.slice(motionStart) + "\n({studioMarkMotion,studioDPR,studioFrameCap,studioPhoneMotion,studioGimbal})", {
+const helpers = runInNewContext(bundle.slice(motionStart) + "\n({studioPaneCopy,studioMarkMotion,studioDPR,studioFrameCap,studioPhoneMotion,studioGimbal})", {
     Math:math, Vector2, Device:{mobile:false}, Mouse:{down:false,delta:{x:0}}, Render:{TIME:0},
     matchMedia:() => ({matches:false})
 });
+
+for (let i=1;i<=16;i++) {
+    const item = Object.freeze({title:"Work "+i, clientName:"Client "+i, projectLogo:"logo"+i});
+    const publicText = helpers.studioPaneCopy(item,true);
+    assert.equal(publicText.title,"Stilledev");
+    assert.equal(publicText.clientName,"© 2026 Stilledev. All rights reserved.");
+    assert.equal(publicText.projectLogo,null);
+    assert.equal(helpers.studioPaneCopy(item,false),item);
+}
 
 function exercise(phone, fps) {
     const reduced = {matches:false};

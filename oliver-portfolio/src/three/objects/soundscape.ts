@@ -1,3 +1,5 @@
+import { fin, pass } from "./contact/visitor";
+import { musicTracks } from "../../features/sounds/definitions/music";
 import { schooner, meteor } from "./contact/schooner";
 import { post } from "./post";
 import { exposure, updateDay, endDay } from "./daylight";
@@ -17,7 +19,7 @@ const pointer = new Vector2();
 const uniforms = {
   uSun: { value: sky.clone() }, uAir: { value: air.clone() },
   uCursor: { value: new Vector2() },
-  uClock: { value: 0 },
+  uClock: { value: 0 }, uFin: fin, uKick: {value:0},
   uBeacon: { value: 0 }, uMeteor: meteor,
   uHarbour: { value: 0 },
   uRatio: { value: 1 },
@@ -55,6 +57,10 @@ const callsign = ["...", "-", "..", ".-..", ".-..", "."]
   .map(letter=>[...letter].map(c=>c==="."?"1":"111").join("0")).join("000")+"0000000";
 function tick(time: number) {
   updateDay();
+  pass(time,!reduced.matches && sceneWeights.contact>.91);
+  const track=musicTracks.luci;
+  const seconds=!reduced.matches && track.playing()?Number(track.seek()):0;
+  uniforms.uKick.value=seconds>0?Math.exp(-5*((seconds*2.4)%2)):0;
   uniforms.uBeacon.value = reduced.matches ? 1 : Number(callsign[Math.floor(time/.18)%callsign.length]);
   architecture.tick();
   post.tick(time);

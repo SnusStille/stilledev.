@@ -18,6 +18,8 @@ npm run --prefix oliver-portfolio build
 rm -rf dist
 mkdir -p dist
 cp -R assets dist/
+# Keep the retired soundtrack out of the public distribution.
+rm -f "dist/assets/music/Travis Scott - THANK GOD (Official Audio).mp3"
 node scripts/forge-s.mjs
 node scripts/test-mark-motion.mjs
 # The scene fetches its CMS data from /cdn at runtime, so the mirror ships with

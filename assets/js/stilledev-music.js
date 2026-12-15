@@ -3,17 +3,11 @@
     const oliverProfile = document.body.dataset.musicTrack === "oliver";
     const usePlaylist = !oliverProfile;
 
-    // The uploaded track is the site's music and repeats for as long as the
-    // visit lasts. Representation is handled by the uploader, so the player
-    // simply plays what is in /assets/music. Adding a second entry here turns
-    // this into a playlist again; tracks whose files are missing are skipped
-    // automatically.
-    const SONGS = [
-        { title: "Travis Scott - THANK GOD", src: "/assets/music/Travis Scott - THANK GOD (Official Audio).mp3" },
-    ];
+    // Original 144 BPM half-time instrumental, 32 bars.
+    const SONGS = [{ title: "Stilledev — After Hours", src: "/assets/music/stilledev-after-hours.mp3" }];
 
     const TARGET_VOLUME = 0.25;
-    const singleSrc = oliverProfile ? "/assets/music/oliver-luci.mp3" : SONGS[0].src;
+    const singleSrc = SONGS[0].src;
     const audio = new Audio();
     audio.preload = "none";
     audio.volume = 0;
@@ -331,5 +325,10 @@
     document.addEventListener("click", event => {
         if (event.target.closest("[data-document-music]")) void toggle();
     });
-    window.StilledevMusic = { toggle, setEnvironment, setDucked };
+    // The media clock also follows seeking and background-tab suspension.
+    function pulse() {
+        if(audio.paused || audio.muted || audio.volume<.01) return 0;
+        return Math.exp(-5*((audio.currentTime*2.4)%2));
+    }
+    window.StilledevMusic = { toggle, setEnvironment, setDucked, pulse };
 })();

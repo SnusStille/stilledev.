@@ -1,8 +1,6 @@
 <script setup lang="ts">
-import { sampleTime, toggleDay } from "../../../three/objects/daylight";
-import { temperature } from "../../../three/objects/climate";
 import { ref, watch } from "vue";
-import { terminal, editorOpen, paused, offset, saveTide, code } from "../../../three/objects/room/terminal";
+import { terminal, art, openScreen, editorOpen, paused, offset, saveTide, code } from "../../../three/objects/room/terminal";
 const viewer = ref<HTMLDialogElement>();
 watch(offset, () => { if(editorOpen.value) terminal.paint(); });
 watch(editorOpen, open => {
@@ -55,13 +53,9 @@ const arc = stars.map(point => point.join(",")).join(" ");
           </button>
           <h1 class="hero-title">Stilledev<span class="hero-title-dot">.</span></h1>
           <span class="hero-edition">{{ t("job-title") }}　/　57°42′ N</span>
-          <div class="exposure">
-          <button type="button" class="sun-dial" :aria-pressed="!!sampleTime" title="Preview a day in Gothenburg" aria-label="Toggle a day in Gothenburg" @click="toggleDay">
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18Z" fill="currentColor"/></svg>
-            <span v-if="sampleTime">{{ sampleTime }}　/　Preview</span>
-          </button>
-          <a v-if="temperature && !sampleTime" class="forecast" href="https://www.smhi.se/" target="_blank" rel="noopener noreferrer" title="Gothenburg forecast · SMHI">{{ temperature }}　/　SMHI <svg viewBox="0 0 16 16" width="10" height="10" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 13L13 3M4 3H13V12"/></svg></a>
-          <button type="button" class="view-code" title="Open studio screens" aria-label="View live code" @click="editorOpen = true">&lt;/&gt;</button>
+          <div class="screen-access">
+            <button type="button" @click="openScreen(true)">Tide artwork</button>
+            <button type="button" @click="openScreen(false)">View Stilledev code</button>
           </div>
         </div>
       </div>
@@ -69,16 +63,16 @@ const arc = stars.map(point => point.join(",")).join(" ");
   <Teleport to="body">
     <dialog ref="viewer" class="screen-view" aria-label="Live studio screens" data-lenis-prevent
       @wheel.stop @touchmove.stop @click.stop @click.self="viewer?.close()" @close="editorOpen = paused = false">
-      <header>Stilledev　 /　 Tide.ts
+      <header>Stilledev　 /　 {{ art ? "Tide" : "Stille.ts" }}
         <button type="button" @click="paused = !paused">{{ paused ? 'Play' : 'Pause' }}</button>
         <button type="button" autofocus @click="viewer?.close()">Close ×</button>
       </header>
-      <section>
+      <section :class="{art}">
         <canvas id="tide-output" width="540" height="360" aria-label="Live geometric drawing" />
-        <pre aria-hidden="true"></pre>
-        <span class="source-copy">{{ code }}</span>
+        <pre v-show="!art" aria-hidden="true"></pre>
+        <span v-show="!art" class="source-copy">{{ code }}</span>
       </section>
-      <footer>
+      <footer v-if="art">
         <label>Phase <input v-model.number="offset" type="range" min="0" max="6.28" step=".01"></label>
         <button type="button" @click="saveTide">Save SVG ↓</button>
       </footer>
@@ -88,8 +82,9 @@ const arc = stars.map(point => point.join(",")).join(" ");
 </template>
 
 <style scoped lang="scss">
-.view-code { background:none; color:#b2e8de; font:14px var(--font-studio); padding:10px; cursor:pointer; border:0 }
-.view-code:hover {color:white}
+.screen-access {position:absolute;pointer-events:auto}
+.screen-access:not(:focus-within){width:1px;height:1px;overflow:hidden;clip-path:inset(100%)}
+.screen-access button {font:12px var(--font-studio);background:#071421;color:#fff;padding:10px}
 .screen-view {
   position:fixed; margin:auto; inset:0; color:#acf5e6; border:1px solid #6abda56b; border-radius:17px;
   max-height:88dvh; width:min(94vw,1020px); padding:0; background:#071421; pointer-events:auto;
@@ -98,6 +93,7 @@ const arc = stars.map(point => point.join(",")).join(" ");
   header {padding:8px 18px;display:flex;align-items:center;text-transform:uppercase;border-bottom:1px solid #a2edfd2b}
   button {color:inherit;background:none;border:0;cursor:pointer;font:inherit;text-transform:inherit;padding:12px}
   button:first-of-type {margin-left:auto}
+  section.art {display:block;max-width:640px;margin:auto}
   section {display:grid;grid-template-columns:1fr 1fr;align-items:center}
   footer, label {display:flex;align-items:center;gap:12px;text-transform:uppercase}
   footer {border-top:1px solid #a2edfd2b;padding:6px 16px}
@@ -116,12 +112,6 @@ const arc = stars.map(point => point.join(",")).join(" ");
 :global(body:has(.screen-view[open])) {overflow:hidden}
 </style>
 <style scoped lang="scss">
-.exposure,.sun-dial,.forecast {display:flex;align-items:center;gap:8px;white-space:nowrap;pointer-events:auto}
-.sun-dial {background:none;border:0;padding:0 6px;min-width:36px;margin-left:-6px;color:#cef6ef;min-height:38px;font:12px var(--font-studio);text-transform:uppercase;cursor:pointer}
-.sun-dial:focus-visible {outline:1px solid currentColor;outline-offset:3px}
-.sun-dial:hover, .sun-dial[aria-pressed="true"] {color:#ffe7a4}
-.forecast { font: 12px var(--font-studio); color: #ceeeeb; letter-spacing:.1em; width:fit-content; padding: 6px 0; }
-.forecast:hover { color:white; }
 .hero-content-copys { text-shadow:0 2px 6px #031826ad,0 4px 24px #061828b0; }
 .hero {
   &-edition { font: var(--font-weight-regular) clamp(10px,1vw,13px) var(--font-studio); text-transform: uppercase; letter-spacing: .19em; color: #b7ddd9; }

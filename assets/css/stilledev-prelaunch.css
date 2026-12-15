@@ -558,3 +558,19 @@ body.stilledev-contact-open .prelaunch-release-actions[data-visible] { visibilit
     transform-origin: left center;
     box-shadow: 0 0 7px #64e7fa7a;
 }
+
+/* A single sweep across the launch date as the clock comes into view. */
+@media (prefers-reduced-motion: no-preference) {
+    @supports (background-clip: text) {
+        .prelaunch-countdown[data-visible="true"] .prelaunch-countdown-date {
+            background: linear-gradient(112deg, #edf9f7 38%, #87dcd5 46%, white 50%, #ffdb9e 53%, #edf9f7 62%) 100% 50% / 310% 100% no-repeat;
+            background-clip: text;
+            color: transparent;
+            animation: launch-glint 2s .6s cubic-bezier(.3,0,.2,1) both;
+        }
+    }
+}
+@keyframes launch-glint {
+    from { background-position: 100% 50%; }
+    to { background-position: 0 50%; }
+}
