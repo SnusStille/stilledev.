@@ -74,7 +74,6 @@
         date: "01-01-27",
         headline: "THE NEXT CHAPTER BEGINS.",
         short: "You’re a little bit too early.",
-        release: "Release date",
         // The units belong to the announcement — four figures behind a veil,
         // seen once. The standing clock at the top of the page draws the same
         // numbers from remainingParts() in one compact line of its own.
@@ -1847,14 +1846,10 @@
         // attribute is set on the node before anything else looks at it, and
         // the first frame decides whether it shows.
         root.setAttribute("data-visible", "false");
-        var label = document.createElement("span");
-        label.className = "prelaunch-countdown-label";
-        label.textContent = COPY.release;
         var date = document.createElement("span");
         date.className = "prelaunch-countdown-date";
         date.textContent = dateFromISO(state.releaseAtISO);
         date.setAttribute("data-launch-time", state.releaseAtISO);
-        root.appendChild(label);
         root.appendChild(date);
 
         // The wait itself, under the date: four cells — days, hours,

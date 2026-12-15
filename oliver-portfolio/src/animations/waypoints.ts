@@ -9,8 +9,19 @@ import type { SceneKey } from "./types";
 const position = new Vector3();
 const focus = new Vector3();
 
+// Rebuilt only when the set of visible scenes changes; the weights themselves
+// are read on every tick, so rebuilding the three arrays each frame would
+// allocate 180 throwaway arrays a second for a result that rarely moves.
+let activeSignature = "";
+
+const signature = () => {
+  const active = Object.keys(sceneWeights).filter(key => sceneWeights[key as SceneKey] > 0 && key in resolvedPoints);
+  return `${sizes.isLandscape}|${active.join(",")}`;
+};
+
 const init = () => {
   updateReferences();
+  activeSignature = signature();
   gsap.ticker.add(tick);
 };
 
@@ -37,6 +48,7 @@ function weightedAverage<T extends { x: number; y: number; z: number }>(points: 
 let positions: { x: number; y: number; z: number }[] = [];
 let focuses: { x: number; y: number; z: number }[] = [];
 let weights: number[] = [];
+let activeKeys: SceneKey[] = [];
 let resolvedPoints: typeof points.landscape | typeof points.portrait = points.landscape;
 
 // called when viewport or scene set changes
@@ -49,13 +61,24 @@ function updateReferences() {
     number,
   ][];
 
+  activeKeys = active.map(([key]) => key);
   positions = active.map(([key]) => resolvedPoints[key as keyof typeof resolvedPoints]!.position);
   focuses = active.map(([key]) => resolvedPoints[key as keyof typeof resolvedPoints]!.focus);
   weights = active.map(([, w]) => w);
 }
 
 const tick = () => {
-  updateReferences();
+  const next = signature();
+  if (next !== activeSignature) {
+    activeSignature = next;
+    updateReferences();
+  }
+
+  // The weights move on every frame of a transition; the geometry does not.
+  for (let i = 0; i < activeKeys.length; i++) {
+    const key = activeKeys[i]!;
+    weights[i] = sceneWeights[key];
+  }
 
   const finalPos = weightedAverage(positions, weights);
   const finalFocus = weightedAverage(focuses, weights);

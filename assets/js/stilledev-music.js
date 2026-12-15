@@ -3,11 +3,16 @@
     const oliverProfile = document.body.dataset.musicTrack === "oliver";
     const usePlaylist = !oliverProfile;
 
-    // Original 144 BPM half-time instrumental, 32 bars.
-    const SONGS = [{ title: "Stilledev — After Hours", src: "/assets/music/stilledev-after-hours.mp3" }];
+    // The named track. The file is dropped into assets/music by the owner;
+    // until it is there the engine falls back to the known-good recording
+    // below rather than retrying a missing URL.
+    const SONGS = [{ title: "Stilledev — Tropic Love", src: "/assets/music/tropic-love.mp3" }];
+    const FALLBACK_SRC = "/assets/music/stilledev-after-hours.mp3";
 
     const TARGET_VOLUME = 0.25;
-    const singleSrc = SONGS[0].src;
+    // The profile page has always carried the After Hours cut; only the
+    // studio playlist is retargeted to the new track.
+    const singleSrc = oliverProfile ? FALLBACK_SRC : SONGS[0].src;
     const audio = new Audio();
     audio.preload = "none";
     audio.volume = 0;
@@ -242,8 +247,15 @@
     audio.addEventListener("ended", () => {
         if (usePlaylist) loadTrack(position + 1, { autoplay: true });
     });
+    let usingFallback = false;
     audio.addEventListener("error", () => {
-        if (usePlaylist && !isMuted()) {
+        if (isMuted() || usingFallback) {
+            update(false);
+            return;
+        }
+        // A one-track list would otherwise reload the same missing URL on
+        // every error; skip the cycle and go to the known-good recording.
+        if (usePlaylist && order.length > 1) {
             consecutiveErrors += 1;
             // Allow a full cycle through the list before giving up, so a
             // playable track is always reached even if it is last in order.
@@ -252,7 +264,12 @@
                 return;
             }
         }
-        update(false);
+        usingFallback = true;
+        currentSrc = FALLBACK_SRC;
+        audio.src = FALLBACK_SRC;
+        restorePosition(FALLBACK_SRC);
+        audio.loop = true;
+        void play();
     });
     window.addEventListener("stilledev-audio-preference", () => {
         if (!preferences?.remembersAudio()) {

@@ -122,7 +122,7 @@ window._BUILT_=true;
 // Desktop retains its scroll/drag curve. On phones, restore the small idle
 // movement present in a14f0e0 without changing the mark geometry or materials.
 function studioPaneCopy(item,locked) {
-    return locked ? {title:"Stilledev",clientName:"© 2026 Stilledev. All rights reserved.",projectLogo:null} : item;
+    return locked ? {title:"Stilledev",clientName:"© 2026 Stilledev. All rights reserved.",projectLogo:{url:"/assets/meta/stilledev.svg"}} : item;
 }
 function studioLight(logo, mobile) {
     // Update the actual render uniforms as well as the object transform.

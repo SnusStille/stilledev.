@@ -37,12 +37,11 @@ html[data-prelaunch-locked="true"] .prelaunch-countdown {
     left: 50%;
     transform: translateX(-50%);
     z-index: 1;
-    /* The owner's layout: "Release date" on top, the date under it —
-       stacked, not side by side. */
+    /* The date sits above the clock, centred, with no label above it. */
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: .35em;
+    gap: .3em;
     margin: 0;
     pointer-events: none;
     font: 400 10px/1.4 nbarchitekt, monospace;
@@ -57,11 +56,11 @@ html[data-prelaunch-locked="true"] .prelaunch-countdown[data-visible="true"] {
     opacity: 1;
 }
 
-/* Phone: the owner saw Release date and the countdown hanging over the
-   Work section. The block starts a little lower (clear of the scene's own
-   top chrome), is a little smaller (its bottom edge sits higher than
-   before), fades faster, and the script lets it go at twenty pixels
-   instead of forty-eight. Same layout, less of it. */
+/* Phone: the countdown hangs over the Work section. The block starts a
+   little lower (clear of the scene's own top chrome), is a little smaller
+   (its bottom edge sits higher than before), fades faster, and the script
+   lets it go at twenty pixels instead of forty-eight. Same layout, less
+   of it. */
 @media (max-width: 700px) {
     html[data-prelaunch-locked="true"] .prelaunch-countdown {
         top: 88px;
@@ -81,24 +80,15 @@ html[data-prelaunch-locked="true"] .prelaunch-countdown[data-visible="true"] {
 
 }
 
-.prelaunch-countdown-label {
-    /* The words the announcement already carries ("Release date"), set in
-       the same ink as the rest of the page: the owner asked for the clock
-       to match the site's colour, vibe and texture — the warm gold is
-       gone. */
-    letter-spacing: .34em;
-    color: rgb(152 163 169 / 75%);
-}
-
 /* The date, set like everything else on the page: the champagne gold, the
    shimmer and the sparks are gone on the owner's word — same colour, same
    vibe, same texture as the rest of the site. The value is the release's
    own date, so a date changed in the panel shows here too. */
 .prelaunch-countdown-date {
-    font-size: 1.9em;
     font-weight: 400;
-    letter-spacing: .2em;
-    color: rgb(226 232 240 / 60%);
+    font-size: 1.95em;
+    letter-spacing: .16em;
+    color: rgb(232 240 242 / 78%);
 }
 
 /* The wait itself: four cells under the date — days, hours, minutes,
@@ -109,7 +99,7 @@ html[data-prelaunch-locked="true"] .prelaunch-countdown[data-visible="true"] {
 .prelaunch-countdown-timer {
     display: flex;
     align-items: stretch;
-    margin-top: .5em;
+    margin-top: .42em;
     font-variant-numeric: tabular-nums;
 }
 
@@ -117,27 +107,27 @@ html[data-prelaunch-locked="true"] .prelaunch-countdown[data-visible="true"] {
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: .2em;
-    padding: 0 .75em;
+    gap: .16em;
+    padding: 0 .95em;
 }
 
 .prelaunch-countdown-unit + .prelaunch-countdown-unit {
-    border-left: 1px solid rgb(226 232 240 / 16%);
+    border-left: 1px solid rgb(226 232 240 / 14%);
 }
 
 .prelaunch-countdown-unit b {
     font-weight: 400;
-    font-size: 1.2em;
-    letter-spacing: .12em;
-    color: rgb(226 232 240 / 72%);
+    font-size: 1.16em;
+    letter-spacing: .1em;
+    color: rgb(232 240 242 / 78%);
 }
 
 .prelaunch-countdown-unit i {
     font-style: normal;
-    font-size: .6em;
-    letter-spacing: .3em;
+    font-size: .56em;
+    letter-spacing: .36em;
     text-transform: uppercase;
-    color: rgb(152 163 169 / 55%);
+    color: rgb(152 163 169 / 62%);
 }
 
 .prelaunch-countdown-unit--sec b {
@@ -499,26 +489,13 @@ html:is([data-prelaunch-veil="true"], [data-prelaunch-hold="true"]) .stilledev-s
     border-color: rgb(159 232 220 / 55%);
 }
 
-/* Release typography shares the studio's pale cyan accent. */
-.prelaunch-countdown-label {
-    display: flex;
-    align-items: center;
-    gap: 1em;
-    color: #b7cfce;
-    font-size: .95em;
-}
-.prelaunch-countdown-label::before,
-.prelaunch-countdown-label::after {
-    content: "";
-    width: 2.6em;
-    height: 1px;
-    background: linear-gradient(90deg, transparent, #9fe8dc99);
-}
-.prelaunch-countdown-label::after { transform: scaleX(-1); }
+/* The date alone carries the moment now that the "Release date" label is
+   gone: one line, larger than a caption, quiet enough to sit behind the
+   scene. */
 .prelaunch-countdown-date {
-    color: #edf9f7;
-    font-size: 2.2em;
-    letter-spacing: .14em;
+    color: rgb(232 240 242 / 78%);
+    font-size: 1.95em;
+    letter-spacing: .16em;
     text-shadow: 0 2px 16px #071415;
 }
 /* A typographic action with the same fine rules as the clock. */

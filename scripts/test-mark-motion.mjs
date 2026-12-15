@@ -50,7 +50,8 @@ for (let i=1;i<=16;i++) {
     const publicText = helpers.studioPaneCopy(item,true);
     assert.equal(publicText.title,"Stilledev");
     assert.equal(publicText.clientName,"© 2026 Stilledev. All rights reserved.");
-    assert.equal(publicText.projectLogo,null);
+    assert.equal(publicText.projectLogo?.url,"/assets/meta/stilledev.svg",
+        "the locked pane shows the studio's own mark instead of an empty logo slot");
     assert.equal(helpers.studioPaneCopy(item,false),item);
 }
 

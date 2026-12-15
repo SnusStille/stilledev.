@@ -110,10 +110,11 @@ function check(name, condition, detail) {
         /setAttribute\("data-visible"/.test(script) &&
         /\.prelaunch-countdown\[data-visible="true"\]/.test(css),
         "created but never shown is the shape of the shipped bug");
-    check("the clock names the date Release date",
-        /className = "prelaunch-countdown-label"/.test(script) &&
-        /COPY\.release/.test(script),
-        "the same words the announcement carries");
+    check("the clock carries the date with no Release date label",
+        !/prelaunch-countdown-label/.test(script) &&
+        !/COPY\.release/.test(script) &&
+        /className = "prelaunch-countdown-date"/.test(script),
+        "the label was removed on request; the date itself stays");
     check("the clock leaves the screen when the page scrolls",
         /function onPageScroll/.test(script) &&
         /scrollPosition\(\) > scrollHideLine\(\)/.test(script) &&
@@ -162,8 +163,9 @@ function check(name, condition, detail) {
         /key: "days"/.test(script) && /key: "hours"/.test(script) &&
         /key: "minutes"/.test(script) && /key: "seconds"/.test(script));
     check("the announcement names the release date rather than saying 'opening in'",
-        /release: "Release date"/.test(script),
-        "the owner asked for 'release date'");
+        /The release is set to/.test(script) &&
+        /dateFromISO\(state\.releaseAtISO\)/.test(script),
+        "the announcement states the date the gate reads");
     check("the figures are written before the veil fades in",
         /tickVeil\(\);\s*\n\s*v\.line\.textContent/.test(script),
         "otherwise a row of dashes slides into view");
