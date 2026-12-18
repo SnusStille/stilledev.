@@ -13,7 +13,7 @@
 
 import { effectiveRelease } from "../lib/release.mjs";
 import { createServer } from "node:http";
-import { createReadStream, existsSync, statSync } from "node:fs";
+import { readFileSync, createReadStream, existsSync, statSync } from "node:fs";
 import { extname, join, normalize, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -80,7 +80,7 @@ const RULES = [
     // contact-info.html was retired: the scene at / has the contact view.
     [/^\/(?:contact-info\/?|unsupported\.html)$/, () => "/index.html"],
     [/^\/oliver-stille\/basic\/?$/, () => "/oliver-stille.html"],
-    [/^\/oliver-stille(?:\/project\/(?:custom-websites|stilledev|budai|stillemaklarna))?\/?$/, () => "/oliver-profile/index.html"],
+    [/^\/oliver-stille(?:\/project\/(?:custom-websites|quick-fixes|stilledev|budai|stillemaklarna))?\/?$/, () => "/oliver-profile/index.html"],
 ];
 
 function lookup(pathname) {
@@ -103,6 +103,10 @@ const server = createServer((request, response) => {
     const url = new URL(request.url.replace(/^\/+/, "/"), `http://${request.headers.host ?? "localhost"}`);
     let pathname = decodeURIComponent(url.pathname);
     if (review && pathname.startsWith("/api/")) return reviewAPI(pathname, request, response);
+    if (review && pathname === "/review-fixes.js") {
+        response.writeHead(200, { "Content-Type": TYPES[".js"], "Cache-Control":"no-store" });
+        return createReadStream(new URL("./review-fixes.js", import.meta.url)).pipe(response);
+    }
     const canonical = pathname.length > 1 ? pathname.replace(/\/$/, "") : pathname;
     if (RETIRED.has(canonical)) {
         response.writeHead(308, { Location: "/", "Cache-Control": "public, max-age=3600" }).end();
@@ -132,6 +136,10 @@ const server = createServer((request, response) => {
     const type = TYPES[extname(file).toLowerCase()] ?? "application/octet-stream";
     response.writeHead(200, { "Content-Type": type, "Cache-Control": "no-store" });
     if (request.method === "HEAD") return response.end();
+    if (review && pathname === "/oliver-profile/studio/quick-fixes.html") {
+        const html=readFileSync(file,"utf8");
+        return response.end(html.replace('<script src="brief.js', '<script src="/review-fixes.js" defer></script>\n<script src="brief.js'));
+    }
     createReadStream(file).pipe(response);
 });
 

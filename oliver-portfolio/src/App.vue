@@ -9,7 +9,7 @@ import Home from "./features/home/components/Home.vue";
 import Project from "./features/projects/components/Project.vue";
 import { useProjectTransition } from "./composables/useProjectTransition";
 import { useScroll } from "./composables/useScroll";
-import { projectVisible } from "./composables/useRouteObserver";
+import { projectVisible, projectId } from "./composables/useRouteObserver";
 import ProjectBackground from "./features/projects/components/ProjectBackground.vue";
 import { useClickSound } from "./features/sounds/composables/useClickSounds";
 //import { useHoverSound } from "./features/sounds/composables/useHoverSounds";
@@ -17,7 +17,7 @@ import { useClickSound } from "./features/sounds/composables/useClickSounds";
 const { isTransitioning } = useProjectTransition();
 
 useTranslations();
-usePreloader();
+const studioOpened=usePreloader(projectId);
 useMusic();
 useHowler();
 useScroll();
@@ -31,7 +31,7 @@ useClickSound();
 
   <!-- main page -->
   <div :class="{ 'home-wrapper-projectIsReady': projectVisible }">
-    <Home />
+    <Home v-if="studioOpened" />
   </div>
 
   <!-- overlay page -->

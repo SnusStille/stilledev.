@@ -1733,7 +1733,8 @@
                     if (result.rows) {
                         if (!result.rows.length) add("p","No requests on this page.");
                         for (const item of result.rows) {
-                            add("button",item.submitted_at.slice(0,10)+"　"+item.customer_name+(item.notified_at?"":" · Email pending"),()=>briefs("read",item.thread_id));
+                            const service=item.stille_threads?.estimate?.service==="quick-fixes"?"Quick Fixes":"Custom Websites";
+                            add("button",item.submitted_at.slice(0,10)+"　"+service+" · "+item.customer_name+(item.notified_at?"":" · Email pending"),()=>briefs("read",item.thread_id));
                         }
                         if(offset) add("button","Previous",()=>{offset-=25;briefs();});
                         if(result.rows.length===25) add("button","Next",()=>{offset+=25;briefs();});
@@ -1745,7 +1746,7 @@
                     add("p","Non-binding · "+row.submitted_at);
                     for (const [k,v] of Object.entries(thread.specification)) add("p",k.toUpperCase()+"　"+v);
                     const q=thread.estimate;
-                    add("p",q.min+"–"+q.max+" SEK · "+q.daysMin+"–"+q.daysMax+" working days · "+["base",...q.scope].join(" + "));
+                    add("p",q.service==="quick-fixes" ? "Quick Fixes · Confirm price and timing with the customer" : q.min+"–"+q.max+" SEK · "+q.daysMin+"–"+q.daysMax+" working days · "+["base",...q.scope].join(" + "));
                     for (const m of thread.transcript) {
                         add("strong",(m.role==="user"?"Customer":"BudAI")+" · "+m.at);
                         add("p",m.content);

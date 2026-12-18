@@ -63,7 +63,6 @@ onMounted(loadPreviews);
             </a>
           </div>
           <h2 id="profile-title">Stilledev</h2>
-          <p class="projects-profile-role">{{ t("job-title") }}</p>
           <p>{{ t("profile-bio") }}</p>
           <p class="projects-profile-since">{{ t("profile-since") }}</p>
         </div>
@@ -235,14 +234,6 @@ onMounted(loadPreviews);
       color: var(--color-text-100);
       border-bottom-color: currentColor;
     }
-  }
-
-  &-profile-role {
-    margin-top: -4px;
-    color: var(--color-text-100);
-    font-size: var(--font-size-xs);
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
   }
 
   &-profile-since {

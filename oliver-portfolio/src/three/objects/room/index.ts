@@ -1,4 +1,4 @@
-import { football } from "./football";
+import { estate } from "./estate";
 import { resources } from "../../../utils/resources";
 import { scene } from "../../core/scene";
 import { Euler, Group, Mesh } from "three";
@@ -50,7 +50,7 @@ const init = () => {
   redbull.init();
   deskClock.init();
   props.init();
-  football.init();
+  estate.init();
 };
 
 const initObjects = () => {
@@ -116,7 +116,7 @@ const tick = () => {
   }
 
   penguin.tick();
-  football.tick();
+  estate.tick();
   deskClock.tick();
   desktops.tick();
   music.tick();
@@ -134,7 +134,7 @@ const destroy = () => {
   redbull.destroy();
   deskClock.destroy();
   props.destroy();
-  football.destroy();
+  estate.destroy();
 };
 
 export const room = { init, destroy, group, chairScrollRotation };

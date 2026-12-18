@@ -22,6 +22,14 @@ globalThis.fetch=async (uri,options)=>{
     const data=options.body && JSON.parse(options.body);
     const json=Response.json;
     if(u.hostname==="api.anthropic.com"){
+        if(data.tools[0].input_schema.properties.problem) {
+            assert(data.system.includes("passwords"));
+            const complete=data.messages.length>1;
+            return json({content:[{type:"tool_use",name:"update",input:{
+                problem:"Connect domain",device:"Unsure",timing:"This week",budget:complete?"250 SEK":"",
+                reply:complete?"Review your request.":"What is your budget?"
+            }}]});
+        }
         answers++;
         assert.equal(data.messages.length,answers===1?1:3);
         return json({content:[{type:"tool_use",name:"update",input:{
@@ -84,4 +92,18 @@ assert.equal((await post(read,dev,url,admin)).status,401);
 const result=await (await post(read,owner,url,admin)).json();
 assert.deepEqual(result.row.stille_threads.transcript,next.transcript);
 assert.equal(result.row.stille_threads.estimate.min,19000);
+const fix={...msg,service:"quick-fixes",message:"Help with my domain"};
+assert.equal((await post({...fix,service:"x"})).status,400);
+const draft=await post(fix,cookie);
+assert.equal((await draft.json()).estimate,null);
+const fixCookie=draft.headers.get("set-cookie").split(";")[0];
+assert(fixCookie.startsWith("__Host-stille-fix="));
+assert.equal((await (await post({action:"resume"},fixCookie.replace("-fix=","-brief="))).json()).revision,0);
+assert.equal((await post({...submit,revision:1,service:fix.service},fixCookie)).status,400);
+const profile=await (await post({...fix,revision:1,message:"250 SEK"},fixCookie)).json();
+assert.deepEqual(profile.estimate,{service:fix.service,pricing:"manual"});
+assert.equal((await post({...submit,service:fix.service},fixCookie)).status,200);
+assert.match(mail.subject,/Quick Fixes/);
+assert(!mail.text.includes(submit.email));
+assert.equal((await (await post(read,owner,url,admin)).json()).row.stille_threads.specification.budget,"250 SEK");
 console.log("Studio checks passed · release gate, input, quota, isolation, transcript, pricing, confirmation, notification and owner access");

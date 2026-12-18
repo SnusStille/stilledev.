@@ -82,10 +82,10 @@
         })();
     </script>
     <link rel="stylesheet" href="/assets/css/stilledev-preferences.css?v=2">
-    <link rel="stylesheet" href="/assets/css/stilledev-contact-links.css?v=27">
+    <link rel="stylesheet" href="/assets/css/stilledev-contact-links.css?v=28">
     <link rel="stylesheet" href="/assets/css/stilledev-scene-labels.css?v=2">
     <script src="/assets/js/stilledev-preferences.js?v=2"></script>
-    <script>!function(){window._ENV_='production';window._CMS_="%CMS%";window._UNSUPPORTED_PAGE_=window.StilledevPolicyEntry?window.StilledevLegalFallback+location.hash:"/unsupported.html";try{eval("let obj = {}; obj?.prop")}catch(e){window.studioBasicView();return}window._CACHE_="1780406240914",window.UIL_STATIC_PATH="assets/data/uil.1780406240914.json?v=10";var p,s="assets/js/app."+window._CACHE_+".js?v=argent-11",h=document.head,e=document.createElement("link");e.href=s,e.rel="preload",e.as="script",h.appendChild(e),(e=document.createElement("script")).src=s,e.async=!0,h.appendChild(e)}();</script>
+    <script>!function(){window._ENV_='production';window._CMS_="%CMS%";window._UNSUPPORTED_PAGE_=window.StilledevPolicyEntry?window.StilledevLegalFallback+location.hash:"/unsupported.html";try{eval("let obj = {}; obj?.prop")}catch(e){window.studioBasicView();return}window._CACHE_="1780406240914",window.UIL_STATIC_PATH="assets/data/uil.1780406240914.json?v=10";var p,s="assets/js/app."+window._CACHE_+".js?v=argent-12",h=document.head,e=document.createElement("link");e.href=s,e.rel="preload",e.as="script",h.appendChild(e),(e=document.createElement("script")).src=s,e.async=!0,h.appendChild(e)}();</script>
     <style>
     .stilledev-signature, .stilledev-cookie-settings {
         position: fixed;
@@ -268,18 +268,29 @@
         <canvas id="studio-earth" role="img" aria-label="Interactive globe centred on Gothenburg, Sweden. Drag to orbit or use the globe controls."></canvas>
         <div class="atlas-controls">
             <button type="button" aria-label="Turn globe west" data-turn="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg></button>
-            <button type="button" aria-label="Centre the globe on Gothenburg" data-turn="0">57°42′ N　11°58′ E</button>
+            <button type="button" aria-label="Centre the globe on Gothenburg" data-turn="0"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 1V7M12 17V23M1 12H7M17 12H23"/></svg></button>
+            <button type="button" data-plan-call aria-haspopup="dialog" aria-controls="call-clock">Find a time</button>
             <button type="button" data-orbit-flight>Orbit Earth</button>
             <button type="button" aria-label="Turn globe east" data-turn="1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button>
         </div>
     </div>
+    <dialog id="call-clock" aria-labelledby="call-title">
+        <div class="call-top"><h2 id="call-title">Find a time<span>.</span></h2><button type="button" aria-label="Close time finder"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor"><path d="M3 3L17 17M3 17L17 3"/></svg></button></div>
+        <div class="call-fields">
+            <label>Your time zone<select id="call-zone"></select></label>
+            <label>Studio day<select id="call-date"></select></label>
+        </div>
+        <div class="call-list" role="group" aria-label="Proposed times in both time zones"></div>
+        <a id="call-email">Propose by email <svg width="14" height="14" viewBox="0 0 16 16" stroke="currentColor" fill="none"><path d="M2 14L14 2H4M14 2V12"/></svg></a>
+        <p>Oliver will confirm availability by email.</p>
+    </dialog>
     <div class="stilledev-scene-labels" aria-hidden="true">
         <span data-scene-label="work">Work</span>
         <span data-scene-label="contact">Contact</span>
     </div>
     <nav class="contact-directory contact-directory--scene" aria-label="Contact links" id="stilledev-contact-directory" hidden>
         <div class="studio-address">
-            <p class="studio-origin"><span class="studio-flag" aria-hidden="true"></span>Gothenburg　 /　 Sweden <time data-local-clock></time></p>
+            <p class="studio-origin">Gothenburg　 /　 Sweden <time data-local-clock></time></p>
             <h2>Contact<span>.</span></h2>
             <div class="studio-reach">
                 <a href="mailto:info@stilledev.se?subject=Project%20inquiry">info@stilledev.se <span aria-hidden="true"><svg width="16" height="16" viewBox="0 0 16 16" stroke="currentColor" stroke-width="1.4" fill="none"><path d="M2 14L14 2M3 2H14V13"/></svg></span></a>
@@ -333,11 +344,11 @@
     <script defer src="/assets/js/stilledev-legal-search.js?v=1"></script>
     <script defer src="/assets/js/stilledev-prelaunch.js?v=42"></script>
     <script defer src="/assets/js/stilledev-contact-notify.js?v=4"></script>
-    <script defer src="/assets/js/stilledev-atlas.js?v=9"></script>
+    <script defer src="/assets/js/stilledev-atlas.js?v=10"></script>
     <script defer src="/assets/js/stilledev-studio-time.js?v=5"></script>
     <script defer src="/assets/js/stilledev-presence.js?v=3"></script>
     <script defer src="/assets/js/stilledev-delight.js?v=1"></script>
-    <script defer src="/assets/js/stilledev-launch-tools.js?v=3"></script>
+    <script defer src="/assets/js/stilledev-launch-tools.js?v=4"></script>
     <!-- One page view, reported once. No cookie, no identifier, and it stands
          down for Do Not Track, for a devmode session and in the panel. -->
     <script defer src="/assets/js/stilledev-visits.js?v=1"></script>

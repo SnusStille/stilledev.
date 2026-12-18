@@ -1078,11 +1078,7 @@ body.stilledev-contact-open:not(.stilledev-policy-open) .studio-horizon {
 }
 .studio-origin {display:flex;align-items:center;gap:12px}
 .studio-address .studio-origin::before {display:none}
-.studio-flag {
-  display:block;width:21px;aspect-ratio:1.6;border-radius:1px;
-  background:linear-gradient(transparent 40%,#ffcd46 40% 60%,transparent 60%),
-    linear-gradient(90deg,#1166a0 31.25%,#ffcd46 31.25% 43.75%,#1166a0 43.75%);
-}
+
 .studio-origin time {color:#b9ffeb;letter-spacing:.05em}
 .studio-origin time:not(:empty) {padding-left:12px;border-left:1px solid #83aabb63}
 #studio-earth {contain:paint}
@@ -1126,7 +1122,7 @@ body.stilledev-contact-open:not(.stilledev-policy-open) .studio-horizon {
   }
   .atlas-controls button[data-turn="0"] {display:none}
   .studio-origin {gap:8px}
-  .studio-flag {width:17px}
+
   .studio-address .studio-origin time {padding-left:8px}
   #stilledev-contact-directory:not([hidden]) {row-gap:7px;bottom:var(--studio-bottom)}
   .studio-address {gap:7px;margin-bottom:3px}
@@ -1161,3 +1157,60 @@ html[data-prelaunch-locked] .studio-basic-bar button {display:none}
   font:12px nbarchitekt,monospace;
 }
 body.studio-basic-mode.stilledev-contact-open .studio-horizon {top:0}
+.studio-estate {
+  position:fixed; z-index:3; left:50%; top:20dvh; width:min(42vw,52dvh,540px);
+  pointer-events:none; user-select:none; filter:drop-shadow(0 6px 12px #020e1dcc);
+}
+.studio-estate:not([hidden]) {display:block}
+body:is(.stilledev-contact-open,.stilledev-policy-open) .studio-estate,
+body:has(dialog[open]) .studio-estate {display:none}
+@media (orientation:portrait) {.studio-estate {top:25dvh;width:min(67vw,36dvh)}}
+@media (prefers-reduced-motion:no-preference) {
+ .studio-estate:not([hidden]) {animation:estate-roll 1.4s cubic-bezier(.15,.83,.3,1)}
+ @keyframes estate-roll {0%{translate:-40vw;opacity:0} 80%{translate:1vw} 100%{translate:0}}
+}
+
+.atlas-controls button[data-plan-call] {
+  border-radius:28px; color:#baffee; border:1px solid #8fffff40; min-height:44px;
+  font:11px nbarchitekt,monospace; text-transform:uppercase; letter-spacing:.06em;
+  padding:0 15px; background:#17455255;
+}
+#call-clock {
+  margin:auto auto auto 6vw; inset:0; width:min(41vw,470px); max-height:88dvh;
+  box-sizing:border-box; padding:clamp(16px,2.4vw,36px); border-radius:24px;
+  background:linear-gradient(145deg,#102b3c,#050f18 75%); color:#ecffff;
+  font:14px/1.5 nbarchitekt,monospace; border:1px solid #96e5ec47;
+  box-shadow:0 25px 85px #000b; pointer-events:auto; text-align:left;
+  color-scheme:dark; overscroll-behavior:contain;
+}
+#call-clock:not([open]) {display:none}
+#call-clock::backdrop {background:linear-gradient(90deg,#01070ede,transparent 65%)}
+#call-clock :is(button,select,a) {color:inherit;cursor:pointer;background:transparent;font:inherit;border:0}
+#call-clock :focus-visible {outline:2px solid #adfff1;outline-offset:2px}
+#call-clock .call-top {display:flex;align-items:center;justify-content:space-between}
+#call-clock h2 {margin:0;font:400 clamp(24px,3vw,42px)/1 nbarchitekt,monospace;text-transform:uppercase;letter-spacing:-.05em}
+#call-clock h2 span {color:#b4ffed}
+#call-clock .call-top button {width:44px;height:44px;border-radius:50%;border:1px solid #c5f9ff44}
+.call-fields,.call-list {display:grid;grid-template-columns:1.2fr 1fr;gap:8px;margin:18px 0}
+#call-clock label,#call-clock p,.call-list span {font:11px/1.4 nbarchitekt,monospace;letter-spacing:.04em;color:#a6c5d6}
+#call-clock label,.call-list span {text-transform:uppercase;min-width:0}
+#call-clock select {display:block;width:100%;border-bottom:1px solid #c8feff44;color:white;min-height:44px;font-size:14px}
+#call-clock option {color:white;background:#0b1c29}
+.call-list {grid-template-columns:repeat(3,1fr)}
+#call-clock .call-list button {padding:10px 4px;border:1px solid #a7cbef3b;border-radius:13px}
+#call-clock strong span {display:block;font-size:10px;letter-spacing:0;margin:3px 0}
+body:has(#call-clock[open]) .atlas-controls {visibility:hidden}
+#call-clock strong {display:block;font:400 18px/1.35 nbarchitekt,monospace}
+#call-clock button[aria-pressed=true] {border-color:#96ebdf;background:#55eaca16;color:#b8ffec}
+#call-clock a {display:flex;align-items:center;justify-content:center;gap:14px;border-radius:28px;background:#b9ffeb;color:#051420;text-decoration:none;min-height:46px}
+#call-clock p {text-align:center;margin:12px 0 0}
+@media (max-width:880px),(max-height:560px) {
+  #call-clock {width:min(94vw,440px);margin:auto auto max(12px,env(safe-area-inset-bottom))}
+  #call-clock::backdrop {background:linear-gradient(0deg,#01070ef0 24%,transparent 65%)}
+  .call-fields,.call-list {margin:10px 0}
+}
+@media (max-width:700px) {
+ .atlas-controls {gap:4px}
+ .atlas-controls button[data-orbit-flight] {font-size:0;gap:0;min-width:42px}
+ .atlas-controls button[data-orbit-flight][aria-pressed=true]::before {border-radius:1px;box-shadow:none;background:currentColor}
+}

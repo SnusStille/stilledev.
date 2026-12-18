@@ -1,15 +1,17 @@
-import { ref, onMounted } from "vue";
+import { ref, onMounted, watch, type Ref } from "vue";
 import { resources } from "../utils/resources";
 import { landingShader } from "./landingShader";
 
 export const preloaderVisible = ref(true);
 
-export const usePreloader = () => {
+// A deep link into a project needs neither the room nor its loading shader.
+export const usePreloader = (project:Ref<string|null|undefined>) => {
+  const studioOpened=ref(!project.value);
   const root=document.querySelector<HTMLElement>(".preloader")!;
   const digits=root.querySelector("span")!, matrix=root.querySelector("pre")!;
   const reduced=matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const effect=reduced ? undefined : landingShader(root.querySelector("canvas")!);
-  const start=performance.now();
+  let effect:ReturnType<typeof landingShader>|undefined;
+  let start=0;
   let target=.25, progress=0, finishing=0, tick=0;
   function paint(now:number) {
     if (now-tick>32) {
@@ -36,9 +38,26 @@ export const usePreloader = () => {
     }
     requestAnimationFrame(paint);
   }
-  onMounted(()=>{
-    resources.on("progress",value=>{target=Math.max(target,Math.min(1,.25+value*.75))});
-    tick=performance.now();
+  function loadStudio() {
+    studioOpened.value=true;
+    root.style.removeProperty("display");
+    document.body.classList.add("is-loading");
+    if(!reduced)effect=landingShader(root.querySelector("canvas")!);
+    if(resources.isReady)target=1;
+    else {
+      resources.on("progress",value=>{target=Math.max(target,Math.min(1,.25+value*.75))});
+      resources.startLoading();
+    }
+    start=tick=performance.now();
     requestAnimationFrame(paint);
-  });
+  }
+  if(studioOpened.value) onMounted(loadStudio);
+  else {
+    root.style.display="none";
+    document.body.classList.remove("is-loading");
+    const stop=watch(project,id=>{
+      if(!id) {stop(); loadStudio();}
+    });
+  }
+  return studioOpened;
 };

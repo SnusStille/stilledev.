@@ -15,7 +15,8 @@ $("aside").onpointermove=e=>{
     if(!reduced.matches && innerWidth>800) $(".art").style.transform="translate("+(e.clientX/innerWidth-.22)*10+"%,"+(-9+(e.clientY/innerHeight-.5)*6)+"%)";
 };
 $("aside").onpointerleave=()=>{$(".art").style.removeProperty("transform");};
-const topics = {idea:"Your idea",design:"Design",features:"Features",integrations:"Integrations",technical:"Technology",budget:"Budget",timing:"Delivery"};
+const fix = document.body.dataset.service === "quick-fixes";
+const topics = fix ? {problem:"Issue",device:"Device or service",timing:"When",budget:"Budget"} : {idea:"Your idea",design:"Design",features:"Features",integrations:"Integrations",technical:"Technology",budget:"Budget",timing:"Delivery"};
 function progress() {
     $("#scope").hidden=!state.revision;
     const track=$(".track");
@@ -29,7 +30,8 @@ function progress() {
         track.append(segment);
         if(!filled) missing.push(name);
     }
-    $("#next").textContent=missing.length?"Still to cover　/　"+missing.join(" · "):"Your project outline is complete";
+    $("#next").textContent=missing.length?"Still to cover　/　"+missing.join(" · "):
+        fix?"Your request is ready":"Your project outline is complete";
 }
 let state={revision:0,transcript:[]},busy=false;
 const input=$("#message"),historyBox=$("#history");
@@ -67,6 +69,10 @@ function line(parent,tag,value,cls="") {
 }
 function render() {
     progress();
+    if(fix) {
+        const profile=state.specification;
+        $("#limit").hidden=!(profile?.problem && profile.device && profile.timing && !profile.budget);
+    }
     $("#intro").hidden=!!state.revision;
     const outline=$("#outline"), list=$("#outline dl");
     list.replaceChildren();
@@ -83,7 +89,7 @@ function render() {
     for(const m of state.transcript) line($("#messages"),"p",m.content,m.role);
     historyBox.scrollTop=historyBox.scrollHeight;
     $("#step").textContent=state.estimate?"Ready to review":state.revision?
-        Object.values(state.specification).filter(Boolean).length+" / 7 details":"Studio assistant";
+        Object.values(state.specification).filter(Boolean).length+" / "+Object.keys(topics).length+" details":"Studio assistant";
 }
 function review(active) {
     $("#summary").hidden=!active;
@@ -95,6 +101,13 @@ function review(active) {
         line($("#spec"),"dd",v);
     }
     const q=state.estimate;
+    if(fix) {
+        $("#quote").replaceChildren();
+        line($("#quote"),"b","Personal quote");
+        line($("#quote"),"span","No charge for sending this request");
+        $("#summary").scrollTop=0;
+        return;
+    }
     showPrice($("#quote"),q);
     line($("#quote"),"small",["Website",...q.scope.map(k=>options[k]||k)].join(" + "));
     $("#summary").scrollTop=0;
@@ -104,7 +117,7 @@ async function request(action,data={}) {
     busy=true;
     $("#chat").setAttribute("aria-busy","true");
     $("#notice").textContent=action==="message"?"BudAI is shaping your brief…":"";
-    const controls=document.querySelectorAll("form button, input, textarea, #discard, #review, #back, #ideas button");
+    const controls=document.querySelectorAll("form button, input, textarea, #discard, #review, #back, #ideas button, #limit button");
     controls.forEach(n=>n.disabled=true);
     if(action==="message"){
         $("#outline").open=false;
@@ -116,7 +129,7 @@ async function request(action,data={}) {
     try {
         const res=await fetch("/api/conversation?studio=1",{
             method:"POST",cache:"no-store",headers:{"Content-Type":"application/json"},
-            body:JSON.stringify({action,revision:state.revision,...data}),signal:AbortSignal.timeout(55000)
+            body:JSON.stringify({action,service:fix?"quick-fixes":"custom-websites",revision:state.revision,...data}),signal:AbortSignal.timeout(55000)
         });
         if(!res.ok) throw res.status;
         const result=await res.json();
@@ -129,7 +142,7 @@ async function request(action,data={}) {
         } else {
             if(!Array.isArray(result.transcript)) throw 503;
             state=result;
-            if(action==="resume" && !state.revision && starter && !input.value) input.value=starter+" My project is ";
+            if(action==="resume" && !state.revision && !fix && starter && !input.value) input.value=starter+" My project is ";
             if(action==="discard") clear();
             render();
         }
@@ -146,8 +159,8 @@ function clear(){
     state={revision:0,transcript:[]};
     $("#contact").reset();
     choices.forEach(item=>{item.checked=false;});
-    planner.close();
-    $("#projection").replaceChildren();
+    planner?.close();
+    $("#projection")?.replaceChildren();
     $("#composer").reset();
     $("#spec").replaceChildren();
     $("#quote").textContent="";
@@ -157,7 +170,12 @@ function clear(){
 $("#review").onclick=()=>review(true);
 $("#back").onclick=()=>review(false);
 $("#discard").onclick=()=>{if(confirm("Delete this conversation and draft?")) request("discard");};
-$("#ideas").onclick=e=>{if(e.target.matches("button")){input.value=(starter && input.value.startsWith(starter) ? starter+" " : "")+e.target.textContent+" for ";input.focus();}};
+$("#ideas").onclick=e=>{if(e.target.matches("button")){input.value=e.target.dataset.start || (starter && input.value.startsWith(starter) ? starter+" " : "")+e.target.textContent+" for ";input.focus();}};
+if(fix) $("#limit").onclick=e=>{
+    if(!e.target.matches("button"))return;
+    input.value=e.target.value;
+    input.focus();
+};
 input.onkeydown=e=>{
     if(e.key==="Enter"&&!e.shiftKey&&!e.isComposing&&matchMedia("(pointer:fine)").matches){
         e.preventDefault();$("#composer").requestSubmit();
@@ -179,7 +197,7 @@ window.addEventListener("pageshow",e=>{if(e.persisted) location.reload();});
 const options={cms:"a content editor (CMS)",commerce:"an online store",accounts:"customer accounts",
     integration:"an external integration",spatial:"an interactive 3D scene"};
 const planner=$("#planner");
-const choices=Array.from(planner.querySelectorAll("input"));
+const choices=Array.from(planner?.querySelectorAll("input") || []);
 const selected=()=>choices.filter(item=>item.checked).map(item=>item.value);
 const kr=n=>n.toLocaleString("sv-SE");
 function showPrice(target,q) {
@@ -191,6 +209,7 @@ let calculator;
 function project() {
     if(calculator) showPrice($("#projection"),calculator(selected()));
 }
+if(planner) {
 $("#explore").onclick=async()=>{
     planner.showModal();
     $("#plan-feedback").textContent="";
@@ -218,6 +237,7 @@ $("#use-plan").onclick=()=>{
     input.focus();
     input.setSelectionRange(draft.length,draft.length);
 };
+}
 request("resume");
 $("#privacy").onclick=()=>$("dialog").showModal();
 $("dialog button").onclick=()=>$("dialog").close();

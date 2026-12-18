@@ -2754,49 +2754,6 @@ varying vec2 vUv;
 #require(contrast.glsl)
 #require(simplenoise.glsl)
 
-uniform float uStrike;
-uniform float uRoomScroll;
-
-vec3 matchBall(vec2 xy, float spin) {
-    vec3 n=vec3(xy,sqrt(max(0.,1.-dot(xy,xy))));
-    vec3 q=n;
-    q.xz=mat2(cos(spin),sin(spin),-sin(spin),cos(spin))*q.xz;
-    float bank=.39*spin+.52;
-    q.xy=mat2(cos(bank),sin(bank),-sin(bank),cos(bank))*q.xy;
-    vec3 a=abs(q);
-    vec3 facets=a*.525731+a.yzx*.850651;
-    float cap=max(facets.x,max(facets.y,facets.z));
-    float seam=min(abs(facets.x-facets.y),min(abs(facets.y-facets.z),abs(facets.z-facets.x)));
-    // Form pentagons and seams in the ball's rotating local space.
-    vec3 kit=mix(vec3(.96,.97,.89),vec3(.025,.15,.34),smoothstep(.924,.95,cap));
-    kit*=.6+.4*smoothstep(.0,.028,seam+.21*smoothstep(.93,.95,cap));
-    kit+=vec3(.8,.47,.03)*exp(-abs(cap-.935)*104.);
-    float key=max(0.,dot(n,normalize(vec3(-.6,.72,.47))));
-    return kit*(.37+.65*key)+vec3(.13,.5,.75)*pow(1.-n.z,2.)+.5*pow(key,18.);
-}
-vec3 strike(vec3 base) {
-    float aspect=resolution.x/resolution.y;
-    bool portrait=aspect<1.;
-    vec2 p=vUv-.5;
-    p.x*=aspect;
-    float span=portrait?aspect*.32:min(.43,aspect*.34);
-    float lift=portrait?.125:.16;
-    float k=uStrike;
-    float floorY=(uRoomScroll-.5)*(portrait?1.32:1.04)-(portrait?.085:.04);
-    vec2 ball=vec2(span*(2.*k-1.),floorY+lift+4.*k*(1.-k)*.122);
-    float radius=(portrait?.034:.041)*(1.+.37*sin(k*3.14159));
-    vec2 xy=(p-ball)/radius;
-    float d=length(xy);
-    float f=.5+.5*p.x/span;
-    float track=p.y-floorY-lift-4.*f*(1.-f)*.122;
-    float wake=smoothstep(k-.40,k,f)*step(f,k)*step(0.,f)*(1.-smoothstep(.93,1.,k));
-    base+=vec3(.95,.65,.14)*wake*(.83*exp(-abs(track)*480.)+.24*exp(-abs(track)*67.));
-    base+=vec3(.08,.51,.84)*wake*exp(-abs(track+.011)*310.);
-    base+=vec3(.18,.37,.49)*exp(-abs(d-.98)*2.5);
-    if(d<1.04) base=mix(base,matchBall(xy,k*15.),1.-smoothstep(.94,1.04,d));
-    return base;
-}
-
 void main() {
     vec3 color = texture2D(tDiffuse, vUv).rgb;//getRGB(tDiffuse, vUv, 0.3, 0.002 * uRGBStrength).rgb;
     color = adjustContrast(color, uContrast.x, uContrast.y);
@@ -2805,7 +2762,6 @@ void main() {
     color += texture2D(tVolumetricBlur, vUv).rgb * uVolumetricStrength;
     //color = texture2D(tVolumetricBlur, vUv).rgb;
 
-    color=strike(color);
     gl_FragColor = vec4(color, 1.0);
 }{@}CleanRoomGlass.glsl{@}#!ATTRIBUTES
 
@@ -3930,6 +3886,14 @@ void main() {
     float t=uSkyTime;
     vec2 q=vec2(p.x,p.y-.065-.13*(uPassage-.25));
     vec3 sky=northernSky(q,t,1.)*.53+northernSky(q+vec2(.14,-.024),t,1.7)*.30;
+    // A grazing point of light crossing the aurora at a second depth.
+    vec2 track=p-vec2(uDrift*.036,.28-uPassage*.14);
+    float phase=fract(.113*t+.23);
+    float trail=(phase-.5)*1.95-track.x;
+    float altitude=abs(track.y+.28*track.x*track.x-.12*track.x);
+    float glint=exp(-abs(trail)*83.-altitude*125.);
+    float dust=exp(-abs(trail)*7.-altitude*310.)*smoothstep(-.004,.012,trail);
+    sky+=vec3(.69,.94,1.)*(glint+.51*dust)*smoothstep(.0,.13,phase)*(1.-smoothstep(.8,1.,phase));
     float r=length(p);
     sky+=vec3(.045,.15,.17)*exp(-abs(r-.161)*17.);
     // Sparse drifting ice, in the same pass, including low-tier devices.

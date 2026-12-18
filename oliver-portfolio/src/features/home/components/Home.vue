@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Layout from "../../../components/Layout.vue";
 import Hero from "./Hero.vue";
 import About from "./About.vue";
@@ -88,6 +89,14 @@ watchEffect((onInvalidate) => {
     animations.destroy();
   });
 });
+
+// A cold project link mounts the room during the scale-in transition.
+// Re-measure once the page has its final size, including the project cards.
+watch([isTransitioning, preloaderVisible, projectsLoaded, projectId], ([moving, loading, ready, id], _, cleanup) => {
+  if (moving || loading || !ready || id) return;
+  const frame = requestAnimationFrame(() => ScrollTrigger.refresh());
+  cleanup(() => cancelAnimationFrame(frame));
+}, { flush: "post" });
 
 watch(isTouch, value => { if (value) updateCursor(null); });
 

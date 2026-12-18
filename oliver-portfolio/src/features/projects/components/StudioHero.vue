@@ -4,7 +4,7 @@ import { locale } from "../../../i18n/store";
 import { t } from "../../../i18n/utils/translate";
 import type { ProjectContent } from "../../../content/types";
 
-const { content } = defineProps<{ content: ProjectContent }>();
+const { content, quick } = defineProps<{ content: ProjectContent; quick: boolean }>();
 const media = computed(() => content.components?.find(item => item.type === "media")?.props);
 const instrument = ref<HTMLElement>();
 const film = ref<HTMLVideoElement>();
@@ -22,7 +22,15 @@ const allowPlayback = ref(!saveData && !reduced.matches);
 const german = computed(() => locale.value === "de");
 const playLabel = computed(() => german.value ? "Video abspielen" : "Play video");
 const pauseLabel = computed(() => german.value ? "Video pausieren" : "Pause video");
-const stages = computed(() => german.value ? [
+const stages = computed(() => quick ? (german.value ? [
+  ["Problem", "Erzähl BudAI, was nicht funktioniert. Bitte keine Passwörter oder Zugriffscodes senden."],
+  ["Budget", "Nenne einen Höchstbetrag oder lass ihn offen. Gebühren für Domains und andere Dienste kommen separat hinzu."],
+  ["Anfrage", "Prüfe die Zusammenfassung und gib deine E-Mail an. Oliver antwortet dir persönlich. Die Anfrage ist unverbindlich."],
+] : [
+  ["Problem", "Tell BudAI what you tried and where you got stuck. Keep passwords and access codes private."],
+  ["Budget", "Set a spending limit, or say you’re unsure. Domain and other provider fees are separate."],
+  ["Review", "Check the summary and add your email. Oliver will review the request personally. There’s no commitment."],
+]) : german.value ? [
   ["Idee", "Was sollen Besucher auf deiner Website tun? BudAI fragt nach Stil, Funktionen und Schnittstellen."],
   ["Konzept", "Prüfe die Zusammenfassung, die Preisspanne in SEK und die voraussichtliche Lieferzeit."],
   ["Anfrage", "Erst nach deiner Bestätigung erhält Stilledev deine unverbindliche Anfrage zur persönlichen Prüfung."],
@@ -121,12 +129,12 @@ onBeforeUnmount(() => {
 <template>
   <section class="studio-sky studio-hero">
     <div class="story">
-      <p class="label"><i></i>01　/　Powered by BudAI</p>
-      <h1>Custom<br>Websites<span>.</span></h1>
+      <p class="label"><i></i>{{ quick ? "02" : "01" }}　/　Powered by BudAI</p>
+      <h1>{{ quick ? "Quick" : "Custom" }}<br>{{ quick ? "Fixes" : "Websites" }}<span>.</span></h1>
       <p class="lead">{{ content.description }}</p>
       <div class="actions">
-        <a href="/oliver-profile/studio/brief.html" class="start" data-hoversound="hover">{{ german ? "Mit BudAI starten" : "Start with BudAI" }} <span aria-hidden="true"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 13L13 3M4 3H13V12"/></svg></span></a>
-        <button type="button" data-copy-text="https://stilledev.se/oliver-stille/project/custom-websites" :data-copy-done="t('project-link-copied')">{{ t("copy-project-link") }}</button>
+        <a :href="quick ? '/oliver-profile/studio/quick-fixes.html' : '/oliver-profile/studio/brief.html'" class="start" data-hoversound="hover">{{ german ? "Mit BudAI starten" : "Start with BudAI" }} <span aria-hidden="true"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 13L13 3M4 3H13V12"/></svg></span></a>
+        <button type="button" :data-copy-text="'https://stilledev.se/oliver-stille/project/' + (quick ? 'quick-fixes' : 'custom-websites')" :data-copy-done="t('project-link-copied')">{{ t("copy-project-link") }}</button>
         <span data-copy-feedback role="status"></span>
       </div>
     </div>
@@ -138,7 +146,7 @@ onBeforeUnmount(() => {
         <button type="button" class="playback-toggle" @click="toggleFilm" :aria-label="paused ? playLabel : pauseLabel">
           <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path v-if="paused" d="M5 3.5L13 8L5 12.5Z"/><g v-else><rect x="4" y="3" width="2.5" height="10" rx=".5"/><rect x="9.5" y="3" width="2.5" height="10" rx=".5"/></g></svg>
         </button>
-        <button type="button" @click="controls = !controls" :aria-pressed="controls">{{ controls ? (german ? 'Kontroller ausblenden' : 'Hide controls') : 'Signal loom' }}</button>
+        <button type="button" @click="controls = !controls" :aria-pressed="controls">{{ controls ? (german ? 'Kontroller ausblenden' : 'Hide controls') : quick ? 'Power switch' : 'Signal loom' }}</button>
       </div>
     </div>
     <div class="process">

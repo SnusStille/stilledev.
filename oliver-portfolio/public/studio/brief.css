@@ -126,6 +126,7 @@ textarea::placeholder{color:#a7bac3}
   body.studio-sky,main,section,#summary:not([hidden]){display:block;position:static;height:auto;max-height:none;overflow:visible;color:black;background:white;border:0;padding:0}
   header,aside,.status,#chat,#back,#scope,#print,#contact,#notice,.studio-sky::before{display:none!important}
   #summary::before{content:"STILLEDEV   /   CUSTOM WEBSITES   /   PROJECT 01";font:12pt nbarchitekt,monospace}
+  [data-service="quick-fixes"] #summary::before{content:"STILLEDEV   /   QUICK FIXES   /   PROJECT 02"}
   #summary h2{font-size:27pt}
   #summary dt,#summary p,#quote{color:#213541}
   #summary dl{display:block}
@@ -162,3 +163,6 @@ textarea::placeholder{color:#a7bac3}
 #plan-feedback {display:block;margin-top:8px}
 @media (max-width:380px){#planner label span {display:none}}
 @media print{#quote b,#quote span,#quote small{color:#000}}
+#limit {display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+#limit button {border:1px solid #446876;color:var(--mist);border-radius:24px;padding:8px 11px;font-size:12px;min-height:40px}
+#limit button:is(:hover,:focus-visible) {background:#143845}

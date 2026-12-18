@@ -6,6 +6,11 @@ export default [{
   thumbnail: "/oliver-profile/studio/loom.jpg",
   description: "01　/　Powered by BudAI",
 }, {
+  title: "Quick Fixes",
+  slug: "quick-fixes",
+  thumbnail: "/oliver-profile/studio/pulse.jpg",
+  description: "02　/　Powered by BudAI",
+}, {
   title: "Stilledev",
   slug: "stilledev",
   thumbnail: "/assets/meta/stilledev-social.jpg",

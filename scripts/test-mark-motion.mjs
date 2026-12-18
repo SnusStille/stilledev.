@@ -23,7 +23,7 @@ assert(particleShader.indexOf("pos = mix(pos, halo, orbit);") < particleShader.i
 assert(particleShader.includes("mix(1.0, .46, orbit)") && particleShader.includes("color=vec3(.96,.982,1.)"),
     "Hoop retains its fine point scale and neutral silver glints");
 assert(particleShader.includes("pos = mix(pos, basePos, pow(random.z, 200.0));"), "Historic particle anchors remain intact");
-assert(bundle.includes('assets/shaders/compiled.vs?v=argent-8'), "The updated shader is cache-busted with the app");
+assert(bundle.includes('assets/shaders/compiled.vs?v=argent-9'), "The updated shader is cache-busted with the app");
 assert(!shaders.includes("{@}StudioGrains.glsl{@}"), "No duplicate chamber particle simulation remains");
 
 for(const key of ["2_About","8_ParticleTest","18_TreeScene"]) {
@@ -56,7 +56,7 @@ for (let i=1;i<=16;i++) {
 function exercise(phone, fps) {
     const reduced = {matches:false};
     const Mouse = {down:false, delta:{x:0}}, Render = {TIME:0};
-    const motion = runInNewContext(bundle.slice(motionStart) + "\nstudioMarkMotion", {
+    const {studioMarkMotion:motion,studioPhoneMotion} = runInNewContext(bundle.slice(motionStart) + "\n({studioMarkMotion,studioPhoneMotion})", {
         Math:math, Vector2, Device:{mobile:phone ? {phone} : false}, Mouse, Render,
         matchMedia:query => query.includes("reduced-motion") ? reduced : {matches:false}
     });
@@ -73,19 +73,19 @@ function exercise(phone, fps) {
     assert.equal(logo.position.y,0);
     const start=logo.rotation.y;
     step(fps*2);
-    if(phone) assert(Math.abs(logo.rotation.y-start)>.05,"Pocket mark moves gently at rest");
+    if(phone) assert(Math.abs(logo.rotation.y-start)>1.3,"Pocket mark visibly turns without scrolling");
     else assert.equal(logo.rotation.y,start,"Desktop holds its angle");
     assert.equal(logo.position.y,0);
     state.badgeLift=.79;
     state.scrollProgress=.2;
     step(1);
     assert(Math.abs(logo.position.y-1.99)<1e-6);
-    assert(Math.abs(logo.rotation.y)<1.27,"The scroll turn stays face-on");
+    const yaw=()=>logo.rotation.y-studioPhoneMotion(Render.TIME,{mobile:phone},false);
+    assert(Math.abs(yaw())<1.27,"The extra scroll turn stays bounded");
     Mouse.down=true;
     Mouse.delta={x:2,y:24};
     step(fps);
     const expected=1.02*Math.tanh(.3*(phone?1.5:2.45)+(phone?.12:.32));
-    const yaw=()=>logo.rotation.y-(phone?.24*Math.sin(Render.TIME*.00088):0);
     assert(Math.abs(yaw()-expected)<1e-8,"Vertical swipes never accumulate sideways wobble");
     Mouse.delta={x:-1000/fps,y:0};
     step(fps);
@@ -96,7 +96,7 @@ function exercise(phone, fps) {
     for(let i=0;i<=fps*4;i++){
         state.scrollProgress=i/(fps*4);
         step(1);
-        assert(Math.abs(logo.rotation.y)<1.27 && Math.abs(logo.rotation.x)<.13);
+        assert(Math.abs(yaw())<1.27 && Math.abs(logo.rotation.x)<.13);
     }
     reduced.matches=true;
     step(1);
@@ -119,7 +119,7 @@ assert.equal(helpers.studioFrameCap(gpu(1)), 30.001, "Low-tier GPUs retain their
 assert.equal(helpers.studioPhoneMotion(1000, {mobile:false}, false), 0, "Desktop remains unchanged");
 assert.equal(helpers.studioPhoneMotion(1000, {mobile:{phone:true}}, true), 0, "Reduced motion is respected");
 assert.notEqual(helpers.studioPhoneMotion(1000, {mobile:{phone:true}}, false), helpers.studioPhoneMotion(2000, {mobile:{phone:true}}, false), "Phone chamber animates with time");
-assert.equal(bundle.split('studioPhoneMotion(Render.TIME, Device, false)').length - 1, 2, "Both scenes use bounded phone motion");
+assert.equal(bundle.split('studioPhoneMotion(Render.TIME, Device, false)').length - 1, 2, "Both scenes use phone motion");
 console.log("Studio mark motion and render budgets passed at 30, 60 and 120 fps");
 
 const touch = runInNewContext(bundle.slice(motionStart) + "\n({studioPhoneMotion, studioGimbal})", {

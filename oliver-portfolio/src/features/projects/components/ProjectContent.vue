@@ -44,7 +44,8 @@ onMounted(loadPreviews);
 
 <template>
   <Layout class="project-content">
-    <StudioHero v-if="projectId === 'custom-websites'" :content="content" />
+    <StudioHero v-if="projectId === 'custom-websites' || projectId === 'quick-fixes'"
+      :key="projectId" :quick="projectId === 'quick-fixes'" :content="content" />
     <ProjectHero v-else :content="content" :projectId="projectId" />
     <DirectionStudio v-if="projectId === 'custom-websites'" />
     <div v-if="loadedPreviews" class="grid project-index">
@@ -60,7 +61,7 @@ onMounted(loadPreviews);
         </Link>
       </nav>
     </div>
-    <div v-if="projectId !== 'custom-websites'" class="project-content-components">
+    <div v-if="content.components?.length && projectId !== 'custom-websites' && projectId !== 'quick-fixes'" class="project-content-components">
       <div
         v-for="(component, index) in content.components"
         :key="`${component.type}-${index}`"

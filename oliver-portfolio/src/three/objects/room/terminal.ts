@@ -37,21 +37,55 @@ surface.height = 360;
 const ctx = surface.getContext("2d")!;
 let texture: CanvasTexture | null = null;
 let elapsed = 0, last = 0;
-const tokens = /(\b(?:export|const|function|return|as)\b|\b(?:cos|sin|stille)\b|\d+|number)/g;
-
+const tokens = /(\b(?:export|const|function|return|as|cos|sin|stille|Math|abs|number)\b|\d+(?:\.\d+)?)/g;
+const palette={kw:"#ff97c3",fn:"#74eadc",num:"#ffc479",plain:"#d6edff"};
+function tone(token:string) {
+  if(/^(export|const|function|as|return)$/.test(token))return "kw";
+  if(/^(cos|sin|abs|stille|Math)$/.test(token))return "fn";
+  return /^(\d|number)/.test(token)?"num":"plain";
+}
+// The same module drives the preview, the desk and the enlarged editor.
+// Build text nodes once per changed prefix, keeping raw code out of HTML.
+function editor(end:number) {
+  const panel=document.querySelector<HTMLPreElement>(".screen-view pre");
+  if(!panel || panel.dataset.end===String(end))return;
+  panel.dataset.end=String(end);
+  const fragment=document.createDocumentFragment();
+  function piece(text:string,css:string) {
+    const span=document.createElement("span");
+    span.textContent=text; span.className=css; fragment.append(span);
+  }
+  code.slice(0,end).split("\n").forEach((row,i)=>{
+    if(i)fragment.append("\n");
+    piece(String(i+1),"number");
+    for(const text of row.split(tokens))piece(text,tone(text));
+  });
+  panel.replaceChildren(fragment);
+}
 function paint() {
   const phase = elapsed * .68 + offset.value;
-  ctx.fillStyle = "#071421";
+  const glass=ctx.createRadialGradient(265,180,8,265,185,320);
+  glass.addColorStop(0,"#123650");glass.addColorStop(1,"#040e1b");
+  ctx.fillStyle=glass;
   ctx.fillRect(0,0,1080,360);
-  ctx.font = "16px monospace";
-  ctx.fillStyle="#a5c4db";
-  ctx.fillText("01  /  STILLEDEV   •   "+pattern.value.toUpperCase(), 26, 34);
-  ctx.fillText("02  /  stille.ts", 568, 34);
-  ctx.fillStyle = "#5affd3";
-  ctx.fillRect(567,48,143,2);
-  ctx.fillRect(1018,23,11,11);
+  ctx.fillStyle="#101e30";ctx.fillRect(540,0,540,50);
+  ctx.font = "bold 18px monospace";
+  ctx.fillStyle="#b9d1e6";
+  ctx.fillText("STILLEDEV   /   "+pattern.value.toUpperCase(), 25, 34);
+  ctx.fillText("stille.ts",628,33);
+  ctx.fillStyle="#89f8db";
+  ctx.fillText("TS",578,33);
+  ctx.fillRect(553,47,212,3);
+  for(let i=0;i<3;i++){
+    ctx.fillStyle=["#ff9b96","#ffd782","#7cead5"][i]!;
+    ctx.beginPath();ctx.arc(985+i*27,26,6,0,Math.PI*2);ctx.fill();
+  }
+  for(let y=64;y<344;y+=22)for(let x=14;x<535;x+=22){
+    ctx.fillStyle="#9fddff33";ctx.fillRect(x,y,1.8,1.8);
+  }
   ctx.save();
-  ctx.translate(270,193);
+  ctx.translate(247,188);
+  ctx.scale(1.22,1.22);
   ctx.strokeStyle = "#36475a";
   ctx.setLineDash([2,10]);
   for(const radius of [59,108,151]) {
@@ -62,29 +96,31 @@ function paint() {
   for (let i=20;i>=0;i--) {
     ctx.beginPath();
     for(let k=0;k<=180;k++) ctx.lineTo(...tide(k*Math.PI/90,phase-i*.075,pattern.value));
-    ctx.strokeStyle = i === 0 ? "#affff5" : i<11 ? "#168e9640" : "#b4693038";
-    ctx.lineWidth=i===0 ? 2 : 1;
+    ctx.strokeStyle = i === 0 ? "#affff5" : i<11 ? "#168e96ab" : "#b469305f";
+    ctx.lineWidth=i===0 ? 3 : 1.4;
     ctx.stroke();
   }
   ctx.restore();
-  const end = still.matches ? code.length : Math.min(code.length, 45+Math.floor(elapsed*15)%(code.length+32));
+  const end = still.matches ? code.length : Math.min(code.length, 88+Math.floor(elapsed*18)%(code.length+22));
   const rows = code.slice(0,end).split("\n");
-  ctx.font = "17px monospace";
+  ctx.fillStyle="#102837";ctx.fillRect(542,59+35*(rows.length-1),538,35);
+  ctx.font="bold 20px monospace";
   rows.forEach((line,i)=>{
-    const y=95+i*32;
-    ctx.fillStyle="#638094";
-    ctx.fillText(String(i+1),564,y);
-    let x=595;
-    for (const token of line.split(tokens)) {
-      ctx.fillStyle= /^(export|const|function|as|return)$/.test(token)?"#f59dca":
-        /^(cos|sin|stille)$/.test(token)?"#70f9e4":/^(\d+|number)$/.test(token)?"#ffd482":"#d6edff";
+    const y=84+i*35;
+    ctx.fillStyle=i===rows.length-1?"#baefe4":"#67869d";
+    ctx.fillText(String(i+1),558,y);
+    let x=590;
+    for(const token of line.split(tokens)) {
+      ctx.fillStyle=palette[tone(token)];
       ctx.fillText(token,x,y);
       x+=ctx.measureText(token).width;
     }
-    if(i===rows.length-1 && !still.matches && elapsed%1<.76) ctx.fillRect(x+2,y-15,2,18);
+    if(i===rows.length-1 && !still.matches && elapsed%1<.76) ctx.fillRect(x+2,y-17,3,21);
   });
-  ctx.fillStyle="#134755";ctx.fillRect(540,324,540,36);
-  ctx.fillStyle="#a4e7e4";ctx.fillText("STILLEDEV                             TS",567,347);
+  ctx.fillStyle="#103d4e";ctx.fillRect(540,323,540,37);
+  ctx.fillStyle="#b6f9ee";ctx.font="17px monospace";
+  ctx.fillText("main",565,347);
+  ctx.fillText("Ln "+rows.length+"   Col "+(rows.at(-1)!.length+1)+"    TypeScript",785,347);
   if(texture) texture.needsUpdate = true;
   if(editorOpen.value && art.value) projectPrint();
   if(editorOpen.value) {
@@ -108,7 +144,7 @@ function paint() {
       foil.addColorStop(0,"#fff");foil.addColorStop(.38,"#87b1c7");foil.addColorStop(.7,"#defcf3");foil.addColorStop(1,"#86a2b1");
       preview.strokeStyle=foil;preview.stroke();preview.restore();
     }
-    target?.parentElement?.querySelector("pre")?.replaceChildren(code.slice(0,end));
+    if(!art.value)editor(end);
   }
 }
 // Save the current curves as real editable vector paths. No canvas capture,

@@ -4,6 +4,12 @@ window.studioProject = {
     completionDate:"2027-01-01",priority:0,tags:"Web design, Development",uiColor:"78e6db",
     video:{url:"/oliver-profile/studio/loom.mp4",thumbnail:"/oliver-profile/studio/loom.jpg"}
 };
+window.quickFixProject = {
+    name:"Quick Fixes",slug:"quick-fixes",clientName:"Stilledev",
+    description:"02  /  Powered by BudAI. Get help with a domain, email or your computer. Set a budget and ask Oliver for a quote.",
+    completionDate:"2027-01-01",priority:1,tags:"IT support, Domains",uiColor:"85e7fc",
+    video:{url:"/oliver-profile/studio/pulse.mp4",thumbnail:"/oliver-profile/studio/pulse.jpg"}
+};
 window.dispatchEvent(new Event("stilledev-studio-ready"));
 const button = document.createElement("a");
 button.textContent = "Start with BudAI　";
@@ -23,6 +29,10 @@ for (const type of ["pointerdown","mousedown","touchstart","touchend","click"]) 
 document.body.append(button);
 function bind() {
     if (!window.AppState?.bind) return setTimeout(bind,250);
-    window.AppState.bind("Router/state",state=>{button.hidden=state!=="work/custom-websites";});
+    window.AppState.bind("Router/state",state=>{
+        const fix=state==="work/quick-fixes";
+        button.hidden=!fix && state!=="work/custom-websites";
+        button.href="/oliver-profile/studio/"+(fix?"quick-fixes":"brief")+".html";
+    });
 }
 bind();

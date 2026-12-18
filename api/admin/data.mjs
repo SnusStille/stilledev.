@@ -225,7 +225,7 @@ async function handler(request) {
                 if (!header(request,"origin") || header(request,"origin") !== origin(request)) return json(403,{error:"origin"});
                 if (action === "brief-list") {
                     const offset = Number.isSafeInteger(body.offset) && body.offset > 0 ? body.offset : 0;
-                    const rows = await db.select("stille_requests","?select=thread_id,customer_name,submitted_at,notified_at&order=submitted_at.desc&limit=25&offset="+offset);
+                    const rows = await db.select("stille_requests","?select=thread_id,customer_name,submitted_at,notified_at,stille_threads(estimate)&order=submitted_at.desc&limit=25&offset="+offset);
                     return json(200,{rows});
                 }
                 const id = body.id;
@@ -238,7 +238,7 @@ async function handler(request) {
                     return json(200,{ok:true});
                 }
                 if (action === "brief-retry" && !row.notified_at) {
-                    await notify(id);
+                    await notify(id,row.stille_threads?.estimate?.service);
                     return json(200,{ok:true});
                 }
                 return json(400,{error:"invalid_action"});

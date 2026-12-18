@@ -1,3 +1,4 @@
+import { lanterns } from "./contact/lanterns";
 import { fin, pass } from "./contact/visitor";
 import { musicTracks } from "../../features/sounds/definitions/music";
 import { schooner, meteor } from "./contact/schooner";
@@ -33,6 +34,7 @@ const planes: Mesh<PlaneGeometry, ShaderMaterial>[] = [];
 function init() {
   armillary.init();
   schooner.init();
+  lanterns.init();
   climate.init();
   endDay();
   uniforms.uSun.value.copy(sky);
@@ -65,6 +67,7 @@ function tick(time: number) {
   architecture.tick();
   post.tick(time);
   schooner.tick(time);
+  lanterns.tick(time,sceneWeights.contact,meteor.value,reduced.matches);
   uniforms.uSun.value.copy(exposure);
   uniforms.uAir.value.lerp(air,.018);
   armillary.tick(time, sceneWeights.about, threeSizes.pixelRatio);
@@ -77,6 +80,7 @@ function tick(time: number) {
 function destroy() {
   armillary.destroy();
   schooner.destroy();
+  lanterns.destroy();
   climate.destroy();
   endDay();
   window.removeEventListener("pointermove", move);

@@ -29,11 +29,12 @@
     const points = [], routes = [], shores = [];
     const dialog = document.querySelector("#stilledev-conversation");
     const fly = document.querySelector("[data-orbit-flight]");
+    let connection=null;
     let flight = null, opened = false, size = 0;
     const painted = [[],[],[],[],[],[],[]];
     const colours = ["#53728d","#628eac","#e4fff8","#9fdfdb","#69aab7","#fff4cd","#70e1d3"];
     let started = false, running = false, frame = 0, last = 0, hold = null;
-    let yaw = 2, pitch = 40, toYaw = yaw, toPitch = pitch, drawnTurn = yaw, sway = 0;
+    let yaw = 2, pitch = 40, toYaw = yaw, toPitch = pitch, drawnTurn = yaw;
     let sy, cy, sx, cx, pixels = 0;
     let solarAt = -Infinity, sun = null;
     let lightCanvas, lightContext, lightImage, lightKey = "";
@@ -201,7 +202,8 @@
     }
     function label(text, x, y, colour,unitPixels) {
         if (size <= 270 || y < -.84) return;
-        const right = x < .20, end = x + (right ? .27 : -.27);
+        const right = connection ? x>=0 : x<.20;
+        const end = Math.max(-.62,Math.min(.62,x+(right ? .20 : -.20)));
         ctx.save(); ctx.strokeStyle = colour; ctx.lineWidth = .0025;
         ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(end, y - .23); ctx.lineTo(end + (right ? .18 : -.18), y - .23); ctx.stroke();
         // Lay out at actual pixels. Fractional font sizes in globe units
@@ -220,7 +222,7 @@
         return [Math.sin(a),Math.cos(a),a];
     });
     let signal=-10;
-    const sendLight = () => { if (!reduced.matches && running) signal=performance.now()/1000; };
+    const sendLight = () => { if (!reduced.matches && running) {signal=performance.now()/1000; wake(2140);} };
     for(const selector of [".studio-reach",".contact-notify-row"]){
         const node=document.querySelector(selector);
         node?.addEventListener("pointerenter",sendLight);
@@ -371,18 +373,19 @@
     }
     function stopFlight(){
         flight=null;
-        if(fly) fly.textContent="Orbit Earth";
+        if(fly) {fly.textContent="Orbit Earth";fly.setAttribute("aria-pressed","false");}
     }
     function launch(ms,intro=false){
         if(reduced.matches) return;
         const end=2+360*Math.round((yaw-2)/360);
         flight={at:ms,duration:intro?2350:6600,from:intro?-57:yaw,
             to:intro?2:end+360,lat:intro?18:pitch,intro};
-        if(!intro && fly) fly.textContent="Stop orbit";
+        if(!intro && fly) {fly.textContent="Stop orbit";fly.setAttribute("aria-pressed","true");}
     }
     fly?.addEventListener("click",()=>{
         if (flight && !flight.intro) stopFlight();
         else launch(performance.now());
+        wake();
     });
     function updateFlight(ms) {
         if(!flight) return 0;
@@ -393,6 +396,7 @@
         if(k===1){
             stopFlight();
             signal=returnAt=ms/1000;
+            wakeUntil=ms+2150;
         }
         return f.intro?0:u;
     }
@@ -404,9 +408,7 @@
         const delta = Math.min(64, Math.max(0, ms - last)); last = ms;
         const damping = hold || reduced.matches ? 1 : 1 - Math.exp(-delta * .009);
         yaw += (toYaw - yaw) * damping; pitch += (toPitch - pitch) * damping;
-        const swayTarget = hold || reduced.matches ? 0 : 5 * Math.sin(t * .21);
-        sway += (swayTarget - sway) * (reduced.matches ? 1 : 1 - Math.exp(-delta * .012));
-        drawnTurn = yaw + sway;
+        drawnTurn = yaw;
         sy = Math.sin(drawnTurn * rad); cy = Math.cos(drawnTurn * rad);
         sx = Math.sin(pitch * rad); cx = Math.cos(pitch * rad);
         updateSolar(ms);
@@ -551,7 +553,18 @@
         ctx.stroke();
 
         // The studio's standing connections: hairline arcs with a short lit tail.
-        for (const [i, path] of routes.entries()) {
+        if(connection) {
+            const path=connection.path;
+            const step=reduced.matches?72:Math.min(72,Math.floor(Math.max(0,t-connection.start)*49));
+            ctx.lineWidth=.004; ctx.strokeStyle="#9cffef80"; ctx.beginPath(); line(path); ctx.stroke();
+            ctx.lineWidth=.008; ctx.strokeStyle="#bffff1"; ctx.beginPath(); line(path,0,step+1); ctx.stroke();
+            const [px,py,pz]=project(path[step]);
+            if(pz>0) {
+                beacon(px,py,.093,true);
+                if(step===72 && Math.hypot(...project(base).slice(0,2).map((v,i)=>v-[px,py][i]))>.36)
+                    label(connection.city.toUpperCase(),px,py,"#c3fff4",scale);
+            }
+        } else for (const [i, path] of routes.entries()) {
             ctx.beginPath(); ctx.strokeStyle = "#f5d7a45c"; ctx.lineWidth = .0024; line(path); ctx.stroke();
             const travel = (t-signal-i*.085)/1.52;
             const sending = travel >= 0 && travel < 1;
@@ -577,21 +590,36 @@
         }
         if(travel<=.5) drawMoon(t,travel);
     }
+    // No continuous draw at rest. Coalesce input events and let the display
+    // sleep between the minute changes of the solar clock.
+    let wakeUntil=0, solarTimer;
+    function wake(ms=0) {
+        if(!running) return;
+        if(reduced.matches) {draw(performance.now());return;}
+        wakeUntil=Math.max(wakeUntil,performance.now()+ms);
+        if(!frame) frame=requestAnimationFrame(animate);
+    }
     function animate(now) {
-        if (!running) return;
-        if (now - last >= (hold ? 15 : flight ? 32 : 49)) draw(now);
-        if (!reduced.matches) frame = requestAnimationFrame(animate);
+        frame=0;
+        if(!running || reduced.matches) return;
+        const due=now-last >= (size<460 ? 39 : 31);
+        if(due) draw(now);
+        const moving=Math.abs(yaw-toYaw)+Math.abs(pitch-toPitch)>.025;
+        if(!due || flight || moving || now<wakeUntil) frame=requestAnimationFrame(animate);
     }
     function resize() {
         size=canvas.clientWidth;
-        const next = Math.min(840, Math.round(size * Math.min(devicePixelRatio, 1.65)));
-        if (next === pixels) return;
-        pixels = canvas.height = canvas.width = next; refresh();
+        const next=Math.min(840, Math.round(size*Math.min(devicePixelRatio,size<460?1.35:1.55)));
+        if(next===pixels) return;
+        pixels=canvas.height=canvas.width=next;
+        refresh();
     }
     function refresh() {
-        if (!running) return;
-        cancelAnimationFrame(frame); draw(performance.now());
-        if (!reduced.matches) frame = requestAnimationFrame(animate);
+        if(!running) return;
+        cancelAnimationFrame(frame);
+        frame=0;
+        draw(performance.now());
+        if(!reduced.matches) wake();
     }
     function sync() {
         const active = !dialog?.open && document.body.classList.contains("stilledev-contact-open") &&
@@ -600,9 +628,12 @@
         if (active === running) return;
         running = active;
         if (!active) {
-            hold=null; stopFlight(); cancelAnimationFrame(frame);
+            hold=null; stopFlight(); cancelAnimationFrame(frame); frame=0;
+            clearInterval(solarTimer);
+            if(clock?.open) clock.close();
             return;
         }
+        solarTimer=setInterval(refresh,60000);
         if (!opened) { opened=true; launch(performance.now(),true); }
         if (!started) {
             started = true;
@@ -641,9 +672,8 @@
         if (!event.isPrimary || event.button !== 0 || document.documentElement.hasAttribute("data-prelaunch-veil")) return;
         stopFlight();
         canvas.setPointerCapture?.(event.pointerId);
-        // Take over at the exact rendered angle. Folding the idle sway into
-        // yaw avoids a visual jump when a drag begins.
-        yaw = toYaw = drawnTurn; toPitch = pitch; sway = 0;
+        // Take over at the exact rendered angle without a visual jump.
+        yaw = toYaw = drawnTurn; toPitch = pitch;
         hold = { x: event.clientX, y: event.clientY, yaw, pitch, id: event.pointerId };
     });
     canvas.addEventListener("pointermove", event => {
@@ -651,7 +681,7 @@
         const dx = event.clientX - hold.x, dy = event.clientY - hold.y;
         toYaw = hold.yaw - dx * 180 / size;
         toPitch = Math.max(-74, Math.min(74, hold.pitch + dy * 130 / size));
-        if (reduced.matches) refresh();
+        wake(950);
     });
     canvas.addEventListener("pointerup", event => {
         if (!hold || event.pointerId !== hold.id) return;
@@ -668,7 +698,98 @@
         if (!reduced.matches) returnAt=performance.now()/1000;
         if (turn) toYaw += turn * 28;
         else { toYaw = 2 + 360 * Math.round((yaw - 2) / 360); toPitch = 40; }
-        if (reduced.matches) refresh();
+        wake(950);
     }));
+    const clock=document.querySelector("#call-clock");
+    if(clock) {
+        const studio="Europe/Stockholm";
+        const cities=[
+            ["Stockholm",studio,18.07,59.33],["London","Europe/London",-.13,51.51],
+            ["Paris","Europe/Paris",2.35,48.86],["Berlin","Europe/Berlin",13.4,52.52],
+            ["Helsinki","Europe/Helsinki",24.94,60.17],["Reykjavík","Atlantic/Reykjavik",-21.9,64.14],
+            ["New York","America/New_York",-74,40.71],["Toronto","America/Toronto",-79.38,43.65],
+            ["Chicago","America/Chicago",-87.63,41.88],["Los Angeles","America/Los_Angeles",-118.24,34.05],
+            ["São Paulo","America/Sao_Paulo",-46.63,-23.55],["Cape Town","Africa/Johannesburg",18.42,-33.92],
+            ["Dubai","Asia/Dubai",55.27,25.2],["Mumbai","Asia/Kolkata",72.88,19.08],
+            ["Singapore","Asia/Singapore",103.82,1.35],["Tokyo","Asia/Tokyo",139.7,35.68],
+            ["Sydney","Australia/Sydney",151.21,-33.87]
+        ];
+        const local=Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
+        const zone=clock.querySelector("#call-zone"), day=clock.querySelector("#call-date");
+        const list=clock.querySelector(".call-list"), mail=clock.querySelector("#call-email");
+        const format=(timeZone,opts)=>new Intl.DateTimeFormat("en-GB",{timeZone,...opts});
+        const dateFormat={weekday:"short",day:"numeric",month:"short"};
+        const timeFormat={hour:"2-digit",minute:"2-digit",hourCycle:"h23"};
+        const studioDay=format(studio,dateFormat), studioHour=format(studio,timeFormat);
+        const myCity=cities.find(([,tz])=>tz===local);
+        zone.add(new Option("Local · "+(myCity?.[0] || local.split("/").pop().replaceAll("_"," ")),local));
+        for(const [city,tz] of cities) if(tz!==local) zone.add(new Option(city,tz));
+        function align() {
+            stopFlight();
+            const city=cities.find(([,tz])=>tz===zone.value);
+            connection=null;
+            let lon=2,lat=40;
+            if(city) {
+                const path=routeTo(city.slice(2)), [x,y,z]=path[36];
+                lon=Math.atan2(x,z)/rad; lat=Math.atan2(y,Math.hypot(x,z))/rad;
+                connection={city:city[0],path,start:performance.now()/1000};
+            }
+            toYaw=lon+360*Math.round((yaw-lon)/360); toPitch=lat;
+            wake(1640);
+        }
+        let choice=1;
+        function slots(suggest=false) {
+            // Derive the Swedish UTC offset at noon on the selected weekday,
+            // not today. Each destination applies its own daylight saving rules.
+            const noon=Number(day.value);
+            const offset=Number(studioHour.format(noon).slice(0,2))-12;
+            const theirs=format(zone.value,timeFormat), theirDate=format(zone.value,dateFormat);
+            list.replaceChildren();
+            let best=Infinity;
+            [9,12,16].forEach((hour,i)=>{
+                const at=noon+(hour-12-offset)*3600000;
+                const button=document.createElement("button"), time=document.createElement("strong"), owner=document.createElement("span");
+                time.textContent=theirs.format(at);
+                owner.textContent=studioHour.format(at)+" SE";
+                button.append(time,owner);
+                const [hours,minutes]=time.textContent.split(":").map(Number);
+                const score=Math.abs(hours+minutes/60-12);
+                if(suggest && score<best){best=score;choice=i;}
+                if(theirDate.format(at)!==studioDay.format(at)) {
+                    const localDay=document.createElement("span");
+                    localDay.textContent=theirDate.format(at);
+                    time.append(localDay);
+                }
+                button.setAttribute("aria-label",time.textContent+" your time, "+studioHour.format(at)+" Gothenburg");
+                button.onclick=()=>{
+                    choice=i;
+                    for(const sibling of list.children) sibling.setAttribute("aria-pressed",String(sibling===button));
+                    const note="Hi Oliver,\n\nCould we talk on "+studioDay.format(at)+" "+new Date(at).getUTCFullYear()+" at "+studioHour.format(at)+" Gothenburg time? That’s "+theirDate.format(at)+" at "+theirs.format(at)+" in "+zone.value+".\n\nI’d like to discuss ";
+                    mail.href="mailto:info@stilledev.se?subject=Proposed%20call&body="+encodeURIComponent(note);
+                };
+                list.append(button);
+            });
+            list.children[choice].click();
+        }
+        zone.onchange=()=>{align();slots(true);};
+        day.onchange=()=>slots();
+        document.querySelector("[data-plan-call]").onclick=()=>{
+            const parts=Object.fromEntries(format(studio,{year:"numeric",month:"numeric",day:"numeric"}).formatToParts(new Date()).map(p=>[p.type,p.value]));
+            day.replaceChildren();
+            for(let d=1;day.length<5;d++) {
+                const noon=Date.UTC(+parts.year,+parts.month-1,+parts.day+d,12);
+                if(new Date(noon).getUTCDay()%6) day.add(new Option(studioDay.format(noon),String(noon)));
+            }
+            clock.showModal();
+            align();slots(true);
+        };
+        clock.querySelector("button").onclick=()=>clock.close();
+        clock.onclose=()=>{
+            connection=null;
+            toYaw=2+360*Math.round((yaw-2)/360); toPitch=40; wake(980);
+        };
+        for(const type of ["pointerdown","click","keydown","wheel","touchstart","touchmove"])
+            clock.addEventListener(type,event=>event.stopPropagation());
+    }
     sync();
 })();

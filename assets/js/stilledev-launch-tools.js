@@ -6,7 +6,7 @@
     function load() {
         if (!document.documentElement.hasAttribute("data-stilledev-release-tools")) return;
         observer.disconnect();
-        import("/oliver-profile/studio/entry.js").catch(() => {});
+        import("/oliver-profile/studio/entry.js?v=2").catch(() => {});
     }
     load();
 })();

@@ -78,11 +78,7 @@ function rig(){
   line([-3.39,.87,0],[.2,.53,0],.04,copper);
   line([-3.35,.86,0],[-1.10,4.68,0],.014,rope);
   sail(-1.22,1,-1.99,3.28,.02,"#c66844");
-  // Hand-sewn cross pennant.
-  for(const [left,bottom,right,top,paint] of [[0,0,1,.6,"#0567ab"],[.32,0,.45,.6,"#ffcf33"],[0,.24,1,.36,"#ffcf33"]] as const){
-    const pt=(a:number,b:number):Point=>[-1.10+a*.79,4.24+b*.79-a*.12,paint==="#0567ab"?.03:.041];
-    panel(pt(left,bottom),pt(left,top),pt(right,top),pt(right,bottom),paint,.15);
-  }
+  triangle([-1.1,4.74,.05],[-1.1,4.34,.05],[-.34,4.47,.05],"#eb8650",.15);
   const geo=new BufferGeometry();
   geo.setAttribute("position",new Float32BufferAttribute(pos,3));
   geo.setAttribute("tint",new Float32BufferAttribute(colour,4));

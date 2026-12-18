@@ -12,8 +12,8 @@ assert(!/placePinAt|selectPin|pinMode|atlas-planner|Remote project|timeDifferenc
     "The globe contains no pin, planner, city-menu or canvas click workflow");
 const source = rawSource.replace("    sync();\n})();", `    globalThis.__atlas = {
         unit, project, routeTo, solarPosition, draw, sync, resize, refresh, cityCoordinates, routes,
-        setCamera(turn, angle = pitch) { yaw = toYaw = drawnTurn = turn; pitch = toPitch = angle; sway = 0; },
-        state: () => ({ yaw, pitch, toYaw, toPitch, drawnTurn, sway, pixels,
+        setCamera(turn, angle = pitch) { yaw = toYaw = drawnTurn = turn; pitch = toPitch = angle; },
+        state: () => ({ yaw, pitch, toYaw, toPitch, drawnTurn, pixels,
             hold, running, started, points: points.length, sun, frame }),
         lightData: () => lightImage ? Array.from(lightImage.data) : []
     };
@@ -112,6 +112,7 @@ async function boot({ reduced = false, iso = "2026-12-14T15:00:00Z", width = 600
         addEventListener(type, fn) { (documentListeners.get(type) || documentListeners.set(type, []).get(type)).push(fn); },
     };
     const sandbox = {
+        setInterval:()=>1,clearInterval:()=>{},
         console, document, Date: FixedDate, Intl, Math, Uint8ClampedArray,
         get devicePixelRatio() { return dpr; },
         performance: { now: () => now },
@@ -253,6 +254,10 @@ console.log("Contact atlas projection, inert clicks, orbit controls, solar light
 {
     const app=await boot();
     app.advance(2500);
+    app.advance(2300);
+    assert.equal(app.raf.size,0,"The idle globe stops drawing after arrival");
+    app.turns[1].dispatch("click");
+    assert.equal(app.raf.size,1,"Interaction wakes one frame loop");
     app.fly.dispatch("click");
     app.advance(3300);
     assert(Math.abs(app.api.state().yaw-182)<1);

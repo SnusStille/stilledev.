@@ -112,7 +112,6 @@ const handleTimelineCreated = (timeline: gsap.core.Timeline, delay: number) => {
               @timeline:created="(tl: gsap.core.Timeline) => handleTimelineCreated(tl, 0)"
             />
           </div>
-          <p class="box-details-role">{{ t("job-title") }}</p>
         </div>
         <div class="box-details-items">
           <div class="box-details-item">
@@ -234,19 +233,6 @@ const handleTimelineCreated = (timeline: gsap.core.Timeline, delay: number) => {
   &-group {
     display: flex;
     flex-direction: column;
-  }
-
-  &-role {
-    color: var(--color-white-400);
-    font-size: 10px;
-    letter-spacing: 0.1em;
-    line-height: 1.2;
-    text-transform: uppercase;
-    opacity: 0.72;
-
-    @include mixins.mq("md") {
-      font-size: var(--font-size-xs);
-    }
   }
 
   &-location {

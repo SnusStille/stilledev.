@@ -10,7 +10,6 @@ watch(editorOpen, open => {
     terminal.paint();
   } else viewer.value?.close();
 }, {flush:"post"});
-import { t } from "../../../i18n/utils/translate";
 
 const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const aurora = ref(false);
@@ -54,15 +53,9 @@ const arc = stars.map(point => point.join(",")).join(" ");
             </svg>Gothenburg &nbsp; / &nbsp; Sweden
           </button>
           <h1 class="hero-title">Stilledev<span class="hero-title-dot">.</span></h1>
-          <span class="hero-edition">{{ t("job-title") }}　/　57°42′ N</span>
-          <div class="screen-access">
-            <button type="button" @click="openScreen(true)" aria-haspopup="dialog">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
-                <ellipse v-for="i in 3" :key="i" cx="12" cy="12" rx="11" ry="5" :transform="`rotate(${i * 60} 12 12)`" />
-              </svg>
-              Shape Tide
-            </button>
-            <button type="button" @click="openScreen(false)" aria-haspopup="dialog">View code</button>
+          <div class="screen-shortcuts">
+            <button type="button" @click="openScreen(true)" aria-haspopup="dialog">Open art monitor</button>
+            <button type="button" @click="openScreen(false)" aria-haspopup="dialog">Open code monitor</button>
           </div>
         </div>
       </div>
@@ -95,16 +88,10 @@ const arc = stars.map(point => point.join(",")).join(" ");
 </template>
 
 <style scoped lang="scss">
-.screen-access {
-  display:flex;align-items:center;gap:12px;pointer-events:auto;
-  button {
-    display:inline-flex;align-items:center;gap:8px;cursor:pointer;border:0;
-    min-height:40px;padding:8px 10px;color:#d9faff;text-transform:uppercase;
-    letter-spacing:.08em;font:11px var(--font-studio);background:#05121ea1;border-radius:26px;
-  }
-  button:first-child {padding:8px 16px;border:1px solid #a7f6de7d;background:#062238cd}
-  button:hover,button:focus-visible {background:#9df8e3;color:#092636}
-  @media(max-width:500px){gap:6px;button {font-size:10px;min-height:36px}}
+.screen-shortcuts {
+  position:absolute; pointer-events:auto;
+  &:not(:focus-within) {width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  button {padding:12px;background:#062238;color:#c2f5ee}
 }
 .screen-view {
   position:fixed; margin:auto; inset:0; color:#acf5e6; border:1px solid #6abda56b; border-radius:17px;
@@ -127,11 +114,16 @@ const arc = stars.map(point => point.join(",")).join(" ");
   button:focus-visible,input:focus-visible {outline:1px solid #acffed;outline-offset:1px}
   canvas {width:100%;height:auto;position:static;pointer-events:none}
   pre {margin:0;color:#e3f5ff;min-height:14em;font:clamp(11px,1.46vw,16px)/2 var(--mono,ui-monospace),monospace;text-transform:none;white-space:pre;letter-spacing:0;}
+  pre {padding:18px 0 18px 3%;background:#050e19;border-radius:12px;line-height:1.75;}
+  pre :deep(.number) {display:inline-block;width:3ch;color:#65839b;text-align:right;margin-right:2ch;user-select:none}
+  pre :deep(.kw) {color:#ff97c3}
+  pre :deep(.fn) {color:#74eadc}
+  pre :deep(.num) {color:#ffc479}
   pre::after {content:"";display:inline-block;width:2px;height:1em;background:#6afad4;}
   .source-copy {position:absolute;width:1px;height:1px;overflow:hidden}
   @media(max-width:740px) {
     section {grid-template-columns:1fr}
-    pre {font-size:clamp(9px,2.96vw,15px);padding:4vw}
+    pre {font-size:clamp(9px,3.35vw,15px);padding:3vw 0}
     header {padding:6px 10px;font-size:10px;button {padding:12px 6px}}
   }
 }
@@ -140,7 +132,6 @@ const arc = stars.map(point => point.join(",")).join(" ");
 <style scoped lang="scss">
 .hero-content-copys { text-shadow:0 2px 6px #031826ad,0 4px 24px #061828b0; }
 .hero {
-  &-edition { font: var(--font-weight-regular) clamp(10px,1vw,13px) var(--font-studio); text-transform: uppercase; letter-spacing: .19em; color: #b7ddd9; }
   max-height: calc(var(--lvh) * 100);
   height: calc(var(--lvh) * 100);
   width: 100%;

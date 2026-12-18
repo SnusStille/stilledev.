@@ -1,4 +1,4 @@
-# Stilledev · Project 01
+# Stilledev · Custom Websites and Quick Fixes
 
 ## Environment
 
@@ -70,7 +70,26 @@ select jobname,active,schedule from cron.job where jobname='stille-studio-expiry
    records hourly. Deleting the thread cascades to its request. Provider and
    backup retention must be managed separately.
 
-## Estimation and testing
+## Quick Fixes
+
+Project 02 uses the same release gate, inbox, retention period and network
+limits as Custom Websites. Its direct link is `/oliver-stille/project/quick-fixes`.
+The chat posts `service: "quick-fixes"` on each action. A separate HttpOnly
+cookie and token digest let visitors work on both drafts independently.
+
+The assistant records the issue, device or service, timing and budget. The
+250 and 500 SEK choices are editable spending limits. They do not set prices.
+The server stores `{"service":"quick-fixes","pricing":"manual"}` in the
+existing JSON estimate column when the four answers are complete. Oliver
+confirms the cost and timing after the visitor reviews the request and opts
+in to sending it. No additional database migration is needed for Project 02.
+
+For an offline walkthrough run `node scripts/preview.mjs 3000 --review`
+and open `/oliver-profile/studio/quick-fixes.html`. The labelled demo keeps
+scripted replies and form inputs in this tab. The production build excludes
+the demo script.
+
+## Custom Websites estimation and testing
 
 Edit the versioned rules in lib/studio-pricing.mjs and redeploy. The local planner and the server use the same rules. Only the server calculates the estimate saved with the request. Each tuple is SEK low,
 SEK high, minimum and maximum working days. Base is 14,000–23,000 SEK in

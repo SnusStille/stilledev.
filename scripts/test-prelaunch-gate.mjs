@@ -227,7 +227,7 @@ for (const pathname of [
 }
 
 for (const pathname of [
-    "/oliver-stille", "/oliver-stille/experiment/secret", "/oliver-stille/project/custom-websites",
+    "/oliver-stille", "/oliver-stille/experiment/secret", "/oliver-stille/project/custom-websites", "/oliver-stille/project/quick-fixes",
     "/assets/js/oliver-profile/index.js", "/assets/video/budai-showcase.mp4",
     "/assets/meta/stillemaklarna-social.jpg",
 ]) {
@@ -300,6 +300,7 @@ for (const pathname of [
     }
     check("Project 01 is locked on direct navigation",
         (await run("/work/custom-websites", {headers:HTML}))?.headers.get("location")==="/work?locked=1");
+    check("Quick Fixes remains gated",(await run("/work/quick-fixes",{headers:HTML}))?.headers.get("location")==="/work?locked=1");
     const restrictedDocs = ["/oliver-stille", "/oliver-stille/project/budai", "/work"];
     for (const pathname of restrictedDocs) {
         const res = await run(pathname, { headers: HTML });
@@ -319,7 +320,7 @@ for (const pathname of [
         "/oliver-profile/index.html",
         "/oliver-profile/fonts/urbanist-400.woff2",
         "/oliver-profile/studio/brief.js",
-        "/oliver-profile/studio/loom.mp4",
+        "/oliver-profile/studio/loom.mp4", "/oliver-profile/studio/pulse.mp4", "/oliver-profile/studio/quick-fixes.html",
         "/oliver-profile/studio/entry.js",
         "/assets/video/budai-showcase.mp4",
         "/assets/meta/stillemaklarna-social.jpg",
@@ -523,6 +524,7 @@ for (const pathname of [
     const labs = await run("/labs", { headers: HTML });
     check("Project 01 deep link opens the full project after launch",
         (await run("/work/custom-websites", {headers:HTML}))?.headers.get("location")==="/oliver-stille/project/custom-websites");
+    check("Quick Fixes direct link",(await run("/work/quick-fixes",{headers:HTML}))?.headers.get("location")==="/oliver-stille/project/quick-fixes");
     check("once live, visitors can use the Labs alias", labs?.headers.get("location") === "/oliver-stille");
 
     process.env.STILLEDEV_PRELAUNCH_MODE = "locked";
