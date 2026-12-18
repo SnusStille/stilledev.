@@ -7,29 +7,27 @@ export const isTransitioning = ref(false);
 let timeout: ReturnType<typeof setTimeout> | null = null;
 
 export const useProjectTransition = () => {
-  watch(projectId, (newId, oldId, onInvalidate) => {
-    // if neither entering nor leaving project → do nothing
-    const entering = oldId === null && newId !== null;
-    const leaving = oldId !== null && newId === null;
-
-    if (!entering && !leaving) return;
-
-    // clear old timeout
+  watch(projectId, (newId, oldId) => {
     if (timeout) {
       clearTimeout(timeout);
       timeout = null;
     }
 
-    isTransitioning.value = true;
+    const entering = oldId === null && newId !== null;
+    const leaving = oldId !== null && newId === null;
 
+    // Switching between project pages does not need an overlay transition.
+    // Importantly, it must also release any lock held by a superseded timer.
+    if (!entering && !leaving) {
+      isTransitioning.value = false;
+      return;
+    }
+
+    isTransitioning.value = true;
     timeout = setTimeout(() => {
       isTransitioning.value = false;
       timeout = null;
     }, ROUTE_TRANSITION_DURATION);
-
-    onInvalidate(() => {
-      if (timeout) clearTimeout(timeout);
-    });
   });
 
   return { isTransitioning };

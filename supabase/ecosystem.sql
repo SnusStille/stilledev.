@@ -40,9 +40,8 @@ begin
       or (area='chats:'||actor and (k=item or action in ('state','search','register','delete-account')))
       or (area='reports' and k=report and data->>'uid'=actor)
       or (area='inquiries' and k=item and exists (select 1 from public.stille_ecosystem t where t.area='chats:'||actor and t.k=item))
-      or (area='waitlist' and action='waitlist' and k=item)
     ))
-    or (admin_view and area in ('users','billing','credits','usage','sales','inquiries','partner','events','waitlist','receipts'));
+    or (admin_view and area in ('users','billing','credits','usage','sales','inquiries','partner','events','receipts'));
   return result;
 end $$;
 

@@ -16,20 +16,19 @@
   </head>
   <body>
     <header>
-      <a href="/oliver-stille" class="signature" aria-label="Stilledev Labs"
-        ><img alt="" src="/assets/meta/stilledev-icon.svg" />Stilledev
-        <small>Labs</small></a
-      >
-      <nav aria-label="Projects">
-        <button data-go="chat"><small>01</small> BudAI</button
-        ><button data-do="studio"><small>02</small> Studio</button
-        ><button data-go="automate"><small>03</small> Automate</button
-        ><button data-go="scan"><small>04</small> Scan</button>
-      </nav>
       <div class="account">
-        <button data-do="plans">Plans</button
-        ><button class="outline" id="account" data-do="account">Sign in</button>
+        <button data-do="plans">Plans</button>
+        <button class="outline" id="account" data-do="account">Sign in</button>
       </div>
+      <nav class="workspace-nav" aria-label="BudAI tools">
+        <button data-go="chat">BudAI</button>
+        <button data-go="automate">Automate</button>
+        <button data-go="scan">Scan</button>
+      </nav>
+      <nav class="site-nav" aria-label="Stilledev navigation">
+        <a href="/">Home</a>
+        <a href="/#contact">Contact</a>
+      </nav>
     </header>
     <aside id="rail">
       <button
@@ -66,8 +65,8 @@
       <button
         data-do="info"
         data-icon="info"
-        aria-label="About this preview"
-        title="Privacy and model information"
+        aria-label="About BudAI"
+        title="About BudAI"
       ></button>
     </aside>
     <main id="main">
@@ -76,7 +75,7 @@
         <div id="intro">
           <div class="eyebrow" id="label">01 &nbsp; / &nbsp; BudAI</div>
           <h1>Imagine it. <em>Build it.</em></h1>
-          <p id="description">From a first question to a working website.</p>
+          <p id="description">From a first question to a working prototype, clear plan or next step.</p>
         </div>
         <section id="feed" hidden aria-label="Conversation"></section>
         <div id="controls">
@@ -131,11 +130,14 @@
         data-icon="history"
         aria-label="History"
       ></button>
-      <button data-do="info">
-        <span class="dot"></span> Development preview
-      </button>
-      <button id="source" data-do="info">Model information</button
-      ><button
+      <span class="workspace-footer-identity">Stilledev EF · Gothenburg, Sweden</span>
+      <nav class="workspace-footer-links" aria-label="Site">
+        <a href="/">Studio</a>
+        <a href="/oliver-stille">Labs</a>
+        <a href="/legal">Legal</a>
+      </nav>
+      <span class="workspace-footer-copyright">© 2026 Stilledev. All rights reserved.</span>
+      <button
         class="mobile"
         data-do="ops"
         data-icon="settings"

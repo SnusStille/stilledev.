@@ -40,6 +40,8 @@ What the price covers is described in the offer. Work that falls outside the sco
 
 Payment is made according to the schedule in the offer or agreement. If no schedule is agreed, the invoice is due 30 days after the invoice date, unless the offer states otherwise.
 
+BudAI may display illustrative plans and prices, but there are currently no live subscriptions or payments in the service. Test and demonstration payments are not purchases. If a subscription is offered later, the total price, billing period, automatic renewal, cancellation process, payment provider and applicable consumer terms will be shown before you confirm. No recurring payment starts without your express approval.
+
 If a payment is late, we may charge late-payment interest and a reminder fee in the amounts the law allows. For consumers we may not charge a reminder fee that exceeds the statutory maximum, and we may only suspend work after giving you notice and a reasonable chance to pay.
 
 <!-- id: delivery -->
@@ -107,6 +109,9 @@ Components, tools, libraries and frameworks that we bring to a project and that 
 Projects often rely on third-party services — hosting, payment, email, AI models, databases — and on open-source or commercial components. Which ones are used is stated in the offer or the technical documentation.
 
 Third-party services are governed by their own terms and may change their prices, limits or availability. We choose them with care and tell you about material changes that affect your delivery, but we do not control them and cannot guarantee their future behaviour. Where a third-party service fails or is discontinued, we help you migrate within the scope of a separate agreement.
+
+If Stilledev receives compensation for a referral to a partner, such as HostHuset, that compensation does not change the price charged to you by the partner. The partner is responsible for its own services, prices, renewals, payments and cancellation terms. Any referral compensation and any separate promotional or hosting arrangement are described where the link or offer appears. Stilledev is not a party to your agreement with the provider.
+
 
 Open-source components are used under their own licences. Where a licence requires attribution or the publication of source code, this is stated in the third-party notice that accompanies the delivery.
 

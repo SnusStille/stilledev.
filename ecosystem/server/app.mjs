@@ -407,7 +407,6 @@ export async function createApp(store = open()) {
           leads: store.rows("inquiries"),
           partner: store.rows("partner"),
           events: store.rows("events").slice(0, 50),
-          waitlist: store.rows("waitlist"),
           receipts: store.rows("receipts").length,
         });
       }
@@ -481,7 +480,6 @@ export async function createApp(store = open()) {
           store.del("credits", meter);
           store.del("usage", meter);
           store.del("emails", user.email);
-          store.del("waitlist", hash(user.email));
           store.del("sessions", hash(ua));
           const customer = store.get("customers", uid);
           if (customer) {
@@ -489,14 +487,6 @@ export async function createApp(store = open()) {
             store.del("customers", uid);
           }
         });
-        return done({ ok: true });
-      }
-      if (action === "waitlist") {
-        available("waitlist");
-        requireThat(b.consent === true);
-        await rate("list:" + ip, 5, 3600);
-        const email = emailOf(b.email);
-        store.put("waitlist", hash(email), { email, at: now() });
         return done({ ok: true });
       }
       if (action === "checkout" || action === "portal") {

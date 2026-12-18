@@ -33,8 +33,8 @@ globalThis.fetch=async (uri,options)=>{
         answers++;
         assert.equal(data.messages.length,answers===1?1:3);
         return json({content:[{type:"tool_use",name:"update",input:{
-            idea:"Portfolio",design:"Dark",features:"Editor",integrations:"None",technical:"CMS",budget:"Flexible",
-            timing:answers===1?"":"March",extras:["cms","cms"],reply:answers===1?"When?":"Review your brief."
+            idea:"A 2D puzzle game",experience:"Quiet and tactile",features:"Save progress",integrations:"None",platform:"Web and desktop",budget:"Flexible",
+            timing:answers===1?"":"March",extras:["cms","cms"],reply:answers===1?"Which platforms?":"Review your project brief."
         }}]});
     }
     if(u.hostname==="api.resend.com"){mail=data;return json({ok:true});}
@@ -77,7 +77,7 @@ assert.equal(resume.transcript[0].content,msg.message);
 assert.equal(resume.token_hash,undefined);
 assert.equal((await post(msg,cookie)).status,409);
 const next=await (await post({...msg,message:"March",revision:1},cookie)).json();
-assert.equal(next.estimate.min,19000);
+assert.deepEqual(next.estimate,{service:"custom-development",pricing:"manual",scope:"A 2D puzzle game"});
 assert.throws(()=>estimate(["unknown"]));
 const submit={action:"submit",revision:2,email:"test@example.org",name:"Example",estimate:{min:1}};
 assert.equal((await post(submit,cookie)).status,400);
@@ -91,7 +91,7 @@ const read={action:"brief-read",id};
 assert.equal((await post(read,dev,url,admin)).status,401);
 const result=await (await post(read,owner,url,admin)).json();
 assert.deepEqual(result.row.stille_threads.transcript,next.transcript);
-assert.equal(result.row.stille_threads.estimate.min,19000);
+assert.equal(result.row.stille_threads.estimate.pricing,"manual");
 const fix={...msg,service:"quick-fixes",message:"Help with my domain"};
 assert.equal((await post({...fix,service:"x"})).status,400);
 const draft=await post(fix,cookie);

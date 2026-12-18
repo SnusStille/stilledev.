@@ -8,12 +8,12 @@ import { projectId } from "../composables/useRouteObserver";
 import ButtonRound from "./ButtonRound.vue";
 import ArrowRight from "./icons/ArrowRight.vue";
 import { useRouter } from "../composables/useRouter";
-import { useFirstRoute } from "../composables/useFirstRoute";
 import { howlerUnlocked, soundsEnabled, toggleSounds } from "../features/sounds/composables/useHowler";
+import { lenis } from "../composables/useScroll";
+import { ROUTE_TRANSITION_DURATION } from "../composables/useProjectTransition";
 
 const sceneWave = "/assets/images/ui/scene-wave.svg";
 const router = useRouter();
-const { isFirstRoute } = useFirstRoute();
 
 const scrolledPastHeroVisible = ref(false);
 const { isDarkTheme } = useHeaderTheme({
@@ -32,13 +32,11 @@ const { isDarkTheme } = useHeaderTheme({
 });
 
 const handleBackClick = () => {
-  // If it's the first route the user visited, navigate to home
-  // Otherwise, go back in browser history
-  if (isFirstRoute.value) {
-    router.push("/oliver-stille");
-  } else {
-    router.back();
-  }
+  // A project can be opened directly, from a deep history stack, or after
+  // another project. Always return to Work rather than guessing via history.back().
+  router.push("/oliver-stille");
+  lenis.value?.scrollTo(0, { immediate: true });
+  window.setTimeout(() => lenis.value?.scrollTo(0, { immediate: true }), ROUTE_TRANSITION_DURATION + 60);
 };
 
 const classNames = computed(() => {
@@ -79,7 +77,7 @@ const classNames = computed(() => {
         >
           <img :src="sceneWave" alt="" width="44" height="17" />
         </button>
-        <a href="/?contact=1">Contact</a>
+        <a href="/#contact">Contact</a>
       </nav>
     </div>
   </header>

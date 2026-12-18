@@ -7,15 +7,15 @@
   },
   "purchase": {
     "status": "published",
-    "version": "1.0",
-    "effectiveDate": "2026-12-11",
-    "reviewDate": "2026-12-11"
+    "version": "1.1",
+    "effectiveDate": "2026-12-18",
+    "reviewDate": "2026-12-18"
   },
   "privacy": {
     "status": "published",
-    "version": "1.0",
-    "effectiveDate": "2026-12-11",
-    "reviewDate": "2026-12-11"
+    "version": "1.1",
+    "effectiveDate": "2026-12-18",
+    "reviewDate": "2026-12-18"
   },
   "cookies": {
     "status": "published",
@@ -31,9 +31,9 @@
   },
   "ai": {
     "status": "published",
-    "version": "1.0",
-    "effectiveDate": "2026-12-11",
-    "reviewDate": "2026-12-11"
+    "version": "1.1",
+    "effectiveDate": "2026-12-18",
+    "reviewDate": "2026-12-18"
   },
   "licensing": {
     "status": "published",

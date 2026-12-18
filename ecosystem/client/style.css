@@ -165,12 +165,14 @@ header {
   width: 34px;
   height: 34px;
 }
-nav {
+nav { gap: 10px; }
+.workspace-nav {
   position: absolute;
   left: 50%;
   transform: translateX(-50%);
-  gap: 10px;
 }
+.site-nav { margin-left: auto; gap: 18px; }
+.site-nav a { padding: 9px 8px; color: #b9c8ce; }
 nav button {
   padding: 11px 16px;
   gap: 8px;
@@ -436,11 +438,22 @@ textarea {
 }
 footer {
   inset: auto 0 0;
-  height: 48px;
+  min-height: 48px;
+  height: auto;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 8px 3vw;
+  border-top: 1px solid var(--edge);
+  background: #071015bb;
 }
-footer button {
-  padding: 4px 0;
+.workspace-footer-identity, .workspace-footer-copyright, .workspace-footer-links {
+  font: 10px/1.4 var(--mono);
+  letter-spacing: .04em;
+  color: var(--dim);
 }
+.workspace-footer-links {display:flex;gap:14px}
+.workspace-footer-links a {padding:2px 0;font:inherit}
+footer button { padding: 4px 0; }
 .dot {
   width: 6px;
   height: 6px;
@@ -843,9 +856,6 @@ main.results #workspace {
   #rail {
     left: 10px;
   }
-  .signature small {
-    display: none;
-  }
   .account {
     gap: 0;
   }
@@ -872,37 +882,30 @@ main.results #workspace {
   header {
     align-content: flex-start;
     align-items: center;
-    padding: 10px 16px 52px;
+    padding: 10px 12px 52px;
   }
-  nav {
-    bottom: 8px;
+  .workspace-nav {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 5px;
+    transform: none;
     justify-content: center;
     width: 100%;
-    gap: 5px;
+    gap: 3px;
   }
+  .site-nav {gap: 4px}
+  .site-nav a {font-size: 12px;padding: 8px 7px}
   nav button {
     font-size: 13px;
     padding: 8px 12px;
     gap: 6px;
   }
-  nav small {
-    font-size: 10px;
-  }
-  .signature {
-    font-size: 18px;
-  }
-  .signature img {
-    width: 26px;
-    height: 26px;
-  }
   .account button {
     font-size: 13px;
     padding: 8px 13px;
   }
-  #rail,
-  #source {
-    display: none;
-  }
+  #rail { display: none; }
   .mobile {
     display: flex;
   }
@@ -982,8 +985,15 @@ main.results #workspace {
     display: none;
   }
   footer {
-    padding: 0 14px;
-    height: 44px;
+    padding: 5px 14px;
+    height: auto;
+    min-height: 48px;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 4px 10px;
+  }
+  .workspace-footer-identity, .workspace-footer-copyright, .workspace-footer-links {
+    font-size: 9px;
   }
   #feed {
     padding: 14px 2px;
@@ -1073,17 +1083,8 @@ main.results #workspace {
   color: #071015;
 }
 @media (max-width: 760px) {
-  nav {
-    gap: 2px;
-  }
-  nav button {
-    gap: 4px;
-    padding: 8px 9px;
-    font-size: 12px;
-  }
-  nav small {
-    font-size: 9px;
-  }
+  .workspace-nav {gap: 2px}
+  .workspace-nav button {padding: 8px 9px;font-size: 12px}
   .signature {
     gap: 5px;
   }
@@ -1092,10 +1093,7 @@ main.results #workspace {
   }
 }
 @media (max-width: 375px) {
-  nav button {
-    padding: 8px 6px;
-    font-size: 11px;
-  }
+  .workspace-nav button {padding: 8px 6px;font-size: 11px}
   #model {
     max-width: 62px;
   }

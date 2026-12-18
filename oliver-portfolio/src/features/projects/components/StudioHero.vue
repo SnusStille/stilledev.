@@ -32,12 +32,12 @@ const stages = computed(() => quick ? (german.value ? [
   ["Budget", "Set a spending limit, or say you’re unsure. Domain and other provider fees are separate."],
   ["Review", "Check the summary and add your email. Oliver will review the request personally. There’s no commitment."],
 ]) : german.value ? [
-  ["Idee", "Was sollen Besucher auf deiner Website tun? BudAI fragt nach Stil, Funktionen und Schnittstellen."],
-  ["Konzept", "Prüfe die Zusammenfassung, die Preisspanne in SEK und die voraussichtliche Lieferzeit."],
+  ["Idee", "Was möchtest du entwickeln — ein Spiel, eine App, Software, eine Website oder etwas ganz anderes?"],
+  ["Umfang", "BudAI hilft dir, Ziele, Plattformen, Funktionen, Technik, Budget und Zeitrahmen zu beschreiben."],
   ["Anfrage", "Erst nach deiner Bestätigung erhält Stilledev deine unverbindliche Anfrage zur persönlichen Prüfung."],
 ] : [
-  ["Idea", "What should someone be able to do on your site? BudAI asks about design, features and integrations."],
-  ["Brief", "Review the scope, an indicative price range in SEK and a delivery window. Edit anything in the chat."],
+  ["Idea", "What would you like to build — a game, app, software, website or something completely different?"],
+  ["Scope", "BudAI helps clarify goals, platforms, features, technology, budget and timing."],
   ["Review", "Only send it when it feels right. Stilledev reviews your request personally. No order or payment is created."],
 ]);
 
@@ -130,8 +130,8 @@ onBeforeUnmount(() => {
 <template>
   <section class="studio-sky studio-hero">
     <div class="story">
-      <p class="label"><i></i>{{ quick ? "02" : ecosystem ? "Studio" : "01" }}　/　Powered by BudAI</p>
-      <h1>{{ quick ? "Quick" : "Custom" }}<br>{{ quick ? "Fixes" : "Websites" }}<span>.</span></h1>
+      <p class="label"><i></i>{{ quick ? "03" : "02" }}　/　Powered by BudAI</p>
+      <h1>{{ quick ? "Quick" : "Custom" }}<br>{{ quick ? "Fixes" : "Development" }}<span>.</span></h1>
       <p class="lead">{{ content.description }}</p>
       <div class="actions">
         <a :href="quick ? '/oliver-profile/studio/quick-fixes.html' : '/oliver-profile/studio/brief.html'" class="start" data-hoversound="hover">{{ german ? "Mit BudAI starten" : "Start with BudAI" }} <span aria-hidden="true"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 13L13 3M4 3H13V12"/></svg></span></a>
@@ -148,7 +148,7 @@ onBeforeUnmount(() => {
         <button type="button" class="playback-toggle" @click="toggleFilm" :aria-label="paused ? playLabel : pauseLabel">
           <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path v-if="paused" d="M5 3.5L13 8L5 12.5Z"/><g v-else><rect x="4" y="3" width="2.5" height="10" rx=".5"/><rect x="9.5" y="3" width="2.5" height="10" rx=".5"/></g></svg>
         </button>
-        <button type="button" @click="controls = !controls" :aria-pressed="controls">{{ controls ? (german ? 'Kontroller ausblenden' : 'Hide controls') : quick ? 'Power switch' : 'Signal loom' }}</button>
+        <button type="button" @click="controls = !controls" :aria-pressed="controls">{{ controls ? (german ? 'Kontroller ausblenden' : 'Hide controls') : quick ? 'Power switch' : 'Project preview' }}</button>
       </div>
     </div>
     <div class="process">

@@ -16,7 +16,7 @@ $("aside").onpointermove=e=>{
 };
 $("aside").onpointerleave=()=>{$(".art").style.removeProperty("transform");};
 const fix = document.body.dataset.service === "quick-fixes";
-const topics = fix ? {problem:"Issue",device:"Device or service",timing:"When",budget:"Budget"} : {idea:"Your idea",design:"Design",features:"Features",integrations:"Integrations",technical:"Technology",budget:"Budget",timing:"Delivery"};
+const topics = fix ? {problem:"Issue",device:"Device or service",timing:"When",budget:"Budget"} : {idea:"Project idea",experience:"Experience or design",features:"Features",integrations:"Integrations",platform:"Platforms or technology",budget:"Budget",timing:"Timing"};
 function progress() {
     $("#scope").hidden=!state.revision;
     const track=$(".track");
@@ -56,7 +56,7 @@ if (place && route.get("from") && Number.isFinite(kilometres) && kilometres >= 0
         const span = [whole ? whole+" h" : "", minutes ? minutes+" min" : ""].filter(Boolean).join(" ");
         clock = hourDifference === 0 ? " We are in the same time zone as Sweden." : ` We are ${span} ${hourDifference > 0 ? "ahead of" : "behind"} Swedish time.`;
     }
-    remoteStarter = `I am based in ${place}${kilometres ? `, about ${Math.round(kilometres).toLocaleString("en-US")} km from Gothenburg` : ""}.${clock} I would like to plan a remote website project.`;
+    remoteStarter = `I am based in ${place}${kilometres ? `, about ${Math.round(kilometres).toLocaleString("en-US")} km from Gothenburg` : ""}.${clock} I would like to plan a remote custom development project.`;
 }
 const starter = [styleStarter,remoteStarter].filter(Boolean).join(" ") || undefined;
 if (location.hash) window.history.replaceState(null, "", location.pathname);
@@ -108,8 +108,10 @@ function review(active) {
         $("#summary").scrollTop=0;
         return;
     }
-    showPrice($("#quote"),q);
-    line($("#quote"),"small",["Website",...q.scope.map(k=>options[k]||k)].join(" + "));
+    $("#quote").replaceChildren();
+    line($("#quote"),"b","Personal proposal after review");
+    line($("#quote"),"span","No price or delivery date is generated automatically.");
+    line($("#quote"),"small","Custom development · Stilledev reviews every request");
     $("#summary").scrollTop=0;
 }
 async function request(action,data={}) {
@@ -158,9 +160,6 @@ async function request(action,data={}) {
 function clear(){
     state={revision:0,transcript:[]};
     $("#contact").reset();
-    choices.forEach(item=>{item.checked=false;});
-    planner?.close();
-    $("#projection")?.replaceChildren();
     $("#composer").reset();
     $("#spec").replaceChildren();
     $("#quote").textContent="";
@@ -192,52 +191,7 @@ $("#contact").onsubmit=e=>{
 };
 window.addEventListener("pagehide",clear);
 window.addEventListener("pageshow",e=>{if(e.persisted) location.reload();});
-// Local planning is separate from the server-validated quote and never sends
-// an event, message or estimate to the API. Only the editable draft is changed.
-const options={cms:"a content editor (CMS)",commerce:"an online store",accounts:"customer accounts",
-    integration:"an external integration",spatial:"an interactive 3D scene"};
-const planner=$("#planner");
-const choices=Array.from(planner?.querySelectorAll("input") || []);
-const selected=()=>choices.filter(item=>item.checked).map(item=>item.value);
-const kr=n=>n.toLocaleString("sv-SE");
-function showPrice(target,q) {
-    target.replaceChildren();
-    line(target,"b",kr(q.min)+"–"+kr(q.max)+" SEK");
-    line(target,"span",q.daysMin+"–"+q.daysMax+" working days");
-}
-let calculator;
-function project() {
-    if(calculator) showPrice($("#projection"),calculator(selected()));
-}
-if(planner) {
-$("#explore").onclick=async()=>{
-    planner.showModal();
-    $("#plan-feedback").textContent="";
-    $("#use-plan").disabled=true;
-    try{
-        calculator=(await import("./pricing.js?v=1")).estimate;
-        project();
-        $("#use-plan").disabled=false;
-    } catch { $("#plan-feedback").textContent="Preview unavailable. Ask BudAI for an estimate in the chat."; }
-};
-$("#close-plan").onclick=()=>planner.close();
-planner.onchange=project;
-$("#use-plan").onclick=()=>{
-    if(busy) return;
-    const features=selected().map(k=>options[k]);
-    const sentence=features.length?"I’d like to include "+new Intl.ListFormat("en").format(features)+".":"I’d like a custom website.";
-    const prefix=input.value.trim();
-    const draft=[prefix,prefix.includes(sentence)?"":sentence].filter(Boolean).join(" ");
-    if(draft.length>input.maxLength){
-        $("#plan-feedback").textContent="Shorten your draft first. Your text is unchanged.";
-        return;
-    }
-    input.value=draft;
-    planner.close();
-    input.focus();
-    input.setSelectionRange(draft.length,draft.length);
-};
-}
+
 request("resume");
 $("#privacy").onclick=()=>$("dialog").showModal();
 $("dialog button").onclick=()=>$("dialog").close();

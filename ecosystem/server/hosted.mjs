@@ -9,7 +9,7 @@ import { verifySession } from "../../lib/session.mjs";
 import { COOKIE } from "../../lib/release.mjs";
 
 const hash = (v) => createHash("sha256").update(v).digest("hex");
-const allowed = new Set("state register login logout delete-account waitlist click report read search rename delete save restore export submit ask admin/overview admin/settings admin/user admin/partner".split(" "));
+const allowed = new Set("state register login logout delete-account click report read search rename delete save restore export submit ask admin/overview admin/settings admin/user admin/partner".split(" "));
 
 // Only the server can call these RPCs. The snapshot is specific to one session
 // and is discarded at the end of the invocation, even on a warm instance.
@@ -92,7 +92,7 @@ async function handle(req,res,action) {
     const mail=typeof b.email==="string"?b.email.trim().toLowerCase().slice(0,254):"";
     const records=await db.insert("rpc/stille_eco_load",{
       sid,action,mail:["login","register"].includes(action)?mail:"",
-      item:action==="waitlist"?hash(mail):String(b.id||"").trim().slice(0,64),
+      item:String(b.id||"").trim().slice(0,64),
       report:String(b.report||"").trim().slice(0,64),admin_view
     });
     const data=snapshot(records,sid,(key,n,t)=>key.startsWith("request:")?true:count(key,n,t),

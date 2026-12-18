@@ -16,22 +16,23 @@ Vi använder AI som ett verktyg, inte som en ersättning för omdöme, avtal ell
 <!-- id: budai -->
 ## 2. BudAI — vad det är
 
-BudAI är en assistent på den här webbplatsen. Den svarar på frågor om Stilledev: vad studion gör, hur man tar kontakt och vilka typer av projekt som passar. Det är en informativ tjänst. Det är inte en produkt du köper, och den ingår inte avtal för vår räkning.
+BudAI är Stilledevs egen AI-arbetsyta och produkt. Den hjälper användare att utforska idéer, ställa frågor om projekt, planera skräddarsydd utveckling, skapa webbprototyper, kontrollera offentliga webbsidor och diskutera arbetsflöden. BudAI har ett eget gränssnitt, en egen produktupplevelse och egna tjänsteregler; den presenteras inte som en annan leverantörs varumärkesassistent. Vissa svar skapas med en extern språkmodell för allmänna ändamål, vilket beskrivs nedan och i integritetspolicyn. Stilledev tränar inte den underliggande modellen.
+
+BudAI kan svara på frågor och hjälpa till att utforma en projektbeskrivning, men den lämnar inget bindande erbjudande, ingår inget avtal, tar ingen betalning och skickar ingen förfrågan förrän du uttryckligen bekräftar den relevanta åtgärden.
 
 Så här fungerar den:
 
-- Du skriver ett meddelande på webbplatsen.
-- Meddelandet skickas till vår funktion, som vidarebefordrar det till Anthropics API för språkmodeller tillsammans med en fast instruktion som beskriver studion.
-- Svaret returneras till din webbläsare. Utbytet lagras inte av vår funktion som en konversationshistorik och kopplas inte till din identitet.
-
-Om AI-leverantören inte är konfigurerad eller inte är tillgänglig använder webbplatsen en lokal guide som svarar utifrån en fast uppsättning fakta om studion i webbläsaren. I det läget skickas inget någonstans.
+- Du skriver en fråga, projektuppgift eller valfri bilaga i BudAI-arbetsytan eller i en projektbeskrivning.
+- De uppgifter du väljer skickas via en funktion hos Stilledev till språkmodellens leverantör för att skapa ett svar.
+- Gästsamtal i arbetsytan löper ut efter ett dygn. Samtal på ett konto förblir privata tills du raderar samtalet eller kontot. Projektbeskrivningar har den separata lagringstid som anges i integritetspolicyn.
+- När den grundläggande studioguiden är tillgänglig utan den externa AI-tjänsten kan den använda en lokal guide med fasta uppgifter om studion. Då skickas meddelandet inte till AI-leverantören.
 
 <!-- id: budai-limits -->
 ## 3. BudAI — begränsningar du bör känna till
 
 - BudAI är en språkmodell. Den kan ha fel, vara ofullständig eller föråldrad och kan ge ett självsäkert svar som inte är sant.
 - Den är instruerad att inte hitta på priser, kunder, projekt eller åtaganden och att säga till när den är osäker. Instruktioner minskar men eliminerar inte risken.
-- Den har ingen åtkomst till din beställning, ditt projekt, dina filer eller ditt konto. Vi har för närvarande inga konton på webbplatsen.
+- Den kan använda samtalet, bilagan eller den projektinformation du väljer för den aktuella uppgiften. Den bläddrar inte självständigt i ditt konto, privata filer eller orelaterade samtal. BudAI-arbetsytan erbjuder konton; lagringen av samtal beskrivs i integritetspolicyn.
 - Den kan inte skicka e-post, bekräfta arbete, komma överens om pris eller binda Stilledev till något.
 - Skriv inte in personuppgifter, konfidentiell information, inloggningsuppgifter eller sådant du inte skulle skriva i ett vanligt mejl till en främling.
 - För allt som har betydelse — ett avtal, en juridisk fråga, ett medicinskt eller ekonomiskt beslut — förlita dig inte på BudAI. Skriv till info@stilledev.se eller rådgör med en kvalificerad yrkesperson.
@@ -43,9 +44,9 @@ Förordningen om artificiell intelligens (förordning (EU) 2024/1689) tillämpas
 
 Vår bedömning av vår roll:
 
-- Som den som driver BudAI är vi en tillämpare av ett AI-system för allmänna ändamål. Vi är inte leverantör av den underliggande modellen — det är Anthropic. Modellen är en AI-modell för allmänna ändamål och omfattas av sitt eget regelverk.
+- Stilledev driver BudAI som en AI-tjänst och ansvarar för det användarvända systemet. Den underliggande modellen för allmänna ändamål tillhandahålls av Anthropic; Stilledev tränar eller släpper inte ut den modellen på marknaden. Modellleverantören har egna skyldigheter enligt AI-förordningen.
 - BudAI är en chattbot. AI-förordningen kräver att användare informeras om att de interagerar med ett AI-system, om det inte framgår av omständigheterna. Vi informerar om det här, i gränssnittet och i avsnitt 2 i den här policyn.
-- Vi tillhandahåller för närvarande inget AI-system som släpps ut på marknaden som en produkt, och vi tränar eller släpper inte ut någon AI-modell för allmänna ändamål på marknaden.
+- BudAI är Stilledevs användarvända produkt och tjänst; den är inte en modell för allmänna ändamål som erbjuds andra leverantörer för integration. Vi tränar eller släpper inte ut en underliggande AI-modell för allmänna ändamål på marknaden.
 - Vi använder inte AI-system för förbjudna metoder enligt artikel 5, bland annat social poängsättning, manipulerande tekniker, utnyttjande av sårbarheter eller oinriktad skrapning för att bygga ansiktsigenkänningsdatabaser.
 - Vår användning sker inte inom ett högriskområde enligt bilaga III i vår egen verksamhet. Om ett kundprojekt skulle innebära en högriskanvändning — till exempel AI inom rekrytering, kreditvärdighet, utbildning, grundläggande tjänster eller kritisk infrastruktur — bedömer vi skyldigheterna innan vi accepterar arbetet och berättar för kunden vad som krävs.
 
