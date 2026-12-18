@@ -313,3 +313,20 @@ test("Guest and account isolation, server checks, owner privacy, revision and de
   await a("delete-account", { password: identity.password, confirm: true });
   assert.equal(store.get("users", uid), null);
 });
+
+import {estimate,differences} from "../client/insights.js";
+import {snapshot} from "../server/hosted.mjs";
+test("Time study and Scan changes use the same units on both sides",()=>{
+  assert.deepEqual(estimate(15,20,60),{hours:240,saved:144});
+  assert.equal(estimate(90,4,0).saved,0);
+  assert.deepEqual(differences({bytes:2048,time:217,latency:85},{bytes:1024,time:200,latency:95}).map(v=>v.change),[10,-17,-1]);
+});
+test("A hosted update is conditioned on its original session, account and document",async()=>{
+  let patch;
+  const store=snapshot([["sessions","abc",{id:"u"},"rev-s"],["users","u",{},"rev-u"],["chats:u","id",{title:"before"},"rev-t"]],"abc",()=>true,body=>{patch=body;return false});
+  store.put("chats:u","id",{title:"after"});
+  assert.equal(await store.flush(),false);
+  assert.equal(patch.session_rev,"rev-s");
+  assert.equal(patch.actor_rev,"rev-u");
+  assert.deepEqual(patch.changes,[["chats:u","id",{title:"after"},"rev-t"]]);
+});

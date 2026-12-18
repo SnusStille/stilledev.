@@ -192,6 +192,22 @@
       "destination": "/oliver-profile/index.html"
     },
     {
+      "source": "/oliver-stille/project/automate",
+      "destination": "/oliver-profile/index.html"
+    },
+    {
+      "source": "/oliver-stille/project/scan",
+      "destination": "/oliver-profile/index.html"
+    },
+    {
+      "source": "/ecosystem",
+      "destination": "/ecosystem/index.html"
+    },
+    {
+      "source": "/ecosystem/",
+      "destination": "/ecosystem/index.html"
+    },
+    {
       "source": "/oliver-stille/project/budai",
       "destination": "/oliver-profile/index.html"
     },

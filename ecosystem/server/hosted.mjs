@@ -1,0 +1,128 @@
+import { createHash } from "node:crypto";
+import { EventEmitter } from "node:events";
+import { createApp } from "./app.mjs";
+import { defaults } from "./store.mjs";
+import { db } from "../../lib/supabase.mjs";
+import { open as access, slot } from "../../lib/studio.mjs";
+import { header, cookie, origin, clientIp } from "../../lib/request.mjs";
+import { verifySession } from "../../lib/session.mjs";
+import { COOKIE } from "../../lib/release.mjs";
+
+const hash = (v) => createHash("sha256").update(v).digest("hex");
+const allowed = new Set("state register login logout delete-account waitlist click report read search rename delete save restore export submit ask admin/overview admin/settings admin/user admin/partner".split(" "));
+
+// Only the server can call these RPCs. The snapshot is specific to one session
+// and is discarded at the end of the invocation, even on a warm instance.
+export function snapshot(records, sid, count, commit) {
+  const values = new Map(), versions = new Map(), changes = new Map();
+  const key = (area,id) => JSON.stringify([area,id]);
+  for (const [a,k,v,rev] of records) {
+    values.set(key(a,k),v);
+    versions.set(key(a,k),rev);
+  }
+  const get = (a,k) => values.get(key(a,k)) ?? null;
+  const actor = get("sessions",sid)?.id;
+  function put(a,k,v) {
+    const name=key(a,k);
+    if(v===null) values.delete(name);
+    else values.set(name,v);
+    changes.set(name,[a,k,v,versions.get(name) || null]);
+    return v;
+  }
+  const model = process.env.ANTHROPIC_MODEL?.trim() || "";
+  const baseConfig = structuredClone(defaults);
+  baseConfig.models.fast={provider:"anthropic",id:model,active:!!model,input:null,output:null};
+  return {
+    hosted:true, baseConfig, count, get, put,
+    rows(a){return [...values].filter(([s])=>JSON.parse(s)[0]===a).map(([,v])=>v)},
+    del:(a,k)=>put(a,k,null),
+    wipe(a){for (const name of values.keys()) {const [area,k]=JSON.parse(name);if(area===a) put(a,k,null)}},
+    transaction(fn){return fn()},
+    async flush(){
+      if(!changes.size) return true;
+      return commit({changes:[...changes.values()],sid,
+        session_rev:versions.get(key("sessions",sid)) || null,
+        actor_rev:versions.get(key("users",actor)) || null});
+    }
+  };
+}
+
+async function parse(req) {
+  let data;
+  if (typeof req.arrayBuffer === "function") data=Buffer.from(await req.arrayBuffer());
+  else if(req.body!=null) data=Buffer.isBuffer(req.body)?req.body:Buffer.from(typeof req.body==="string"?req.body:JSON.stringify(req.body));
+  else {
+    let n=0;
+    const chunks=[];
+    for await(const part of req) {
+      n+=part.length;
+      if(n>1600000) throw Error();
+      chunks.push(Buffer.from(part));
+    }
+    data=Buffer.concat(chunks);
+  }
+  if(data.length>1600000) throw Error();
+  return data;
+}
+
+async function handle(req,res,action) {
+  const fail=(status,error)=>{
+    if(!res.headersSent) res.writeHead(status,{"Content-Type":"application/json","Cache-Control":"no-store"});
+    res.end(JSON.stringify({error})+"\n");
+  };
+  try {
+    if(req.method!=="POST" || !allowed.has(action)) return fail(404,"Unavailable.");
+    const base=origin(req);
+    if (!base.startsWith("https://") || header(req,"origin")!==base ||
+        !/^application\/json\b/.test(header(req,"content-type")||"") || !(await access(req)))
+      return fail(403,"Open Stilledev in Devmode to use this workspace before launch.");
+    const admin_view=action.startsWith("admin/");
+    if (admin_view && !(verifySession(cookie(req,COOKIE.session))?.role==="owner" &&
+      cookie(req,COOKIE.devmode)==="1" && cookie(req,COOKIE.preview)!=="1"))
+      return fail(403,"Owner access required.");
+    const count=(key,n,t)=>slot(req,"eco/"+key.split(":")[0],n,t);
+    if(!(await count("request",140,60)))return fail(429,"Slow down and try again shortly.");
+    let ecoBytes,b;
+    try {
+      ecoBytes=await parse(req);
+      b=JSON.parse(ecoBytes);
+      if(!b||typeof b!=="object"||Array.isArray(b))throw Error();
+    }catch{return fail(400,"Invalid request.")}
+    const sid=hash(cookie(req,"__Host-eco_sid")||"");
+    const mail=typeof b.email==="string"?b.email.trim().toLowerCase().slice(0,254):"";
+    const records=await db.insert("rpc/stille_eco_load",{
+      sid,action,mail:["login","register"].includes(action)?mail:"",
+      item:action==="waitlist"?hash(mail):String(b.id||"").trim().slice(0,64),
+      report:String(b.report||"").trim().slice(0,64),admin_view
+    });
+    const data=snapshot(records,sid,(key,n,t)=>key.startsWith("request:")?true:count(key,n,t),
+      input=>db.insert("rpc/stille_eco_commit",input));
+    const app=await createApp(data);
+    return await app({
+      method:"POST",headers:{host:new URL(base).host,origin:base,"content-type":"application/json",cookie:header(req,"cookie")||""},
+      socket:{remoteAddress:clientIp(req)},ecoBytes
+    },res,new URL("/ecosystem/api/"+action,base));
+  }catch{return fail(503,"Stilledev could not open this workspace. Please try again.")}
+}
+
+// Preserve streaming on both Vercel Node and Web Request runtimes.
+export function run(req,res,action){
+  if(typeof res?.writeHead==="function")return handle(req,res,action);
+  return new Promise(resolve=>{
+    let stream;
+    const headers=new Headers(),out=new EventEmitter();
+    out.setHeader=(k,v)=>headers.set(k,v);
+    out.removeHeader=(k)=>headers.delete(k);
+    out.writeHead=(status,h)=>{
+      out.headersSent=true;
+      for(const [k,v] of Object.entries(h))headers.set(k,v);
+      resolve(new Response(new ReadableStream({
+        start(c){stream=c},
+        cancel(){out.destroyed=true;out.emit("close")}
+      }),{status,headers}));
+    };
+    out.write=chunk=>{if(!out.destroyed)stream.enqueue(Buffer.from(chunk))};
+    out.end=chunk=>{if(chunk)out.write(chunk);if(!out.destroyed)stream.close();out.writableEnded=true;};
+    handle(req,out,action);
+  });
+}

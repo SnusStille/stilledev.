@@ -301,7 +301,7 @@ for (const pathname of [
     check("Project 01 is locked on direct navigation",
         (await run("/work/custom-websites", {headers:HTML}))?.headers.get("location")==="/work?locked=1");
     check("Quick Fixes remains gated",(await run("/work/quick-fixes",{headers:HTML}))?.headers.get("location")==="/work?locked=1");
-    const restrictedDocs = ["/oliver-stille", "/oliver-stille/project/budai", "/work"];
+    const restrictedDocs = ["/ecosystem/", "/oliver-stille/project/scan", "/oliver-stille/project/automate", "/oliver-stille", "/oliver-stille/project/budai", "/work"];
     for (const pathname of restrictedDocs) {
         const res = await run(pathname, { headers: HTML });
         check(`restricted document is answered by the teaser: ${pathname}`, res instanceof Response && res.status === 200);
@@ -319,6 +319,7 @@ for (const pathname of [
         "/oliver-profile/chunks/index-BPvIB4yS.js",
         "/oliver-profile/index.html",
         "/oliver-profile/fonts/urbanist-400.woff2",
+        "/ecosystem/app.js", "/ecosystem/style.css", "/ecosystem/index.html",
         "/oliver-profile/studio/brief.js",
         "/oliver-profile/studio/loom.mp4", "/oliver-profile/studio/pulse.mp4", "/oliver-profile/studio/quick-fixes.html",
         "/oliver-profile/studio/entry.js",
@@ -524,6 +525,7 @@ for (const pathname of [
     const labs = await run("/labs", { headers: HTML });
     check("Project 01 deep link opens the full project after launch",
         (await run("/work/custom-websites", {headers:HTML}))?.headers.get("location")==="/oliver-stille/project/custom-websites");
+    for(const id of ["budai","automate","scan"]) check("Labs deep link "+id,(await run("/work/"+id,{headers:HTML}))?.headers.get("location")==="/oliver-stille/project/"+id);
     check("Quick Fixes direct link",(await run("/work/quick-fixes",{headers:HTML}))?.headers.get("location")==="/oliver-stille/project/quick-fixes");
     check("once live, visitors can use the Labs alias", labs?.headers.get("location") === "/oliver-stille");
 

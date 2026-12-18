@@ -85,36 +85,36 @@
     "status": "published",
     "effectiveDate": "2026-12-11",
     "reviewDate": "2026-12-11",
-    "contentHash": "e39c4b68c41e",
+    "contentHash": "761f8594e290",
     "languages": {
       "en": {
-        "words": 2129,
-        "pages": 8,
+        "words": 2169,
+        "pages": 9,
         "sections": 18,
         "page": "/legal/privacy",
         "read": "/legal/read/privacy",
-        "pdf": "/legal/releases/privacy/e39c4b68c41e/en.pdf",
-        "docx": "/legal/releases/privacy/e39c4b68c41e/en.docx",
-        "pdfBytes": 66853,
-        "docxBytes": 11290,
+        "pdf": "/legal/releases/privacy/761f8594e290/en.pdf",
+        "docx": "/legal/releases/privacy/761f8594e290/en.docx",
+        "pdfBytes": 67811,
+        "docxBytes": 11368,
         "sha256": {
-          "pdf": "e3ade926de80c463c8e297316214832ae06056ae1029fd005b7728a2dc9dc6be",
-          "docx": "6f0c6e1d9c9dbb3eb45984035bba4ca1ba2965bf2cdd086d28ace0b3c9fca9b7"
+          "pdf": "feb0f0ff21193a994205ed288323e984960ea52363cf9803842bdd287400f0c4",
+          "docx": "da2bf8cdd7b29783b63bb6225ef0a7686e818f77ddfa8bff0b9f4034f2e2a34e"
         }
       },
       "sv": {
-        "words": 1859,
+        "words": 1907,
         "pages": 9,
         "sections": 18,
         "page": "/legal/sv/privacy",
         "read": "/legal/read/sv/privacy",
-        "pdf": "/legal/releases/privacy/e39c4b68c41e/sv.pdf",
-        "docx": "/legal/releases/privacy/e39c4b68c41e/sv.docx",
-        "pdfBytes": 69028,
-        "docxBytes": 11506,
+        "pdf": "/legal/releases/privacy/761f8594e290/sv.pdf",
+        "docx": "/legal/releases/privacy/761f8594e290/sv.docx",
+        "pdfBytes": 69313,
+        "docxBytes": 11625,
         "sha256": {
-          "pdf": "435637707bde99d3a3ef14779e3a99e21669ad7e0fac9331254cc4101a79a53a",
-          "docx": "0d1fb5e7b035050f864c9bb001724e277a94a0eb35354d73722ebaa794abdf00"
+          "pdf": "145a2996eedc62770154787e89bc02ba29c7858f0ff328ddbc5ea190f5badcff",
+          "docx": "29bfecdf3823b389b5ee2cf1d43edfad02cdd557206505521a03851f3ab52307"
         }
       }
     }

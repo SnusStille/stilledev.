@@ -82,6 +82,11 @@ async function askBudAI(message) {
 }
 
 export default async function handler(req, res) {
+    const eco = query(req,"eco");
+    if (eco) {
+        const { run } = await import("../ecosystem/runtime.mjs");
+        return run(req, res, eco);
+    }
     if (query(req,"studio")==="1") return studio(req,res);
     res.setHeader("Cache-Control", "no-store");
     if (req.method !== "POST") {

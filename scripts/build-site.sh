@@ -13,10 +13,12 @@ set -eu
 cd "$(dirname "$0")/.."
 
 npm ci --prefix oliver-portfolio --no-audit --no-fund
-npm run --prefix oliver-portfolio build
+VITE_STILLE_ECOSYSTEM=development npm run --prefix oliver-portfolio build
 
 rm -rf dist
 mkdir -p dist
+npm ci --prefix ecosystem --no-audit --no-fund
+node ecosystem/build.mjs
 cp -R assets dist/
 # Keep the retired soundtrack out of the public distribution.
 rm -f "dist/assets/music/Travis Scott - THANK GOD (Official Audio).mp3"

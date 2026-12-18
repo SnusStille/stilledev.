@@ -148,17 +148,6 @@ const server = createServer((request, response) => {
     const type = TYPES[extname(file).toLowerCase()] ?? "application/octet-stream";
     response.writeHead(200, { "Content-Type": type, "Cache-Control": "no-store" });
     if (request.method === "HEAD") return response.end();
-    if (ecosystem && pathname === "/admin/index.html") {
-        return response.end(readFileSync(file,"utf8").replace('<nav class="admin-head-nav"', '<a class="admin-quiet-link" href="/ecosystem/?console=1">BudAI / Studio</a><nav class="admin-head-nav"'));
-    }
-    if (ecosystem && pathname === "/oliver-profile/studio/entry.js") {
-        const products = [
-          ["scan","Scan","04  /  Every website has potential. Discover yours."],
-          ["automate","Automate","03  /  Less repetition. More possibilities."],
-          ["budai","BudAI","01  /  Imagine it. Build it. With BudAI."]
-        ].map(([slug,name,description])=>({name,slug,description,mode:slug==="budai"?"chat":slug,clientName:"Stilledev",completionDate:"2027-01-01",tags:"AI, Development",uiColor:"9ce7da",video:{url:"/oliver-profile/studio/"+slug+".mp4",thumbnail:"/oliver-profile/studio/"+slug+".jpg"}}));
-        return response.end("window.ecosystemProjects="+JSON.stringify(products)+";\n"+readFileSync(file,"utf8"));
-    }
     if (review && pathname === "/oliver-profile/studio/quick-fixes.html") {
         const html=readFileSync(file,"utf8");
         return response.end(html.replace('<script src="brief.js', '<script src="/review-fixes.js" defer></script>\n<script src="brief.js'));

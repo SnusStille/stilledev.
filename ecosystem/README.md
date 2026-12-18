@@ -1,4 +1,14 @@
-# Stilledev • privat utvecklingsmiljö
+# Stilledev • BudAI, Automate och Scan
+
+## Vercel
+
+Det vanliga produktionsbygget kör ecosystem/build.mjs för att skapa klientfiler i dist/ecosystem och servermodulen ecosystem/runtime.mjs. Endast den privata lokala servern kan köra SQLite, lokala modeller, Stripe i testläge och granskningsgalleriet. Starta aldrig den servern i produktion.
+
+Använd samma servervariabler som Stilledev för SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, STILLEDEV_SESSION_SECRET, ANTHROPIC_API_KEY och ANTHROPIC_MODEL. Installera supabase/ecosystem.sql en gång i projektet med Studio-tabellerna. RLS och RPC-behörigheterna nekar direktåtkomst från webbläsaren. Produktionskoden använder webbplatsens lanseringsinställningar och kontrollerar åtkomst på nytt i /api/conversation. Konton är separata från Supabase Auth. Ägaren öppnar ärenden via /ecosystem/?console=1 med aktiv ägarsession och Devmode. Ärenden levereras till denna inkorg utan automatiskt mejl.
+
+Betalningar och automatisk tilldelning av webbhotell är avstängda. Genomför kontroll av gallring, kostnadsgränser, e-postverifiering, kontoåterställning och villkor innan en kommersiell lansering.
+
+## Privat utveckling
 
 Projekt 01 BudAI, 03 Automate och 04 Scan ligger bakom en separat lokal server. Quick Fixes är kvar som 02. Använd bara testuppgifter. Servern med `--review` simulerar en öppnad sajt. Kör den endast på en privat dator eller bakom molndatorns inloggade förhandsvisning. Exponera aldrig porten direkt mot internet.
 
@@ -31,6 +41,6 @@ node scripts/preview.mjs 3000 --review --ecosystem
 - Stripe kräver `STRIPE_SECRET_KEY` i testläge, `STRIPE_WEBHOOK_SECRET`, testpriser i SEK för månad och år, aktiverad kundportal och testhändelser till `/ecosystem/api/webhook`. Lägg in pris-ID och belopp i ägarvyn innan du slår på testkassan. Använd lokal vidarebefordran med Stripe CLI. Gör ett riktigt testköp hos Stripe och kontrollera förnyelse, nekad betalning, uppsägning och återbetalning i testläget. En retur från kassan ger aldrig i sig åtkomst.
 - HostHuset behöver bekräfta kundrabatt, koder, provision, underlag, giltighet, återbetalningar och villkoren för tre månaders webbhotell. Kontrollera API eller manuell rapportering med partnern. Ingen ersättning för utbytesavtal. Aktivera ingenting innan villkoren finns skriftligt.
 
-## Kvar före publik lansering
+## Kvar före kommersiell lansering
 
 Verifiera gemensam Supabase Auth, återställning och e-postbekräftelse, produktionslagring, gallring, åtkomstisolering och kvoter över flera instanser. Granska kundvillkor, moms, ångerrätt, personuppgiftsbiträden och prissättning. Testa en större modell med riktiga arbetsuppgifter och mät svarstid och faktisk kostnad. Kontrollera tillgänglighet på fysiska enheter. Slutför tester mot tjänsternas sandlådor. Separat beslut krävs för publicering, betalningar och partneraktivering.

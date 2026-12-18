@@ -10,6 +10,11 @@ window.quickFixProject = {
     completionDate:"2027-01-01",priority:1,tags:"IT support, Domains",uiColor:"85e7fc",
     video:{url:"/oliver-profile/studio/pulse.mp4",thumbnail:"/oliver-profile/studio/pulse.jpg"}
 };
+window.ecosystemProjects = [
+          ["scan","Scan","04  /  Every website has potential. Discover yours."],
+          ["automate","Automate","03  /  Less repetition. More possibilities."],
+          ["budai","BudAI","01  /  Imagine it. Build it. With BudAI."]
+        ].map(([slug,name,description])=>({name,slug,description,mode:slug==="budai"?"chat":slug,clientName:"Stilledev",completionDate:"2027-01-01",tags:"AI, Development",uiColor:"9ce7da",video:{url:"/oliver-profile/studio/"+slug+".mp4",thumbnail:"/oliver-profile/studio/"+slug+".jpg"}}));
 if (window.ecosystemProjects) {
     window.studioProject.description=window.studioProject.description.replace("01  /  ","");
     window.ecosystemProjects=[window.studioProject,...window.ecosystemProjects.slice(0,2),window.quickFixProject,window.ecosystemProjects[2]];

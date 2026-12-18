@@ -7,7 +7,7 @@ import {
   scrypt,
 } from "node:crypto";
 import { promisify } from "node:util";
-import { build } from "esbuild";
+
 import { fileURLToPath } from "node:url";
 import { verifySession } from "../../lib/session.mjs";
 import { cookie } from "../../lib/request.mjs";
@@ -82,8 +82,10 @@ function safePlan(store, uid) {
   return b?.status === "active" && b.end > Date.now() ? b.tier : "Free";
 }
 export async function createApp(store = open()) {
-  if (process.env.VERCEL_ENV === "production") throw Error("Development only");
+  if (!store.hosted && process.env.VERCEL_ENV === "production") throw Error("Development only");
   const assets = new Map();
+  if (!store.hosted) {
+  const { build } = await import("esbuild");
   for (const [name, type] of [
     ["index.html", "text/html"],
     ["style.css", "text/css"],
@@ -99,9 +101,19 @@ export async function createApp(store = open()) {
     legalComments: "inline",
   });
   assets.set("app.js", ["text/javascript", js.outputFiles[0].contents]);
+  }
   let requests = 0;
   return async function app(req, res, url) {
-    const done = (value, status = 200) => {
+    const done = async (value, status = 200) => {
+      if (store.hosted && status < 400) {
+        try {
+          if (!(await store.flush())) throw Error();
+        } catch {
+          if (!res.headersSent) res.removeHeader("Set-Cookie");
+          value = {error:"Could not save this change. Refresh your workspace and retry."};
+          status = 409;
+        }
+      }
       if (res.writableEnded || res.destroyed) return;
       if (!res.headersSent)
         res.writeHead(status, { "content-type": "application/json" });
@@ -110,7 +122,8 @@ export async function createApp(store = open()) {
     const timed = new AbortController();
     res.on("close", () => timed.abort());
     const signal = AbortSignal.any([timed.signal, AbortSignal.timeout(100000)]);
-    const ua = cookie(req, "eco_sid") || "";
+    const cookieName = store.hosted ? "__Host-eco_sid" : "eco_sid";
+    const ua = cookie(req, cookieName) || "";
     const ownerSession = () => {
       try {
         return (
@@ -144,8 +157,8 @@ export async function createApp(store = open()) {
         (!!cloud && host === cloud) ||
         (process.env.ECO_ORIGIN &&
           host === new URL(process.env.ECO_ORIGIN).host);
-      requireThat(allowed, 403, "Private preview only.");
-      const settings = () => store.get("settings", "config") || defaults;
+      requireThat(store.hosted || allowed, 403, "Private preview only.");
+      const settings = () => store.get("settings", "config") || store.baseConfig || defaults;
       const config = settings();
       if (path === "api/webhook" && req.method === "POST") {
         const gateway = stripe();
@@ -168,7 +181,7 @@ export async function createApp(store = open()) {
       // The Cloud computer's private HTTP portal already authenticates its owner.
       // A standalone deployment always needs the studio's signed Devmode cookie.
       requireThat(
-        local || host === cloud || ownerSession(),
+        store.hosted || local || host === cloud || ownerSession(),
         403,
         "Authorised development only.",
       );
@@ -198,13 +211,13 @@ export async function createApp(store = open()) {
       );
       const action = path.slice(4);
       const ip = hash(req.socket.remoteAddress || "unknown");
-      const rate = (key, n, t = 60) =>
+      const rate = async (key, n, t = 60) =>
         requireThat(
-          store.count(key, n, t),
+          await store.count(key, n, t),
           429,
           "Please slow down and try again shortly.",
         );
-      rate("request:" + ip, 140);
+      await rate("request:" + ip, 140);
       if (++requests % 50 === 0) store.purge();
       let b;
       try {
@@ -223,9 +236,9 @@ export async function createApp(store = open()) {
         });
         res.setHeader(
           "Set-Cookie",
-          "eco_sid=" +
+          cookieName + "=" +
             token +
-            "; HttpOnly; SameSite=Strict; Path=/ecosystem/; Max-Age=" +
+            "; HttpOnly; SameSite=Strict; Path=" + (store.hosted ? "/" : "/ecosystem/") + "; Max-Age=" +
             (admin ? 3600 : 86400) +
             (local ? "" : "; Secure"),
         );
@@ -242,13 +255,13 @@ export async function createApp(store = open()) {
         requireThat(
           action === "state",
           401,
-          "Reopen this preview to renew your session.",
+          "Reopen your workspace to renew your session.",
         );
         uid = "g-" + randomUUID();
         setSession(uid);
       }
       const owner =
-        ownerSession() || (valid && session.admin && uid === session.id);
+        ownerSession() || (!store.hosted && valid && session.admin && uid === session.id);
       const guest = !user;
       const tier = safePlan(store, uid),
         plan = config.plans[tier];
@@ -311,11 +324,12 @@ export async function createApp(store = open()) {
           })),
           billing: store.get("billing", uid),
           invoices: store.rows("invoices:" + uid),
-          payments: !!stripe() && config.features.checkout,
+          hosted: !!store.hosted,
+          payments: !store.hosted && !!stripe() && config.features.checkout,
         });
       }
       if (action === "unlock") {
-        rate("unlock:" + ip, 6, 900);
+        await rate("unlock:" + ip, 6, 900);
         const key = process.env.ECO_OWNER_KEY;
         requireThat(
           key?.length >= 32 &&
@@ -402,7 +416,7 @@ export async function createApp(store = open()) {
         return done({ ok: true });
       }
       if (action === "register" || action === "login") {
-        rate("auth:" + ip, 12, 900);
+        await rate("auth:" + ip, 12, 900);
         const email = emailOf(b.email),
           password = clean(b.password, 180, 12);
         const previous = store.get("emails", email);
@@ -480,7 +494,7 @@ export async function createApp(store = open()) {
       if (action === "waitlist") {
         available("waitlist");
         requireThat(b.consent === true);
-        rate("list:" + ip, 5, 3600);
+        await rate("list:" + ip, 5, 3600);
         const email = emailOf(b.email);
         store.put("waitlist", hash(email), { email, at: now() });
         return done({ ok: true });
@@ -491,7 +505,7 @@ export async function createApp(store = open()) {
           403,
           "Stripe test credentials are required.",
         );
-        rate("billing:" + uid, 8);
+        await rate("billing:" + uid, 8);
         const url =
           action === "checkout"
             ? await checkout(
@@ -507,7 +521,7 @@ export async function createApp(store = open()) {
         return done({ url });
       }
       if (action === "click") {
-        rate("host-link:" + uid, 15);
+        await rate("host-link:" + uid, 15);
         const p = published(config.partner);
         store.put("events", randomUUID(), {
           type: "host-click",
@@ -518,7 +532,7 @@ export async function createApp(store = open()) {
       }
       if (action === "report") {
         available("scan");
-        rate("scan:" + ip, 5, 300);
+        await rate("scan:" + ip, 5, 300);
         requireThat(b.permission === true);
         let report;
         try {
@@ -594,7 +608,7 @@ export async function createApp(store = open()) {
         );
         const existing = store.get("inquiries", t.id);
         if (existing) return done({ id: t.id, delivery: existing.delivery });
-        rate("lead:" + ip, 4, 3600);
+        await rate("lead:" + ip, 4, 3600);
         const lead = {
           id: t.id,
           at: now(),
@@ -610,7 +624,7 @@ export async function createApp(store = open()) {
           report: t.report,
           selected: t.selected,
           transcript: t.messages,
-          delivery: "preview",
+          delivery: store.hosted ? "inbox" : "preview",
         };
         const model = config.models[choices()[0]];
         requireThat(model, 503, "No AI model available for the summary.");
@@ -643,7 +657,7 @@ export async function createApp(store = open()) {
         lead.summary = result.text;
         if (!store.get("inquiries", t.id)) {
           store.put("inquiries", t.id, lead);
-          await deliver(store, t.id);
+          if (!store.hosted) await deliver(store, t.id);
         }
         return done({
           id: t.id,
@@ -665,9 +679,9 @@ export async function createApp(store = open()) {
         );
       if (!service) available(task);
       else if (["scan", "automate"].includes(mode)) available(mode);
-      rate("ask:" + ip, 14);
-      if (service) rate("consult:" + ip, 80, 86400);
-      if (guest && !service) rate("visitor:" + ip, 60, 86400);
+      await rate("ask:" + ip, 14);
+      if (service) await rate("consult:" + ip, 80, 86400);
+      if (guest && !service) await rate("visitor:" + ip, 60, 86400);
       const prompt = clean(b.prompt, 4000);
       const t = b.id
         ? thread()
@@ -899,6 +913,7 @@ export async function createApp(store = open()) {
   };
 }
 async function read(req, n) {
+  if (req.ecoBytes) { requireThat(req.ecoBytes.length <= n,413); return req.ecoBytes; }
   let size = 0;
   const chunks = [];
   for await (const part of req) {

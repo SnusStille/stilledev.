@@ -1,3 +1,5 @@
+import { timeStudy, compare } from "./insights.js";
+const hosted = typeof __STILLE_HOSTED__ !== "undefined" && __STILLE_HOSTED__;
 import { controls, updated } from "./settings.js";
 import { orbit } from "./orbit.js";
 import { marked } from "marked";
@@ -151,7 +153,7 @@ function problem(e) {
   else message(text, true);
 }
 async function request(action, data = {}, signal) {
-  const res = await fetch("/ecosystem/api/" + action, {
+  const res = await fetch(hosted ? "/api/conversation?eco="+encodeURIComponent(action) : "/ecosystem/api/" + action, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(data),
@@ -179,6 +181,7 @@ function modal(title, html, wide = false) {
 }
 async function sync() {
   state = await request("state");
+  if (hosted) $("#notice").setAttribute("aria-live","polite");
   $("#account").textContent = state.guest ? "Sign in" : state.tier + " account";
   const m = $("#model");
   m.innerHTML = state.models
@@ -248,6 +251,7 @@ function change(next, t = null) {
     : examples
         .map((v, i) => button("example", icon("next") + esc(v), i))
         .join("");
+  if (!active && mode==="automate") $("#suggest").insertAdjacentHTML("afterbegin",button("clock","Estimate time saved ↗","","clock"));
   $("#extra").innerHTML = scanning
     ? check(
         "permission",
@@ -511,7 +515,7 @@ function showReport() {
           "</strong></div>",
       )
       .join("") +
-    "</div><p>One server observation, " +
+    '</div><div class="signal"></div><p>One server observation, '  +
     new Date(r.at).toLocaleString() +
     ". These timings exclude rendering, scripts and images. " +
     (r.proxy ? "Measured through a managed proxy. " : "") +
@@ -566,6 +570,7 @@ function showReport() {
     button("report", "Download report") +
     "</div><p>Optional personal quotation. No charge for this report. Your selection goes to BudAI first.</p>" +
     (r.latency > 800 ? button("host", "Explore hosting options") : "");
+  compare($("#report .signal"),r,url=>{change("scan");box.value=url;box.focus()});
   message("");
   $("#workspace").scrollTop = 0;
 }
@@ -744,7 +749,7 @@ function plans(period = "month") {
           );
         })
         .join("") +
-      "</div><p>Indicative totals. No VAT is added in this preview. A test subscription renews each billing period until cancelled in the billing portal. Changes depend on the configured portal rules. Free service enquiries stay available.</p>" +
+      "</div><p>Indicative totals. No VAT is added in this workspace. A test subscription renews each billing period until cancelled in the billing portal. Changes depend on the configured portal rules. Free service enquiries stay available.</p>" +
       (!state.payments
         ? "<p>Stripe test mode is not connected. You can try Free or join the test waitlist.</p>"
         : "") +
@@ -785,7 +790,7 @@ function account(register = false) {
     );
   modal(
     register ? "Create account" : "Welcome back",
-    '<p>Development account on this private preview only. Use a test address and a unique password. Registration moves this guest session’s chats into the new account.</p><form data-form="identity">' +
+    '<p>Use a unique password. Email verification and recovery are not yet available. Registration moves this guest session’s chats into the new account.</p><form data-form="identity">' +
       input("email", "Email", "email") +
       input(
         "password",
@@ -806,7 +811,7 @@ function account(register = false) {
 function review() {
   modal(
     "Review your request",
-    "<p>Oliver receives the following conversation and details only when you submit. This preview stores a test request locally. Nothing is emailed.</p><details><summary>Conversation" +
+    "<p>Oliver receives the following conversation and details only when you submit. " + (hosted ? "It will be saved in the Stilledev inbox." : "This preview stores a test request locally. Nothing is emailed.") + "</p><details><summary>Conversation" +
       (thread.report ? " & complete scan report" : "") +
       '</summary><div class="letter">' +
       esc(thread.messages.map((m) => m.role + " — " + m.content).join("\n\n")) +
@@ -852,7 +857,7 @@ function review() {
         "I agree to share these details, the conversation, AI summary and any attached scan report with Stilledev for a personal quotation.",
         true,
       ) +
-      '<button class="pill">Submit test enquiry ' +
+      '<button class="pill">' + (hosted ? "Send enquiry " : "Submit test enquiry ") +
       icon("next") +
       "</button></form>",
   );
@@ -1121,12 +1126,14 @@ async function act(a, id, el) {
     return;
   }
   if (abort) throw Error("Stop the current response first.");
+  if (a === "ops" && hosted && !state.owner) throw Error("Sign in as the site owner and enable Devmode first.");
+  if (a === "clock") return timeStudy(modal,box,dialog);
   if (a === "info")
     return modal(
       "Inside BudAI",
-      "<p>BudAI is built by Stilledev. This private preview uses " +
+      "<p>BudAI is built by Stilledev. This workspace uses " +
         esc($("#source").textContent) +
-        ". A compact local model can make mistakes. Local builds combine generated copy and layout decisions with a static HTML and CSS renderer. The Anthropic adapter uses a separate code generation tool when configured.</p><p>Guest history expires after a day. Account history stays private until you delete it. Uploaded files are processed for one answer. A submitted enquiry is kept separately for up to 90 days. Never include sensitive information. The studio dashboard has no private chat viewer.</p><p>Scan reads one public document and up to four same-site links. Query strings are removed. A report is stored for one hour, or with a conversation if you ask for help. " +
+        ". AI can make mistakes. Check any generated work before using it. " + (hosted ? "Your prompts are processed by Anthropic." : "The local model uses a structured website renderer.") + "</p><p>Guest history expires after a day. Account history stays private until you delete it. Uploaded files are processed for one answer. A submitted enquiry is kept separately for up to 90 days. Never include sensitive information. The studio dashboard has no private chat viewer.</p><p>Scan reads one public document and up to four same-site links. Query strings are removed. A report is stored for one hour, or with a conversation if you ask for help. " +
         (state.psi
           ? "PageSpeed Insights receives the URL."
           : "No external Lighthouse score is used.") +
@@ -1289,10 +1296,10 @@ async function act(a, id, el) {
     return modal(
       "Beta waitlist",
       '<form data-form="waitlist">' +
-        input("email", "Test email", "email", state.email || "") +
+        input("email", "Email", "email", state.email || "") +
         check(
           "consent",
-          "Store my address for early access in this preview.",
+          "Store my address for early access in this workspace.",
           true,
         ) +
         '<button class="pill">Join waitlist</button></form>',
@@ -1368,7 +1375,7 @@ async function submit(f) {
     await request(action, { ...b, consent: b.consent === "on" });
     return modal(
       "On the list",
-      "<p>Test registration saved in this development preview.</p>",
+      "<p>Your early access registration has been saved.</p>",
     );
   }
   if (action === "submit") {
@@ -1386,7 +1393,7 @@ async function submit(f) {
         "</p><p>" +
         (result.delivery === "sent"
           ? "Delivered for review. A personal quote must be confirmed by Oliver."
-          : result.delivery === "preview"
+          : result.delivery === "inbox" ? "Saved in Oliver’s Stilledev inbox for review. There is no charge." : result.delivery === "preview"
             ? "Saved in the development inbox only. No email was sent."
             : "Email pending. The request has been saved. Do not resubmit.") +
         "</p>" +

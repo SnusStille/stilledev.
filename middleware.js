@@ -218,6 +218,7 @@ var OWNER_PREFIXES = ["/admin"];
 var RESTRICTED_PREFIXES = [
     "/labs",
     "/oliver-profile",
+    "/ecosystem",
     "/oliver-stille",
     "/work",
     "/chunks/",
@@ -562,7 +563,7 @@ async function handle(request) {
 
     // The WebGL router handles taps in place. A cold link opens the
     // corresponding full project instead of resetting to the Work carousel.
-    if (pathname === "/work/custom-websites" || pathname === "/work/quick-fixes") {
+    if (["/work/custom-websites","/work/quick-fixes","/work/automate","/work/scan","/work/budai"].includes(pathname)) {
         if (!preLaunch || await hasDeveloperSession(request)) return labsRedirect("/oliver-stille/project/" + pathname.slice(6));
         return labsRedirect("/work?locked=1");
     }

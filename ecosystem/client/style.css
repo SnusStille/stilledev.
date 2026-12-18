@@ -1173,3 +1173,29 @@ nav button[aria-pressed="true"] small {
     padding: 6px 8px;
   }
 }
+
+/* Automate and Scan */
+#suggest .clock, .signal button {color:var(--ice);border-color:#a5f2e355}
+.study{display:grid;grid-template-columns:1fr 1.18fr;align-items:center;gap:26px;margin:26px 0}
+.study label b{float:right;font:14px var(--mono);color:var(--ice)}
+#panel .study input[type="range"]{padding:0;accent-color:var(--ice);cursor:pointer;height:26px;margin-bottom:8px}
+.dial{display:flex;flex-direction:column;justify-content:center;align-items:center;aspect-ratio:1;position:relative;background:radial-gradient(circle,#99fce312,transparent 71%)}
+.dial i{position:absolute;height:6%;width:2px;top:0;left:calc(50% - 1px);background:#41505b;transform:rotate(var(--rotation));transform-origin:50% 833.33%}
+.dial i.lit{background:var(--ice);box-shadow:0 0 7px #72ffe5a0}
+.dial output{font-size:clamp(34px,4vw,47px);letter-spacing:-.065em;font-variant-numeric:tabular-nums}
+.dial small,.signal small{font:12px var(--mono);color:var(--dim)}
+#panel .equivalent{font-size:18px;color:var(--paper);letter-spacing:-.025em}
+.signal{margin:20px 0;border-block:1px solid var(--edge);padding:10px 0}
+.signal button{padding:9px 10px;font-size:13px}
+.signal section{display:grid;grid-template-columns:1fr 1.3fr minmax(84px,auto);align-items:center;gap:16px;margin-block:16px;font-size:14px}
+.signal small{display:block;margin-top:3px}
+.signal b{font:14px var(--mono);text-align:right}
+.bars{display:grid;gap:4px}
+.bars i{display:block;background:var(--dim);height:4px;border-radius:4px}
+.bars i+i{background:var(--ice)}
+@media(max-width:550px){
+ .study{grid-template-columns:1fr;gap:15px;margin-top:12px}
+ .dial{width:157px;margin:auto}
+ .signal section{grid-template-columns:1fr auto;gap:6px}
+ .bars{grid-row:2;grid-column:span 2}
+}
