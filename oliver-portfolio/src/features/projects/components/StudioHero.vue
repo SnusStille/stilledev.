@@ -4,6 +4,7 @@ import { locale } from "../../../i18n/store";
 import { t } from "../../../i18n/utils/translate";
 import type { ProjectContent } from "../../../content/types";
 
+const ecosystem = import.meta.env.VITE_STILLE_ECOSYSTEM === "development"
 const { content, quick } = defineProps<{ content: ProjectContent; quick: boolean }>();
 const media = computed(() => content.components?.find(item => item.type === "media")?.props);
 const instrument = ref<HTMLElement>();
@@ -129,11 +130,12 @@ onBeforeUnmount(() => {
 <template>
   <section class="studio-sky studio-hero">
     <div class="story">
-      <p class="label"><i></i>{{ quick ? "02" : "01" }}　/　Powered by BudAI</p>
+      <p class="label"><i></i>{{ quick ? "02" : ecosystem ? "Studio" : "01" }}　/　Powered by BudAI</p>
       <h1>{{ quick ? "Quick" : "Custom" }}<br>{{ quick ? "Fixes" : "Websites" }}<span>.</span></h1>
       <p class="lead">{{ content.description }}</p>
       <div class="actions">
         <a :href="quick ? '/oliver-profile/studio/quick-fixes.html' : '/oliver-profile/studio/brief.html'" class="start" data-hoversound="hover">{{ german ? "Mit BudAI starten" : "Start with BudAI" }} <span aria-hidden="true"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 13L13 3M4 3H13V12"/></svg></span></a>
+        <a v-if="ecosystem" :href="quick ? '/ecosystem/?mode=quick' : '/ecosystem/?mode=custom'" class="start">Try in Playground <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 13L13 3M4 3H13V12"/></svg></a>
         <button type="button" :data-copy-text="'https://stilledev.se/oliver-stille/project/' + (quick ? 'quick-fixes' : 'custom-websites')" :data-copy-done="t('project-link-copied')">{{ t("copy-project-link") }}</button>
         <span data-copy-feedback role="status"></span>
       </div>

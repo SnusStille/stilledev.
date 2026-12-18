@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,viewport-fit=cover"
+    />
+    <meta name="robots" content="noindex,nofollow" />
+    <meta name="theme-color" content="#060d12" />
+    <link rel="icon" href="/assets/meta/stilledev-icon.svg" />
+    <title>BudAI — Stilledev</title>
+    <link rel="stylesheet" href="/oliver-profile/studio/atmosphere.css" />
+    <link rel="stylesheet" href="/ecosystem/style.css" />
+    <script type="module" src="/ecosystem/app.js"></script>
+  </head>
+  <body>
+    <header>
+      <a href="/oliver-stille" class="signature" aria-label="Stilledev Labs"
+        ><img alt="" src="/assets/meta/stilledev-icon.svg" />Stilledev
+        <small>Labs</small></a
+      >
+      <nav aria-label="Projects">
+        <button data-go="chat"><small>01</small> BudAI</button
+        ><button data-do="studio"><small>02</small> Studio</button
+        ><button data-go="automate"><small>03</small> Automate</button
+        ><button data-go="scan"><small>04</small> Scan</button>
+      </nav>
+      <div class="account">
+        <button data-do="plans">Plans</button
+        ><button class="outline" id="account" data-do="account">Sign in</button>
+      </div>
+    </header>
+    <aside id="rail">
+      <button
+        data-do="new"
+        data-icon="new"
+        aria-label="New conversation"
+        title="New conversation"
+      ></button>
+      <button
+        data-do="history"
+        data-icon="history"
+        aria-label="Search history"
+        title="History"
+      ></button>
+      <button
+        data-do="build"
+        data-icon="code"
+        aria-label="Website builder"
+        title="Website builder"
+      ></button>
+      <button
+        data-do="plans"
+        data-icon="layers"
+        aria-label="View subscription plans"
+        title="Plans"
+      ></button>
+      <span></span
+      ><button
+        data-do="ops"
+        data-icon="settings"
+        title="Studio access"
+        aria-label="Studio access"
+      ></button>
+      <button
+        data-do="info"
+        data-icon="info"
+        aria-label="About this preview"
+        title="Privacy and model information"
+      ></button>
+    </aside>
+    <main id="main">
+      <div id="environment"><canvas aria-hidden="true"></canvas></div>
+      <section id="workspace">
+        <div id="intro">
+          <div class="eyebrow" id="label">01 &nbsp; / &nbsp; BudAI</div>
+          <h1>Imagine it. <em>Build it.</em></h1>
+          <p id="description">From a first question to a working website.</p>
+        </div>
+        <section id="feed" hidden aria-label="Conversation"></section>
+        <div id="controls">
+          <div id="report"></div>
+          <form id="composer">
+            <div id="attached"></div>
+            <textarea
+              rows="2"
+              maxlength="4000"
+              aria-label="Message"
+              placeholder="What are you imagining?"
+              required
+            ></textarea>
+            <div class="tools">
+              <button
+                type="button"
+                class="attach"
+                data-do="attach"
+                data-icon="attach"
+                aria-label="Attach file"
+              ></button
+              ><input
+                id="file"
+                type="file"
+                accept=".txt,.md,.css,.js,.html,.json,.png,.webp,.jpg,.jpeg"
+                hidden
+              />
+              <button id="build" type="button" data-do="build">
+                <i data-icon="code"></i> Build
+              </button>
+              <select aria-label="Model" id="model"></select>
+              <small id="meter"></small
+              ><button
+                aria-label="Send"
+                class="send"
+                data-do="send"
+                data-icon="arrow"
+              ></button>
+            </div>
+          </form>
+          <div id="suggest"></div>
+          <div id="extra"></div>
+          <p id="notice" role="status"></p>
+        </div>
+      </section>
+      <section id="editor" hidden></section>
+    </main>
+    <footer>
+      <button
+        data-do="history"
+        class="mobile"
+        data-icon="history"
+        aria-label="History"
+      ></button>
+      <button data-do="info">
+        <span class="dot"></span> Development preview
+      </button>
+      <button id="source" data-do="info">Model information</button
+      ><button
+        class="mobile"
+        data-do="ops"
+        data-icon="settings"
+        aria-label="Studio access"
+      ></button>
+    </footer>
+    <dialog id="modal" aria-labelledby="modalHeading">
+      <div id="panel"></div>
+    </dialog>
+  </body>
+</html>

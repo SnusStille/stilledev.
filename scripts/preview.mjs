@@ -21,13 +21,18 @@ const root = resolve(fileURLToPath(new URL("../dist/", import.meta.url)));
 const port = Number(process.argv[2] ?? process.env.PORT ?? 8080);
 
 const review = process.argv.includes("--review");
+const labMode = review && process.argv.includes("--ecosystem");
+if (labMode && existsSync(new URL("../ecosystem/.data/preview.env",import.meta.url))) {
+    process.loadEnvFile(new URL("../ecosystem/.data/preview.env",import.meta.url));
+}
+const ecosystem = labMode ? await (await import("../ecosystem/server/app.mjs")).createApp() : null;
 
 function reviewAPI(path, request, response) {
     response.setHeader("Content-Type", "application/json");
     response.setHeader("Cache-Control", "no-store");
     if (request.method === "GET" && ["/api/config", "/api/release"].includes(path)) {
         const page = URL.canParse(request.headers.referer) ? new URL(request.headers.referer) : null;
-        const live = page?.searchParams.get("edition") === "release";
+        const live = labMode || page?.searchParams.get("edition") === "release";
         return response.end(JSON.stringify(effectiveRelease(live ? { mode: "live" } : null)));
     }
     if (request.method === "GET" && path === "/api/auth/session") {
@@ -80,7 +85,7 @@ const RULES = [
     // contact-info.html was retired: the scene at / has the contact view.
     [/^\/(?:contact-info\/?|unsupported\.html)$/, () => "/index.html"],
     [/^\/oliver-stille\/basic\/?$/, () => "/oliver-stille.html"],
-    [/^\/oliver-stille(?:\/project\/(?:custom-websites|quick-fixes|stilledev|budai|stillemaklarna))?\/?$/, () => "/oliver-profile/index.html"],
+    [/^\/oliver-stille(?:\/project\/(?:custom-websites|quick-fixes|automate|scan|stilledev|budai|stillemaklarna))?\/?$/, () => "/oliver-profile/index.html"],
 ];
 
 function lookup(pathname) {
@@ -101,7 +106,11 @@ const server = createServer((request, response) => {
     // The scene also requests local media as //cdn/… . Keep that first
     // directory instead of treating it as the host of a protocol-relative URL.
     const url = new URL(request.url.replace(/^\/+/, "/"), `http://${request.headers.host ?? "localhost"}`);
-    let pathname = decodeURIComponent(url.pathname);
+    let pathname;
+    try { pathname = decodeURIComponent(url.pathname); }
+    catch { return response.writeHead(400).end(); }
+    if (ecosystem && pathname === "/ecosystem") return response.writeHead(308,{Location:"/ecosystem/"}).end();
+    if (ecosystem && pathname.startsWith("/ecosystem/")) return ecosystem(request,response,url);
     if (review && pathname.startsWith("/api/")) return reviewAPI(pathname, request, response);
     if (review && pathname === "/review-fixes.js") {
         response.writeHead(200, { "Content-Type": TYPES[".js"], "Cache-Control":"no-store" });
@@ -113,6 +122,9 @@ const server = createServer((request, response) => {
         return;
     }
 
+    if (ecosystem && /^\/work\/(budai|automate|scan|quick-fixes|custom-websites)$/.test(pathname)) {
+      return response.writeHead(302,{Location:"/oliver-stille/project/"+pathname.slice(6)}).end();
+    }
     const rewritten = lookup(pathname);
     if (rewritten) pathname = rewritten;
 
@@ -136,6 +148,17 @@ const server = createServer((request, response) => {
     const type = TYPES[extname(file).toLowerCase()] ?? "application/octet-stream";
     response.writeHead(200, { "Content-Type": type, "Cache-Control": "no-store" });
     if (request.method === "HEAD") return response.end();
+    if (ecosystem && pathname === "/admin/index.html") {
+        return response.end(readFileSync(file,"utf8").replace('<nav class="admin-head-nav"', '<a class="admin-quiet-link" href="/ecosystem/?console=1">BudAI / Studio</a><nav class="admin-head-nav"'));
+    }
+    if (ecosystem && pathname === "/oliver-profile/studio/entry.js") {
+        const products = [
+          ["scan","Scan","04  /  Every website has potential. Discover yours."],
+          ["automate","Automate","03  /  Less repetition. More possibilities."],
+          ["budai","BudAI","01  /  Imagine it. Build it. With BudAI."]
+        ].map(([slug,name,description])=>({name,slug,description,mode:slug==="budai"?"chat":slug,clientName:"Stilledev",completionDate:"2027-01-01",tags:"AI, Development",uiColor:"9ce7da",video:{url:"/oliver-profile/studio/"+slug+".mp4",thumbnail:"/oliver-profile/studio/"+slug+".jpg"}}));
+        return response.end("window.ecosystemProjects="+JSON.stringify(products)+";\n"+readFileSync(file,"utf8"));
+    }
     if (review && pathname === "/oliver-profile/studio/quick-fixes.html") {
         const html=readFileSync(file,"utf8");
         return response.end(html.replace('<script src="brief.js', '<script src="/review-fixes.js" defer></script>\n<script src="brief.js'));

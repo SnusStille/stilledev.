@@ -10,6 +10,10 @@ window.quickFixProject = {
     completionDate:"2027-01-01",priority:1,tags:"IT support, Domains",uiColor:"85e7fc",
     video:{url:"/oliver-profile/studio/pulse.mp4",thumbnail:"/oliver-profile/studio/pulse.jpg"}
 };
+if (window.ecosystemProjects) {
+    window.studioProject.description=window.studioProject.description.replace("01  /  ","");
+    window.ecosystemProjects=[window.studioProject,...window.ecosystemProjects.slice(0,2),window.quickFixProject,window.ecosystemProjects[2]];
+}
 window.dispatchEvent(new Event("stilledev-studio-ready"));
 const button = document.createElement("a");
 button.textContent = "Start with BudAI　";
@@ -31,8 +35,9 @@ function bind() {
     if (!window.AppState?.bind) return setTimeout(bind,250);
     window.AppState.bind("Router/state",state=>{
         const fix=state==="work/quick-fixes";
-        button.hidden=!fix && state!=="work/custom-websites";
-        button.href="/oliver-profile/studio/"+(fix?"quick-fixes":"brief")+".html";
+        const product = window.ecosystemProjects?.find(v=>state==="work/"+v.slug);
+        button.hidden=!product && !fix && state!=="work/custom-websites";
+        button.href=product?.mode ? "/ecosystem/?mode="+product.mode : "/oliver-profile/studio/"+(fix?"quick-fixes":"brief")+".html";
     });
 }
 bind();

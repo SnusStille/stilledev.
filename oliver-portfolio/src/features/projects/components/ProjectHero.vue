@@ -12,6 +12,8 @@ const { content } = defineProps<{
   content: ProjectContent;
 }>();
 
+const ecosystem = import.meta.env.VITE_STILLE_ECOSYSTEM === "development"
+const studioModes: Record<string,string> = { budai:"chat", automate:"automate", scan:"scan" }
 const animationKey = ref(0);
 const canCopy = typeof navigator !== "undefined" && Boolean(navigator.clipboard?.writeText);
 
@@ -35,6 +37,9 @@ watch(projectId, () => {
     </div>
     <p class="project-hero-description" v-html="content.description"></p>
     <div class="project-hero-buttons">
+      <a v-if="ecosystem && projectId && studioModes[projectId]" :href="'/ecosystem/?mode='+studioModes[projectId]" class="project-hero-button">
+        <Button renderAs="div" variant="accent" class="children-unclickable" data-hoversound="hover">{{ projectId === 'budai' ? 'Open Playground' : projectId === 'automate' ? 'Explore a workflow' : 'Scan a website' }} <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 13L13 3M4 3H13V12"/></svg></Button>
+      </a>
       <Link v-if="content.live" :href="content.live" external class="project-hero-button">
         <Button renderAs="div" variant="accent" class="children-unclickable" data-hoversound="hover">{{
           t("live-view")

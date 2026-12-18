@@ -1,0 +1,36 @@
+# Stilledev • privat utvecklingsmiljö
+
+Projekt 01 BudAI, 03 Automate och 04 Scan ligger bakom en separat lokal server. Quick Fixes är kvar som 02. Använd bara testuppgifter. Servern med `--review` simulerar en öppnad sajt. Kör den endast på en privat dator eller bakom molndatorns inloggade förhandsvisning. Exponera aldrig porten direkt mot internet.
+
+## Start
+
+Använd Node 24, projektets vanliga byggberoenden och en separat Python-miljö för den lokala modellen. Kör från roten i Stilledev.
+
+```sh
+npm ci --prefix ecosystem
+VITE_STILLE_ECOSYSTEM=development sh scripts/build-site.sh
+mkdir -p ecosystem/.data
+chmod 700 ecosystem/.data
+npm test --prefix ecosystem
+```
+
+Skapa `ecosystem/.data/preview.env` med läsrättighet endast för ägaren. Befintliga miljövariabler har företräde. Använd en egen slumpnyckel från `openssl rand -hex 32` som `ECO_OWNER_KEY`. Använd aldrig produktionsnycklar. Starta från roten med följande kommando efter konfiguration.
+
+```sh
+node scripts/preview.mjs 3000 --review --ecosystem
+```
+
+Öppna http://localhost:3000/ecosystem/review för bilder, kostnadsantaganden, testgränser och länkar. Gå till `/work/budai`, `/work/automate` eller `/work/scan` för att börja i Labs. Ägarvyn finns på `/ecosystem/?console=1`. Administratörsbehörigheten kontrolleras på servern. Inställningar, provkonton, meddelanden och lokala ärenden sparas i SQLite under `.data`. Varken privata data, nycklar eller modellvikter ingår i Git.
+
+## Modell och tjänster
+
+- Lokal modell kräver `BUDAI_GGUF` som absolut sökväg till en betrodd modellfil och vid behov `BUDAI_PYTHON` till Python i modellens virtuella miljö. Testat med Python 3.12, llama-cpp-python 0.3.38 och Qwen/Qwen2.5-Coder-0.5B-Instruct-GGUF, filen qwen2.5-coder-0.5b-instruct-q4_k_m.gguf. Installera exempelvis med `python -m pip install llama-cpp-python==0.3.38` i den miljön. Verifiera vikter och licens före användning. Chatten strömmar svar. Build tolkar en avgränsad specifikation och skapar redigerbar HTML och CSS i en isolerad förhandsvisning.
+- Anthropic är valfritt. Ange `ANTHROPIC_API_KEY`, `ANTHROPIC_MODEL` och vid behov `ANTHROPIC_MODEL_DEEP`. Kontrollera modellval, kostnadsgränser och datahantering innan några uppgifter lämnar datorn.
+- Scan läser offentliga webbsidor passivt. En privat proxy kräver separat konfiguration. Molnversionen använder `ECO_CURATED_PROXY=1`, `HTTPS_PROXY` och `ECO_PROXY_CA` med en kort lista godkända domäner. `PAGESPEED_KEY` är valfri. HTML-kontroller ersätter inte en mobil genomgång eller ett säkerhetstest.
+- Ärenden stannar lokalt som standard. Använd endast en isolerad utvecklingsdatabas med befintligt Studio-schema och funktionen stille_submit för att prova extern leverans. Ange då `ECO_DELIVERY=development`, `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`. För provmejl krävs dessutom `RESEND_API_KEY`, `CONTACT_FROM_EMAIL` och en kontrollerad testmottagare i `ECO_REVIEW_EMAIL`.
+- Stripe kräver `STRIPE_SECRET_KEY` i testläge, `STRIPE_WEBHOOK_SECRET`, testpriser i SEK för månad och år, aktiverad kundportal och testhändelser till `/ecosystem/api/webhook`. Lägg in pris-ID och belopp i ägarvyn innan du slår på testkassan. Använd lokal vidarebefordran med Stripe CLI. Gör ett riktigt testköp hos Stripe och kontrollera förnyelse, nekad betalning, uppsägning och återbetalning i testläget. En retur från kassan ger aldrig i sig åtkomst.
+- HostHuset behöver bekräfta kundrabatt, koder, provision, underlag, giltighet, återbetalningar och villkoren för tre månaders webbhotell. Kontrollera API eller manuell rapportering med partnern. Ingen ersättning för utbytesavtal. Aktivera ingenting innan villkoren finns skriftligt.
+
+## Kvar före publik lansering
+
+Verifiera gemensam Supabase Auth, återställning och e-postbekräftelse, produktionslagring, gallring, åtkomstisolering och kvoter över flera instanser. Granska kundvillkor, moms, ångerrätt, personuppgiftsbiträden och prissättning. Testa en större modell med riktiga arbetsuppgifter och mät svarstid och faktisk kostnad. Kontrollera tillgänglighet på fysiska enheter. Slutför tester mot tjänsternas sandlådor. Separat beslut krävs för publicering, betalningar och partneraktivering.

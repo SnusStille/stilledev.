@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="sv">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>Stilledev / Utvecklingsversion</title>
+    <link rel="stylesheet" href="/oliver-profile/studio/atmosphere.css" />
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        max-width: 1260px;
+        margin: auto;
+        padding: 5vw;
+        background: #071015;
+        color: #ebf9f8;
+        font:
+          16px/1.65 Arial,
+          sans-serif;
+      }
+      nav,
+      small {
+        font:
+          13px/1.6 nbarchitekt,
+          monospace;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        color: #a5f2e3;
+      }
+      nav {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 25px;
+        margin-bottom: 50px;
+      }
+      a {
+        color: #a5f2e3;
+        text-underline-offset: 6px;
+      }
+      h1,
+      h2,
+      h3 {
+        font-weight: 400;
+        line-height: 1.04;
+        letter-spacing: -0.055em;
+      }
+      h1 {
+        font-size: clamp(42px, 8vw, 95px);
+        margin: 0 0 0.4em;
+      }
+      h2 {
+        font-size: clamp(30px, 5vw, 56px);
+        margin-top: 60px;
+      }
+      p,
+      li {
+        max-width: 73ch;
+        color: #b9c9cd;
+      }
+      img {
+        display: block;
+        width: 100%;
+        border: 1px solid #fff2;
+        border-radius: 12px;
+      }
+      figure {
+        margin: 36px 0 0;
+      }
+      figcaption {
+        margin-top: 12px;
+        color: #bcd3d8;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: 3fr 1fr;
+        gap: 20px;
+        align-items: start;
+      }
+      section {
+        padding: 20px 0;
+        border-top: 1px solid #ffffff24;
+        margin-top: 45px;
+      }
+      code {
+        font:
+          14px nbarchitekt,
+          monospace;
+        overflow-wrap: anywhere;
+        color: #b4f3e7;
+      }
+      @media (max-width: 720px) {
+        .grid {
+          display: block;
+        }
+        .grid figure:nth-child(2) {
+          width: 78%;
+        }
+        nav {
+          gap: 16px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <nav>
+      <a href="/ecosystem/">BudAI</a><a href="/ecosystem/?mode=build">Build</a
+      ><a href="/ecosystem/?mode=automate">Automate</a
+      ><a href="/ecosystem/?mode=scan">Scan</a
+      ><a href="/ecosystem/?console=1">Admin</a>
+    </nav>
+    <small>Stilledev / Privat utvecklingsversion</small>
+    <h1>Från idé till webbplats.</h1>
+    <p>
+      Här är bilder från tester av den nya utvecklingsgrenen. Den körs på din
+      privata molndator. Testärenden och lokala konton är separata från
+      produktionen.
+    </p>
+    <div class="grid">
+      <figure>
+        <a href="/oliver-stille/project/budai"
+          ><img src="gallery/discover.webp" alt="Projekt 01 i Labs"
+        /></a>
+        <figcaption>
+          01 / BudAI i Labs. Öppna Playground för att börja.
+        </figcaption>
+      </figure>
+      <figure>
+        <img src="gallery/mobile.webp" alt="Mobilversion av BudAI" />
+      </figure>
+    </div>
+    <figure>
+      <a href="/ecosystem/"
+        ><img
+          src="gallery/budai.webp"
+          alt="BudAI med sin tredimensionella ljusfigur"
+      /></a>
+      <figcaption>
+        Playground med den lokala modellen Qwen2.5 Coder 0.5B. Svaren kan bli
+        fel och tar ofta 10–60 sekunder.
+      </figcaption>
+    </figure>
+    <figure>
+      <a href="/ecosystem/?mode=build"
+        ><img src="gallery/build.webp" alt="Genererad bagerisida i Build"
+      /></a>
+      <figcaption>
+        Build / Test av en bagerisida med egen HTML och CSS. Den lokala modellen
+        väljer innehåll och design inom fasta ramar. Förhandsvisningen tillåter
+        inga skript eller externa nätverksanrop.
+      </figcaption>
+    </figure>
+    <figure>
+      <a href="/ecosystem/?mode=automate"
+        ><img src="gallery/automate.webp" alt="Automate"
+      /></a>
+      <figcaption>
+        03 / Beskriv arbetet som upprepas. AI:n ställer följdfrågor inför en
+        offert.
+      </figcaption>
+    </figure>
+    <figure>
+      <a href="/ecosystem/?mode=scan"
+        ><img src="gallery/scan.webp" alt="Scan"
+      /></a>
+      <figcaption>
+        04 / I molnversionen är Scan begränsad till stilledev.se,
+        stillemaklarna.vercel.app, hosthuset.se och example.com. Du behöver
+        tillstånd för webbplatsen.
+      </figcaption>
+    </figure>
+    <figure>
+      <img
+        src="gallery/report.webp"
+        alt="Rapport från en kontroll av Stilledev"
+      />
+      <figcaption>
+        Resultatet är en enskild mätning av HTML-svaret. Inga påhittade
+        Lighthouse-poäng. Certifikatet hos ursprungsservern kan inte granskas
+        oberoende via molnproxyn.
+      </figcaption>
+    </figure>
+    <figure>
+      <img src="gallery/plans.webp" alt="BudAI-planerna" />
+      <figcaption>
+        Alla priser är preliminära och skarpa köp är avstängda.
+      </figcaption>
+    </figure>
+    <section>
+      <small>Teknisk överlämning</small>
+      <h2>Före extern beta</h2>
+      <p>
+        Kontona använder separat lagring i SQLite och scrypt i den här
+        versionen. För en publik tjänst återstår kopplingen till ordinarie
+        Supabase Auth, verifiering och återställning av e-post, lagring och
+        radering med åtkomstregler, en isolerad driftmiljö och fler samtidiga
+        användare. Använd bara testuppgifter här.
+      </p>
+      <p>
+        För offertleverans behövs ett utvecklingsprojekt med befintliga
+        Stilledev-tabeller och
+        <code
+          >SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, ECO_DELIVERY,
+          ECO_REVIEW_EMAIL, RESEND_API_KEY, CONTACT_FROM_EMAIL</code
+        >. Leverans utanför molndatorn är avstängd. För modellbyte behövs
+        <code>ANTHROPIC_API_KEY, ANTHROPIC_MODEL</code> samt eventuellt
+        <code>ANTHROPIC_MODEL_DEEP</code>. För mobila Lighthouse-resultat behövs
+        <code>PAGESPEED_KEY</code>.
+      </p>
+      <p>
+        Stripe kräver testprodukter och priser i SEK, portal, webhook och
+        <code>STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET</code>. Testerna har
+        använt signerade lokala händelser och kontrollerade API-svar. Inget köp
+        har gjorts hos Stripe. Moms, avtalsvillkor, betalningsfel,
+        återbetalningar och uppsägning måste kontrolleras med riktiga testkonton
+        före lansering.
+      </p>
+      <p>
+        HostHuset behöver bekräfta koden STILLE15, kundrabatten, giltighet,
+        eventuell motkod, avräkningsunderlag, tillgång till API och villkoren
+        för tre månaders webbhotell. Standardprovisionen i utvecklingsversionen
+        är 10 % av berättigat belopp efter återbetalning. Fristående
+        hostingutbyte ger alltid 0 %.
+      </p>
+      <h2>Ekonomi och testgränser</h2>
+      <p>
+        Testversionen har fem svar och ett bygge per gästdygn. Per månad får
+        Free 20 svar och två byggen, Plus 250 och 15, Pro 700 och 45. Det är
+        inställningar för utvärdering. Budgetera efter uppmätt tokenanvändning
+        innan ni lovar kunder dessa nivåer.
+      </p>
+      <p>
+        Räkneexempel med antagna modellpriser på 10 kr per miljon indatatoken
+        och 50 kr per miljon utdatatoken. Ett svar med 2 000 in och 500 ut
+        kostar 0,045 kr. Ett bygge med 8 000 in och 4 000 ut kostar 0,28 kr. Vid
+        full användning blir modellkostnaden då cirka 1,46 kr för Free, 15,45 kr
+        för Plus och 44,10 kr för Pro. Tredubbla modellpriser ger tredubbla
+        belopp. Drift, support, eventuella skatter, betalningsavgifter, bilder
+        och fria offertdialoger tillkommer. Detta är antaganden, inte en
+        leverantörsoffert.
+      </p>
+      <p>
+        Den lokala AI:n tillför ingen faktura från en extern modellleverantör.
+        Ingen betald infrastruktur har beställts. Se dokumentationen på grenen
+        för installationssteg och återstående kontroller.
+      </p>
+    </section>
+  </body>
+</html>

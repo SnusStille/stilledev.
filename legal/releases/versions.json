@@ -85,36 +85,36 @@
     "status": "published",
     "effectiveDate": "2026-12-11",
     "reviewDate": "2026-12-11",
-    "contentHash": "cf3777b4a10f",
+    "contentHash": "e39c4b68c41e",
     "languages": {
       "en": {
-        "words": 1874,
+        "words": 2129,
         "pages": 8,
         "sections": 18,
         "page": "/legal/privacy",
         "read": "/legal/read/privacy",
-        "pdf": "/legal/releases/privacy/cf3777b4a10f/en.pdf",
-        "docx": "/legal/releases/privacy/cf3777b4a10f/en.docx",
-        "pdfBytes": 64869,
-        "docxBytes": 10519,
+        "pdf": "/legal/releases/privacy/e39c4b68c41e/en.pdf",
+        "docx": "/legal/releases/privacy/e39c4b68c41e/en.docx",
+        "pdfBytes": 66853,
+        "docxBytes": 11290,
         "sha256": {
-          "pdf": "4f832165457e6f25be79539961b70b1db9f08da5407fcf3fc0dcae8cfafe371e",
-          "docx": "21e2742a0057378ee847dbae08a9c2e9e3218afd1caef81d0ede9f31d20a1488"
+          "pdf": "e3ade926de80c463c8e297316214832ae06056ae1029fd005b7728a2dc9dc6be",
+          "docx": "6f0c6e1d9c9dbb3eb45984035bba4ca1ba2965bf2cdd086d28ace0b3c9fca9b7"
         }
       },
       "sv": {
-        "words": 1631,
-        "pages": 8,
+        "words": 1859,
+        "pages": 9,
         "sections": 18,
         "page": "/legal/sv/privacy",
         "read": "/legal/read/sv/privacy",
-        "pdf": "/legal/releases/privacy/cf3777b4a10f/sv.pdf",
-        "docx": "/legal/releases/privacy/cf3777b4a10f/sv.docx",
-        "pdfBytes": 66237,
-        "docxBytes": 10733,
+        "pdf": "/legal/releases/privacy/e39c4b68c41e/sv.pdf",
+        "docx": "/legal/releases/privacy/e39c4b68c41e/sv.docx",
+        "pdfBytes": 69028,
+        "docxBytes": 11506,
         "sha256": {
-          "pdf": "a2ce1e615b40bf20a57c82e05c3bab043bdbf52a298430e4c18431b540f53ecf",
-          "docx": "73960f4aa887af884ae3bbea9cd3c4df45046584f634c24b770290897444677d"
+          "pdf": "435637707bde99d3a3ef14779e3a99e21669ad7e0fac9331254cc4101a79a53a",
+          "docx": "0d1fb5e7b035050f864c9bb001724e277a94a0eb35354d73722ebaa794abdf00"
         }
       }
     }

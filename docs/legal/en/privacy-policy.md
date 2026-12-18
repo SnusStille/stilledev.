@@ -61,6 +61,12 @@ The sound setting is a functional preference, not a tracking identifier. It is n
 <!-- id: budai -->
 ## 5. BudAI and the AI assistant
 
+**Private development preview.** The experimental BudAI workspace uses a separate, strictly necessary session cookie (eco_sid, at most 24 hours). Test accounts and projects are stored locally in the development environment. Guest history expires after one day. Account conversations stay private until deleted. The selected model processes recent messages, any attached file and relevant project context. Local inference stays in this environment. Selecting a configured Anthropic model sends that context to Anthropic. Keep secrets and personal information out of test prompts.
+
+Scan requests a public page and a small sample of same-site links. Only use sites you may check. Query parameters are discarded. The site and any network proxy see the requests. If PageSpeed is enabled, Google also receives the URL. A standalone report expires after one hour. If you discuss it with BudAI it also becomes part of that conversation. Only a separate, confirmed enquiry shares the chosen conversation, report, requirements, contact details and generated summary with the studio. Test enquiries, usage records and waitlist entries are kept for up to 90 days. Deleting a chat does not withdraw a submitted enquiry. Contact us for removal.
+
+HostHuset is optional. Its website receives your visit only when you follow a link. We count outbound clicks without sending your chat. A verified referral may earn commission. A separately agreed three-month hosting exchange carries no follow-on commission. The provider must disclose renewal and cancellation terms before you accept hosting. Preview prices are illustrative. Stripe test mode, if connected, processes test billing information only. No live subscription is sold in this preview.
+
 BudAI is an assistant built into the website. When you use it, the text you enter is sent through our own serverless endpoint to Anthropic, which provides the language model. The reply is returned to your browser.
 
 | What is processed | Why | Legal basis |

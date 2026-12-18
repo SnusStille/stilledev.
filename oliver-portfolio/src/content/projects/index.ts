@@ -1,6 +1,6 @@
 import type { Locale } from "../../i18n/types";
 
-export const projectIds = ["custom-websites", "quick-fixes", "stilledev", "budai", "stillemaklarna"] as const;
+export const projectIds = import.meta.env.VITE_STILLE_ECOSYSTEM === "development" ? ["budai", "quick-fixes", "automate", "scan", "custom-websites", "stilledev", "stillemaklarna"] as const : ["custom-websites", "quick-fixes", "stilledev", "budai", "stillemaklarna"] as const;
 
 function simplifyModules(glob: Record<string, any>) {
   const result: Record<string, any> = {};

@@ -61,6 +61,12 @@ Ljudinställningen är en funktionell preferens, inte en spårningsidentifierare
 <!-- id: budai -->
 ## 5. BudAI och AI-assistenten
 
+**Privat utvecklingsversion.** BudAI använder en separat nödvändig sessionskaka (eco_sid, högst 24 timmar). Testkonton och projekt sparas lokalt i utvecklingsmiljön. Gästhistorik löper ut efter ett dygn. Kontots samtal är privata tills du raderar dem. Vald modell behandlar de senaste meddelandena, eventuella bilagor och relevant projektinformation. Den lokala modellen körs här. Om du väljer en konfigurerad modell från Anthropic skickas underlaget till Anthropic. Undvik hemligheter och personuppgifter i testmeddelanden.
+
+Scan hämtar en offentlig sida och ett urval av interna länkar. Använd bara sidor du får kontrollera. Frågeparametrar tas bort. Webbplatsen och eventuell nätverksproxy ser anropen. Om PageSpeed är aktiverat får även Google adressen. En fristående rapport löper ut efter en timme. Diskuterar du den med BudAI ingår den också i det samtalet. Först när du bekräftar en separat förfrågan delar du det valda samtalet, rapporten, dina krav, kontaktuppgifterna och AI-sammanfattningen med studion. Testförfrågningar, användningsposter och väntelista sparas i högst 90 dagar. Att radera chatten återkallar inte en inskickad förfrågan. Kontakta oss för att få den borttagen.
+
+HostHuset är valfritt. Du besöker leverantören först när du följer en länk. Vi räknar klick utan att vidarebefordra din chatt. Verifierade hänvisningar kan ge provision. Ett separat avtal om tre månaders webbhotell ger ingen efterföljande provision. Leverantören ska ange förnyelsepris och uppsägningsvillkor innan du accepterar tjänsten. Priserna är exempel. Stripe i testläge behandlar endast testuppgifter om betalning när det är anslutet. Inga skarpa abonnemang säljs i förhandsversionen.
+
 BudAI är en assistent som är inbyggd i webbplatsen. När du använder den skickas texten du skriver via vår egen serverlösa funktion till Anthropic, som tillhandahåller språkmodellen. Svaret returneras till din webbläsare.
 
 | Vad som behandlas | Varför | Rättslig grund |

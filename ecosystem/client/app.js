@@ -1,0 +1,1467 @@
+import { controls, updated } from "./settings.js";
+import { orbit } from "./orbit.js";
+import { marked } from "marked";
+import DOMPurify from "dompurify";
+import hljs from "highlight.js/lib/common";
+import { zipSync, strToU8 } from "fflate";
+const $ = (s) => document.querySelector(s),
+  all = (s) => [...document.querySelectorAll(s)];
+const esc = (v) =>
+  String(v ?? "")
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&#39;");
+const icons = {
+  new: "M12 5v14M5 12h14",
+  arrow: "M12 20V4m-7 7 7-7 7 7",
+  history: "M4 10a8.5 8.5 0 1 1 1 7M3 5v6h6M12 7v5l3 2",
+  attach: "M20 11 11 20a6 6 0 0 1-8-8l9-9a4 4 0 0 1 6 6l-9 9a2 2 0 0 1-3-3l9-9",
+  code: "m7 7-5 5 5 5m10-10 5 5-5 5M14 4l-4 16",
+  info: "M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M12 11v5m0-9v.5",
+  settings:
+    "M4 7h5m5 0h6M4 17h8m5 0h3M14 7a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0M17 17a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0",
+  layers: "m2 8 10-5 10 5-10 5zM2 12l10 5 10-5M2 16l10 5 10-5",
+  next: "M5 19 19 5M6 5h13v13",
+  stop: "M6 6h12v12H6z",
+  close: "M5 5l14 14m0-14L5 19",
+  copy: "M8 8h12v13H8zM3 16V3h12",
+  download: "M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5",
+};
+const icon = (n) =>
+  '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="' +
+  icons[n] +
+  '"/></svg>';
+all("[data-icon]").forEach((x) => (x.innerHTML = icon(x.dataset.icon)));
+const button = (a, title, id = "", css = "") =>
+  '<button type="button" class="' +
+  css +
+  '" data-do="' +
+  a +
+  '" data-id="' +
+  esc(id) +
+  '">' +
+  title +
+  "</button>";
+const input = (key, title, type = "text", value = "", props = "required") =>
+  "<label>" +
+  title +
+  "<input " +
+  props +
+  ' name="' +
+  key +
+  '" type="' +
+  type +
+  '" value="' +
+  esc(value) +
+  '"></label>';
+const check = (key, title, req = false) =>
+  '<label><input type="checkbox" name="' +
+  key +
+  '" ' +
+  (req ? "required" : "") +
+  "> " +
+  title +
+  "</label>";
+const fields = (f) => Object.fromEntries(new FormData(f));
+const money = (n) =>
+  new Intl.NumberFormat("sv-SE", { style: "currency", currency: "SEK" }).format(
+    n,
+  );
+const $main = $("main"),
+  feed = $("#feed"),
+  editor = $("#editor"),
+  form = $("#composer"),
+  box = $("textarea"),
+  dialog = $("#modal"),
+  panel = $("#panel"),
+  notice = $("#notice");
+const spin = orbit($("canvas"));
+let mode = "chat",
+  state,
+  thread,
+  attachment,
+  abort,
+  report,
+  selected = [],
+  edit,
+  signup = false,
+  choice,
+  model,
+  files,
+  view = "preview",
+  device = "100%",
+  tab = "index.html",
+  ops,
+  queued;
+const products = {
+  chat: [
+    "01　/　BudAI",
+    "Imagine it. <em>Build it.</em>",
+    "From a first question to a working website.",
+    "What are you imagining?",
+    ["Build a website", "Explore an idea", "Explain some code"],
+  ],
+  build: [
+    "01　/　BudAI Build",
+    "Start with <em>an idea.</em>",
+    "Describe a website. Watch it take shape, then refine the details.",
+    "A Nordic bakery with a quiet editorial layout…",
+    ["A bakery in Malmö", "A design portfolio", "A jazz festival"],
+  ],
+  automate: [
+    "03　/　Automate",
+    "Less repetition. <em>More possibilities.</em>",
+    "What do you do over and over? Let’s find a simpler way.",
+    "Every week I have to…",
+    ["Follow up leads", "Sort support emails", "Connect Discord"],
+  ],
+  scan: [
+    "04　/　Scan",
+    "Discover <em>what’s missing.</em>",
+    "A free check of one public page. No account needed.",
+    "https://your-website.se",
+    ["www.stilledev.se", "stillemaklarna.vercel.app"],
+  ],
+  quick: [
+    "02　/　Quick Fixes",
+    "One small <em>fix.</em>",
+    "A domain, email or a computer problem. Tell Oliver what you need.",
+    "What’s not working?",
+    [],
+  ],
+  custom: [
+    "Services　/　Development",
+    "Build <em>with Oliver.</em>",
+    "Describe the website you need. We’ll shape a brief together.",
+    "What should your site do?",
+    [],
+  ],
+};
+const service = () => ["scan", "automate", "custom", "quick"].includes(mode);
+function message(value = "", error = false) {
+  notice.textContent = value;
+  notice.classList.toggle("error", error);
+}
+function problem(e) {
+  const text =
+    e.name === "AbortError" ? "Stopped." : e.message || "Unable to connect.";
+  if (dialog.open && $("#error")) $("#error").textContent = text;
+  else message(text, true);
+}
+async function request(action, data = {}, signal) {
+  const res = await fetch("/ecosystem/api/" + action, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(data),
+    signal,
+  });
+  if (!res.ok) {
+    const detail = await res.json().catch(() => ({}));
+    if (res.status === 402) plans();
+    throw Error(detail.error || "Unable to connect.");
+  }
+  return action === "ask" ? res : res.json();
+}
+function modal(title, html, wide = false) {
+  panel.innerHTML =
+    '<div class="line"><h2 id="modalHeading">' +
+    esc(title) +
+    '</h2><button data-do="close" aria-label="Close">' +
+    icon("close") +
+    "</button></div>" +
+    html +
+    '<p id="error" role="status"></p>';
+  dialog.classList.toggle("wide", wide);
+  if (!dialog.open) dialog.showModal();
+  dialog.scrollTop = 0;
+}
+async function sync() {
+  state = await request("state");
+  $("#account").textContent = state.guest ? "Sign in" : state.tier + " account";
+  const m = $("#model");
+  m.innerHTML = state.models
+    .map(
+      (x) =>
+        '<option value="' +
+        esc(x.key) +
+        '">' +
+        esc(x.key === "fast" ? "Fast" : x.key) +
+        "</option>",
+    )
+    .join("");
+  if (state.models.some((x) => x.key === model)) m.value = model;
+  model = m.value;
+  meter();
+}
+function meter() {
+  const k = mode === "build" ? "builds" : "messages";
+  $("#meter").textContent = service()
+    ? "Free"
+    : Math.max(0, state.limits[k] - state.usage[k]) +
+      " " +
+      (k === "builds" ? "builds" : "replies") +
+      " left";
+  $("#source").textContent =
+    state.models.find((x) => x.key === model)?.name || "No model enabled";
+}
+function resetFile() {
+  attachment = null;
+  $("#attached").innerHTML = "";
+  $("#file").value = "";
+}
+function change(next, t = null) {
+  choice = null;
+  if (abort || $(".send").disabled) return;
+  if (queued) queued.disconnect();
+  dialog.close();
+  thread = t;
+  mode = next;
+  selected = [];
+  report = null;
+  edit = undefined;
+  files = null;
+  view = "preview";
+  tab = "index.html";
+  device = "100%";
+  resetFile();
+  const active = !!t;
+  $main.className = active ? "active" : "";
+  $("#intro").hidden = active;
+  feed.hidden = !active;
+  feed.innerHTML = "";
+  editor.hidden = true;
+  editor.innerHTML = "";
+  $("#report").innerHTML = "";
+  form.hidden = false;
+  box.value = "";
+  box.rows = 2;
+  const [k, h, d, placeholder, examples] = products[mode];
+  const scanning = mode === "scan" && !active;
+  $("#label").textContent = k;
+  $("h1").innerHTML = h;
+  $("#description").textContent = d;
+  box.placeholder = active ? "Ask a follow-up…" : placeholder;
+  $("#suggest").innerHTML = active
+    ? ""
+    : examples
+        .map((v, i) => button("example", icon("next") + esc(v), i))
+        .join("");
+  $("#extra").innerHTML = scanning
+    ? check(
+        "permission",
+        "I own this page or have permission to check it.",
+        true,
+      )
+    : "";
+  $("#build").hidden = service();
+  $("#build").setAttribute("aria-pressed", mode === "build");
+  $(".attach").hidden = service();
+  $("#model").hidden = scanning;
+  $("#extra").hidden = false;
+  all("nav button").forEach((x) =>
+    x.setAttribute(
+      "aria-pressed",
+      x.dataset.do === "studio"
+        ? ["quick", "custom"].includes(mode)
+        : x.dataset.go === (mode === "build" ? "chat" : mode),
+    ),
+  );
+  if (active) {
+    drawThread();
+    if (t.mode === "build" && t.versions.length)
+      showFiles(t.versions.at(-1).files);
+  }
+  spin(mode, !active);
+  meter();
+  message(
+    scanning && state.proxy
+      ? "Private preview · Stilledev, StilleMäklarna, HostHuset or example.com"
+      : service()
+        ? "Private until you review and submit. Keep passwords and personal data out of chat."
+        : "",
+  );
+  history.replaceState(null, "", "/ecosystem/?mode=" + mode);
+  document.title = k.split("　").at(-1) + " — Stilledev";
+}
+function markdown(target, text) {
+  target.innerHTML = DOMPurify.sanitize(marked.parse(text), {
+    ALLOWED_TAGS: [
+      "p",
+      "strong",
+      "em",
+      "pre",
+      "code",
+      "ol",
+      "ul",
+      "li",
+      "h1",
+      "h2",
+      "h3",
+      "h4",
+      "blockquote",
+      "hr",
+      "br",
+      "table",
+      "tr",
+      "th",
+      "td",
+      "tbody",
+      "thead",
+    ],
+    ALLOWED_ATTR: [],
+  });
+  target.querySelectorAll("pre code").forEach((el) => {
+    el.innerHTML = hljs.highlightAuto(el.textContent.slice(0, 20000), [
+      "javascript",
+      "css",
+      "xml",
+      "python",
+      "typescript",
+      "json",
+      "sql",
+    ]).value;
+  });
+}
+function drawThread() {
+  feed.innerHTML =
+    '<div class="line"><small>' +
+    esc(thread.title) +
+    '</small><div class="row">' +
+    button("new", "New +") +
+    button("download", "Export chat") +
+    "</div></div>";
+  thread.messages.forEach((v, i) => {
+    const div = document.createElement("article");
+    div.className = "message " + v.role;
+    div.innerHTML =
+      '<div class="meta">' +
+      (v.role === "user" ? "You" : "BudAI") +
+      '</div><div class="body"></div><div class="row">' +
+      button("copy", "Copy", i) +
+      (v.role === "user"
+        ? button("edit", "Edit", i)
+        : i === thread.messages.length - 1
+          ? button("regen", "Regenerate", i - 1)
+          : "") +
+      "</div>";
+    if (v.role === "user") div.querySelector(".body").textContent = v.content;
+    else markdown(div.querySelector(".body"), v.content);
+    feed.append(div);
+  });
+  $("#extra").innerHTML =
+    (service()
+      ? button("request", "Review enquiry " + icon("next"), "", "outline")
+      : "") +
+    (mode === "build"
+      ? button("show", "View site " + icon("next"), "", "outline")
+      : "") +
+    (mode === "custom" ||
+    (mode === "automate" &&
+      /host|server|bot|vps|discord|minecraft|fivem/i.test(
+        thread.messages.map((m) => m.content).join(" "),
+      )) ||
+    (mode === "scan" && thread.report?.latency > 800)
+      ? button("host", "Optional hosting")
+      : "");
+  feed.scrollTop = feed.scrollHeight;
+}
+async function ask(prompt) {
+  if (!model) throw Error("No AI model is configured.");
+  if (
+    !service() &&
+    state.usage[mode === "build" ? "builds" : "messages"] >=
+      state.limits[mode === "build" ? "builds" : "messages"]
+  )
+    return plans();
+  const current = thread;
+  abort = new AbortController();
+  $main.className = "active";
+  $("#intro").hidden = true;
+  feed.hidden = false;
+  spin(mode, false);
+  $("#suggest").innerHTML = "";
+  $("#extra").innerHTML = "";
+  $("#report").innerHTML = "";
+  $("#model").hidden = false;
+  const outgoing = document.createElement("div");
+  outgoing.className = "message user";
+  outgoing.textContent = prompt;
+  const reply = document.createElement("article");
+  reply.className = "message";
+  reply.innerHTML =
+    '<div class="meta">BudAI</div><div class="body busy"></div>';
+  feed.append(outgoing, reply);
+  const output = reply.querySelector(".body");
+  output.textContent =
+    mode === "build"
+      ? "Designing your page and writing its source…"
+      : "Thinking…";
+  feed.scrollTop = feed.scrollHeight;
+  box.value = "";
+  box.disabled = true;
+  message("");
+  $(".send").innerHTML = icon("stop");
+  $(".send").ariaLabel = "Stop";
+  let received,
+    answer = "";
+  try {
+    const res = await request(
+      "ask",
+      {
+        id: thread?.id,
+        mode,
+        prompt,
+        attachment,
+        edit,
+        report: report?.id,
+        selected,
+        model,
+      },
+      abort.signal,
+    );
+    let buffer = "";
+    for await (const part of res.body.pipeThrough(new TextDecoderStream())) {
+      const lines = (buffer + part).split("\n");
+      buffer = lines.pop();
+      for (const line of lines) {
+        const packet = JSON.parse(line);
+        if (packet.using) message("Retrying with " + packet.using);
+        if (packet.error) throw Error(packet.error);
+        if (packet.text) {
+          answer += packet.text;
+          output.classList.remove("busy");
+          output.textContent = answer;
+          feed.scrollTop = feed.scrollHeight;
+        }
+        if (packet.thread) received = packet.thread;
+      }
+    }
+    if (!received) throw Error("Answer incomplete. Try again.");
+  } finally {
+    abort = null;
+    box.disabled = false;
+    $(".send").innerHTML = icon("arrow");
+    $(".send").ariaLabel = "Send";
+    if (received) {
+      thread = received;
+      edit = undefined;
+      resetFile();
+      drawThread();
+      if (mode === "build") showFiles(thread.versions.at(-1).files);
+      box.placeholder = "Ask a follow-up…";
+    } else {
+      outgoing.remove();
+      reply.remove();
+      box.value = prompt;
+      if (mode === "scan" && report && !current) showReport();
+      else if (current) drawThread();
+      else {
+        $("#intro").hidden = false;
+        feed.hidden = true;
+        $main.className = "";
+        spin(mode, true);
+      }
+    }
+    await sync();
+  }
+}
+async function scan() {
+  if (!$("[name=permission]")?.checked)
+    throw Error("Please confirm permission first.");
+  const url = box.value.trim();
+  $(".send").disabled = true;
+  box.disabled = true;
+  message("Reading the document, checking metadata and sampling links…");
+  try {
+    report = await request("report", { url, permission: true });
+    showReport();
+  } finally {
+    $(".send").disabled = false;
+    box.disabled = false;
+  }
+}
+function showReport() {
+  const r = report.report;
+  $main.className = "results active";
+  spin("scan", false);
+  $("#intro").hidden = feed.hidden = form.hidden = true;
+  $("#extra").innerHTML = "";
+  $("#suggest").innerHTML = "";
+  $("#report").innerHTML =
+    '<div class="line"><small>04 / Free scan</small>' +
+    button("new", "New scan +") +
+    "</div><h2>" +
+    esc(new URL(r.url).hostname) +
+    "</h2><p>" +
+    esc(r.url) +
+    '</p><div class="cards">' +
+    [
+      [r.latency + " ms", "Time to headers"],
+      [r.time + " ms", "HTML received"],
+      [Math.round(r.bytes / 1024) + " KiB", "Decoded HTML"],
+    ]
+      .map(
+        ([value, label]) =>
+          '<div class="card"><small>' +
+          label +
+          "</small><strong>" +
+          value +
+          "</strong></div>",
+      )
+      .join("") +
+    "</div><p>One server observation, " +
+    new Date(r.at).toLocaleString() +
+    ". These timings exclude rendering, scripts and images. " +
+    (r.proxy ? "Measured through a managed proxy. " : "") +
+    "This is a passive check of the initial HTML. It cannot certify usability, security or search rankings.</p>" +
+    (r.lighthouse
+      ? "<p>Mobile Lighthouse · " +
+        esc(
+          Object.entries(r.lighthouse)
+            .map(([k, v]) => k + " " + v)
+            .join(" / "),
+        ) +
+        "</p>"
+      : "<p>Mobile Lighthouse scores unavailable. Viewport markup alone cannot confirm responsive layout.</p>") +
+    "<h3>Choose what you’d like to improve</h3>" +
+    r.checks
+      .map((c, i) =>
+        !c.good
+          ? '<div class="check">' +
+            check("issue", esc(c.name)).replace(
+              'type="checkbox"',
+              'type="checkbox" value="' + i + '"',
+            ) +
+            "<details><summary>" +
+            esc(c.observed) +
+            "</summary><p>" +
+            esc(c.why) +
+            "</p><p>" +
+            esc(c.fix) +
+            "</p></details></div>"
+          : "",
+      )
+      .join("") +
+    "<details><summary>Checks passed · " +
+    r.checks.filter((c) => c.good).length +
+    "</summary>" +
+    r.checks
+      .filter((c) => c.good)
+      .map((c) => "<p>" + esc(c.name) + " · " + esc(c.observed) + "</p>")
+      .join("") +
+    "</details><details><summary>Same-site link sample · " +
+    r.links.length +
+    "</summary>" +
+    r.links
+      .map(
+        (l) =>
+          "<p>" + esc(l.status || "Not verified") + " · " + esc(l.url) + "</p>",
+      )
+      .join("") +
+    "</details>" +
+    '<div class="line">' +
+    button("discuss", "Let’s improve my website " + icon("next"), "", "pill") +
+    button("report", "Download report") +
+    "</div><p>Optional personal quotation. No charge for this report. Your selection goes to BudAI first.</p>" +
+    (r.latency > 800 ? button("host", "Explore hosting options") : "");
+  message("");
+  $("#workspace").scrollTop = 0;
+}
+function download(name, data, type = "text/plain") {
+  const link = document.createElement("a");
+  link.download = name;
+  link.href = URL.createObjectURL(new Blob([data], { type }));
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 10000);
+}
+function showFiles(source) {
+  files = { ...source };
+  $main.classList.add("split");
+  $main.classList.remove("showchat");
+  editor.hidden = false;
+  renderEditor();
+}
+function renderEditor() {
+  const options = thread.versions
+    .map((v, i) => '<option value="' + v.id + '">v' + (i + 1) + "</option>")
+    .reverse()
+    .join("");
+  editor.innerHTML =
+    '<div class="toolbar"><div class="row">' +
+    button("backchat", "Chat", "", "mobile") +
+    button("view", "Preview", "preview") +
+    button("view", "Files", "code") +
+    '</div><div class="row">' +
+    (view === "preview"
+      ? ["Desktop", "Tablet", "Phone"]
+          .map((v, i) => button("size", v, ["100%", "768px", "390px"][i]))
+          .join("")
+      : Object.keys(files)
+          .map((k) => button("file", k, k))
+          .join("")) +
+    '</div></div><div class="surface"></div><div class="toolbar"><div class="row"><select id="version" aria-label="Version">' +
+    options +
+    "</select>" +
+    button("restore", "Restore") +
+    button("save", "Save") +
+    "</div>" +
+    button("zip", "Download ZIP " + icon("download")) +
+    '</div><div class="toolbar hosting">' +
+    button("host", "HostHuset ↗") +
+    "Optional hosting</div>";
+  all("#editor [data-id]").forEach((b) =>
+    b.setAttribute("aria-pressed", [tab, device, view].includes(b.dataset.id)),
+  );
+  if (view === "code") {
+    const code = document.createElement("textarea");
+    code.id = "code";
+    code.value = files[tab];
+    code.ariaLabel = tab;
+    code.spellcheck = false;
+    code.oninput = () => {
+      files[tab] = code.value;
+    };
+    $(".surface").append(code);
+    return;
+  }
+  const frame = document.createElement("iframe");
+  frame.title = "Isolated website preview";
+  frame.setAttribute("sandbox", "");
+  frame.referrerPolicy = "no-referrer";
+  const html = DOMPurify.sanitize(files["index.html"], {
+    ALLOWED_TAGS: [
+      "main",
+      "section",
+      "article",
+      "aside",
+      "footer",
+      "header",
+      "span",
+      "strong",
+      "h1",
+      "h2",
+      "h3",
+      "h4",
+      "h5",
+      "nav",
+      "p",
+      "em",
+      "div",
+      "i",
+      "b",
+      "a",
+      "ul",
+      "li",
+      "ol",
+      "br",
+      "hr",
+      "small",
+      "details",
+      "summary",
+      "button",
+    ],
+    ALLOWED_ATTR: ["class", "id", "aria-label", "href"],
+  });
+  const css = files["style.css"].replaceAll("<", "\\3c ");
+  frame.srcdoc =
+    "<!doctype html><meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; style-src 'unsafe-inline'; form-action 'none'; base-uri 'none'\"><meta name=\"viewport\" content=\"width=device-width\"><style>" +
+    css +
+    "</style>" +
+    html.replace(/ href="(?!#[a-zA-Z0-9_-]*")[^"]*"/gi, "");
+  $(".surface").append(frame);
+  if (queued) queued.disconnect();
+  const observer = (queued = new ResizeObserver(([entry]) => {
+    if (!frame.isConnected) return observer.disconnect();
+    const w = device === "100%" ? 1280 : parseInt(device),
+      scale = Math.min(1, entry.contentRect.width / w);
+    frame.style.cssText =
+      "width:" +
+      w +
+      "px;height:" +
+      Math.round(entry.contentRect.height / scale) +
+      "px;transform-origin:top center;transform:scale(" +
+      scale +
+      ");position:absolute;top:0";
+  }));
+  observer.observe($(".surface"));
+}
+function plans(period = "month") {
+  const annual = period === "year";
+  modal(
+    "Plans for your next idea",
+    '<p>Preview pricing in SEK. No live charges. Monthly limits reset on the first day of each UTC month. The business plan is individually agreed.</p><div class="row">' +
+      button("period", "Monthly", "month") +
+      button("period", "Annual", "year") +
+      '</div><div class="cards">' +
+      Object.entries(state.plans)
+        .map(([name, p]) => {
+          const price = annual ? p.annual : p.price;
+          return (
+            '<div class="card"><small>BudAI ' +
+            name +
+            "</small><strong>" +
+            (price === null
+              ? "By agreement"
+              : price + " kr / " + (annual ? "yr" : "mo")) +
+            "</strong><p>" +
+            p.messages +
+            " replies<br>" +
+            p.builds +
+            " site drafts<br>" +
+            p.context.toLocaleString() +
+            " characters</p><p>" +
+            [
+              p.save && "Saved versions",
+              p.export && "Code export",
+              p.files && "Uploads",
+              p.models.length > 1 && "More models when available",
+            ]
+              .filter(Boolean)
+              .join(" · ") +
+            "</p>" +
+            (name === "Business"
+              ? '<a href="mailto:info@stilledev.se?subject=BudAI%20Business">Contact Stilledev ↗</a>'
+              : name === state.tier
+                ? button(
+                    state.guest ? "register" : "close",
+                    state.guest ? "Create account" : "Current plan",
+                    "",
+                    "outline",
+                  )
+                : name === "Free"
+                  ? button("portal", "Manage plan")
+                  : price
+                    ? button(
+                        "buy",
+                        state.payments ? "Test checkout" : "Review plan",
+                        name + ":" + period,
+                        "pill",
+                      )
+                    : "<small>Not offered yet</small>") +
+            "</div>"
+          );
+        })
+        .join("") +
+      "</div><p>Indicative totals. No VAT is added in this preview. A test subscription renews each billing period until cancelled in the billing portal. Changes depend on the configured portal rules. Free service enquiries stay available.</p>" +
+      (!state.payments
+        ? "<p>Stripe test mode is not connected. You can try Free or join the test waitlist.</p>"
+        : "") +
+      button("wait", "Join waitlist"),
+    true,
+  );
+}
+function account(register = false) {
+  signup = register;
+  if (!state.guest)
+    return modal(
+      "Your account",
+      "<p>" +
+        esc(state.email) +
+        " · BudAI " +
+        esc(state.tier) +
+        "</p><p>" +
+        esc(state.billing?.status || "No subscription") +
+        "</p>" +
+        (state.billing
+          ? button("portal", "Manage billing ↗", "", "outline")
+          : "") +
+        state.invoices
+          .map(
+            (x) =>
+              '<a href="' +
+              esc(x.url) +
+              '">Receipt · ' +
+              money(x.paid / 100) +
+              " ↗</a>",
+          )
+          .join("") +
+        '<div class="row">' +
+        button("plans", "View plans") +
+        button("logout", "Sign out") +
+        button("remove", "Delete account") +
+        "</div>",
+    );
+  modal(
+    register ? "Create account" : "Welcome back",
+    '<p>Development account on this private preview only. Use a test address and a unique password. Registration moves this guest session’s chats into the new account.</p><form data-form="identity">' +
+      input("email", "Email", "email") +
+      input(
+        "password",
+        "Password · minimum 12 characters",
+        "password",
+        "",
+        'required minlength="12" maxlength="180"',
+      ) +
+      '<button class="pill">' +
+      (register ? "Create account" : "Sign in") +
+      "</button></form>" +
+      button(
+        register ? "account" : "register",
+        register ? "Already registered? Sign in" : "Create your free account",
+      ),
+  );
+}
+function review() {
+  modal(
+    "Review your request",
+    "<p>Oliver receives the following conversation and details only when you submit. This preview stores a test request locally. Nothing is emailed.</p><details><summary>Conversation" +
+      (thread.report ? " & complete scan report" : "") +
+      '</summary><div class="letter">' +
+      esc(thread.messages.map((m) => m.role + " — " + m.content).join("\n\n")) +
+      (thread.report
+        ? "\n" +
+          esc(
+            JSON.stringify(
+              { report: thread.report, selected: thread.selected },
+              null,
+              2,
+            ),
+          )
+        : "") +
+      "</div></details>" +
+      '<form data-form="submit">' +
+      input(
+        "name",
+        "Name",
+        "text",
+        "",
+        'required minlength="2" maxlength="100"',
+      ) +
+      input("email", "Reply email", "email", state.email || "") +
+      '<label>Desired result<textarea name="goal" maxlength="1600" required>' +
+      esc(thread.selected?.join(", ") || thread.messages[0].content) +
+      "</textarea></label>" +
+      input(
+        "tools",
+        "Existing tools or system",
+        "text",
+        thread.report?.url || "",
+      ) +
+      input("timing", "Timing or constraints") +
+      (mode === "custom" ||
+      (mode === "automate" &&
+        /vps|host|server|bot/i.test(
+          thread.messages.map((m) => m.content).join(" "),
+        ))
+        ? check("hosting", "Include an optional hosting discussion.")
+        : "") +
+      check(
+        "consent",
+        "I agree to share these details, the conversation, AI summary and any attached scan report with Stilledev for a personal quotation.",
+        true,
+      ) +
+      '<button class="pill">Submit test enquiry ' +
+      icon("next") +
+      "</button></form>",
+  );
+}
+function hosting() {
+  const p = state.partner,
+    text =
+      mode === "automate"
+        ? "A VPS can keep a bot or scheduled task running when your computer is off."
+        : mode === "scan"
+          ? "One slow response cannot identify the cause. Check caching and backend work before considering a hosting move."
+          : "Web hosting can serve an exported site and handle a domain and email.";
+  modal(
+    "Built by Stilledev. Hosted with HostHuset.",
+    "<p>" +
+      text +
+      "</p><p>HostHuset is an optional Swedish provider. You can choose any host. Stilledev may receive a commission on eligible referrals. No subscription starts here.</p>" +
+      (mode === "custom" && p.hosting
+        ? "<p>Eligible custom website clients may qualify for three months of web hosting. HostHuset would bill you directly afterwards only on agreed terms. These arrangements do not earn Stilledev commission.</p>"
+        : "") +
+      (p.code
+        ? button(
+            "coupon",
+            "Copy " + esc(p.code) + " · " + p.discount + "%",
+            "",
+            "outline",
+          )
+        : "") +
+      '<a class="outline" id="hostlink" rel="noopener noreferrer" target="_blank" href="https://hosthuset.se/' +
+      (mode === "automate"
+        ? /minecraft|fivem/i.test(JSON.stringify(thread))
+          ? "spelservrar.php"
+          : "vps.php"
+        : "webbhotell.php") +
+      '">View HostHuset ↗</a><p>The provider confirms price, renewal and cancellation terms. No project data is transferred. We record an aggregate click.</p>',
+  );
+  $("#hostlink").onclick = () => request("click").catch(() => {});
+}
+function historyList() {
+  modal(
+    "Conversations",
+    '<input id="search" placeholder="Search by title" aria-label="Search conversations"><div id="matches"></div>',
+  );
+  let revision = 0;
+  const redraw = async () => {
+    const q = $("#search").value.trim(),
+      v = ++revision;
+    const hits = q ? await request("search", { term: q }) : state.history;
+    if (v !== revision || !$("#matches")) return;
+    $("#matches").innerHTML =
+      hits
+        .map(
+          (v) =>
+            '<div class="listitem">' +
+            button("read", esc(v.title), v.id) +
+            button("rename", "Rename", v.id) +
+            button("delete", "Delete", v.id) +
+            "</div>",
+        )
+        .join("") || "<p>No matching conversations.</p>";
+  };
+  let timer;
+  $("#search").oninput = () => {
+    clearTimeout(timer);
+    timer = setTimeout(() => redraw().catch(problem), 250);
+  };
+  redraw();
+}
+function checkoutReview() {
+  const [tier, period] = choice.split(":");
+  const p = state.plans[tier];
+  modal(
+    "BudAI " + tier,
+    "<p>" +
+      money(period === "month" ? p.price : p.annual) +
+      " per " +
+      period +
+      ". Test mode only, no VAT added. Renews automatically until cancelled through the billing portal.</p>" +
+      (!state.payments
+        ? "<p>Checkout is disabled until test credentials, a verified webhook and matching Stripe prices are configured.</p>"
+        : "") +
+      (state.guest
+        ? button("register", "Create account or sign in", "", "pill")
+        : state.payments
+          ? '<form data-form="pay">' +
+            input(
+              "ref",
+              "Partner reference, if applicable",
+              "text",
+              "",
+              'maxlength="28"',
+            ) +
+            "<p>Referral attribution is separate from discount codes entered at Stripe Checkout.</p>" +
+            check("renew", "I accept the test renewal terms.", true) +
+            '<button class="pill">Continue to Stripe test checkout</button></form>'
+          : button("wait", "Join the test waitlist", "", "pill")),
+  );
+}
+function admin(data = ops, page = "overview") {
+  ops = data;
+  const tabs = [
+    "overview",
+    "users",
+    "settings",
+    "partner",
+    "requests",
+    "activity",
+  ];
+  const cost = data.usage.reduce((a, x) => a + x.cost, 0);
+  const mrr = data.accounts
+    .filter((a) => a.tier !== "Free")
+    .reduce(
+      (n, a) => n + a.billing.amount / (a.billing.period === "year" ? 12 : 1),
+      0,
+    );
+  const metrics = [
+    [data.accounts.length, "Accounts"],
+    [money(mrr), "Test MRR"],
+    [
+      data.sales.reduce((n, x) => n + x.amount, 0) / 100 + " SEK",
+      "Stripe test sales",
+    ],
+    [
+      data.usage.reduce((s, x) => s + x.input + x.output, 0),
+      "Tokens · model calls",
+    ],
+    [data.usage.reduce((s, x) => s + x.builds, 0), "Builds"],
+    [money(cost), "AI cost · known rates"],
+    [money(data.config.costSEK), "Monthly expenses"],
+    [data.accounts.filter((a) => a.billing?.cancels).length, "Cancelling"],
+    [data.leads.length, "Requests"],
+    [data.waitlist.length, "Waitlist"],
+    [
+      data.events.filter((x) => x.type === "host-click").length,
+      "Partner clicks",
+    ],
+    [
+      data.partner.filter((x) => x.status === "confirmed").length,
+      "Manual confirmations",
+    ],
+    [
+      money(
+        data.partner
+          .filter((x) => x.status === "confirmed")
+          .reduce((a, x) => a + x.amount, 0) / 100,
+      ),
+      "Confirmed commission",
+    ],
+  ];
+  const record = (v) =>
+    '<div class="letter">' + esc(JSON.stringify(v, null, 2)) + "</div>";
+  let html = "";
+  if (page === "overview")
+    html =
+      '<div class="cards">' +
+      metrics
+        .map(
+          ([v, k]) =>
+            '<div class="card"><small>' +
+            k +
+            "</small><strong>" +
+            esc(v) +
+            "</strong></div>",
+        )
+        .join("") +
+      "</div><p>Development data only. AI estimates exclude hardware, interrupted requests and unpriced models. No cash settlement or live revenue.</p>";
+  if (page === "settings") html = controls(data.config);
+  if (page === "users")
+    html =
+      data.accounts
+        .map(
+          (x) =>
+            "<details><summary>" +
+            esc(x.email) +
+            " · " +
+            x.tier +
+            '</summary><form data-form="user"><input type="hidden" name="uid" value="' +
+            x.id +
+            '">' +
+            input(
+              "messages",
+              "Extra messages this month",
+              "number",
+              x.credits?.messages || 0,
+            ) +
+            input("builds", "Extra builds", "number", x.credits?.builds || 0) +
+            check("disabled", "Suspend account").replace(
+              'checkbox"',
+              'checkbox" ' + (x.disabled ? "checked" : ""),
+            ) +
+            check("beta", "Beta access").replace(
+              'checkbox"',
+              'checkbox" ' + (x.beta ? "checked" : ""),
+            ) +
+            '<button class="pill">Update</button></form></details>',
+        )
+        .join("") +
+      "<h3>Waitlist</h3>" +
+      record(data.waitlist);
+  if (page === "requests")
+    html =
+      data.leads
+        .map(
+          (x) =>
+            "<details><summary>" +
+            esc(x.service + " · " + x.name + " · " + x.delivery) +
+            "</summary>" +
+            record(x) +
+            button("retry", "Retry configured delivery", x.id) +
+            "</details>",
+        )
+        .join("") || "<p>No submitted requests yet.</p>";
+  if (page === "activity")
+    html = record({
+      health: {
+        api: "responsive",
+        modelChoices: state.models.length,
+        stripe: state.payments,
+        verifiedEvents: data.receipts,
+      },
+      usage: data.usage,
+      sales: data.sales,
+      events: data.events,
+    });
+  if (page === "partner")
+    html =
+      '<p>Manual reconciliation in öre. Reuse an existing reference to update its status. The hosting exchange always carries zero commission. A record here does not provision infrastructure.</p><form data-form="partner">' +
+      input("reference", "Reference") +
+      '<select name="kind"><option value="referral">Referral</option><option value="exchange">Hosting exchange</option></select><select name="direction"><option value="out">To HostHuset</option><option value="in">From HostHuset</option></select><select name="status">' +
+      [
+        "pending",
+        "confirmed",
+        "settled",
+        "refunded",
+        "cancelled",
+        "active",
+        "expired",
+      ]
+        .map((s) => "<option>" + s + "</option>")
+        .join("") +
+      "</select>" +
+      input("eligible", "Eligible amount", "number", 0) +
+      input("refund", "Refund amount", "number", 0) +
+      input("expiry", "Hosting expiry", "date", "", "") +
+      check("eligibleCustomer", "Custom development eligibility confirmed") +
+      check(
+        "accepted",
+        "Customer accepted provider, renewal price, billing and cancellation terms",
+      ) +
+      '<button class="pill">Record manually</button></form>' +
+      record(data.partner);
+  modal(
+    "Studio / " + page,
+    '<div class="row">' +
+      tabs.map((k) => button("admin", k, k)).join("") +
+      "</div>" +
+      html,
+    true,
+  );
+}
+async function act(a, id, el) {
+  if (a === "close") return dialog.close();
+  if (a === "send") {
+    if (abort) abort.abort();
+    else form.requestSubmit();
+    return;
+  }
+  if (abort) throw Error("Stop the current response first.");
+  if (a === "info")
+    return modal(
+      "Inside BudAI",
+      "<p>BudAI is built by Stilledev. This private preview uses " +
+        esc($("#source").textContent) +
+        ". A compact local model can make mistakes. Local builds combine generated copy and layout decisions with a static HTML and CSS renderer. The Anthropic adapter uses a separate code generation tool when configured.</p><p>Guest history expires after a day. Account history stays private until you delete it. Uploaded files are processed for one answer. A submitted enquiry is kept separately for up to 90 days. Never include sensitive information. The studio dashboard has no private chat viewer.</p><p>Scan reads one public document and up to four same-site links. Query strings are removed. A report is stored for one hour, or with a conversation if you ask for help. " +
+        (state.psi
+          ? "PageSpeed Insights receives the URL."
+          : "No external Lighthouse score is used.") +
+        "</p><p>Your usage resets " +
+        (state.guest ? "daily" : "monthly") +
+        ' at midnight UTC.</p><a href="/legal/privacy">Privacy policy ↗</a>' +
+        button("new", "Start over"),
+    );
+  if (a === "studio")
+    return modal(
+      "Studio services",
+      '<p>Get a personal quote without using your BudAI allowance.</p><div class="cards"><div class="card"><h3>Custom Websites</h3><p>Plan your next website with Oliver, from the first sketch to optional hosting.</p><button class="pill" data-go="custom">Start a brief ↗</button></div><div class="card"><h3>Quick Fixes</h3><p>Get help with a domain, email account or computer problem.</p><button data-go="quick" class="pill">Ask for help ↗</button></div></div>',
+    );
+  if (a === "new") return change(mode);
+  if (a === "build") return change(mode === "build" ? "chat" : "build");
+  if (a === "show") return $main.classList.remove("showchat");
+  if (a === "backchat") return $main.classList.add("showchat");
+  if (a === "attach") {
+    if (!state.plan.files) return plans();
+    return $("#file").click();
+  }
+  if (a === "clearfile") return resetFile();
+  if (a === "example") {
+    const examples = {
+      chat: [
+        "",
+        "Help me find three directions for a new digital service.",
+        "Explain how a CSS grid works with a short example.",
+      ],
+      build: [
+        "A neighbourhood bakery in Malmö. Warm colours with an editorial style.",
+        "A nocturnal design portfolio for a creative studio.",
+        "A bold cobalt festival page for an outdoor jazz event.",
+      ],
+      automate: [
+        "I lose time following up on new leads.",
+        "I manually sort our support inbox every day.",
+        "I want a bot that welcomes people to our Discord server.",
+      ],
+    };
+    if (mode === "chat" && id === "0") return change("build");
+    box.value = (examples[mode] || products[mode][4])[+id];
+    box.focus();
+    return;
+  }
+  if (a === "history") return historyList();
+  if (a === "read") {
+    const t = await request("read", { id });
+    return change(t.mode, t);
+  }
+  if (a === "rename" || a === "delete") {
+    const item = state.history.find((x) => x.id === id);
+    return modal(
+      a === "delete" ? "Delete conversation?" : "Rename conversation",
+      '<form data-form="' +
+        a +
+        '"><input type="hidden" name="id" value="' +
+        id +
+        '">' +
+        (a === "rename"
+          ? input("title", "Title", "text", item.title)
+          : "<p>All saved versions will also be deleted. Submitted enquiries are separate.</p>") +
+        '<button class="pill">' +
+        a +
+        "</button></form>",
+    );
+  }
+  if (a === "edit" || a === "regen") {
+    edit = +id;
+    box.value = thread.messages[edit].content;
+    box.focus();
+    message(
+      "This replaces subsequent messages. Saved website versions remain.",
+    );
+    if (a === "regen") return ask(box.value);
+    return;
+  }
+  if (a === "copy" || a === "coupon") {
+    await navigator.clipboard.writeText(
+      a === "coupon" ? state.partner.code : thread.messages[id].content,
+    );
+    el.textContent = "Copied";
+    return;
+  }
+  if (a === "download")
+    return download(
+      "BudAI.md",
+      thread.messages
+        .map((m) => "## " + m.role + "\n\n" + m.content)
+        .join("\n\n"),
+      "text/markdown",
+    );
+  if (a === "view" || a === "size" || a === "file") {
+    if (a === "view") view = id;
+    if (a === "size") device = id;
+    if (a === "file") tab = id;
+    return renderEditor();
+  }
+  if (["save", "restore", "zip"].includes(a)) {
+    if (a === "zip" ? !state.plan.export : !state.plan.save) return plans();
+    if (a === "zip") {
+      if (
+        JSON.stringify(files) !== JSON.stringify(thread.versions.at(-1).files)
+      )
+        throw Error("Save your changes before exporting.");
+      const v = await request("export", { id: thread.id });
+      return download(
+        "budai-site.zip",
+        zipSync(
+          Object.fromEntries(
+            Object.entries(v).map(([k, s]) => [k, strToU8(s)]),
+          ),
+        ),
+        "application/zip",
+      );
+    }
+    thread = await request(a, {
+      id: thread.id,
+      files,
+      version: $("#version").value,
+    });
+    showFiles(thread.versions.at(-1).files);
+    message("Saved as v" + thread.versions.length);
+    return;
+  }
+  if (a === "report")
+    return download(
+      "scan.json",
+      JSON.stringify(report.report, null, 2),
+      "application/json",
+    );
+  if (a === "discuss") {
+    selected = all("#report input:checked").map((x) => Number(x.value));
+    const names = selected.map((i) => report.report.checks[i].name);
+    form.hidden = false;
+    box.value = "";
+    box.placeholder = "Ask about these findings…";
+    return ask(
+      "Help me improve " +
+        report.report.url +
+        ". " +
+        (names.length
+          ? "I selected " + names.join(", ") + "."
+          : "Which improvements should I consider?"),
+    );
+  }
+  if (a === "host") return hosting();
+  if (a === "request") return review();
+  if (a === "account" || a === "register") return account(a === "register");
+  if (a === "plans" || a === "period") return plans(id || "month");
+  if (a === "buy") {
+    choice = id;
+    return checkoutReview();
+  }
+  if (a === "portal") {
+    location.assign((await request("portal")).url);
+    return;
+  }
+  if (a === "wait")
+    return modal(
+      "Beta waitlist",
+      '<form data-form="waitlist">' +
+        input("email", "Test email", "email", state.email || "") +
+        check(
+          "consent",
+          "Store my address for early access in this preview.",
+          true,
+        ) +
+        '<button class="pill">Join waitlist</button></form>',
+    );
+  if (a === "logout") {
+    await request("logout");
+    return location.reload();
+  }
+  if (a === "remove")
+    return modal(
+      "Delete this account?",
+      '<p>Deletes private chats and projects. Submitted requests and payment records are separate.</p><form data-form="delete-account">' +
+        input("password", "Confirm password", "password") +
+        check("confirm", "Delete my account permanently.", true) +
+        '<button class="pill">Delete permanently</button></form>',
+    );
+  if (a === "ops")
+    return state.owner
+      ? admin(await request("admin/overview"))
+      : modal(
+          "Studio access",
+          '<form data-form="unlock">' +
+            input("key", "Private development key", "password") +
+            '<button class="pill">Unlock</button></form>',
+        );
+  if (a === "admin") return admin(ops, id);
+  if (a === "retry")
+    return admin(await request("admin/retry", { id }), "requests");
+}
+async function submit(f) {
+  const action = f.dataset.form,
+    b = fields(f);
+  if (action === "identity") {
+    await request(signup ? "register" : "login", b);
+    await sync();
+    const pending = choice;
+    change(mode);
+    choice = pending;
+    if (choice) checkoutReview();
+    return;
+  }
+  if (action === "pay") {
+    const [tier, period] = choice.split(":");
+    location.assign(
+      (await request("checkout", { tier, period, ref: b.ref })).url,
+    );
+    return;
+  }
+  if (action === "unlock") {
+    await request("unlock", b);
+    await sync();
+    return admin(await request("admin/overview"));
+  }
+  if (["partner", "settings", "user"].includes(action)) {
+    if (action === "settings") b.config = updated(f, ops.config);
+    for (const key of ["eligible", "refund", "messages", "builds"])
+      if (key in b) b[key] = Number(b[key]);
+    const result = await request("admin/" + action, b);
+    await sync();
+    return admin(result, action === "user" ? "users" : action);
+  }
+  if (action === "delete-account") {
+    await request(action, { ...b, confirm: b.confirm === "on" });
+    return location.reload();
+  }
+  if (action === "rename" || action === "delete") {
+    await request(action, b);
+    await sync();
+    if (thread?.id === b.id) change(mode);
+    return historyList();
+  }
+  if (action === "waitlist") {
+    await request(action, { ...b, consent: b.consent === "on" });
+    return modal(
+      "On the list",
+      "<p>Test registration saved in this development preview.</p>",
+    );
+  }
+  if (action === "submit") {
+    $("#error").textContent = "Preparing the project summary…";
+    const result = await request("submit", {
+      ...b,
+      id: thread.id,
+      revision: thread.messages.length,
+      consent: b.consent === "on",
+    });
+    modal(
+      "Request recorded",
+      "<p>Reference " +
+        esc(result.id) +
+        "</p><p>" +
+        (result.delivery === "sent"
+          ? "Delivered for review. A personal quote must be confirmed by Oliver."
+          : result.delivery === "preview"
+            ? "Saved in the development inbox only. No email was sent."
+            : "Email pending. The request has been saved. Do not resubmit.") +
+        "</p>" +
+        button("new", "Done", "", "pill"),
+    );
+  }
+}
+document.addEventListener("click", (e) => {
+  const target = e.target.closest("button");
+  if (!target) return;
+  const { do: a, id, go } = target.dataset;
+  if (go) return change(go);
+  if (a) {
+    e.preventDefault();
+    act(a, id, target).catch(problem);
+  }
+});
+form.onsubmit = (e) => {
+  e.preventDefault();
+  if (!box.value.trim() || abort) return;
+  (mode === "scan" && !thread ? scan() : ask(box.value.trim())).catch(problem);
+};
+box.onkeydown = (e) => {
+  if (
+    e.key === "Enter" &&
+    !e.shiftKey &&
+    !e.isComposing &&
+    !matchMedia("(pointer:coarse)").matches
+  ) {
+    e.preventDefault();
+    form.requestSubmit();
+  }
+};
+$("#model").onchange = (e) => {
+  model = e.target.value;
+  meter();
+};
+$("#file").onchange = async (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+  if (file.size > 1050000)
+    return message("Choose a file smaller than 1 MB.", true);
+  if (file.type.startsWith("image/")) {
+    if (!state.models.find((x) => x.key === model).vision)
+      return message("Choose a model with vision first.", true);
+    const bytes = new Uint8Array(await file.arrayBuffer());
+    attachment = {
+      type: file.type,
+      data: btoa(Array.from(bytes, (x) => String.fromCharCode(x)).join("")),
+    };
+  } else
+    attachment = {
+      type: "text/plain",
+      text: (await file.text()).slice(0, 12000),
+    };
+  $("#attached").innerHTML = esc(file.name) + button("clearfile", "Remove");
+};
+panel.onsubmit = (e) => {
+  e.preventDefault();
+  const f = e.target,
+    submitter = e.submitter;
+  if (submitter) submitter.disabled = true;
+  submit(f)
+    .catch(problem)
+    .finally(() => {
+      if (submitter) submitter.disabled = false;
+    });
+};
+async function init() {
+  const params = new URLSearchParams(location.search);
+  await sync();
+  change(
+    Object.hasOwn(products, params.get("mode")) ? params.get("mode") : "chat",
+  );
+  if (params.has("billing")) account();
+  if (params.has("console")) act("ops").catch(problem);
+}
+init().catch(problem);
