@@ -72,8 +72,10 @@
         prism.dataset.legalPrism = "on";
         const header = prism.closest("header");
         const balance = prism.querySelector(".balance");
-        let release;
+        let release, frame=0, clientX=0;
         const settle = () => {
+            cancelAnimationFrame(frame);
+            frame=0;
             clearTimeout(release);
             balance.style.removeProperty("--turn");
             balance.style.removeProperty("--angle");
@@ -81,15 +83,22 @@
         };
         function tilt(x) {
             clearTimeout(release);
-            balance.setAttribute("data-moving", "");
-            balance.style.setProperty("--angle", (x*21)+"deg");
-            balance.style.setProperty("--turn", (-x*27)+"deg");
+            if(!balance.hasAttribute("data-moving")) balance.setAttribute("data-moving", "");
+            balance.style.setProperty("--angle", (x*17).toFixed(2)+"deg");
+            balance.style.setProperty("--turn", (-x*25).toFixed(2)+"deg");
         }
+        // Coalesce high-rate pointer input before reading geometry. No
+        // repeated reads between style writes, even on a 240 Hz trackpad.
         header.addEventListener("pointermove", e => {
             if (reducedMotion.matches || e.pointerType === "touch") return;
-            const rect = header.getBoundingClientRect();
-            tilt((e.clientX-rect.left)/rect.width - .5);
+            clientX=e.clientX;
+            if(!frame) frame=requestAnimationFrame(()=>{
+                frame=0;
+                const rect=header.getBoundingClientRect();
+                if(rect.width) tilt((clientX-rect.left)/rect.width - .5);
+            });
         });
+        header.addEventListener("pointercancel",settle);
         header.addEventListener("pointerup", e => {
             if (e.pointerType !== "touch" || reducedMotion.matches || e.target.closest("a,summary,button")) return;
             const box = prism.getBoundingClientRect();
@@ -104,9 +113,11 @@
             const light = balance.querySelectorAll("i")[i];
             const show = () => {
                 if (!reducedMotion.matches) tilt((i-3)/7);
-                if (light) light.style.background = "#fff";
+                if (light) light.classList.add("is-current");
             };
-            const reset = () => { settle(); if(light) light.style.background = ""; };
+            const reset = () => { settle(); if(light) light.classList.remove("is-current"); };
+            row.addEventListener("pointerenter",e=>{ if(e.pointerType!=="touch") show(); });
+            row.addEventListener("pointerleave",e=>{ if(e.pointerType!=="touch") reset(); });
             row.addEventListener("focusin",show);
             row.addEventListener("focusout",reset);
         });

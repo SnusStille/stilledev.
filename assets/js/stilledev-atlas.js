@@ -26,7 +26,12 @@
         [139.7, 35.68], [126.98, 37.57], [151.21, -33.87], [144.96, -37.81],
     ];
 
-    const points = [], routes = [];
+    const points = [], routes = [], shores = [];
+    const dialog = document.querySelector("#stilledev-conversation");
+    const fly = document.querySelector("[data-orbit-flight]");
+    let flight = null, opened = false, size = 0;
+    const painted = [[],[],[],[],[],[],[]];
+    const colours = ["#53728d","#628eac","#e4fff8","#9fdfdb","#69aab7","#fff4cd","#70e1d3"];
     let started = false, running = false, frame = 0, last = 0, hold = null;
     let yaw = 2, pitch = 40, toYaw = yaw, toPitch = pitch, drawnTurn = yaw, sway = 0;
     let sy, cy, sx, cx, pixels = 0;
@@ -194,14 +199,19 @@
         disk(x, y, k, gradient(x, y, k, ...stops));
         disk(x, y, Math.max(.005, k * .15), cool ? "#eafffb" : "#fffde7");
     }
-    function label(text, x, y, colour) {
-        if (canvas.clientWidth <= 270) return;
-        const right = x < .38, end = x + (right ? .27 : -.27);
+    function label(text, x, y, colour,unitPixels) {
+        if (size <= 270 || y < -.84) return;
+        const right = x < .20, end = x + (right ? .27 : -.27);
         ctx.save(); ctx.strokeStyle = colour; ctx.lineWidth = .0025;
         ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(end, y - .23); ctx.lineTo(end + (right ? .18 : -.18), y - .23); ctx.stroke();
-        ctx.textAlign = right ? "left" : "right"; ctx.font = ".066px nbarchitekt, monospace";
-        ctx.fillStyle = colour; ctx.shadowColor = "#000"; ctx.shadowBlur = 6;
-        ctx.fillText(text, end, y - .28); ctx.restore();
+        // Lay out at actual pixels. Fractional font sizes in globe units
+        // round to different advances on WebKit and Chromium.
+        ctx.setTransform(1,0,0,1,pixels*.5,pixels*.5);
+        ctx.textAlign = right ? "left" : "right";
+        const fontSize=Math.max(9,Math.min(12,size*.022))*pixels/size;
+        ctx.font = fontSize+"px nbarchitekt, monospace";
+        ctx.fillStyle = colour; ctx.shadowColor = "#000"; ctx.shadowBlur = 4;
+        ctx.fillText(text,end*unitPixels,(y-.28)*unitPixels); ctx.restore();
     }
     // Polar oval on the *sphere*, with a second layer above the atmosphere.
     // Reproject each filament as the visitor turns the map, including the limb.
@@ -241,13 +251,22 @@
             }
             ctx.stroke();
         }
+        // Group the curtains by brightness. Eight draws replace as many
+        // as 386 separate strokes without losing their individual height.
         ctx.lineWidth=.009;
-        for(const [x,y,z,power,h] of band){
-            if(z<-.12) continue;
-            const r=1+h*(1+.55*surge);
-            ctx.globalAlpha=Math.min(1,power*(.54+.44*surge));
-            ctx.strokeStyle="#23cb9a81";ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x*r,y*r);ctx.stroke();
-            ctx.strokeStyle="#7457dc52";ctx.beginPath();ctx.moveTo(x*r,y*r);ctx.lineTo(x*(r+.062),y*(r+.062));ctx.stroke();
+        for(let bandIndex=0;bandIndex<4;bandIndex++) {
+            ctx.globalAlpha=(bandIndex+.5)*.25*(.54+.44*surge);
+            for (const outer of [false,true]) {
+                ctx.strokeStyle=outer?"#7457dc52":"#23cb9a81";
+                ctx.beginPath();
+                for (const [x,y,z,power,h] of band) {
+                    if(z<-.12 || Math.min(3,Math.floor(power*4))!==bandIndex) continue;
+                    const r=1+h*(1+.42*surge);
+                    const a=outer?r:1, b=outer?r+.062:r;
+                    ctx.moveTo(x*a,y*a);ctx.lineTo(x*b,y*b);
+                }
+                ctx.stroke();
+            }
         }
         ctx.restore();
     }
@@ -311,8 +330,76 @@
     // On return to Gothenburg a front of light travels over the real coast.
     // The dot product is the cosine of spherical distance to the studio.
     let returnAt = -10;
+    // A small satellite moon. Bake the relief once in local coordinates.
+    // The craters have a lit lip and a shadow on opposite sides.
+    let moon;
+    function lunarSurface() {
+        const image=document.createElement("canvas");
+        const n=image.width=image.height=144;
+        const surface=image.getContext("2d");
+        const pixels=surface.createImageData(n,n);
+        const basins=Array.from({length:38},()=>[random()*2-1,random()*2-1,.018+.16*random()**3]);
+        for(let j=0;j<n;j++) for(let i=0;i<n;i++) {
+            const x=(i+.5)*2/n-1,y=(j+.5)*2/n-1;
+            const r=x*x+y*y;
+            if(r>1) continue;
+            const z=Math.sqrt(1-r);
+            let light=Math.max(0,.82*x-.55*y+.14*z);
+            let rock=.83+.11*Math.sin(13*x-6*y)*Math.sin(9*y+4*z)+.2*(random()-.5);
+            for(const [u,v,b] of basins) {
+                const dx=(x-u)/b,dy=(y-v)/b,rr=dx*dx+dy*dy;
+                if(rr<1.17) rock+=rr>.71?.24*(dx-dy):-.19-.35*(dx-dy);
+            }
+            const value=rock*(.11+.95*light)+.075*(1-z);
+            const k=(j*n+i)*4;
+            pixels.data[k]=value*224;
+            pixels.data[k+1]=value*235;
+            pixels.data[k+2]=value*242+11;
+            pixels.data[k+3]=255*clamp01((1-r)*40);
+        }
+        surface.putImageData(pixels,0,0);
+        return image;
+    }
+    function drawMoon(t, travel) {
+        const phase=.18*Math.sin(t*.12)+travel*tau;
+        const x=-1.016*Math.cos(phase), y=.66*Math.cos(phase)+.68*Math.sin(phase);
+        const radius=.116+.033*Math.sin(phase);
+        if(travel>.5 && x*x+y*y<.76) return;
+        disk(x,y,radius*1.6,gradient(x,y,radius*1.6,[0,"#adf5ff80"],[.63,"#9ccfff24"],[1,"#88ccee00"]));
+        moon ||= lunarSurface();
+        ctx.drawImage(moon,x-radius,y-radius,radius*2,radius*2);
+    }
+    function stopFlight(){
+        flight=null;
+        if(fly) fly.textContent="Orbit Earth";
+    }
+    function launch(ms,intro=false){
+        if(reduced.matches) return;
+        const end=2+360*Math.round((yaw-2)/360);
+        flight={at:ms,duration:intro?2350:6600,from:intro?-57:yaw,
+            to:intro?2:end+360,lat:intro?18:pitch,intro};
+        if(!intro && fly) fly.textContent="Stop orbit";
+    }
+    fly?.addEventListener("click",()=>{
+        if (flight && !flight.intro) stopFlight();
+        else launch(performance.now());
+    });
+    function updateFlight(ms) {
+        if(!flight) return 0;
+        const f=flight, k=clamp01((ms-f.at)/f.duration);
+        const u=f.intro?1-(1-k)**3:smooth(0,1,k);
+        yaw=toYaw=f.from+(f.to-f.from)*u;
+        pitch=toPitch=f.lat+(40-f.lat)*u-(f.intro?0:56*Math.sin(Math.PI*u));
+        if(k===1){
+            stopFlight();
+            signal=returnAt=ms/1000;
+        }
+        return f.intro?0:u;
+    }
     function draw(ms) {
         if (!pixels) return;
+        if(reduced.matches && flight) stopFlight();
+        const travel=updateFlight(ms);
         const t = reduced.matches ? 0 : ms * .001;
         const delta = Math.min(64, Math.max(0, ms - last)); last = ms;
         const damping = hold || reduced.matches ? 1 : 1 - Math.exp(-delta * .009);
@@ -324,7 +411,7 @@
         sx = Math.sin(pitch * rad); cx = Math.cos(pitch * rad);
         updateSolar(ms);
         const sunView = project(sun.point);
-        const scale = pixels * .397;
+        const scale = pixels * (.393-.038*Math.sin(travel*Math.PI));
         ctx.setTransform(scale, 0, 0, scale, pixels / 2, pixels / 2);
         ctx.clearRect(-1.3, -1.3, 2.6, 2.6);
 
@@ -350,6 +437,7 @@
         }
         ctx.restore();
         meridian(t,false);
+        if (travel>.5) drawMoon(t, travel);
         ctx.save();
         ctx.globalAlpha=1;
         paintOcean(sunView);
@@ -361,20 +449,33 @@
         const age=t-returnAt;
         const echo=age>=0 && age<2.8 && !reduced.matches;
         const crest=Math.cos(1.11*age);
+        // The extra contour follows the same orthographic projection and
+        // disappears at the far limb. Keep subpixel coast details at every DPR.
+        ctx.beginPath();
+        for (const path of shores) line(path);
+        ctx.strokeStyle="#77d8dabe";ctx.lineWidth=.0023;ctx.stroke();
+        const counts = [0,0,0,0,0,0,0];
         for (const v of points) {
             const d = v[2] * cy + v[0] * sy, z = d * cx + v[1] * sx;
             if (z <= 0) continue;
             const x = v[0] * cy - v[2] * sy, y = d * sx - v[1] * cx;
             const day = smooth(-.16, .3, v[3]), directional = clamp01(.46 + v[3] * .5 - x * .1 - y * .13);
-            ctx.fillStyle = day < .18 ? "#446c82" : day < .48 ? "#527b91" :
-                directional > .72 ? "#d2fff0" : directional > .43 ? "#91ced0" : "#6396aa";
+            let ink = day < .18 ? 0 : day < .48 ? 1 :
+                directional > .72 ? 2 : directional > .43 ? 3 : 4;
             let size = (.006 + .009 * z) * (day < .18 ? .93 : 1);
             if(echo){
                 const arc=v[0]*base[0]+v[1]*base[1]+v[2]*base[2];
                 const near=Math.abs(arc-crest);
-                if(near<.105){ctx.fillStyle=near<.025?"#fff4cd":"#70e1d3";size*=1.93-9*near;}
+                if(near<.105){ink=near<.025?5:6;size*=1.42-4*near;}
             }
-            ctx.fillRect(x - size * .5, y - size * .5, size, size);
+            const buffer=painted[ink], n=counts[ink];
+            buffer[n]=x-size*.5; buffer[n+1]=y-size*.5; buffer[n+2]=size;
+            counts[ink]=n+3;
+        }
+        for(let ink=0;ink<painted.length;ink++){
+            const buffer=painted[ink];
+            ctx.fillStyle=colours[ink];
+            for(let i=0;i<counts[ink];i+=3) ctx.fillRect(buffer[i],buffer[i+1],buffer[i+2],buffer[i+2]);
         }
 
         // Cities wake up only on the night side. Three batched translucent
@@ -472,16 +573,18 @@
             beacon(x, y, .115);
             ctx.beginPath(); ctx.arc(x, y, .049 + .011 * Math.sin(t * 2.7), 0, tau);
             ctx.strokeStyle = "#ffe6aa"; ctx.lineWidth = .0045; ctx.stroke();
-            label("GOTHENBURG", x, y, "#fff6d5");
+            label("GOTHENBURG", x, y, "#fff6d5",scale);
         }
+        if(travel<=.5) drawMoon(t,travel);
     }
     function animate(now) {
         if (!running) return;
-        if (now - last >= (hold ? 24 : 50)) draw(now);
+        if (now - last >= (hold ? 15 : flight ? 32 : 49)) draw(now);
         if (!reduced.matches) frame = requestAnimationFrame(animate);
     }
     function resize() {
-        const next = Math.min(840, Math.round(canvas.clientWidth * Math.min(devicePixelRatio, 1.65)));
+        size=canvas.clientWidth;
+        const next = Math.min(840, Math.round(size * Math.min(devicePixelRatio, 1.65)));
         if (next === pixels) return;
         pixels = canvas.height = canvas.width = next; refresh();
     }
@@ -491,12 +594,16 @@
         if (!reduced.matches) frame = requestAnimationFrame(animate);
     }
     function sync() {
-        const active = document.body.classList.contains("stilledev-contact-open") &&
+        const active = !dialog?.open && document.body.classList.contains("stilledev-contact-open") &&
             !document.body.classList.contains("stilledev-policy-open") &&
             !document.documentElement.hasAttribute("data-prelaunch-veil") && !document.hidden && canvas.clientWidth > 0;
         if (active === running) return;
         running = active;
-        if (!active) { cancelAnimationFrame(frame); return; }
+        if (!active) {
+            hold=null; stopFlight(); cancelAnimationFrame(frame);
+            return;
+        }
+        if (!opened) { opened=true; launch(performance.now(),true); }
         if (!started) {
             started = true;
             fetch("/assets/data/coast.json").then(r => r.json()).then(data => {
@@ -506,17 +613,33 @@
                 }
                 refresh();
             }).catch(() => { started = false; });
+            fetch("/assets/data/shore.json").then(r=>r.json()).then(data=>{
+                for(const ring of data.rings) {
+                    const path=[];
+                    for(let i=0;i<ring.length;i+=2) path.push(unit(ring[i]/100,ring[i+1]/100));
+                    shores.push(path);
+                }
+                refresh();
+            }).catch(()=>{ /* The point map remains usable on its own. */ });
         }
         resize(); refresh();
     }
     const watcher = new MutationObserver(sync);
+    if(dialog) watcher.observe(dialog,{attributes:true,attributeFilter:["open"]});
     watcher.observe(document.body, { attributes: true, attributeFilter: ["class"] });
     watcher.observe(document.documentElement, { attributes: true, attributeFilter: ["data-prelaunch-veil"] });
+    // Account for live status, form feedback and the post-launch layout
+    // without measuring any HTML inside the globe's animation loop.
+    const directory = document.querySelector("#stilledev-contact-directory");
+    if (directory) new ResizeObserver(() => {
+        if (!directory.hidden) shell.style.setProperty("--directory", directory.offsetHeight + "px");
+    }).observe(directory);
     new ResizeObserver(() => { sync(); if (running) resize(); }).observe(canvas);
     document.addEventListener("visibilitychange", sync);
     reduced.addEventListener("change", refresh);
     canvas.addEventListener("pointerdown", event => {
         if (!event.isPrimary || event.button !== 0 || document.documentElement.hasAttribute("data-prelaunch-veil")) return;
+        stopFlight();
         canvas.setPointerCapture?.(event.pointerId);
         // Take over at the exact rendered angle. Folding the idle sway into
         // yaw avoids a visual jump when a drag begins.
@@ -526,8 +649,8 @@
     canvas.addEventListener("pointermove", event => {
         if (!hold || event.pointerId !== hold.id || !canvas.hasPointerCapture(event.pointerId)) return;
         const dx = event.clientX - hold.x, dy = event.clientY - hold.y;
-        toYaw = hold.yaw - dx * 180 / canvas.clientWidth;
-        toPitch = Math.max(-74, Math.min(74, hold.pitch + dy * 130 / canvas.clientHeight));
+        toYaw = hold.yaw - dx * 180 / size;
+        toPitch = Math.max(-74, Math.min(74, hold.pitch + dy * 130 / size));
         if (reduced.matches) refresh();
     });
     canvas.addEventListener("pointerup", event => {
@@ -540,6 +663,7 @@
     canvas.addEventListener("pointercancel", () => { hold = null; });
     canvas.addEventListener("lostpointercapture", () => { hold = null; });
     shell.querySelectorAll("button[data-turn]").forEach(button => button.addEventListener("click", () => {
+        stopFlight();
         const turn = Number(button.dataset.turn);
         if (!reduced.matches) returnAt=performance.now()/1000;
         if (turn) toYaw += turn * 28;

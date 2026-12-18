@@ -1,16 +1,18 @@
 <script setup lang="ts">
 import { ref, watch } from "vue";
-import { terminal, art, openScreen, editorOpen, paused, offset, saveTide, code } from "../../../three/objects/room/terminal";
+import { patterns } from "../../../three/objects/room/tide";
+import { terminal, pattern, art, openScreen, editorOpen, paused, offset, saveTide, code } from "../../../three/objects/room/terminal";
 const viewer = ref<HTMLDialogElement>();
-watch(offset, () => { if(editorOpen.value) terminal.paint(); });
+watch([offset, pattern, art], () => { if(editorOpen.value) terminal.paint(); }, {flush:"post"});
 watch(editorOpen, open => {
   if(open) {
     viewer.value?.showModal();
     terminal.paint();
   } else viewer.value?.close();
-});
+}, {flush:"post"});
 import { t } from "../../../i18n/utils/translate";
 
+const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const aurora = ref(false);
 const badge = "/assets/meta/stilledev.svg?v=8";
 // Trace stars along the centre of the same two arcs as the silver casting.
@@ -54,8 +56,13 @@ const arc = stars.map(point => point.join(",")).join(" ");
           <h1 class="hero-title">Stilledev<span class="hero-title-dot">.</span></h1>
           <span class="hero-edition">{{ t("job-title") }}　/　57°42′ N</span>
           <div class="screen-access">
-            <button type="button" @click="openScreen(true)">Tide artwork</button>
-            <button type="button" @click="openScreen(false)">View Stilledev code</button>
+            <button type="button" @click="openScreen(true)" aria-haspopup="dialog">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
+                <ellipse v-for="i in 3" :key="i" cx="12" cy="12" rx="11" ry="5" :transform="`rotate(${i * 60} 12 12)`" />
+              </svg>
+              Shape Tide
+            </button>
+            <button type="button" @click="openScreen(false)" aria-haspopup="dialog">View code</button>
           </div>
         </div>
       </div>
@@ -63,8 +70,9 @@ const arc = stars.map(point => point.join(",")).join(" ");
   <Teleport to="body">
     <dialog ref="viewer" class="screen-view" aria-label="Live studio screens" data-lenis-prevent
       @wheel.stop @touchmove.stop @click.stop @click.self="viewer?.close()" @close="editorOpen = paused = false">
-      <header>Stilledev　 /　 {{ art ? "Tide" : "Stille.ts" }}
-        <button type="button" @click="paused = !paused">{{ paused ? 'Play' : 'Pause' }}</button>
+      <header>Stilledev　 /　 {{ art ? pattern : "Stille.ts" }}
+        <button type="button" @click="art = !art">{{ art ? 'Code' : 'Art' }}</button>
+        <button v-if="!reduced" type="button" @click="paused = !paused">{{ paused ? 'Play' : 'Pause' }}</button>
         <button type="button" autofocus @click="viewer?.close()">Close ×</button>
       </header>
       <section :class="{art}">
@@ -73,8 +81,13 @@ const arc = stars.map(point => point.join(",")).join(" ");
         <span v-show="!art" class="source-copy">{{ code }}</span>
       </section>
       <footer v-if="art">
+        <div class="pattern-switch" role="group" aria-label="Shape">
+          <button v-for="shape in patterns" :key="shape" type="button" :aria-pressed="pattern===shape"
+            @click="pattern=shape">{{ shape }}</button>
+        </div>
         <label>Phase <input v-model.number="offset" type="range" min="0" max="6.28" step=".01"></label>
-        <button type="button" @click="saveTide">Save SVG ↓</button>
+        <button class="save-art" type="button" @click="saveTide">Save SVG</button>
+        <p>Close and scroll to see your shape on the 3D projector.</p>
       </footer>
     </dialog>
   </Teleport>
@@ -82,21 +95,34 @@ const arc = stars.map(point => point.join(",")).join(" ");
 </template>
 
 <style scoped lang="scss">
-.screen-access {position:absolute;pointer-events:auto}
-.screen-access:not(:focus-within){width:1px;height:1px;overflow:hidden;clip-path:inset(100%)}
-.screen-access button {font:12px var(--font-studio);background:#071421;color:#fff;padding:10px}
+.screen-access {
+  display:flex;align-items:center;gap:12px;pointer-events:auto;
+  button {
+    display:inline-flex;align-items:center;gap:8px;cursor:pointer;border:0;
+    min-height:40px;padding:8px 10px;color:#d9faff;text-transform:uppercase;
+    letter-spacing:.08em;font:11px var(--font-studio);background:#05121ea1;border-radius:26px;
+  }
+  button:first-child {padding:8px 16px;border:1px solid #a7f6de7d;background:#062238cd}
+  button:hover,button:focus-visible {background:#9df8e3;color:#092636}
+  @media(max-width:500px){gap:6px;button {font-size:10px;min-height:36px}}
+}
 .screen-view {
   position:fixed; margin:auto; inset:0; color:#acf5e6; border:1px solid #6abda56b; border-radius:17px;
   max-height:88dvh; width:min(94vw,1020px); padding:0; background:#071421; pointer-events:auto;
   font:13px var(--font-studio); box-shadow:0 24px 120px #000b; overflow:auto;
-  &::backdrop {background:#020811ce;backdrop-filter:blur(8px)}
+  &::backdrop {background:#020811e8}
   header {padding:8px 18px;display:flex;align-items:center;text-transform:uppercase;border-bottom:1px solid #a2edfd2b}
   button {color:inherit;background:none;border:0;cursor:pointer;font:inherit;text-transform:inherit;padding:12px}
   button:first-of-type {margin-left:auto}
   section.art {display:block;max-width:640px;margin:auto}
   section {display:grid;grid-template-columns:1fr 1fr;align-items:center}
   footer, label {display:flex;align-items:center;gap:12px;text-transform:uppercase}
-  footer {border-top:1px solid #a2edfd2b;padding:6px 16px}
+  footer {
+    flex-wrap:wrap;justify-content:center;border-top:1px solid #a2edfd2b;padding:15px;
+    p {flex-basis:100%;margin:0;text-align:center;color:#abc2d7;font:11px/1.5 var(--font-studio)}
+  }
+  .pattern-switch {display:flex;gap:3px;button {border-radius:30px}}
+  [aria-pressed=true], .save-art {color:#05212d;background:#a0f4e3;border-radius:30px}
   input {accent-color:#79f6dc;width:min(28vw,210px);cursor:ew-resize}
   button:focus-visible,input:focus-visible {outline:1px solid #acffed;outline-offset:1px}
   canvas {width:100%;height:auto;position:static;pointer-events:none}
@@ -106,7 +132,7 @@ const arc = stars.map(point => point.join(",")).join(" ");
   @media(max-width:740px) {
     section {grid-template-columns:1fr}
     pre {font-size:clamp(9px,2.96vw,15px);padding:4vw}
-    header {padding:6px 10px;font-size:11px}
+    header {padding:6px 10px;font-size:10px;button {padding:12px 6px}}
   }
 }
 :global(body:has(.screen-view[open])) {overflow:hidden}

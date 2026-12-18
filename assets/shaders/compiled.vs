@@ -1493,7 +1493,7 @@ void main() {
 {@}msdf.glsl{@}float msdf(vec3 tex, vec2 uv) {
     // TODO: fallback for fwidth for webgl1 (need to enable ext)
     float signedDist = max(min(tex.r, tex.g), min(max(tex.r, tex.g), tex.b)) - 0.5;
-    float d = fwidth(signedDist);
+    float d = max(.001, fwidth(signedDist)*.72);
     float alpha = smoothstep(-d, d, signedDist);
     if (alpha < 0.01) discard;
     return alpha;
@@ -2586,24 +2586,21 @@ void main() {
 }{@}AboutComposite.fs{@}void main() {
     gl_FragColor = texture2D(tDiffuse, vUv);
 }{@}studioMetal.glsl{@}
-// One silver finish for the whole badge, including the bevel on the hoop.
-vec3 studioMetal(vec3 reflected, vec3 N, vec3 V, vec3 point, float t) {
-    vec3 n = normalize(N);
-    vec3 v = normalize(V);
-    float edge = 1.0 - abs(dot(n,v));
-    vec3 env = clamp(reflected, 0.0, 1.4);
-    float y = dot(env, vec3(.2126,.7152,.0722));
-    float sweep = point.y - .37*point.x + .042*n.x - .52*sin(t*.48);
-    float silk = exp(-24.0*abs(sweep));
-    vec3 silver = vec3(.96,.982,1.) * (.17 + .53*y + .19*silk + .32*edge*edge);
-    // A broad softbox and a narrow strip catch the cut metal at different
-    // angles. Keep the same neutral finish on the raised lip and the letter.
-    vec3 r = reflect(-v,n);
-    float h = r.y-.36*r.x+.53*point.y+.18*sin(2.4*r.x+t*.47);
-    float strip = .21*exp(-abs(h-.12)*9.)+.36*exp(-abs(h+.42)*42.);
-    float grain = fract(sin(dot(floor(point.xy*1180.),vec2(12.991,78.233)))*43758.54);
-    return silver + (env-vec3(y))*.075 + vec3(.94,.99,1.)*strip
-        + vec3(.021*(grain-.5)+.011*sin(1931.*point.y));
+// Two softboxes reflected in the bevel, plus a long horizon reflected
+// across the face. The fine brushed finish fades out below pixel size.
+vec3 studioMetal(vec3 env, vec3 N, vec3 V, vec3 point, float t) {
+    vec3 n=normalize(N), v=normalize(V), r=reflect(-v,n);
+    float edge=1.-abs(dot(n,v));
+    float h=.67*r.y-.26*r.x+1.53*point.y-.71*point.x+.16*sin(.49*t+r.x);
+    float horizon=smoothstep(-.05,.08,h);
+    vec3 steel=mix(vec3(.24,.34,.43),vec3(.76,.83,.88),horizon);
+    steel+=vec3(.48,.52,.52)*exp(-abs(h+.28)*7.);
+    steel-=vec3(.28,.26,.23)*exp(-abs(h-.26)*9.);
+    float strip=exp(-abs(h+.017)*64.)+.7*exp(-abs(h-.47)*21.);
+    steel+=vec3(.33,.31,.25)*strip;
+    steel=mix(steel,vec3(.24,.37,.45)+vec3(.69,.78,.81)*abs(r.y),smoothstep(.15,.55,edge));
+    float brush=sin(point.y*728.+.9*sin(point.x*29.))*(1.-smoothstep(.001,.005,fwidth(point.y)));
+    return clamp((steel+.014*brush+.12*min(env,vec3(1.))+.18*edge*edge)*mix(.77,.96,smoothstep(.72,1.3,resolution.x/resolution.y)),.05,1.02);
 }
 {@}AboutLogoShader.glsl{@}#!ATTRIBUTES
 
@@ -2641,18 +2638,8 @@ void main() {
     float side = axisX.x*axisY.y < axisX.y*axisY.x ? -1.0 : 1.0;
     vec3 orient = vec3(side, 1.0, side);
     vec3 pos = position * orient;
-    // In-plane pendulum and a breathing lens. These run from the renderer
-    // clock, independently of touch deltas and CPU-side Euler updates.
-    float swing = uBadgeMotion*(.34*sin(time*1.83)+.075*sin(time*3.66));
-    mat2 swivel=mat2(cos(swing),sin(swing),-sin(swing),cos(swing));
-    pos.xy=swivel*pos.xy;
-    pos*=1.+uBadgeMotion*(.092*cos(time*1.83)+.023*uBadgePulse);
+    // The mesh owns the whole transform, including on touch screens.
     vec3 turnedNormal = normal * orient;
-    turnedNormal.xy = swivel*turnedNormal.xy;
-
-    //pos.x -= cos(pos.y * 8.0) * 0.02 * uScrollDelta;
-    //pos.z -= sin(pos.y * 8.0) * 0.02 * uScrollDelta;
-
     vPos = pos;
     vWorldPos = vec3(modelMatrix * vec4(pos, 1.0));
     vNormal = normalMatrix * turnedNormal;
@@ -2664,106 +2651,19 @@ void main() {
 
 #!SHADER: Fragment
 
-#require(range.glsl)
-#require(simplenoise.glsl)
-#require(fresnel.glsl)
 #require(studioMetal.glsl)
-#require(rgbshift.fs)
-#require(radialblur.fs)
-#require(normalmap.glsl)
-#require(transformUV.glsl)
-#require(blendmodes.glsl)
-#require(rgb2hsv.fs)
-
-vec3 rainbowColor(float t) {
-    t = mod(t, 1.0); // Wraps the t value between 0.0 and 1.0
-    if (t < 0.03) return mix(vec3(0.5, 0.0, 0.5), vec3(0.5, 0.0, 1.0), t / 0.03); // violet to blue
-    else if (t < 0.06) return mix(vec3(0.5, 0.0, 1.0), vec3(0.0, 0.0, 1.0), (t - 0.03) / 0.03); // blue to darker blue
-    else if (t < 0.09) return mix(vec3(0.0, 0.0, 1.0), vec3(0.0, 1.0, 1.0), (t - 0.06) / 0.03); // darker blue to cyan
-    else if (t < 0.12) return mix(vec3(0.0, 1.0, 1.0), vec3(0.0, 1.0, 0.0), (t - 0.09) / 0.03); // cyan to green
-    else if (t < 0.18) return mix(vec3(0.0, 1.0, 0.0), vec3(1.0, 1.0, 0.0), (t - 0.12) / 0.06); // green to yellow
-    else if (t < 0.24) return mix(vec3(1.0, 1.0, 0.0), vec3(1.0, 0.5, 0.0), (t - 0.18) / 0.06); // yellow to orange
-    else return mix(vec3(1.0, 0.5, 0.0), vec3(1.0, 0.0, 0.0), (t - 0.24) / 0.06); // orange to red
-}
 
 void main() {
-    vec2 uv = vUv;
-
-
-
-    vec2 screenuv = gl_FragCoord.xy / resolution;
-
-    uv = scaleUV(uv, vec2(1.8));
-    //uv += cnoise(screenuv*0.5 + time * 0.03 - vWorldPos.y * 0.3) * 0.1;
-    vec2 normalUV = scaleUV(screenuv, vec2(5.0)) - vNormal.xy * 0.3 - vViewDir.xy * 0.2;
-    //normalUV.y -= uScroll * 0.25;
-    vec3 normal = crange(texture2D(tNormal, normalUV).rgb, vec3(0.0), vec3(1.0), vec3(-1.0), vec3(1.0));
-
-    uv = rotateUV(uv, 1.0 + sin(time * 0.5) * 0.5);
-    uv += normal.xy * 0.02 * uNormalStrength;
-    uv += vViewDir.xy * 0.025 * uNormalStrength;
-    
-
-    vec4 color = getRGB(tMap, uv, 0.2, 0.001) * 0.6;
-    //color *= smoothstep(0.0, 0.1, vUv.x);
-    //color *= 1.0-smoothstep(0.93, 1.0, vUv.x);
-    //color *= 1.0-smoothstep(0.93, 1.0, vUv.x);
-
-    float center = smoothstep(0.35, 0.25, length(vPos));
-
-    float f = getFresnel(vNormal + normal * 0.05, vViewDir, 1.8);    
-    screenuv -= vNormal.xy * 0.1;
-    screenuv += normal.xy * 0.01;
-
-    vec3 video = texture2D(tVideo, scaleUV(screenuv, vec2(0.8))).rgb;
-    color.rgb += blendSoftLight(color.rgb, video, 0.8);//rainbowColor(f);
-
-    color.rgb *= smoothstep(0.0, 0.1, vUv.y);
-    color.rgb *= smoothstep(0.0, 0.1, vUv.x);
-    //color.rgb *= smoothstep(0.75, 0.65, vUv.y);
-
-    vec2 refractionuv = gl_FragCoord.xy / resolution;
-    refractionuv += vNormal.xy * 0.25 * uNormalStrength;
-    refractionuv += normal.xy * 0.06 * uNormalStrength;
-    //refractionuv = rotateUV(refractionuv, vNormal.y * 1.0);
-
-    vec3 refractionTex = radialBlur(tRefraction, refractionuv, 8.0, 8.0).rgb;
-    // Cool edge and travelling reflection on the two milled curves.
-    float rim = 1.0-abs(dot(normalize(vNormal),normalize(vViewDir)));
-    float band = abs(vPos.y-.36*vPos.x-.53*sin(time*.61+uScrollDelta*.22));
-    color.rgb += vec3(.17,.57,.72)*rim*rim + vec3(.28,.39,.45)*exp(-band*30.);
-    color.rgb += refractionTex * 0.48;//blendOverlay(color.rgb, refractionTex, refractionTex.r * 10.0);//radialBlur(tRefraction, screenuv, 5.0, 5.0) * 0.8;
-
-    color += texture2D(tMap, vMUV);
-    color.rgb = blendOverlay(color.rgb, rainbowColor(f * 0.3), 0.1);
-    color.rgb += rainbowColor(f * 0.2) * 0.05;
-    color *= 1.0 + f * .6;
-    color.rgb += pow(f, 2.0) * 0.8 * mix(video, vec3(1.0), 0.6);
-
-    color.rgb = blendSoftLight(color.rgb, vec3(1.0), smoothstep(0.2, 0.0, f) * mix(0.0, 1.0, abs(sin(time * 0.4 - f*2.0 - vViewDir.x * 2.0)))*2.0);
-
-    vec3 hueShift = rgb2hsv(color.rgb);
-    hueShift.x += sin(time * 0.5 + normal.x * 3.0 + vNormal.x * 0.5) * 0.1;
-    hueShift.y *= 0.7;
-    color.rgb = hsv2rgb(hueShift);
-
-    color.rgb = pow(color.rgb*1.0, vec3(1.5));
-    color.rgb = studioMetal(color.rgb, vNormal, vViewDir, vPos, time);
-    float polish=abs(vPos.y+.45*vPos.x-.43*sin(1.83*time));
-    vec3 flash=vec3(.62,.85,.96)*uBadgeMotion*(.52+.48*uBadgePulse)*exp(-polish*42.);
-    color.rgb+=flash;
-    // Keep the type legible while the large moving face crosses it.
-    vec2 screen = gl_FragCoord.xy / resolution;
-    float ink = texture2D(tRefraction, screen).r;
-    vec2 px = 1.15/resolution;
-    float border = max(max(texture2D(tRefraction, screen+px).r, texture2D(tRefraction, screen-px).r),
-                       max(texture2D(tRefraction, screen+vec2(px.x,-px.y)).r, texture2D(tRefraction, screen+vec2(-px.x,px.y)).r));
-    color.rgb *= 1.-.91*smoothstep(.04,.44,border);
-    color.rgb = mix(color.rgb,vec3(.97,.99,1.),smoothstep(.04,.84,ink));
-    color.a *= uAlpha;
-    
-    #drawbuffer Color gl_FragColor = color;
-    #drawbuffer Refraction gl_FragColor = vec4(0.0);
+    float clock=time*uBadgeMotion;
+    vec2 sampleUV=gl_FragCoord.xy/resolution-.062*vNormal.xy;
+    vec3 film=texture2D(tVideo,sampleUV).rgb;
+    vec3 env=texture2D(tMap,vMUV).rgb;
+    vec3 metal=studioMetal(mix(env,film,.34),vNormal,vViewDir,vPos,clock+.1*uScrollDelta);
+    float lip=smoothstep(.327,.333,length(vPos.xy));
+    float gleam=pow(max(0.,dot(normalize(vPos.xy+vec2(.0001)),vec2(cos(clock*.62),sin(clock*.62)))),36.);
+    metal+=lip*gleam*vec3(.31,.41,.42)*(.55+uBadgePulse);
+    #drawbuffer Color gl_FragColor = vec4(metal,uAlpha);
+    #drawbuffer Refraction gl_FragColor = vec4(0.);
 }{@}ChatBGShader.glsl{@}#!ATTRIBUTES
 
 #!UNIFORMS
@@ -2854,6 +2754,49 @@ varying vec2 vUv;
 #require(contrast.glsl)
 #require(simplenoise.glsl)
 
+uniform float uStrike;
+uniform float uRoomScroll;
+
+vec3 matchBall(vec2 xy, float spin) {
+    vec3 n=vec3(xy,sqrt(max(0.,1.-dot(xy,xy))));
+    vec3 q=n;
+    q.xz=mat2(cos(spin),sin(spin),-sin(spin),cos(spin))*q.xz;
+    float bank=.39*spin+.52;
+    q.xy=mat2(cos(bank),sin(bank),-sin(bank),cos(bank))*q.xy;
+    vec3 a=abs(q);
+    vec3 facets=a*.525731+a.yzx*.850651;
+    float cap=max(facets.x,max(facets.y,facets.z));
+    float seam=min(abs(facets.x-facets.y),min(abs(facets.y-facets.z),abs(facets.z-facets.x)));
+    // Form pentagons and seams in the ball's rotating local space.
+    vec3 kit=mix(vec3(.96,.97,.89),vec3(.025,.15,.34),smoothstep(.924,.95,cap));
+    kit*=.6+.4*smoothstep(.0,.028,seam+.21*smoothstep(.93,.95,cap));
+    kit+=vec3(.8,.47,.03)*exp(-abs(cap-.935)*104.);
+    float key=max(0.,dot(n,normalize(vec3(-.6,.72,.47))));
+    return kit*(.37+.65*key)+vec3(.13,.5,.75)*pow(1.-n.z,2.)+.5*pow(key,18.);
+}
+vec3 strike(vec3 base) {
+    float aspect=resolution.x/resolution.y;
+    bool portrait=aspect<1.;
+    vec2 p=vUv-.5;
+    p.x*=aspect;
+    float span=portrait?aspect*.32:min(.43,aspect*.34);
+    float lift=portrait?.125:.16;
+    float k=uStrike;
+    float floorY=(uRoomScroll-.5)*(portrait?1.32:1.04)-(portrait?.085:.04);
+    vec2 ball=vec2(span*(2.*k-1.),floorY+lift+4.*k*(1.-k)*.122);
+    float radius=(portrait?.034:.041)*(1.+.37*sin(k*3.14159));
+    vec2 xy=(p-ball)/radius;
+    float d=length(xy);
+    float f=.5+.5*p.x/span;
+    float track=p.y-floorY-lift-4.*f*(1.-f)*.122;
+    float wake=smoothstep(k-.40,k,f)*step(f,k)*step(0.,f)*(1.-smoothstep(.93,1.,k));
+    base+=vec3(.95,.65,.14)*wake*(.83*exp(-abs(track)*480.)+.24*exp(-abs(track)*67.));
+    base+=vec3(.08,.51,.84)*wake*exp(-abs(track+.011)*310.);
+    base+=vec3(.18,.37,.49)*exp(-abs(d-.98)*2.5);
+    if(d<1.04) base=mix(base,matchBall(xy,k*15.),1.-smoothstep(.94,1.04,d));
+    return base;
+}
+
 void main() {
     vec3 color = texture2D(tDiffuse, vUv).rgb;//getRGB(tDiffuse, vUv, 0.3, 0.002 * uRGBStrength).rgb;
     color = adjustContrast(color, uContrast.x, uContrast.y);
@@ -2862,6 +2805,7 @@ void main() {
     color += texture2D(tVolumetricBlur, vUv).rgb * uVolumetricStrength;
     //color = texture2D(tVolumetricBlur, vUv).rgb;
 
+    color=strike(color);
     gl_FragColor = vec4(color, 1.0);
 }{@}CleanRoomGlass.glsl{@}#!ATTRIBUTES
 
@@ -3741,6 +3685,8 @@ void main() {
     vec3 halo = vec3(r * cos(theta), r * sin(theta), .024 * sin(theta * 2. + time * .45));
     pos = mix(pos, halo, orbit);
 
+    vec2 ax=modelViewMatrix[0].xy, ay=modelViewMatrix[1].xy;
+    if (ax.x*ay.y < ax.y*ay.x) pos.xz *= -1.;
     vec3 basePos = pos;
     float fall = 1.-smoothstep(.055,.408,uScroll);
     float offset = pow((1.0 - uScroll), 2.5) * pow(random.x, 20.0) * 6.0;
@@ -3953,17 +3899,50 @@ uniform float uVolumetricStrength;
 uniform vec2 uContrast;
 uniform sampler2D tVolumetricBlur;
 
+uniform float uPassage;
+uniform float uDrift;
+uniform float uSkyTime;
 varying vec2 vUv;
 
-#require(rgbshift.fs)
 #require(contrast.glsl)
-#require(simplenoise.glsl)
 
+// Two wave fronts at different distances. The fan of fine lines on the
+// underside follows the same phase as the wide green aurora.
+vec3 northernSky(vec2 p,float t,float depth) {
+    float x=p.x+uDrift*.07/depth;
+    float phase=x*4.3+depth*2.7+t*.18+uPassage*4.;
+    float bend=sin(phase)+.35*sin(phase*1.83-t*.34);
+    float y=p.y+.058*bend+.105*sin(x*2.6-t*.15+depth)-.18*x;
+    float fan=.035+.045*(.5+.5*cos(phase*1.45+t*.19));
+    float rays=.79+.13*sin(118.*x+9.*bend)+.075*sin(247.*x+12.*bend);
+    float glow=exp(-abs(y)*mix(29.,8.,smoothstep(0.,.04,y)))*rays;
+    float strands=pow(.5+.5*cos(39.*y/fan+3.*bend),6.);
+    strands*=1.-smoothstep(.001,.008,abs(fwidth(y)));
+    float light=glow*.67+exp(-abs(y)*61.)*.58+strands*exp(-abs(y)*24.)*.57;
+    vec3 ice=mix(vec3(.075,.57,.53),vec3(.17,.28,.66),smoothstep(-.45,.36,x));
+    ice+=vec3(.48,.37,.20)*exp(-abs(bend+.65)*6.);
+    return ice*light;
+}
 void main() {
-    vec3 color = texture2D(tDiffuse, vUv).rgb;//getRGB(tDiffuse, vUv, 0.3, 0.000 * uRGBStrength).rgb;
-    color = adjustContrast(color, uContrast.x, uContrast.y);
-    color += texture2D(tVolumetricBlur, vUv).rgb * uVolumetricStrength;
-    gl_FragColor = vec4(color, 1.0);
+    vec3 color=adjustContrast(texture2D(tDiffuse,vUv).rgb,uContrast.x,uContrast.y);
+    color+=texture2D(tVolumetricBlur,vUv).rgb*uVolumetricStrength;
+    vec2 p=(vUv-.5)*vec2(resolution.x/resolution.y,1.);
+    float t=uSkyTime;
+    vec2 q=vec2(p.x,p.y-.065-.13*(uPassage-.25));
+    vec3 sky=northernSky(q,t,1.)*.53+northernSky(q+vec2(.14,-.024),t,1.7)*.30;
+    float r=length(p);
+    sky+=vec3(.045,.15,.17)*exp(-abs(r-.161)*17.);
+    // Sparse drifting ice, in the same pass, including low-tier devices.
+    vec2 st=(p+vec2(uDrift*.015,t*.003+uPassage*.28))*38.;
+    vec2 cell=floor(st);
+    vec3 h=fract(cell.xyx*vec3(.1031,.103,.0973));
+    h+=dot(h,h.yzx+33.33);
+    vec3 star=fract((h.xxy+h.yzz)*h.zyx);
+    float d=length(fract(st)-.1-.8*star.xy);
+    sky+=vec3(.58,.88,.95)*step(.81,star.z)*(1.-smoothstep(.0,.075,d))*(.64+.3*cos(t*1.2+star.x*31.));
+    float empty=1.-smoothstep(.025,.24,max(color.r,max(color.g,color.b)));
+    color+=empty*(.27+.73*smoothstep(.12,.28,r))*sky;
+    gl_FragColor=vec4(color,1.);
 }{@}HomeLogoShader.glsl{@}#!ATTRIBUTES
 
 #!UNIFORMS
@@ -4002,18 +3981,8 @@ void main() {
     float side = axisX.x*axisY.y < axisX.y*axisY.x ? -1.0 : 1.0;
     vec3 orient = vec3(side, 1.0, side);
     vec3 pos = position * orient;
-    // In-plane pendulum and a breathing lens. These run from the renderer
-    // clock, independently of touch deltas and CPU-side Euler updates.
-    float swing = uBadgeMotion*(.34*sin(time*1.83)+.075*sin(time*3.66));
-    mat2 swivel=mat2(cos(swing),sin(swing),-sin(swing),cos(swing));
-    pos.xy=swivel*pos.xy;
-    pos*=1.+uBadgeMotion*(.092*cos(time*1.83)+.023*uBadgePulse);
+    // The mesh owns the whole transform, including on touch screens.
     vec3 turnedNormal = normal * orient;
-    turnedNormal.xy = swivel*turnedNormal.xy;
-
-    pos.x += cos(pos.y * 6.0 + uScrollDelta * 2.0) * 0.005 * uScrollDelta;
-    pos.z += sin(pos.y * 6.0 + uScrollDelta * 2.0) * 0.005 * uScrollDelta;
-
     vPos = pos;
     vWorldPos = vec3(modelMatrix * vec4(pos, 1.0));
     vNormal = normalMatrix * turnedNormal;
@@ -4025,93 +3994,18 @@ void main() {
 
 #!SHADER: Fragment
 
-#require(range.glsl)
-#require(simplenoise.glsl)
-#require(fresnel.glsl)
 #require(studioMetal.glsl)
-#require(rgbshift.fs)
-#require(radialblur.fs)
-#require(normalmap.glsl)
-#require(transformUV.glsl)
-#require(blendmodes.glsl)
-#require(rgb2hsv.fs)
-
-vec3 rainbowColor(float t) {
-    t = mod(t, 1.0); // Wraps the t value between 0.0 and 1.0
-    if (t < 0.03) return mix(vec3(0.5, 0.0, 0.5), vec3(0.5, 0.0, 1.0), t / 0.03); // violet to blue
-    else if (t < 0.06) return mix(vec3(0.5, 0.0, 1.0), vec3(0.0, 0.0, 1.0), (t - 0.03) / 0.03); // blue to darker blue
-    else if (t < 0.09) return mix(vec3(0.0, 0.0, 1.0), vec3(0.0, 1.0, 1.0), (t - 0.06) / 0.03); // darker blue to cyan
-    else if (t < 0.12) return mix(vec3(0.0, 1.0, 1.0), vec3(0.0, 1.0, 0.0), (t - 0.09) / 0.03); // cyan to green
-    else if (t < 0.18) return mix(vec3(0.0, 1.0, 0.0), vec3(1.0, 1.0, 0.0), (t - 0.12) / 0.06); // green to yellow
-    else if (t < 0.24) return mix(vec3(1.0, 1.0, 0.0), vec3(1.0, 0.5, 0.0), (t - 0.18) / 0.06); // yellow to orange
-    else return mix(vec3(1.0, 0.5, 0.0), vec3(1.0, 0.0, 0.0), (t - 0.24) / 0.06); // orange to red
-}
 
 void main() {
-    vec2 uv = vUv;
-    vec2 screenuv = gl_FragCoord.xy / resolution;
-
-    vec2 normalUV = scaleUV(mix(screenuv, vUv, 0.5), vec2(0.5)) - vNormal.xy * 0.05 - vViewDir.xy * 0.001;
-    //normalUV.y += vCameraPos.y * 0.015;
-    normalUV -= time*0.01;
-    vec3 normal = crange(texture2D(tNormal, normalUV).rgb, vec3(0.0), vec3(1.0), vec3(-1.0), vec3(1.0));
-    uv = rotateUV(uv, vCameraPos.y * 0.2 - 1.5 - time * 0.2);
-    uv += normal.xy * 0.02;
-
-    float center = smoothstep(0.4, 0.25, length(vPos));
-    float highlight = smoothstep(0.03, 0.0, abs(0.97-uVisible + vPos.y * 0.01));
-    
-    // Base Color
-    vec3 color = texture2D(tRefraction, screenuv - vNormal.xy * 0.05 - normal.xy * 0.005).rgb;
-
-    vec2 baseUv = scaleUV(uv, vec2(2.0)) - vViewDir.xy * 0.05 - vNormal.xy * 0.2;
-    color += getRGB(tMap, baseUv, 0.2, 0.002).rgb * smoothstep(0.5, 0.4, abs(0.5-uv.x));
-
-    color *= smoothstep(0.0, 0.1, vUv.x);
-    color *= smoothstep(0.75, 0.65, vUv.x);
-
-    // Video Add
-    vec3 video = texture2D(tVideo, scaleUV(screenuv, vec2(0.5)) - normal.xy * 0.02).rgb;
-    color = blendAdd(color, video, 0.1);
-    color = blendSoftLight(color, video, 0.2);
-
-    // Refraction
-
-    // Stylizations
-    float f = getFresnel(vNormal, vViewDir, 1.5 + sin(time * 0.1) * 0.3);
-    //f += normal.x * 0.1;
-    vec3 r = rainbowColor(f*3.0);
-    if (r.r > 0.99) r *= 0.0;
-
-    r = rgb2hsv(r);
-    r.x += 0.5;
-    r = hsv2rgb(r);
-
-    color += r * f * mix(0.8, 2.0, highlight) * mix(0.0, 1.0, uVisible) * 0.4;
-    //color *= 1.0 + f * 1.0;
-    //color += pow(f, 2.0) * mix(0.4, 0.5, uFooter) * video;
-    //color += f * mix(0.2, 0.5, uFooter);
-    color += pow(f, 2.0) * mix(0.55, 1.0, uFooter) * mix(video, vec3(1.0), 0.5);
-    color += highlight * 0.15;
-    //color *= 1.0 + highlight * 5.0 + mix(-0.5, 2.0, center);
-
-    vec3 hueShift = rgb2hsv(color);
-    hueShift.y *= 0.9;
-    color = hsv2rgb(hueShift);
-
-    color *= mix(0.5, 1.0, uVisible);
-    color = pow(color * mix(1.5, 2.5, highlight), vec3(1.8));
-
-    //color *= highlight;
-    
-    // Keep the bevel readable against the low-light water and canopy.
-    float rim = 1.0-abs(dot(normalize(vNormal),normalize(vViewDir)));
-    float band = abs(vPos.y-.36*vPos.x-.53*sin(time*.61+uScrollDelta*.22));
-    color += vec3(.17,.57,.72)*rim*rim + vec3(.28,.39,.45)*exp(-band*30.);
-    color += vec3(.16,.22,.28) * (.7+.3*cos(vPos.y*11.+time*.5));
-    float polish=abs(vPos.y+.45*vPos.x-.43*sin(1.83*time));
-    vec3 flash=vec3(.62,.85,.96)*uBadgeMotion*(.52+.48*uBadgePulse)*exp(-polish*42.);
-    gl_FragColor = vec4(flash+studioMetal(color, vNormal, vViewDir, vPos, time), uAlpha);
+    float clock=time*uBadgeMotion;
+    vec2 sampleUV=gl_FragCoord.xy/resolution-.062*vNormal.xy;
+    vec3 film=texture2D(tVideo,sampleUV).rgb;
+    vec3 env=texture2D(tMap,vMUV).rgb;
+    vec3 metal=studioMetal(mix(env,film,.34),vNormal,vViewDir,vPos,clock+.1*uScrollDelta);
+    float lip=smoothstep(.327,.333,length(vPos.xy));
+    float gleam=pow(max(0.,dot(normalize(vPos.xy+vec2(.0001)),vec2(cos(clock*.62),sin(clock*.62)))),36.);
+    metal+=lip*gleam*vec3(.31,.41,.42)*(.55+uBadgePulse);
+    gl_FragColor = vec4(metal*mix(.24,1.,uVisible),uAlpha);
 }{@}HomeVideoShader.glsl{@}#!ATTRIBUTES
 
 #!UNIFORMS
@@ -5457,7 +5351,7 @@ void main() {
     vec3 normal = crange(texture2D(tNormal, normalUV).rgb, vec3(0.0), vec3(1.0), vec3(-1.0), vec3(1.0));
     float frost = smoothstep(0.3, 0.0, length(vUv-vec2(1.0)));
     frost += smoothstep(0.4, 0.0, length(vUv-vec2(0.0))) * uChatOpen * 0.4;
-    frost = mix(frost * 0.08, 0.14 + fluidEdge * 2.2, pow(uContact, 3.0));
+    frost = mix(frost * 0.08, 0.045 + min(fluidEdge,.1) * .32, pow(uContact, 3.0));
     frost *= 1.0 + sin(time - length(squareUV-0.5) * 30.0 + uScroll * 5.0) * 0.9;
     uv += normal.xy * frost * 0.5;
     uv += uContact * fluidEdge * 0.05;
@@ -5488,7 +5382,9 @@ void main() {
     float gNoise = (0.5 + cnoise(noiseUV*mix(1.1, 0.6, uMobile) + time * 0.03 + uScroll * 0.08 + uContact * 0.2) * 0.5);
     vec2 gradientUV = squareUV;
     float cornerNoise = 0.7 * mix(1.6, 1.5, uMobile) * smoothstep(uGradient.x, uGradient.y * 0.9, length(gradientUV-0.5));;
-    color = blendAdd(color, gradient, 0.05 + pow(cornerNoise * gNoise, 2.0));
+    color = blendAdd(color, gradient, (0.05 + pow(cornerNoise * gNoise, 2.0))*(1.-.83*uContact));
+    // Match the DOM reading surface all the way up to the shared GL controls.
+    color=mix(color,vec3(.012,.036,.061)+vec3(.012,.042,.053)*(1.-vUv.y),.85*uContact);
 
     // Work Stuff
     vec3 cornerColor = mix(vec3(0.15, 0.11, 0.25), mix(uUIColor, vec3(0.1), 0.8), uUIBlend * 0.9);
@@ -5499,7 +5395,7 @@ void main() {
     color = mix(color, cornerColor * 1.1, cornerBlend);
     color *= smoothstep(0.0, 0.5, uVisible);
 
-    color = blendOverlay(color, vec3(getNoise(vUv, time)), mix(0.15, 0.15, uMobile));
+    color = blendOverlay(color, vec3(getNoise(vUv, time)), mix(.073,.05,uMobile)*(1.-.86*uContact));
     color = pow(color, vec3(1.0 + smoothstep(1.0, 0.2, uVisible) * 0.4));
 
     vec3 colorTouch = mix(vec3(1.0), gradient, smoothstep(0.0, 1.0, fluidPush) * 0.5);
@@ -6913,7 +6809,7 @@ void main() {
 
 float aastep(float threshold, float value) {
     float signedDist = threshold - value;
-    float d = fwidth(signedDist);
+    float d = max(.001, fwidth(signedDist)*.72);
     return 1.0 - smoothstep(-d, d, signedDist);
 }
 

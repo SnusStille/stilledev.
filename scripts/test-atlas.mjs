@@ -6,6 +6,7 @@ import { readFileSync } from "node:fs";
 import vm from "node:vm";
 
 const rawSource = readFileSync(new URL("../assets/js/stilledev-atlas.js", import.meta.url), "utf8");
+const shore=JSON.parse(readFileSync(new URL("../assets/data/shore.json",import.meta.url),"utf8"));
 const coast = JSON.parse(readFileSync(new URL("../assets/data/coast.json", import.meta.url), "utf8"));
 assert(!/placePinAt|selectPin|pinMode|atlas-planner|Remote project|timeDifference|data-atlas|canvas\.addEventListener\("click"/.test(rawSource),
     "The globe contains no pin, planner, city-menu or canvas click workflow");
@@ -95,12 +96,13 @@ async function boot({ reduced = false, iso = "2026-12-14T15:00:00Z", width = 600
     shell.querySelectorAll = selector => selector === "button[data-turn]" ? turns : [];
     canvas.parentElement = shell;
 
+    const fly=element("button"), dialog=element("dialog");
     const body = element("body");
     body.classList = classList(contact ? ["stilledev-contact-open"] : []);
     const html = element("html"), documentListeners = new Map();
     const document = {
         body, documentElement: html, hidden: false,
-        querySelector: selector => selector === "#studio-earth" ? canvas : null,
+        querySelector: selector => selector === "#studio-earth" ? canvas : selector==="[data-orbit-flight]"?fly:selector==="#stilledev-conversation"?dialog:null,
         createElement(tag) {
             assert.equal(tag, "canvas", "Orbit-only atlas creates no planner DOM");
             const offscreen = element("canvas"), offCtx = makeContext(true);
@@ -114,7 +116,7 @@ async function boot({ reduced = false, iso = "2026-12-14T15:00:00Z", width = 600
         get devicePixelRatio() { return dpr; },
         performance: { now: () => now },
         matchMedia: query => { assert.equal(query, "(prefers-reduced-motion: reduce)"); return media; },
-        fetch: async url => { requests.push(String(url)); return { json: async () => coast }; },
+        fetch: async url => { requests.push(String(url)); return { json: async () => url.endsWith("shore.json")?shore:coast }; },
         requestAnimationFrame(fn) { raf.set(++rafId, fn); return rafId; },
         cancelAnimationFrame(id) { raf.delete(id); },
         MutationObserver: class { observe() {} }, ResizeObserver: class { observe() {} }
@@ -122,7 +124,7 @@ async function boot({ reduced = false, iso = "2026-12-14T15:00:00Z", width = 600
     vm.runInNewContext(source, sandbox, { filename: "stilledev-atlas.js" });
     await new Promise(resolve => setImmediate(resolve));
     return {
-        api: sandbox.__atlas, canvas, ctx, turns, body, html, document, documentListeners, media, raf, requests, offscreenContexts, captures,
+        api: sandbox.__atlas, fly, dialog, canvas, ctx, turns, body, html, document, documentListeners, media, raf, requests, offscreenContexts, captures,
         tick(ms) { now = ms; sandbox.__atlas.draw(ms); },
         advance(ms) { now += ms; const pending = [...raf.values()]; raf.clear(); pending.forEach(fn => fn(now)); },
         setReduced(value) { media.matches = value; media.listeners.forEach(fn => fn({ matches: value })); }
@@ -138,7 +140,7 @@ const close = (a, b, epsilon = 1e-8) => assert(Math.abs(a - b) < epsilon, `${a} 
     const { api } = app;
     assert.equal(api.state().points, coast.length / 2);
     assert.equal(api.cityCoordinates.length, 44);
-    assert.deepEqual(app.requests, ["/assets/data/coast.json"]);
+    assert.deepEqual(app.requests, ["/assets/data/coast.json","/assets/data/shore.json"]);
     for (const [lon, lat] of [[11.97, 57.7], [-74, 40.71], [103.82, 1.35], [18.07, 59.33], [45, -35]]) {
         const point = api.unit(lon, lat);
         close(Math.hypot(...point), 1);
@@ -182,7 +184,7 @@ const close = (a, b, epsilon = 1e-8) => assert(Math.abs(a - b) < epsilon, `${a} 
         assert.equal(canvas.getAttribute("aria-label"), label);
         assert.equal(JSON.stringify(app.ctx.ops), ops, "A plain click does not even schedule a menu/result redraw");
     }
-    assert.equal(app.requests.length, 1);
+    assert.equal(app.requests.length, 2);
     assert(!canvas.listeners.has("click"));
     assert.deepEqual([...app.documentListeners.keys()], ["visibilitychange"], "No Escape/pin handler remains on document");
 
@@ -234,7 +236,7 @@ const close = (a, b, epsilon = 1e-8) => assert(Math.abs(a - b) < epsilon, `${a} 
     app.body.classList.remove("stilledev-contact-open"); api.sync();
     assert(!api.state().running && app.raf.size === 0, "Hidden Contact cancels animation work");
     app.body.classList.add("stilledev-contact-open"); api.sync();
-    assert.equal(app.requests.length, 1, "Reopening Contact reuses the coastline fetch");
+    assert.equal(app.requests.length, 2, "Reopening Contact reuses the coastline fetch");
     app.body.classList.add("stilledev-policy-open"); api.sync();
     assert(!api.state().running && app.raf.size === 0, "Legal/policy reading pauses the globe");
     app.body.classList.remove("stilledev-policy-open"); api.sync();
@@ -247,3 +249,22 @@ const close = (a, b, epsilon = 1e-8) => assert(Math.abs(a - b) < epsilon, `${a} 
 }
 
 console.log("Contact atlas projection, inert clicks, orbit controls, solar lighting and motion budgets passed.");
+
+{
+    const app=await boot();
+    app.advance(2500);
+    app.fly.dispatch("click");
+    app.advance(3300);
+    assert(Math.abs(app.api.state().yaw-182)<1);
+    app.advance(3300);
+    close(angleDelta(app.api.state().yaw,2),0);
+    close(app.api.state().pitch,40);
+    app.fly.dispatch("click");
+    app.advance(900);
+    app.fly.dispatch("click");
+    const paused=app.api.state().yaw;
+    app.advance(300);
+    close(paused,app.api.state().yaw);
+    app.dialog.open=true;app.api.sync();
+    assert.equal(app.raf.size,0,"The Ask dialog suspends the orbit");
+}

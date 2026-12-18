@@ -21,10 +21,12 @@ cp -R assets dist/
 # Keep the retired soundtrack out of the public distribution.
 rm -f "dist/assets/music/Travis Scott - THANK GOD (Official Audio).mp3"
 node scripts/forge-s.mjs
+node --check dist/assets/js/app.1780406240914.js
 node scripts/test-mark-motion.mjs
 # The scene fetches its CMS data from /cdn at runtime, so the mirror ships with
 # the site. See docs/legal/third-party-licenses.md §7 before changing this.
 cp -R cdn dist/
+node scripts/prepare-work-media.mjs
 cp index.html oliver-stille.html favicon.ico qrious.min.js.map dist/
 cp robots.txt sitemap.xml dist/
 # The admin panel. Static HTML + one script; all of its authority is in api/.

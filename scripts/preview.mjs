@@ -7,8 +7,11 @@
 // scene routes. A plain static file server cannot do that, so this script
 // implements the same routing for local review and for the automated checks.
 //
-// Usage: node scripts/preview.mjs [port]   (default 8080)
+// Usage: node scripts/preview.mjs [port] [--review]   (default 8080)
+// --review provides a local, read-only simulation of both launches. Open
+// /?edition=release for the released layout. No sessions or messages are created.
 
+import { effectiveRelease } from "../lib/release.mjs";
 import { createServer } from "node:http";
 import { createReadStream, existsSync, statSync } from "node:fs";
 import { extname, join, normalize, resolve } from "node:path";
@@ -16,6 +19,23 @@ import { fileURLToPath } from "node:url";
 
 const root = resolve(fileURLToPath(new URL("../dist/", import.meta.url)));
 const port = Number(process.argv[2] ?? process.env.PORT ?? 8080);
+
+const review = process.argv.includes("--review");
+
+function reviewAPI(path, request, response) {
+    response.setHeader("Content-Type", "application/json");
+    response.setHeader("Cache-Control", "no-store");
+    if (request.method === "GET" && ["/api/config", "/api/release"].includes(path)) {
+        const page = URL.canParse(request.headers.referer) ? new URL(request.headers.referer) : null;
+        const live = page?.searchParams.get("edition") === "release";
+        return response.end(JSON.stringify(effectiveRelease(live ? { mode: "live" } : null)));
+    }
+    if (request.method === "GET" && path === "/api/auth/session") {
+        return response.end(JSON.stringify({ authenticated: false, preview: false, role: null }));
+    }
+    if (path === "/api/visit") return response.writeHead(204).end();
+    response.writeHead(503).end(JSON.stringify({ error: "Offline in local preview." }));
+}
 
 const TYPES = {
     ".html": "text/html; charset=utf-8",
@@ -82,6 +102,7 @@ const server = createServer((request, response) => {
     // directory instead of treating it as the host of a protocol-relative URL.
     const url = new URL(request.url.replace(/^\/+/, "/"), `http://${request.headers.host ?? "localhost"}`);
     let pathname = decodeURIComponent(url.pathname);
+    if (review && pathname.startsWith("/api/")) return reviewAPI(pathname, request, response);
     const canonical = pathname.length > 1 ? pathname.replace(/\/$/, "") : pathname;
     if (RETIRED.has(canonical)) {
         response.writeHead(308, { Location: "/", "Cache-Control": "public, max-age=3600" }).end();

@@ -600,7 +600,7 @@ body.stilledev-contact-open .stilledev-footer-links a { display: none; }
     text-decoration: none;
     color: #b6c6cc;
 }
-.contact-directory--scene > a[href="/legal"] { grid-area: legal; }
+.contact-directory--scene > a:is([href="/legal"],[href="/legal/read"]) { grid-area: legal; }
 .contact-directory--scene > a[data-labs-entry] { grid-area: labs; margin: 0; }
 .contact-directory--scene .contact-presence {
     grid-area: status;
@@ -647,7 +647,7 @@ body.stilledev-contact-open .stilledev-footer-links a { display: none; }
     background: radial-gradient(ellipse at 42% 52%, #010b12c9, #030c1366 54%, transparent 76%);
     pointer-events: none;
 }
-body.stilledev-contact-open:not(.stilledev-policy-open) .stilledev-site-footer-nav :is([href="/legal"],[data-labs-entry]) {
+body.stilledev-contact-open:not(.stilledev-policy-open) .stilledev-site-footer-nav :is([href="/legal"],[href="/legal/read"],[data-labs-entry]) {
     display: none;
 }
 .contact-directory--scene .contact-socials a {
@@ -891,7 +891,7 @@ html[data-prelaunch-veil="true"] :is(.studio-atlas,.studio-horizon,.studio-code)
 .studio-address a span {font:1.04em system-ui;color:#b2e8de;transition:transform .32s}
 .studio-address .studio-reach > a:is(:hover,:focus-visible) span {transform:translate(4px,-4px)}
 #stilledev-contact-directory .contact-presence-line {font-size:12px}
-#stilledev-contact-directory .contact-notify-row {background:#0b1c25b8;backdrop-filter:blur(14px)}
+#stilledev-contact-directory .contact-notify-row {background:#0b1c25b8}
 #stilledev-contact-directory .contact-notify-submit {background:linear-gradient(120deg,#c8f6e8,#9bcdd3);color:#07141a;text-shadow:none}
 #stilledev-contact-directory .contact-notify-submit:hover {background:#eefef8}
 @media(min-width:701px) and (max-width:950px){
@@ -1057,24 +1057,107 @@ html[data-prelaunch-veil="true"] :is(.studio-atlas,.studio-horizon,.studio-code)
   .studio-address {gap:4px}
 }
 @media (forced-colors:active) { .studio-address h2 {color:CanvasText} }
-/* The shared Work / audio / Close pill is drawn in the scene underneath.
-   Reserve the same clear strip as Legal, keeping the opaque panel below it. */
+/* Keep the GL navigation unobscured. Fade into the same night colour as
+   GlobalComposite, with one stationary sky behind the orbiting objects. */
 body.stilledev-contact-open:not(.stilledev-policy-open) .studio-horizon {
   top:clamp(96px,15vh,150px);
-  background:radial-gradient(ellipse 75% 48% at 70% 50%,#153446,#081421 51%,#03090f 100%);
+  background:
+    radial-gradient(ellipse at 70% 48%,#133445 0%,#091d2d 30%,transparent 62%),
+    radial-gradient(ellipse at 0% 88%,#14324888,transparent 58%),#03090f;
   mask-image:none;
+}
+.studio-horizon::before {
+  content:"";position:absolute;inset:0;
+  background:url('/assets/images/orbit-field.svg') repeat center/760px 510px;
+  opacity:.65;
+  mask-image:linear-gradient(180deg,transparent,#000 22%,#000 85%,transparent);
 }
 .studio-horizon::after {
-  inset:auto 0 100%;
-  height:20px;
-  background:linear-gradient(transparent,#03090f);
-  transform:none;
-  mask-image:none;
+  inset:auto 0 100%;height:28px;
+  background:linear-gradient(transparent,#03090f);transform:none;mask-image:none;
+}
+.studio-origin {display:flex;align-items:center;gap:12px}
+.studio-address .studio-origin::before {display:none}
+.studio-flag {
+  display:block;width:21px;aspect-ratio:1.6;border-radius:1px;
+  background:linear-gradient(transparent 40%,#ffcd46 40% 60%,transparent 60%),
+    linear-gradient(90deg,#1166a0 31.25%,#ffcd46 31.25% 43.75%,#1166a0 43.75%);
+}
+.studio-origin time {color:#b9ffeb;letter-spacing:.05em}
+.studio-origin time:not(:empty) {padding-left:12px;border-left:1px solid #83aabb63}
+#studio-earth {contain:paint}
+.studio-atlas {top:51%;width:min(54vw,75dvh)}
+.atlas-controls {top:96%;gap:8px;white-space:nowrap}
+.atlas-controls button:is([data-turn],[data-orbit-flight]) {
+  display:inline-flex;align-items:center;justify-content:center;min-height:44px;
+  font:11px nbarchitekt,monospace;text-transform:uppercase;letter-spacing:.065em;
+  color:#c3e1e9;transition:color .25s,background .25s;
+}
+.atlas-controls svg {width:18px;fill:none;stroke:currentColor;stroke-width:1.4}
+.atlas-controls [data-turn]:not([data-turn="0"]) {
+  width:44px;border-radius:50%;border:1px solid #abdcf32b;
+}
+.atlas-controls [data-turn="0"] {padding-inline:6px}
+.atlas-controls button[data-orbit-flight] {color:#affded;gap:8px;padding:0 10px}
+.atlas-controls button[data-orbit-flight]::before {
+  content:"";width:13px;height:13px;border:1px solid;border-radius:50%;
+  box-shadow:inset 4px -2px 0 #9de8db;
+}
+.atlas-controls button:is(:hover,:focus-visible) {background:#a7e4ff12;color:white}
+.studio-code {bottom:7vh;right:3.3vw}
+.studio-code img {width:50px;height:50px}
+@media (max-width:950px),(max-height:620px) {
+  .atlas-controls {gap:3px}
+  .atlas-controls button[data-turn="0"] {font-size:10px}
+}
+@media (max-width:700px) and (orientation:portrait) {
+  .studio-horizon::after {height:12px}
+  body {--studio-bottom:max(60px,calc(env(safe-area-inset-bottom) + 52px))}
+  .studio-atlas {
+    --nav:max(82px,calc(env(safe-area-inset-top) + 56px));
+    --space:calc(100dvh - var(--nav) - var(--directory,248px) - var(--studio-bottom) - 62px);
+    width:clamp(72px,var(--space),92vw);
+    top:calc(var(--nav) + var(--space) / 2);
+    left:50%;
+  }
+  .atlas-controls {
+    top:96%;width:92vw;left:50%;transform:translateX(-50%);
+    justify-content:center;gap:9px;
+  }
+  .atlas-controls button[data-turn="0"] {display:none}
+  .studio-origin {gap:8px}
+  .studio-flag {width:17px}
+  .studio-address .studio-origin time {padding-left:8px}
+  #stilledev-contact-directory:not([hidden]) {row-gap:7px;bottom:var(--studio-bottom)}
+  .studio-address {gap:7px;margin-bottom:3px}
 }
 @media (max-width:620px) {
-  body.stilledev-contact-open:not(.stilledev-policy-open) .studio-horizon {
-    top:max(78px,calc(env(safe-area-inset-top) + 64px));
-  }
-  .studio-horizon::after {height:12px}
+  body.stilledev-contact-open:not(.stilledev-policy-open) .studio-horizon {top:max(78px,calc(env(safe-area-inset-top) + 64px))}
 }
-#studio-earth {contain:paint}
+@media (max-height:700px) and (orientation:portrait) {
+  .studio-address h2 {font-size:36px}
+  .studio-address {gap:4px}
+  #stilledev-contact-directory:not([hidden]) {row-gap:4px}
+}
+@media (max-height:510px),(max-width:700px) and (orientation:landscape) {
+  .atlas-controls button[data-turn="0"] {display:none}
+}
+@media (max-height:600px) and (orientation:landscape) {
+  .studio-atlas {width:min(45vw,55dvh);top:51%;left:74%}
+}
+@media (prefers-reduced-motion:reduce) {
+  .atlas-controls button[data-orbit-flight] {display:none}
+}
+.studio-basic-mode #Stage,
+html[data-prelaunch-locked] .studio-basic-bar button {display:none}
+.studio-basic-bar:not([hidden]) {
+  position:fixed;z-index:999998;inset:max(12px,env(safe-area-inset-top)) 5vw auto;
+  display:flex;align-items:center;justify-content:space-between;
+  color:#edfcff;font:18px nbarchitekt,monospace;
+}
+.studio-basic-bar a {display:flex;align-items:center;gap:7px;color:inherit;text-decoration:none}
+.studio-basic-bar button {
+  min-height:44px;background:transparent;border:0;color:#affded;cursor:pointer;
+  font:12px nbarchitekt,monospace;
+}
+body.studio-basic-mode.stilledev-contact-open .studio-horizon {top:0}

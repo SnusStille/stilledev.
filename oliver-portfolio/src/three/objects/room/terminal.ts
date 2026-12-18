@@ -2,7 +2,7 @@ import { Box3, CanvasTexture, LinearFilter, Mesh, type BufferGeometry } from "th
 import { ref } from "vue";
 import { raycast } from "../../utils/raycast";
 import type { ClickableBox3 } from "../../types";
-import { tide } from "./tide";
+import { tide, projection, type Pattern } from "./tide";
 import source from "./stille.ts?raw";
 import { stille } from "./stille";
 import { sceneWeights } from "../../../animations/scenes";
@@ -13,6 +13,12 @@ export const code = source.trimEnd();
 export const editorOpen = ref(false);
 export const paused = ref(false);
 export const offset = ref(0);
+export const pattern = ref<Pattern>("Tide");
+export function projectPrint() {
+  projection.pattern=pattern.value;
+  projection.phase=elapsed*.68+offset.value;
+  projection.revision++;
+}
 const still = matchMedia("(prefers-reduced-motion: reduce)");
 export const art = ref(false);
 export function openScreen(design:boolean) {
@@ -39,7 +45,7 @@ function paint() {
   ctx.fillRect(0,0,1080,360);
   ctx.font = "16px monospace";
   ctx.fillStyle="#a5c4db";
-  ctx.fillText("01  /  STILLEDEV   •   TIDE", 26, 34);
+  ctx.fillText("01  /  STILLEDEV   •   "+pattern.value.toUpperCase(), 26, 34);
   ctx.fillText("02  /  stille.ts", 568, 34);
   ctx.fillStyle = "#5affd3";
   ctx.fillRect(567,48,143,2);
@@ -53,10 +59,10 @@ function paint() {
   }
   ctx.setLineDash([]);
   ctx.globalCompositeOperation="lighter";
-  for (let i=0;i<15;i++) {
+  for (let i=20;i>=0;i--) {
     ctx.beginPath();
-    for(let k=0;k<=180;k++) ctx.lineTo(...tide(k*Math.PI/90,phase-i*.075));
-    ctx.strokeStyle = i === 0 ? "#affff5" : i<8 ? "#168e962f" : "#b469303f";
+    for(let k=0;k<=180;k++) ctx.lineTo(...tide(k*Math.PI/90,phase-i*.075,pattern.value));
+    ctx.strokeStyle = i === 0 ? "#affff5" : i<11 ? "#168e9640" : "#b4693038";
     ctx.lineWidth=i===0 ? 2 : 1;
     ctx.stroke();
   }
@@ -80,6 +86,7 @@ function paint() {
   ctx.fillStyle="#134755";ctx.fillRect(540,324,540,36);
   ctx.fillStyle="#a4e7e4";ctx.fillText("STILLEDEV                             TS",567,347);
   if(texture) texture.needsUpdate = true;
+  if(editorOpen.value && art.value) projectPrint();
   if(editorOpen.value) {
     const target = document.querySelector<HTMLCanvasElement>("#tide-output");
     const preview=target?.getContext("2d");
@@ -108,19 +115,19 @@ function paint() {
 // clipboard access, customer data or network requests.
 export function saveTide(){
   const phase = elapsed * .68 + offset.value;
-  let svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="-145 -145 290 290" width="1160" height="1160"><title>Stilledev · Tide</title><rect x="-145" y="-145" width="290" height="290" fill="#071421"/>';
-  for (let i=14;i>=0;i--){
-    const ink=i===0?"#affff5":i<8?"#168e96":"#b46930";
+  let svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="-145 -145 290 290" width="1160" height="1160"><title>Stilledev · '+pattern.value+'</title><rect x="-145" y="-145" width="290" height="290" fill="#071421"/>';
+  for (let i=20;i>=0;i--){
+    const ink=i===0?"#affff5":i<11?"#168e96":"#b46930";
     let path="";
     for(let k=0;k<=180;k++) {
-      const [x,y]=tide(k*Math.PI/90,phase-i*.075);
+      const [x,y]=tide(k*Math.PI/90,phase-i*.075,pattern.value);
       path+=(k?"L":"M")+x.toFixed(2)+" "+y.toFixed(2);
     }
     svg+='<path d="'+path+'Z" fill="none" stroke="'+ink+'" stroke-opacity="'+(i===0?1:.5)+'" stroke-width="'+(i===0?1.7:.8)+'"/>';
   }
   const link=document.createElement("a");
   link.href=URL.createObjectURL(new Blob([svg+"</svg>"],{type:"image/svg+xml"}));
-  link.download="stilledev-tide.svg";
+  link.download="stilledev-"+pattern.value.toLowerCase()+".svg";
   link.click();
   const url=link.href;
   window.setTimeout(()=>URL.revokeObjectURL(url),1200);
@@ -148,7 +155,7 @@ function tick(mesh:Mesh, typing:boolean) {
   if(hidden)return;
   const now=performance.now();
   if (still.matches || paused.value || (!typing && !editorOpen.value)) {last=now;return;}
-  if(now-last<90) return;
+  if(now-last<(editorOpen.value?42:100)) return;
   elapsed+=Math.min(.2,(now-last)/1000);
   last=now;
   paint();

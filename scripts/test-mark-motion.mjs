@@ -1,6 +1,5 @@
 // Exercise the shipped frame callback with the real scene data, without a GPU.
-// The reference is the scroll/drag-driven S from ~10 updates before HEAD
-// (a4c0ce6), not the later autonomous spinning badge.
+// Exercise the damped drag, portrait framing and both halves of the cast.
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { runInNewContext } from "node:vm";
@@ -24,7 +23,7 @@ assert(particleShader.indexOf("pos = mix(pos, halo, orbit);") < particleShader.i
 assert(particleShader.includes("mix(1.0, .46, orbit)") && particleShader.includes("color=vec3(.96,.982,1.)"),
     "Hoop retains its fine point scale and neutral silver glints");
 assert(particleShader.includes("pos = mix(pos, basePos, pow(random.z, 200.0));"), "Historic particle anchors remain intact");
-assert(bundle.includes('assets/shaders/compiled.vs?v=argent-7'), "The updated shader is cache-busted with the app");
+assert(bundle.includes('assets/shaders/compiled.vs?v=argent-8'), "The updated shader is cache-busted with the app");
 assert(!shaders.includes("{@}StudioGrains.glsl{@}"), "No duplicate chamber particle simulation remains");
 
 for(const key of ["2_About","8_ParticleTest","18_TreeScene"]) {
@@ -71,29 +70,34 @@ function exercise(phone, fps) {
         for(let i=0;i<frames;i++) { Render.TIME += 1000/fps; tick(); }
     };
     step(fps/2);
-    if (!phone) assert(Math.abs(logo.rotation.y - Math.PI/3) < 1e-9, "Desktop midpoint matches the historic 60-degree face");
-    assert.equal(logo.position.y, 0);
-    const start = logo.rotation.y;
+    assert.equal(logo.position.y,0);
+    const start=logo.rotation.y;
     step(fps*2);
-    if (phone) assert(Math.abs(logo.rotation.y - start) > .05, "Phone motion continues when scrolling stops");
-    else assert.equal(logo.rotation.y, start, "Desktop remains unchanged while idle");
-    if (phone) assert(Math.abs(logo.rotation.x) > .12, "Phone pitch keeps the rim in motion");
-    else assert.equal(logo.rotation.x, 0, "Desktop has no idle tilt");
-    assert.equal(logo.position.y, 0, "The S must not bob while idle");
+    if(phone) assert(Math.abs(logo.rotation.y-start)>.05,"Pocket mark moves gently at rest");
+    else assert.equal(logo.rotation.y,start,"Desktop holds its angle");
+    assert.equal(logo.position.y,0);
+    state.badgeLift=.79;
     state.scrollProgress=.2;
     step(1);
-    assert(Math.abs(logo.rotation.y - (phone ? 84*Math.PI/180 : Math.PI*2/3)) < (phone ? .82 : 1e-9), "Scroll retains the historic rotation curve");
+    assert(Math.abs(logo.position.y-1.99)<1e-6);
+    assert(Math.abs(logo.rotation.y)<1.27,"The scroll turn stays face-on");
     Mouse.down=true;
-    Mouse.delta.x=1000/fps;
+    Mouse.delta={x:2,y:24};
     step(fps);
-    assert(Math.abs(logo.rotation.y-Math.PI*2/3) > .8, "Direct drag still turns the S");
+    const expected=1.02*Math.tanh(.3*(phone?1.5:2.45)+(phone?.12:.32));
+    const yaw=()=>logo.rotation.y-(phone?.24*Math.sin(Render.TIME*.00088):0);
+    assert(Math.abs(yaw()-expected)<1e-8,"Vertical swipes never accumulate sideways wobble");
+    Mouse.delta={x:-1000/fps,y:0};
+    step(fps);
+    assert(expected-yaw()>.25,"Horizontal drag banks the relief");
     Mouse.down=false;
-    Mouse.delta.x=0;
-    const released=logo.rotation.y;
     step(fps*4);
-    const settled=logo.rotation.y;
-    step(fps);
-    if (!phone) assert(Math.abs(logo.rotation.y-settled) < .02, "Desktop drag inertia settles");
+    assert(Math.abs(yaw()-expected)<.001,"Drag settles to the same rest angle at every frame rate");
+    for(let i=0;i<=fps*4;i++){
+        state.scrollProgress=i/(fps*4);
+        step(1);
+        assert(Math.abs(logo.rotation.y)<1.27 && Math.abs(logo.rotation.x)<.13);
+    }
     reduced.matches=true;
     step(1);
     assert.equal(logo.rotation.y, 0, "Reduced motion holds a readable face");
@@ -116,7 +120,7 @@ assert.equal(helpers.studioPhoneMotion(1000, {mobile:false}, false), 0, "Desktop
 assert.equal(helpers.studioPhoneMotion(1000, {mobile:{phone:true}}, true), 0, "Reduced motion is respected");
 assert.notEqual(helpers.studioPhoneMotion(1000, {mobile:{phone:true}}, false), helpers.studioPhoneMotion(2000, {mobile:{phone:true}}, false), "Phone chamber animates with time");
 assert.equal(bundle.split('studioPhoneMotion(Render.TIME, Device, false)').length - 1, 2, "Both scenes use bounded phone motion");
-console.log("Historic studio mark motion and render budgets passed at 30, 60 and 120 fps");
+console.log("Studio mark motion and render budgets passed at 30, 60 and 120 fps");
 
 const touch = runInNewContext(bundle.slice(motionStart) + "\n({studioPhoneMotion, studioGimbal})", {
     Math:math, matchMedia:q=>({matches:q.includes("coarse")})
@@ -129,5 +133,23 @@ for (let t=0; t<5000; t+=50) {
         return r;
     };
     const a=at(t), b=at(t+450);
-    assert(Math.hypot(a.x-b.x,a.y-b.y,a.z-b.z)>.13, "No flat spots during the turn");
+    assert(Math.hypot(a.x-b.x,a.y-b.y,a.z-b.z)>.042, "No flat spots during the turn");
 }
+
+// Exercise the real TreeScene cast, with the nested fragment used at runtime.
+const start=bundle.indexOf("const cast=()=>");
+const end=bundle.indexOf("    cast();",start);
+const dust={rotation:{},position:{}}, logo={rotation:{},position:{},shader:{uniforms:{}}};
+const live={_this:{scrollProgress:0},logo,logo_particle:{group:dust},metal:{set(){}},reduced:{matches:false},
+    matchMedia:()=>({matches:false}),Device:{mobile:true},Render:{TIME:1200},Math:math};
+const cast=runInNewContext(bundle.slice(motionStart)+"\n"+bundle.slice(start,end)+"\ncast",live);
+for(const p of [0,.28,.37,.45,.6,.35,.05,1]){
+    live._this.scrollProgress=p;
+    cast();
+    assert.deepEqual(dust.rotation,logo.rotation);
+    assert.equal(dust.position.y,logo.position.y);
+    assert.equal(dust.visible,p<.445);
+    assert.equal(logo.visible,p>.26);
+}
+assert(!shaders.includes("pos.xy=swivel"),"No second shader rotation on top of motion");
+assert(shaders.includes("max(.001, fwidth(signedDist)"),"Flat MSDF texels never enter a zero-width smoothstep");

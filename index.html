@@ -38,6 +38,25 @@
 	<meta name="theme-color" content="#071110">
     <style type="text/css">#Stage,body,html{margin:0;padding:0;width:100%;height:100%;overflow:hidden;-ms-content-zooming:none;-ms-touch-action:none;touch-action:none;background:#000}@font-face{font-family:"nbarchitekt";src:url(assets/fonts/NBArchitektStd-Regular-export/NBArchitektStd-Regular.woff2)format("woff2"),url(assets/fonts/NBArchitektStd-Regular-export/NBArchitektStd-Regular.woff)format("woff"),url(assets/fonts/NBArchitektStd-Regular-export/NBArchitektStd-Regular.otf)format("opentype");font-style:normal;font-weight:400}@font-face{font-family:"nbarchitekt";src:url(assets/fonts/NBArchitektStd-Light-export/NBArchitektStd-Light.woff2)format("woff2"),url(assets/fonts/NBArchitektStd-Light-export/NBArchitektStd-Light.woff)format("woff"),url(assets/fonts/NBArchitektStd-Light-export/NBArchitektStd-Light.otf)format("opentype");font-style:normal;font-weight:300}@font-face{font-family:"nbarchitekt";src:url(assets/fonts/NBArchitektStd-Bold-export/NBArchitektStd-Bold.woff2)format("woff2"),url(assets/fonts/NBArchitektStd-Bold-export/NBArchitektStd-Bold.woff)format("woff"),url(assets/fonts/NBArchitektStd-Bold-export/NBArchitektStd-Bold.otf)format("opentype");font-style:normal;font-weight:700}.ios,.ios #Stage,.ios body{overflow:visible}.ios,.mob{position:relative;height:100vh}.GLA11y{position:absolute;width:0;height:100%;clip:rect(0 0 0 0);overflow:hidden}:root{--baropacity:0.0}::-webkit-scrollbar{width:8px}::-webkit-scrollbar-track{background:0 0}::-webkit-scrollbar-thumb{background:rgba(255,255,255,var(--baropacity, 0.9));border-radius:10px}#Stage,#Stage *{user-select:none;-moz-user-select:none;-webkit-user-select:none;-o-user-select:none;-ms-user-select:none;-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:none}#Stage *,#Stage ::after,#Stage ::before{box-sizing:border-box}#Stage * input,#Stage * textarea{-moz-user-select:auto;-webkit-user-select:auto;-o-user-select:auto;-ms-user-select:auto;-webkit-tap-highlight-color:auto}.feature-detects{visibility:hidden;pointer-events:none;position:absolute;width:0;height:100vh;clip:rect(0 0 0 0)}@supports (--css:variables) and (padding:env(safe-area-inset-bottom)){.feature-detects{--safe-area-inset-top:env(safe-area-inset-top);--safe-area-inset-right:env(safe-area-inset-right);--safe-area-inset-bottom:env(safe-area-inset-bottom);--safe-area-inset-left:env(safe-area-inset-left)}}</style>
     <script>
+        // /unsupported.html resolves to this same document. Keep the 2D
+        // globe and the contact links usable on a browser without WebGL.
+        window.studioBasicView = function () {
+            if (window.StilledevPolicyEntry) {
+                location.replace(window.StilledevLegalFallback + location.hash);
+                return;
+            }
+            if (document.readyState === "loading") {
+                document.addEventListener("DOMContentLoaded", window.studioBasicView, { once: true });
+                return;
+            }
+            document.documentElement.classList.remove("stilledev-chrome-pending");
+            document.body.classList.add("studio-basic-mode", "stilledev-contact-open");
+            document.getElementById("stilledev-contact-directory").hidden = false;
+            document.querySelector(".studio-basic-bar").hidden = false;
+            document.querySelectorAll('a[href="/legal"]').forEach(function (link) {
+                link.href = "/legal/read";
+            });
+        };
         window.StilledevLegalFallback = null;
         window.StilledevPolicyEntry = Boolean(window.StilledevLegalFallback);
         if (window.StilledevPolicyEntry && matchMedia("(prefers-reduced-motion: reduce)").matches) {
@@ -50,7 +69,7 @@
             // handler. It cancels touchstart, which suppresses the click on
             // touch laptops and mobile browsers using desktop mode.
             function keepNativeTap(event) {
-                if (event.target.closest?.(".contact-directory, .studio-atlas, .stilledev-site-footer, .prelaunch-release-actions, .prelaunch-reveal")) {
+                if (event.target.closest?.(".contact-directory, .studio-atlas, .stilledev-site-footer, .prelaunch-release-actions, .prelaunch-reveal, .studio-basic-bar")) {
                     event.stopImmediatePropagation();
                 }
             }
@@ -63,10 +82,10 @@
         })();
     </script>
     <link rel="stylesheet" href="/assets/css/stilledev-preferences.css?v=2">
-    <link rel="stylesheet" href="/assets/css/stilledev-contact-links.css?v=26">
+    <link rel="stylesheet" href="/assets/css/stilledev-contact-links.css?v=27">
     <link rel="stylesheet" href="/assets/css/stilledev-scene-labels.css?v=2">
     <script src="/assets/js/stilledev-preferences.js?v=2"></script>
-    <script>!function(){window._ENV_='production';window._CMS_="%CMS%";window._UNSUPPORTED_PAGE_=window.StilledevPolicyEntry?window.StilledevLegalFallback+location.hash:"/unsupported.html";try{eval("let obj = {}; obj?.prop")}catch(e){window.location.replace(window._UNSUPPORTED_PAGE_);return}window._CACHE_="1780406240914",window.UIL_STATIC_PATH="assets/data/uil.1780406240914.json?v=10";var p,s="assets/js/app."+window._CACHE_+".js?v=argent-10",h=document.head,e=document.createElement("link");e.href=s,e.rel="preload",e.as="script",h.appendChild(e),(e=document.createElement("script")).src=s,e.async=!0,h.appendChild(e)}();</script>
+    <script>!function(){window._ENV_='production';window._CMS_="%CMS%";window._UNSUPPORTED_PAGE_=window.StilledevPolicyEntry?window.StilledevLegalFallback+location.hash:"/unsupported.html";try{eval("let obj = {}; obj?.prop")}catch(e){window.studioBasicView();return}window._CACHE_="1780406240914",window.UIL_STATIC_PATH="assets/data/uil.1780406240914.json?v=10";var p,s="assets/js/app."+window._CACHE_+".js?v=argent-11",h=document.head,e=document.createElement("link");e.href=s,e.rel="preload",e.as="script",h.appendChild(e),(e=document.createElement("script")).src=s,e.async=!0,h.appendChild(e)}();</script>
     <style>
     .stilledev-signature, .stilledev-cookie-settings {
         position: fixed;
@@ -158,14 +177,14 @@
         .stilledev-home-intro { transform: translate(-50%, 0); transition: opacity .6s ease; }
     }
     </style>
-    <link rel="stylesheet" href="/assets/css/stilledev-conversation.css?v=6">
+    <link rel="stylesheet" href="/assets/css/stilledev-conversation.css?v=7">
     <link rel="stylesheet" href="/assets/css/stilledev-transitions.css?v=3">
     <link rel="stylesheet" href="/assets/css/stilledev-site-footer.css?v=4">
     <link rel="stylesheet" href="/assets/css/stilledev-gate.css?v=5">
     <link rel="stylesheet" href="/assets/css/stilledev-prelaunch.css?v=31">
     <link rel="stylesheet" href="/assets/css/stilledev-launch-tools.css?v=2">
     <script defer src="/assets/js/stilledev-page-transition.js?v=4"></script>
-    <link rel="stylesheet" href="/assets/css/stilledev-policy-scene.css?v=18">
+    <link rel="stylesheet" href="/assets/css/stilledev-policy-scene.css?v=19">
     <script type="application/ld+json">
     {
       "@context": "https://schema.org",
@@ -240,13 +259,18 @@
         </nav>
         <span class="stilledev-site-footer-copyright">© 2026 Stilledev. All rights reserved.</span>
     </div>
+    <header class="studio-basic-bar" hidden>
+        <a href="/"><img src="/assets/meta/stilledev-icon.svg" alt="" width="31" height="31">Stilledev.</a>
+        <button data-open-conversation hidden type="button">Ask me anything ↗</button>
+    </header>
     <div class="studio-horizon" aria-hidden="true"></div>
     <div class="studio-atlas">
         <canvas id="studio-earth" role="img" aria-label="Interactive globe centred on Gothenburg, Sweden. Drag to orbit or use the globe controls."></canvas>
         <div class="atlas-controls">
-            <button type="button" aria-label="Turn globe west" data-turn="-1">←</button>
+            <button type="button" aria-label="Turn globe west" data-turn="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg></button>
             <button type="button" aria-label="Centre the globe on Gothenburg" data-turn="0">57°42′ N　11°58′ E</button>
-            <button type="button" aria-label="Turn globe east" data-turn="1">→</button>
+            <button type="button" data-orbit-flight>Orbit Earth</button>
+            <button type="button" aria-label="Turn globe east" data-turn="1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button>
         </div>
     </div>
     <div class="stilledev-scene-labels" aria-hidden="true">
@@ -255,7 +279,7 @@
     </div>
     <nav class="contact-directory contact-directory--scene" aria-label="Contact links" id="stilledev-contact-directory" hidden>
         <div class="studio-address">
-            <p class="studio-origin">Gothenburg　 /　 Sweden</p>
+            <p class="studio-origin"><span class="studio-flag" aria-hidden="true"></span>Gothenburg　 /　 Sweden <time data-local-clock></time></p>
             <h2>Contact<span>.</span></h2>
             <div class="studio-reach">
                 <a href="mailto:info@stilledev.se?subject=Project%20inquiry">info@stilledev.se <span aria-hidden="true"><svg width="16" height="16" viewBox="0 0 16 16" stroke="currentColor" stroke-width="1.4" fill="none"><path d="M2 14L14 2M3 2H14V13"/></svg></span></a>
@@ -299,18 +323,18 @@
     </p>
     <section class="stilledev-policy-reader" id="stilledev-policy-reader" aria-labelledby="stilledev-policy-title" hidden></section>
     <!-- stilledev-conversation-dialog -->
-    <script defer src="/assets/js/stilledev-conversation.js?v=5"></script>
+    <script defer src="/assets/js/stilledev-conversation.js?v=6"></script>
     <script defer src="/assets/js/stilledev-music.js?v=6"></script>
     <script defer src="/assets/js/stilledev-clipboard.js"></script>
-    <script defer src="/assets/js/stilledev-policy-scene.js?v=7"></script>
+    <script defer src="/assets/js/stilledev-policy-scene.js?v=8"></script>
     <script defer src="/assets/js/stilledev-legal-reading.js?v=3"></script>
     <script defer src="/assets/js/stilledev-legal-progress.js?v=5"></script>
     <script defer src="/assets/js/stilledev-legal-speech.js?v=1"></script>
     <script defer src="/assets/js/stilledev-legal-search.js?v=1"></script>
     <script defer src="/assets/js/stilledev-prelaunch.js?v=42"></script>
     <script defer src="/assets/js/stilledev-contact-notify.js?v=4"></script>
-    <script defer src="/assets/js/stilledev-atlas.js?v=8"></script>
-    <script defer src="/assets/js/stilledev-studio-time.js?v=4"></script>
+    <script defer src="/assets/js/stilledev-atlas.js?v=9"></script>
+    <script defer src="/assets/js/stilledev-studio-time.js?v=5"></script>
     <script defer src="/assets/js/stilledev-presence.js?v=3"></script>
     <script defer src="/assets/js/stilledev-delight.js?v=1"></script>
     <script defer src="/assets/js/stilledev-launch-tools.js?v=3"></script>

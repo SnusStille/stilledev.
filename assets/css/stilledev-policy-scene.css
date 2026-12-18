@@ -2293,7 +2293,7 @@ body.legal-page[data-legal-theme="light"] { background: #fbfdfd; color: #0b1518;
     }
     .balance {
         --angle:0deg;transform:rotateY(var(--turn,0deg));
-        filter:drop-shadow(0 10px 12px #020d1282);
+        transform-style:preserve-3d;
     }
     .balance::after {
         content:"";position:absolute;inset:87% 22% 6%;z-index:-1;
@@ -2305,6 +2305,12 @@ body.legal-page[data-legal-theme="light"] { background: #fbfdfd; color: #0b1518;
         border-radius:50%;transform-origin:50% 3300%;transform:rotate(var(--bearing));
     }
     .balance i.is-dim {opacity:.08}
+    .balance i.is-current {
+        background:#efffff;box-shadow:0 0 0 4px #9ffce644,0 0 14px 5px #78f7e8;
+    }
+    .balance[data-moving] :is(.balance-arm,.scale-west,.scale-east) {
+        transition:transform .32s cubic-bezier(.15,.55,.3,1);
+    }
     .balance-arm {transform-origin:50% 31.7%;transform:rotate(var(--angle))}
     .scale-west,.scale-east {transform:rotate(calc(-1 * var(--angle)))}
     .scale-west {transform-origin:18% 31.7%}
@@ -2504,12 +2510,12 @@ body.legal-page[data-legal-theme="light"] { background: #fbfdfd; color: #0b1518;
     body.stilledev-policy-open:not(:has(.legal-main[data-legal-theme="light"]))::before {
         content:""; pointer-events:none; position:fixed; z-index:999996; inset:0;
         background:
-          radial-gradient(ellipse at 77% 40%,#1d53594d,transparent 48%),
-          radial-gradient(ellipse at 20% 65%,#0d1b32b8,transparent 59%),
-          linear-gradient(180deg,transparent,#040e17a1 24%,#040c15d9 78%,transparent);
+          radial-gradient(ellipse at 80% 47%,#10435869,transparent 44%),
+          radial-gradient(ellipse at 23% 60%,#0b263e99,transparent 58%),
+          linear-gradient(180deg,transparent 6%,#03090f 18%,#03090f 86%,#03090fc7);
     }
     .stilledev-policy-reader:has(.legal-main:not([data-legal-theme="light"])) {
-        background:linear-gradient(180deg,transparent,#020a1170 19%,#030a12ac 86%,transparent);
+        background:linear-gradient(180deg,transparent,#020a1138 19%,#030a1278 86%,transparent);
     }
     .legal-main:not([data-legal-theme="light"]) .legal-header--overview:has(.legal-prism) {
         background:radial-gradient(ellipse at 75% 55%,#5ed8cc10,transparent 64%);
@@ -2525,7 +2531,9 @@ body.legal-page[data-legal-theme="light"] { background: #fbfdfd; color: #0b1518;
         border-color:transparent;box-shadow:none;
     }
     .legal-main:not([data-legal-theme="light"]) .legal-prism::before {
-        background:radial-gradient(closest-side,#ffc17022,#4ccbc31c 56%,transparent 88%);
+        background:url("/assets/images/orbit-field.svg") center/570px 382px,
+          radial-gradient(closest-side,#ffc1702b,#4ccbc326 56%,transparent 88%);
+        mask-image:radial-gradient(closest-side,black 54%,transparent 99%);
     }
     .legal-main:not([data-legal-theme="light"]) .balance::after {
         inset:87% 2% 2%;

@@ -6,6 +6,7 @@
         timeZone: "Europe/Stockholm", hourCycle: "h23",
         hour: "2-digit", minute: "2-digit", timeZoneName: "short"
     });
+    const clock=time.querySelector("[data-local-clock]");
     let timer;
 
     function active() {
@@ -16,6 +17,10 @@
         clearTimeout(timer);
         if (!active()) return;
         const now = new Date();
+        if(clock) {
+            clock.textContent=stockholm.format(now).slice(0,5);
+            clock.dateTime=now.toISOString();
+        }
         time.title = "Local time " + stockholm.format(now) + " · Studio hours Mon–Fri 09–17";
         timer = setTimeout(update, 60000 - now.getTime() % 60000);
     }

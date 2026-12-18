@@ -1,4 +1,5 @@
 import { AdditiveBlending, BufferGeometry, Float32BufferAttribute, Points, ShaderMaterial } from "three";
+import { projection, sculpture } from "../room/tide";
 import { renderTarget } from "../../core/renderTarget";
 
 // Three graduated rails emerge from the projector. A single point buffer also
@@ -6,7 +7,9 @@ import { renderTarget } from "../../core/renderTarget";
 const count = 384;
 const reduced = matchMedia("(prefers-reduced-motion: reduce)");
 let dial: Points<BufferGeometry, ShaderMaterial> | null = null;
+let lastRevision = -1;
 const uniforms = {
+  uPrint: { value: 0 },
   uElapsed: { value: 0 },
   uAssembly: { value: 0 },
   uPixels: { value: 1 },
@@ -20,10 +23,12 @@ function init() {
     marks.push(0, lane, 2);
   }
   geometry.setAttribute("position", new Float32BufferAttribute(marks, 3));
+  geometry.setAttribute("aPrint",new Float32BufferAttribute(new Float32Array(marks.length),3));
   const material = new ShaderMaterial({
     uniforms, transparent: true, depthWrite: false, blending: AdditiveBlending,
     vertexShader: `
-      uniform float uElapsed, uAssembly, uPixels;
+      attribute vec3 aPrint;
+      uniform float uElapsed, uAssembly, uPixels, uPrint;
       varying vec3 vLight;
       varying float vBulb;
       void main(){
@@ -34,6 +39,11 @@ function init() {
         float a=position.x*6.2831853+phase+bulb*uElapsed*.42;
         float radius=(1.61+.28*layer)*(.65+.35*uAssembly);
         vec3 p=vec3(radius*cos(a),.28+layer*.39+sin(a+phase)*(.18+.21*layer),radius*sin(a));
+        // The three rails fold into the print and rise out of the projector.
+        float angle=uElapsed*.18;
+        vec3 printPos=aPrint;
+        printPos.xz=mat2(cos(angle),sin(angle),-sin(angle),cos(angle))*printPos.xz;
+        p=mix(p,printPos,uPrint*smoothstep(.15,.88,uAssembly));
         p.y*=uAssembly;
         vec4 mv=modelViewMatrix*vec4(p,1.);
         gl_Position=projectionMatrix*mv;
@@ -63,6 +73,20 @@ function tick(time:number, amount:number, dpi:number) {
   if (!dial) return;
   dial.visible=amount>.01;
   if (!dial.visible) return;
+  if (lastRevision!==projection.revision) {
+    lastRevision=projection.revision;
+    uniforms.uPrint.value=lastRevision>0?1:0;
+    if(lastRevision>0){
+      const attr=dial.geometry.getAttribute("aPrint");
+      for(let lane=0;lane<3;lane++){
+        for(let i=0;i<=count;i++){
+          const [x,y,z]=sculpture(i/count*Math.PI*2,projection.phase-lane*.3,projection.pattern);
+          attr.setXYZ(lane*(count+1)+i,x*.016,.8+z*.014+lane*.13,y*.016);
+        }
+      }
+      attr.needsUpdate=true;
+    }
+  }
   dial.position.set(0,0,6);
   uniforms.uElapsed.value=reduced.matches ? 1 : time;
   uniforms.uAssembly.value=amount;
@@ -73,6 +97,7 @@ function destroy() {
   dial.removeFromParent();
   dial.geometry.dispose();
   dial.material.dispose();
+  lastRevision=-1;
   dial=null;
 }
 export const armillary={init,tick,destroy};

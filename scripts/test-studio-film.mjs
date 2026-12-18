@@ -101,11 +101,18 @@ for(const reduced of [false,true]){
     schooner.destroy();
     assert(!raycast.boxesToCheck.includes(target));
 }
-const {tide}=source("room/tide");
-for(const phase of [0,1.3,4,6.28]){
-    const [x,y]=tide(0,phase);
-    const [endX,endY]=tide(2*Math.PI,phase);
-    assert(Math.hypot(endX-x,endY-y)<1e-8);
+const {patterns,sculpture,tide}=source("room/tide");
+assert.equal(patterns.length,3);
+for(const pattern of patterns) for(const phase of [0,1.3,4,6.28]){
+    const first=sculpture(0,phase,pattern);
+    const last=sculpture(2*Math.PI,phase,pattern);
+    assert(Math.hypot(...last.map((v,i)=>v-first[i]))<1e-8,pattern+" should close in 3D");
+    for(let i=0;i<128;i++){
+        const angle=i*Math.PI/64;
+        const [x,y,z]=sculpture(angle,phase,pattern);
+        assert(Math.hypot(x,y)<=118.001 && Math.abs(z)<=37.001,pattern+" should fit the projector");
+        assert.deepEqual([...tide(angle,phase,pattern)],[x,y]);
+    }
 }
 const clips=readFileSync("oliver-portfolio/src/three/objects/avatar/animations.ts","utf8");
 assert(!/sleeping|wake-up|snore/i.test(clips));

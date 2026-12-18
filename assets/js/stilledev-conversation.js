@@ -6,8 +6,13 @@
     const title = dialog.querySelector("#conversation-title");
     const kicker = dialog.querySelector("[data-conversation-kicker]");
     const counter = dialog.querySelector("[data-conversation-count]");
+    const privateCount = dialog.querySelector("[data-private-count]");
+    const replyTools = dialog.querySelector(".reply-tools");
+    const feedback = dialog.querySelector(".draft-feedback");
+    const copyAnswer = dialog.querySelector("[data-copy-answer]");
+    let answeredQuestion = "";
     const titles = { private: "Message Oliver", ai: "Ask BudAI" };
-    const kickers = { "": "Stilledev", private: "Private message", ai: "AI assistant by Stilledev" };
+    const kickers = { "": "Stilledev　 /　 Contact", private: "Private message", ai: "AI assistant by Stilledev" };
     const brief = "What I’m building:\n\nWho it’s for:\n\nTarget launch and budget:\n";
     const example = "How could AI help automate my workflow?";
     const aiTextarea = dialog.querySelector('form[data-mode="ai"] textarea[name="message"]');
@@ -38,15 +43,23 @@
     }
     trace.appendChild(wire);
     for(const choice of choices.querySelectorAll(".conversation-choice")){
+        let bounds, frame=0, x=0, y=0;
+        choice.addEventListener("pointerenter",()=>{ bounds=choice.getBoundingClientRect(); });
         choice.addEventListener("pointermove",e=>{
-            if(reduced.matches || e.pointerType==="touch") return;
-            const box=choice.getBoundingClientRect();
-            const p=(e.clientX-box.left)/box.width;
-            choice.style.setProperty("--light-x",p*100+"%");
-            choice.style.setProperty("--shift",(p-.5)*24+"px");
+            if(reduced.matches || e.pointerType==="touch" || !bounds?.width) return;
+            x=(e.clientX-bounds.left)/bounds.width-.5;
+            y=(e.clientY-bounds.top)/bounds.height-.5;
+            if(!frame) frame=requestAnimationFrame(()=>{
+                frame=0;
+                choice.style.setProperty("--shift",x*26+"px");
+                choice.style.setProperty("--rise",y*16+"px");
+                choice.style.setProperty("--tilt",x*12+"deg");
+            });
         });
         choice.addEventListener("pointerleave",()=>{
-            choice.style.removeProperty("--light-x");choice.style.removeProperty("--shift");
+            cancelAnimationFrame(frame);
+            frame=0;
+            for(const prop of ["--shift","--rise","--tilt"]) choice.style.removeProperty(prop);
         });
     }
     let pulse;
@@ -64,12 +77,10 @@
         dialog.dataset.mode = mode || "menu";
         dialog.scrollTop = 0;
         const chosen = forms.find(form => !form.hidden);
-        // Restart the panel animation so switching modes feels like a page turn.
         const panel = chosen || choices;
-        panel.style.animation = "none";
-        void panel.offsetWidth;
-        panel.style.animation = "";
-        (chosen?.querySelector("input, textarea") || choices.querySelector("button")).focus();
+        if(!reduced.matches) panel.animate?.([{opacity:0,transform:"translateY(7px)"},{opacity:1,transform:"none"}],
+            {duration:260,easing:"ease-out"});
+        (chosen?.querySelector("input,textarea") || choices.querySelector("button")).focus({preventScroll:true});
     }
 
     function isTyping(target) {
@@ -77,7 +88,7 @@
     }
 
     function open(trigger = document.activeElement) {
-        if (dialog.open) return;
+        if (dialog.open || document.documentElement.hasAttribute("data-prelaunch-locked")) return;
         opener = trigger;
         dialog.showModal();
         const scene = window.GLUI;
@@ -217,6 +228,11 @@
             else select("");
             return;
         }
+        if (event.key === "Enter" && (event.ctrlKey || event.metaKey) && !event.isComposing && isTyping(event.target)) {
+            event.preventDefault();
+            event.target.form?.requestSubmit();
+            return;
+        }
         if (isTyping(event.target)) return;
         if (dialog.dataset.mode !== "menu") return;
         if (event.key === "1" || event.key === "2") {
@@ -232,11 +248,51 @@
     const updateCount = () => {
         if (!counter || !aiTextarea) return;
         counter.textContent = aiTextarea.value.length + " / " + aiTextarea.maxLength;
+        privateCount.textContent = privateTextarea.value.length + " / " + privateTextarea.maxLength;
     };
     if (aiTextarea) {
         aiTextarea.addEventListener("input", updateCount);
+        privateTextarea.addEventListener("input",updateCount);
         updateCount();
     }
+    // Keep an edited draft intact. Selecting a different starter only
+    // replaces the text if it still matches an unedited template.
+    let starter="";
+    for(const chip of dialog.querySelectorAll("[data-starter]")){
+        chip.addEventListener("click",()=>{
+            const field=privateTextarea;
+            const firstLine="I’m interested in "+chip.dataset.starter+".";
+            if(!field.value.trim() || field.value===brief || field.value===starter){
+                starter=firstLine+"\n\nMy goal is ";
+                fillDraft(field,starter);
+            } else if(!field.value.includes(firstLine)) {
+                const addition="\n\n"+firstLine;
+                if(field.value.length+addition.length<=field.maxLength) fillDraft(field,field.value+addition);
+            }
+            field.focus();
+            field.setSelectionRange(field.value.length,field.value.length);
+        });
+    }
+    dialog.querySelector("[data-question-draft]").addEventListener("click",()=>{
+        const draft=privateTextarea.value;
+        const text=answeredQuestion.trim();
+        const next=draft.includes(text)?draft:(draft.trim()?draft+"\n\n":"")+text;
+        if(next.length>privateTextarea.maxLength) {
+            feedback.textContent="Your draft is too long to add this question. Shorten it in Message Oliver first.";
+            return;
+        }
+        feedback.textContent="";
+        select("private");
+        fillDraft(privateTextarea,next);
+    });
+    copyAnswer.hidden=!navigator.clipboard?.writeText;
+    copyAnswer.addEventListener("click",async()=>{
+        const answer=aiTextarea.form.querySelector("output").textContent;
+        try {
+            await navigator.clipboard.writeText(answer);
+            feedback.textContent="Answer copied.";
+        } catch { feedback.textContent="Select the answer to copy it manually."; }
+    });
     dialog.querySelectorAll("[data-prompt-chip]").forEach(chip => {
         chip.addEventListener("click", () => {
             fillDraft(aiTextarea, chip.dataset.promptChip);
@@ -254,12 +310,18 @@
         form.addEventListener("submit", async event => {
             event.preventDefault();
             if (submit.disabled) return;
+            const ai=form.dataset.mode==="ai";
+            if(ai) {
+                replyTools.hidden=true;
+                feedback.textContent="";
+            }
+            const payload=Object.fromEntries(new FormData(form));
             submit.disabled = true;
             dialog.dataset.busy = "true";
             if (email) email.hidden = true;
             status.textContent = form.dataset.mode === "ai" ? "BudAI is thinking…" : "Sending…";
 
-            const payload = Object.fromEntries(new FormData(form));
+            let answered=false;
             try {
                 requestId ||= crypto.randomUUID();
                 const response = await fetch("/api/conversation", {
@@ -270,18 +332,26 @@
                 });
                 if ([404, 502, 503, 504].includes(response.status)) {
                     showFallback(form, payload, status);
+                    answered=ai;
                     return;
                 }
                 const result = await response.json();
                 status.textContent = response.ok ? result.reply : result.error;
-                if (response.ok && form.dataset.mode === "private") {
+                answered=ai && response.ok;
+                if (response.ok && !ai && Object.entries(payload).every(([key,value])=>form.elements.namedItem(key).value===value)) {
                     requestId = "";
                     form.reset();
                     updateCount();
                 }
             } catch {
                 showFallback(form, payload, status);
+                answered=ai;
             } finally {
+                if(answered){
+                    answeredQuestion=payload.message;
+                    replyTools.hidden=false;
+                    if(dialog.open && !form.hidden) status.scrollIntoView({block:"nearest"});
+                }
                 submit.disabled = false;
                 delete dialog.dataset.busy;
             }

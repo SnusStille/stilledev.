@@ -5,11 +5,11 @@
                 <img class="channel-bud" src="/assets/images/conversation/knot.webp" width="48" height="48" alt="" loading="lazy">
                 <img class="conversation-mark" src="/assets/meta/stilledev.svg?v=8" width="32" height="32" alt="">
                 <div>
-                    <p class="conversation-kicker" data-conversation-kicker>Stilledev</p>
+                    <p class="conversation-kicker" data-conversation-kicker>Stilledev　 /　 Contact</p>
                     <h2 id="conversation-title">Ask me anything.</h2>
                 </div>
             </div>
-            <form method="dialog"><button class="conversation-close" aria-label="Close dialog">×</button></form>
+            <form method="dialog"><button class="conversation-close" aria-label="Close dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path stroke="currentColor" stroke-width="1.5" d="m6 6 12 12M6 18 18 6"/></svg></button></form>
         </header>
 
         <div class="conversation-trace" aria-hidden="true"></div>
@@ -19,10 +19,10 @@
                     <span class="conversation-art conversation-portrait" aria-hidden="true">
                         <img src="/assets/images/conversation/letter.webp" width="512" height="512" alt="" loading="lazy">
                     </span>
-                    <span class="conversation-choice-label">01　/　Private</span>
+                    <span class="conversation-choice-label"><kbd>1</kbd> Direct message</span>
                     <strong>Message Oliver</strong>
-                    <span class="conversation-choice-detail">Send a note straight to my inbox.</span>
-                    <span class="conversation-arrow" aria-hidden="true">→</span>
+                    <span class="conversation-choice-detail">A private note to my inbox.</span>
+                    <span class="conversation-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></span>
                 </button>
                 <button type="button" class="conversation-choice conversation-choice--ai" data-select-mode="ai" aria-keyshortcuts="2">
                     <span class="conversation-art conversation-artwork" aria-hidden="true">
@@ -31,17 +31,17 @@
                             <img src="/assets/meta/budai-social.jpg?v=2" width="512" height="512" alt="" loading="lazy">
                         </picture>
                     </span>
-                    <span class="conversation-choice-label">02　/　AI assistant</span>
+                    <span class="conversation-choice-label"><kbd>2</kbd> AI assistant</span>
                     <strong>Ask BudAI</strong>
-                    <span class="conversation-choice-detail">Explore an idea or ask about a service.</span>
-                    <span class="conversation-arrow" aria-hidden="true">→</span>
+                    <span class="conversation-choice-detail">Explore services and project ideas.</span>
+                    <span class="conversation-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></span>
                 </button>
             </div>
             <div class="conversation-shortcuts">
-                <button type="button" data-conversation-brief>Start a project brief <span aria-hidden="true">↗</span></button>
-                <button type="button" data-conversation-example>Try a sample question <span aria-hidden="true">↗</span></button>
+                <button type="button" data-conversation-brief>Start a project brief <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></button>
+                <button type="button" data-conversation-example>Try a sample question <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></button>
             </div>
-            <p class="conversation-hint"><kbd>1</kbd> Oliver <kbd>2</kbd> BudAI <kbd>Esc</kbd> Close</p>
+
         </div>
 
         <form data-mode="private" hidden>
@@ -50,9 +50,15 @@
                 <label>Name <input name="name" autocomplete="name" maxlength="100" required></label>
                 <label>Reply email <input name="email" type="email" autocomplete="email" maxlength="180" required></label>
             </div>
+            <div class="conversation-prompts" aria-label="Project starters">
+                <button type="button" data-starter="a website">Website</button>
+                <button type="button" data-starter="custom software">Software</button>
+                <button type="button" data-starter="an AI workflow">AI workflow</button>
+            </div>
             <label>Message <textarea name="message" rows="5" maxlength="3000" required placeholder="What are you building?"></textarea></label>
+            <p class="conversation-count" data-private-count aria-hidden="true"></p>
             <div class="conversation-actions">
-                <button type="submit" class="conversation-primary">Send message <span aria-hidden="true">→</span></button>
+                <button type="submit" class="conversation-primary">Send message <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></button>
                 <button type="button" class="conversation-ghost" data-select-mode="">Back</button>
                 <a class="conversation-email" data-email-fallback href="mailto:info@stilledev.se" hidden>Open in email app ↗</a>
             </div>
@@ -60,7 +66,7 @@
         </form>
 
         <form data-mode="ai" hidden>
-            <p class="conversation-lead">Ask BudAI about Stilledev, a service or an idea. Use the private channel for anything personal.</p>
+            <p class="conversation-lead">Ask about the studio or a project idea. Keep personal details out of the chat.</p>
             <label>Your question <textarea name="message" rows="4" maxlength="2000" required placeholder="What would you like to explore?"></textarea></label>
             <p class="conversation-count" data-conversation-count aria-hidden="true">0 / 2000</p>
             <div class="conversation-prompts" aria-label="Suggested questions">
@@ -69,9 +75,14 @@
                 <button type="button" data-prompt-chip="Can you automate a workflow?">Automation</button>
             </div>
             <div class="conversation-actions">
-                <button type="submit" class="conversation-primary">Ask BudAI <span aria-hidden="true">→</span></button>
+                <button type="submit" class="conversation-primary">Ask BudAI <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></button>
                 <button type="button" class="conversation-ghost" data-select-mode="">Back</button>
             </div>
-            <output data-conversation-status role="status"></output>
+            <output data-conversation-status role="status" tabindex="-1"></output>
+            <div class="conversation-prompts reply-tools" hidden>
+                <button type="button" data-question-draft>Draft a message to Oliver</button>
+                <button type="button" data-copy-answer>Copy answer</button>
+            </div>
+            <p class="draft-feedback" role="status"></p>
         </form>
     </dialog>
