@@ -5,9 +5,9 @@ import { lenis } from "../../../composables/useScroll";
 
 const german = computed(() => locale.value === "de");
 const directions = [
-  { id: "folio", name: "Editorial", title: "Forma", sub: "Objects in light", caption: "01   /   Ceramic studies", de: "Ein ruhiger Auftritt mit Serifenschrift, warmem Papier und großzügigem Bildraum.", en: "Warm paper, fine serif type and room for photography. For portfolios and independent studios." },
-  { id: "signal", name: "Immersive", title: "Tidal", sub: "An ocean of sound", caption: "02   /   Sound archive", de: "Dunkles Glas, Leuchten und Bewegung. Für Marken, deren Geschichte man erleben soll.", en: "Dark glass, luminous detail and motion. For a brand with a story to explore." },
-  { id: "graphic", name: "Graphic", title: "Offset", sub: "Move outside", caption: "03   /   Collection", de: "Kräftige Farben und ein klares Raster für Produkte und neue Kollektionen.", en: "Bold colour, a tight grid and a direct path to products. For collections and new releases." },
+  { id: "folio", name: "Editorial", title: "Forma", sub: "Objects in light", caption: "#1   /   Ceramic studies", de: "Ein ruhiger Auftritt mit Serifenschrift, warmem Papier und großzügigem Bildraum.", en: "Warm paper, fine serif type and room for photography. For portfolios and independent studios." },
+  { id: "signal", name: "Immersive", title: "Tidal", sub: "An ocean of sound", caption: "#2   /   Sound archive", de: "Dunkles Glas, Leuchten und Bewegung. Für Marken, deren Geschichte man erleben soll.", en: "Dark glass, luminous detail and motion. For a brand with a story to explore." },
+  { id: "graphic", name: "Graphic", title: "Offset", sub: "Move outside", caption: "#3   /   Collection", de: "Kräftige Farben und ein klares Raster für Produkte und neue Kollektionen.", en: "Bold colour, a tight grid and a direct path to products. For collections and new releases." },
 ] as const;
 type Direction = (typeof directions)[number];
 type DirectionId = Direction["id"];
@@ -148,7 +148,7 @@ onBeforeUnmount(() => {
 <template>
   <section class="directions" id="style-studio" ref="section" aria-labelledby="direction-title">
     <div class="copy">
-      <small>02　/　{{ german ? 'Stil wählen' : 'Art direction' }}</small>
+      <small>#2　/　{{ german ? 'Stil wählen' : 'Art direction' }}</small>
       <h2 id="direction-title">{{ german ? "Dein Stil" : "Find your look" }}<span>.</span></h2>
       <div class="options" role="group" :aria-label="german ? 'Stilrichtung' : 'Design direction'">
         <button v-for="(sample,i) in directions" :key="sample.id" type="button" :aria-pressed="selected === i" @click="selectDirection(i)">

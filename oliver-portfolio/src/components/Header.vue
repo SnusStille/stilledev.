@@ -1,6 +1,6 @@
 <script setup lang="ts">
 
-import { computed, ref } from "vue";
+import { computed, nextTick, ref, watch } from "vue";
 import { t } from "../i18n/utils/translate";
 import { useHeaderTheme } from "../composables/useHeaderTheme";
 
@@ -8,12 +8,12 @@ import { projectId } from "../composables/useRouteObserver";
 import ButtonRound from "./ButtonRound.vue";
 import ArrowRight from "./icons/ArrowRight.vue";
 import { useRouter } from "../composables/useRouter";
-import { useFirstRoute } from "../composables/useFirstRoute";
 import { howlerUnlocked, soundsEnabled, toggleSounds } from "../features/sounds/composables/useHowler";
+import { lenis } from "../composables/useScroll";
+import { isTransitioning } from "../composables/useProjectTransition";
 
 const sceneWave = "/assets/images/ui/scene-wave.svg";
 const router = useRouter();
-const { isFirstRoute } = useFirstRoute();
 
 const scrolledPastHeroVisible = ref(false);
 const { isDarkTheme } = useHeaderTheme({
@@ -32,14 +32,18 @@ const { isDarkTheme } = useHeaderTheme({
 });
 
 const handleBackClick = () => {
-  // If it's the first route the user visited, navigate to home
-  // Otherwise, go back in browser history
-  if (isFirstRoute.value) {
-    router.push("/oliver-stille");
-  } else {
-    router.back();
-  }
+  // Never depend on browser history: the project may have been opened directly.
+  // The route observer applies pushState on the next microtask; scrolling before
+  // that update can target the fixed project overlay instead of Work.
+  if (projectId.value === null) return;
+  router.push("/oliver-stille");
 };
+
+watch([projectId, isTransitioning], async ([nextProjectId, moving]) => {
+  if (nextProjectId !== null || moving) return;
+  await nextTick();
+  window.requestAnimationFrame(() => lenis.value?.scrollTo(0, { immediate: true }));
+});
 
 const classNames = computed(() => {
   return {
@@ -79,7 +83,7 @@ const classNames = computed(() => {
         >
           <img :src="sceneWave" alt="" width="44" height="17" />
         </button>
-        <a href="/?contact=1">Contact</a>
+        <a href="/#contact">Contact</a>
       </nav>
     </div>
   </header>

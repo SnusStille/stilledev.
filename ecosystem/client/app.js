@@ -99,35 +99,35 @@ let mode = "chat",
   queued;
 const products = {
   chat: [
-    "01　/　BudAI",
+    "#1　/　BudAI",
     "Imagine it. <em>Build it.</em>",
-    "From a first question to a working website.",
+    "From a first question to a working prototype, clear plan or next step.",
     "What are you imagining?",
-    ["Build a website", "Explore an idea", "Explain some code"],
+    ["I am planning a 2D puzzle game and need help deciding where to start.", "I have an app idea and want to explore the key features.", "Explain how this code works and suggest a next step."],
   ],
   build: [
-    "01　/　BudAI Build",
+    "#1　/　BudAI Build",
     "Start with <em>an idea.</em>",
     "Describe a website. Watch it take shape, then refine the details.",
     "A Nordic bakery with a quiet editorial layout…",
     ["A bakery in Malmö", "A design portfolio", "A jazz festival"],
   ],
   automate: [
-    "03　/　Automate",
+    "#3　/　Automate",
     "Less repetition. <em>More possibilities.</em>",
     "What do you do over and over? Let’s find a simpler way.",
     "Every week I have to…",
     ["Follow up leads", "Sort support emails", "Connect Discord"],
   ],
   scan: [
-    "04　/　Scan",
+    "#4　/　Scan",
     "Discover <em>what’s missing.</em>",
     "A free check of one public page. No account needed.",
     "https://your-website.se",
     ["www.stilledev.se", "stillemaklarna.vercel.app"],
   ],
   quick: [
-    "02　/　Quick Fixes",
+    "#2　/　Quick Fixes",
     "One small <em>fix.</em>",
     "A domain, email or a computer problem. Tell Oliver what you need.",
     "What’s not working?",
@@ -136,8 +136,8 @@ const products = {
   custom: [
     "Services　/　Development",
     "Build <em>with Oliver.</em>",
-    "Describe the website you need. We’ll shape a brief together.",
-    "What should your site do?",
+    "Describe any digital project — software, a game, an app or website. We’ll shape a brief together.",
+    "What kind of project are you planning?",
     [],
   ],
 };
@@ -206,8 +206,8 @@ function meter() {
       " " +
       (k === "builds" ? "builds" : "replies") +
       " left";
-  $("#source").textContent =
-    state.models.find((x) => x.key === model)?.name || "No model enabled";
+  const source = $("#source");
+  if (source) source.textContent = state.models.find((x) => x.key === model)?.name || "No model enabled";
 }
 function resetFile() {
   attachment = null;
@@ -267,9 +267,7 @@ function change(next, t = null) {
   all("nav button").forEach((x) =>
     x.setAttribute(
       "aria-pressed",
-      x.dataset.do === "studio"
-        ? ["quick", "custom"].includes(mode)
-        : x.dataset.go === (mode === "build" ? "chat" : mode),
+      x.dataset.go === (mode === "build" ? "chat" : mode),
     ),
   );
   if (active) {
@@ -494,7 +492,7 @@ function showReport() {
   $("#extra").innerHTML = "";
   $("#suggest").innerHTML = "";
   $("#report").innerHTML =
-    '<div class="line"><small>04 / Free scan</small>' +
+    '<div class="line"><small>#4 / Free scan</small>' +
     button("new", "New scan +") +
     "</div><h2>" +
     esc(new URL(r.url).hostname) +
@@ -751,9 +749,8 @@ function plans(period = "month") {
         .join("") +
       "</div><p>Indicative totals. No VAT is added in this workspace. A test subscription renews each billing period until cancelled in the billing portal. Changes depend on the configured portal rules. Free service enquiries stay available.</p>" +
       (!state.payments
-        ? "<p>Stripe test mode is not connected. You can try Free or join the test waitlist.</p>"
-        : "") +
-      button("wait", "Join waitlist"),
+        ? "<p>Paid subscriptions are not available yet. This preview cannot charge you. You can use the Free plan.</p>"
+        : ""),
     true,
   );
 }
@@ -953,7 +950,7 @@ function checkoutReview() {
             "<p>Referral attribution is separate from discount codes entered at Stripe Checkout.</p>" +
             check("renew", "I accept the test renewal terms.", true) +
             '<button class="pill">Continue to Stripe test checkout</button></form>'
-          : button("wait", "Join the test waitlist", "", "pill")),
+          : "<p>Subscriptions are not available yet. No payment will be taken.</p>"),
   );
 }
 function admin(data = ops, page = "overview") {
@@ -989,7 +986,6 @@ function admin(data = ops, page = "overview") {
     [money(data.config.costSEK), "Monthly expenses"],
     [data.accounts.filter((a) => a.billing?.cancels).length, "Cancelling"],
     [data.leads.length, "Requests"],
-    [data.waitlist.length, "Waitlist"],
     [
       data.events.filter((x) => x.type === "host-click").length,
       "Partner clicks",
@@ -1054,9 +1050,7 @@ function admin(data = ops, page = "overview") {
             ) +
             '<button class="pill">Update</button></form></details>',
         )
-        .join("") +
-      "<h3>Waitlist</h3>" +
-      record(data.waitlist);
+        .join("") || "<p>No accounts yet.</p>";
   if (page === "requests")
     html =
       data.leads
@@ -1110,7 +1104,7 @@ function admin(data = ops, page = "overview") {
       '<button class="pill">Record manually</button></form>' +
       record(data.partner);
   modal(
-    "Studio / " + page,
+    "BudAI / " + page,
     '<div class="row">' +
       tabs.map((k) => button("admin", k, k)).join("") +
       "</div>" +
@@ -1130,22 +1124,11 @@ async function act(a, id, el) {
   if (a === "clock") return timeStudy(modal,box,dialog);
   if (a === "info")
     return modal(
-      "Inside BudAI",
-      "<p>BudAI is built by Stilledev. This workspace uses " +
-        esc($("#source").textContent) +
-        ". AI can make mistakes. Check any generated work before using it. " + (hosted ? "Your prompts are processed by Anthropic." : "The local model uses a structured website renderer.") + "</p><p>Guest history expires after a day. Account history stays private until you delete it. Uploaded files are processed for one answer. A submitted enquiry is kept separately for up to 90 days. Never include sensitive information. The studio dashboard has no private chat viewer.</p><p>Scan reads one public document and up to four same-site links. Query strings are removed. A report is stored for one hour, or with a conversation if you ask for help. " +
-        (state.psi
-          ? "PageSpeed Insights receives the URL."
-          : "No external Lighthouse score is used.") +
-        "</p><p>Your usage resets " +
+      "About BudAI",
+      "<p>BudAI is an independent Stilledev product for exploring ideas, creating working prototypes and getting help with projects. It can make mistakes; review generated work before using it.</p><p>Guest history expires after a day. Account history stays private until you delete it. Uploaded files are processed for one answer. A submitted enquiry is kept separately for up to 90 days. Never include passwords, confidential material or sensitive personal information. The owner dashboard has no private chat viewer.</p><p>Scan can check one public page and up to four same-site links. A report is stored for one hour, or with a conversation if you ask for help. Read the Legal pages for details about service providers and data processing.</p><p>Your usage resets " +
         (state.guest ? "daily" : "monthly") +
         ' at midnight UTC.</p><a href="/legal/privacy">Privacy policy ↗</a>' +
         button("new", "Start over"),
-    );
-  if (a === "studio")
-    return modal(
-      "Studio services",
-      '<p>Get a personal quote without using your BudAI allowance.</p><div class="cards"><div class="card"><h3>Custom Websites</h3><p>Plan your next website with Oliver, from the first sketch to optional hosting.</p><button class="pill" data-go="custom">Start a brief ↗</button></div><div class="card"><h3>Quick Fixes</h3><p>Get help with a domain, email account or computer problem.</p><button data-go="quick" class="pill">Ask for help ↗</button></div></div>',
     );
   if (a === "new") return change(mode);
   if (a === "build") return change(mode === "build" ? "chat" : "build");
@@ -1159,9 +1142,9 @@ async function act(a, id, el) {
   if (a === "example") {
     const examples = {
       chat: [
-        "",
-        "Help me find three directions for a new digital service.",
-        "Explain how a CSS grid works with a short example.",
+        "I am planning a 2D puzzle game and need help deciding where to start.",
+        "I have an app idea and want to explore the key features.",
+        "Explain how this code works and suggest a next step.",
       ],
       build: [
         "A neighbourhood bakery in Malmö. Warm colours with an editorial style.",
@@ -1174,7 +1157,6 @@ async function act(a, id, el) {
         "I want a bot that welcomes people to our Discord server.",
       ],
     };
-    if (mode === "chat" && id === "0") return change("build");
     box.value = (examples[mode] || products[mode][4])[+id];
     box.focus();
     return;
@@ -1292,18 +1274,6 @@ async function act(a, id, el) {
     location.assign((await request("portal")).url);
     return;
   }
-  if (a === "wait")
-    return modal(
-      "Beta waitlist",
-      '<form data-form="waitlist">' +
-        input("email", "Email", "email", state.email || "") +
-        check(
-          "consent",
-          "Store my address for early access in this workspace.",
-          true,
-        ) +
-        '<button class="pill">Join waitlist</button></form>',
-    );
   if (a === "logout") {
     await request("logout");
     return location.reload();
@@ -1370,13 +1340,6 @@ async function submit(f) {
     await sync();
     if (thread?.id === b.id) change(mode);
     return historyList();
-  }
-  if (action === "waitlist") {
-    await request(action, { ...b, consent: b.consent === "on" });
-    return modal(
-      "On the list",
-      "<p>Your early access registration has been saved.</p>",
-    );
   }
   if (action === "submit") {
     $("#error").textContent = "Preparing the project summary…";

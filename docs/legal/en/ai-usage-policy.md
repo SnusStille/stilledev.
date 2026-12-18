@@ -16,22 +16,23 @@ We use AI as a tool, not as a substitute for judgement, contract or accountabili
 <!-- id: budai -->
 ## 2. BudAI — what it is
 
-BudAI is an assistant on this website. It answers questions about Stilledev: what the studio does, how to get in touch, and what kinds of projects are a fit. It is an informational service. It is not a product you buy, and it does not enter into agreements on our behalf.
+BudAI is Stilledev’s own AI workspace and product. It helps people explore ideas, ask about projects, plan custom development, create website prototypes, check public pages and discuss workflow automation. BudAI has its own interface, product experience and service rules; it is not presented as another provider’s branded assistant. It does use a third-party general-purpose language model to generate some replies, as disclosed below and in the Privacy Policy. Stilledev does not train that underlying model.
+
+BudAI can answer questions and help shape a project brief, but it does not make a binding offer, enter into an agreement, take a payment or send an enquiry until you explicitly confirm the relevant action.
 
 How it works:
 
-- You type a message into the website.
-- The message is sent to our endpoint, which forwards it to Anthropic's language model API together with a fixed instruction describing the studio.
-- The reply is returned to your browser. The exchange is not stored by our endpoint as a conversation history, and it is not linked to your identity.
-
-If the AI provider is not configured or is unavailable, the site falls back to a local guide that answers from a fixed set of studio facts in the browser. In that mode nothing is sent anywhere.
+- You enter a question, project detail or optional attachment in the BudAI workspace or a BudAI project brief.
+- The selected information is sent through a Stilledev endpoint to the language-model provider to generate a response.
+- In the workspace, guest conversations expire after one day. Account conversations remain private until you delete the conversation or your account. Project briefs have their separate retention period in the Privacy Policy.
+- Where the basic studio assistant is available without the external AI service, it can fall back to a local guide with a fixed set of studio facts. That fallback does not send the message to the AI provider.
 
 <!-- id: budai-limits -->
 ## 3. BudAI — limits you should know
 
 - BudAI is a language model. It can be wrong, incomplete or outdated, and it can produce a confident answer that is not true.
 - It is instructed not to invent prices, clients, projects or commitments, and to say when it is unsure. Instructions reduce but do not eliminate that risk.
-- It does not have access to your order, your project, your files or your account. We do not currently operate accounts on the website.
+- It can use the conversation, attachment or selected project context you provide for the current task. It does not independently browse your account, private files or unrelated conversations. BudAI workspace accounts are available; saved conversation details are described in the Privacy Policy.
 - It cannot send emails, confirm work, agree a price or bind Stilledev to anything.
 - Do not enter personal data, confidential information, credentials or anything you would not put in an ordinary email to a stranger.
 - For anything that matters — a contract, a legal question, a medical or financial decision — do not rely on BudAI. Write to info@stilledev.se or consult a qualified professional.
@@ -43,9 +44,9 @@ The Artificial Intelligence Act (Regulation (EU) 2024/1689) applies in stages. T
 
 Our assessment of our role:
 
-- As the operator of BudAI, we are a deployer of a general-purpose AI system. We are not the provider of the underlying model — Anthropic is. The model is a general-purpose AI model, which is subject to its own regime.
+- Stilledev operates BudAI as an AI service and is responsible for its user-facing system. The underlying general-purpose model is supplied by Anthropic; Stilledev does not train or place that model on the market. The model provider has its own duties under the AI Act.
 - BudAI is a chatbot. The AI Act requires that users are informed that they are interacting with an AI system, unless that is obvious from the circumstances. We disclose it here, in the interface itself, and in section 2 of this policy.
-- We do not currently provide an AI system that is placed on the market as a product, and we do not train or place a general-purpose AI model on the market.
+- BudAI is Stilledev’s user-facing product and service; it is not a general-purpose model offered for integration by other providers. We do not train or place an underlying general-purpose AI model on the market.
 - We do not use AI systems for prohibited practices under Article 5, including social scoring, manipulative techniques, exploitation of vulnerabilities, or untargeted scraping to build facial recognition databases.
 - Our use is not in a high-risk area under Annex III in our own operations. Where a client project would involve a high-risk use — for example AI in recruitment, creditworthiness, education, essential services or critical infrastructure — we assess the obligations before accepting the work and tell the client what is required.
 

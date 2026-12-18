@@ -154,7 +154,6 @@ export const defaults = {
     build: true,
     scan: true,
     automate: true,
-    waitlist: true,
     checkout: false,
     registration: true,
   },

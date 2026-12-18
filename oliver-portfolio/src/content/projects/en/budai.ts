@@ -4,7 +4,7 @@ export default {
   title: "BudAI",
   theme: "dark",
   tags: ["javascript"],
-  description: import.meta.env.VITE_STILLE_ECOSYSTEM === "development" ? "01 / Imagine it. Build it. Enter the free Playground, ask a question or turn an idea into a working website." : "BudAI is the assistant on the Stilledev website. Visitors can ask about the studio or discuss an idea. A separate form handles private messages to the studio.",
+  description: import.meta.env.VITE_STILLE_ECOSYSTEM === "development" ? "#1 / Imagine it. Build it. Enter the free Playground, ask a question or turn an idea into a working website." : "BudAI is the assistant on the Stilledev website. Visitors can ask about the studio or discuss an idea. A separate form handles private messages to the studio.",
   components: [
     {
       // The still comes first: it is what the project card shows, and the video

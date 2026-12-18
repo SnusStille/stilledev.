@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import Layout from "../../../components/Layout.vue";
-import DirectionStudio from "./DirectionStudio.vue";
 import StudioHero from "./StudioHero.vue";
 import ProjectHero from "./ProjectHero.vue";
 import ProjectComponent from "./ProjectComponent.vue";
@@ -47,7 +46,6 @@ onMounted(loadPreviews);
     <StudioHero v-if="projectId === 'custom-websites' || projectId === 'quick-fixes'"
       :key="projectId" :quick="projectId === 'quick-fixes'" :content="content" />
     <ProjectHero v-else :content="content" :projectId="projectId" />
-    <DirectionStudio v-if="projectId === 'custom-websites'" />
     <div v-if="loadedPreviews" class="grid project-index">
       <nav class="project-index-links" :aria-label="t('projects')">
         <Link

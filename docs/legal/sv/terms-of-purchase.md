@@ -40,6 +40,8 @@ Vad priset omfattar beskrivs i erbjudandet. Arbete utanför omfattningen debiter
 
 Betalning sker enligt den betalningsplan som anges i erbjudandet eller avtalet. Om ingen plan avtalats förfaller fakturan 30 dagar efter fakturadatum, om inte erbjudandet anger annat.
 
+BudAI kan visa exempel på abonnemang och priser, men det finns för närvarande inga aktiva skarpa abonnemang eller betalningar i tjänsten. Test- och demonstrationsbetalningar är inte köp. Om ett abonnemang erbjuds senare visas totalpris, faktureringsperiod, automatisk förnyelse, uppsägningsflöde, betalningsleverantör och tillämpliga konsumentvillkor innan du bekräftar. Inga återkommande betalningar startar utan ditt uttryckliga godkännande.
+
 Vid försenad betalning kan vi ta ut dröjsmålsränta och påminnelseavgift med de belopp lagen tillåter. För konsumenter tar vi inte ut påminnelseavgift som överstiger det lagstadgade maximibeloppet, och vi pausar arbetet först efter att ha lämnat ett meddelande och en skälig möjlighet att betala.
 
 <!-- id: delivery -->
@@ -107,6 +109,9 @@ Komponenter, verktyg, bibliotek och ramverk som vi tar med oss till ett projekt 
 Projekt bygger ofta på tredjepartstjänster — drift, betalning, e-post, AI-modeller, databaser — och på komponenter med öppen källkod eller kommersiella komponenter. Vilka som används anges i erbjudandet eller i den tekniska dokumentationen.
 
 Tredjepartstjänster regleras av sina egna villkor och kan ändra priser, gränser eller tillgänglighet. Vi väljer dem noggrant och informerar om väsentliga ändringar som påverkar din leverans, men vi kontrollerar dem inte och kan inte garantera deras framtida beteende. Om en tredjepartstjänst slutar fungera eller avvecklas hjälper vi dig att migrera inom ramen för ett separat avtal.
+
+Om Stilledev får ersättning för en hänvisning till en samarbetspartner, till exempel HostHuset, påverkar ersättningen inte det pris som partnern tar ut av dig. Partnern ansvarar för sina egna tjänster, priser, förnyelser, betalningar och uppsägningsvillkor. Eventuell hänvisningsersättning och eventuella separata kampanj- eller hostingavtal beskrivs där länken eller erbjudandet visas. Stilledev blir inte part i ditt avtal med leverantören.
+
 
 Komponenter med öppen källkod används enligt sina egna licenser. När en licens kräver att upphovsman anges eller att källkod publiceras framgår det av det tredjepartsmeddelande som följer leveransen.
 
