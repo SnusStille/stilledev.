@@ -99,35 +99,35 @@ let mode = "chat",
   queued;
 const products = {
   chat: [
-    "01　/　BudAI",
+    "#1　/　BudAI",
     "Imagine it. <em>Build it.</em>",
     "From a first question to a working prototype, clear plan or next step.",
     "What are you imagining?",
     ["I am planning a 2D puzzle game and need help deciding where to start.", "I have an app idea and want to explore the key features.", "Explain how this code works and suggest a next step."],
   ],
   build: [
-    "01　/　BudAI Build",
+    "#1　/　BudAI Build",
     "Start with <em>an idea.</em>",
     "Describe a website. Watch it take shape, then refine the details.",
     "A Nordic bakery with a quiet editorial layout…",
     ["A bakery in Malmö", "A design portfolio", "A jazz festival"],
   ],
   automate: [
-    "03　/　Automate",
+    "#3　/　Automate",
     "Less repetition. <em>More possibilities.</em>",
     "What do you do over and over? Let’s find a simpler way.",
     "Every week I have to…",
     ["Follow up leads", "Sort support emails", "Connect Discord"],
   ],
   scan: [
-    "04　/　Scan",
+    "#4　/　Scan",
     "Discover <em>what’s missing.</em>",
     "A free check of one public page. No account needed.",
     "https://your-website.se",
     ["www.stilledev.se", "stillemaklarna.vercel.app"],
   ],
   quick: [
-    "02　/　Quick Fixes",
+    "#2　/　Quick Fixes",
     "One small <em>fix.</em>",
     "A domain, email or a computer problem. Tell Oliver what you need.",
     "What’s not working?",
@@ -492,7 +492,7 @@ function showReport() {
   $("#extra").innerHTML = "";
   $("#suggest").innerHTML = "";
   $("#report").innerHTML =
-    '<div class="line"><small>04 / Free scan</small>' +
+    '<div class="line"><small>#4 / Free scan</small>' +
     button("new", "New scan +") +
     "</div><h2>" +
     esc(new URL(r.url).hostname) +

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 
-import { computed, ref } from "vue";
+import { computed, nextTick, ref, watch } from "vue";
 import { t } from "../i18n/utils/translate";
 import { useHeaderTheme } from "../composables/useHeaderTheme";
 
@@ -10,7 +10,7 @@ import ArrowRight from "./icons/ArrowRight.vue";
 import { useRouter } from "../composables/useRouter";
 import { howlerUnlocked, soundsEnabled, toggleSounds } from "../features/sounds/composables/useHowler";
 import { lenis } from "../composables/useScroll";
-import { ROUTE_TRANSITION_DURATION } from "../composables/useProjectTransition";
+import { isTransitioning } from "../composables/useProjectTransition";
 
 const sceneWave = "/assets/images/ui/scene-wave.svg";
 const router = useRouter();
@@ -32,12 +32,18 @@ const { isDarkTheme } = useHeaderTheme({
 });
 
 const handleBackClick = () => {
-  // A project can be opened directly, from a deep history stack, or after
-  // another project. Always return to Work rather than guessing via history.back().
+  // Never depend on browser history: the project may have been opened directly.
+  // The route observer applies pushState on the next microtask; scrolling before
+  // that update can target the fixed project overlay instead of Work.
+  if (projectId.value === null) return;
   router.push("/oliver-stille");
-  lenis.value?.scrollTo(0, { immediate: true });
-  window.setTimeout(() => lenis.value?.scrollTo(0, { immediate: true }), ROUTE_TRANSITION_DURATION + 60);
 };
+
+watch([projectId, isTransitioning], async ([nextProjectId, moving]) => {
+  if (nextProjectId !== null || moving) return;
+  await nextTick();
+  window.requestAnimationFrame(() => lenis.value?.scrollTo(0, { immediate: true }));
+});
 
 const classNames = computed(() => {
   return {

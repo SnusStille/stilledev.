@@ -4,7 +4,7 @@ export default {
   title: "BudAI",
   theme: "dark",
   tags: ["javascript"],
-  description: import.meta.env.VITE_STILLE_ECOSYSTEM === "development" ? "01 / Von der Idee zur Website. Stelle eine Frage oder erstelle deine eigene Website mit BudAI." : "BudAI ist der Assistent auf der Stilledev-Website. Besucher können Fragen zum Studio stellen oder eine Idee besprechen. Ein separates Formular ist für private Nachrichten ans Studio gedacht.",
+  description: import.meta.env.VITE_STILLE_ECOSYSTEM === "development" ? "#1 / Von der Idee zur Website. Stelle eine Frage oder erstelle deine eigene Website mit BudAI." : "BudAI ist der Assistent auf der Stilledev-Website. Besucher können Fragen zum Studio stellen oder eine Idee besprechen. Ein separates Formular ist für private Nachrichten ans Studio gedacht.",
   components: [
     {
       type: "media",

@@ -130,7 +130,7 @@ onBeforeUnmount(() => {
 <template>
   <section class="studio-sky studio-hero">
     <div class="story">
-      <p class="label"><i></i>{{ quick ? "03" : "02" }}　/　Powered by BudAI</p>
+      <p class="label"><i></i>#{{ quick ? "3" : "2" }}　/　Powered by BudAI</p>
       <h1>{{ quick ? "Quick" : "Custom" }}<br>{{ quick ? "Fixes" : "Development" }}<span>.</span></h1>
       <p class="lead">{{ content.description }}</p>
       <div class="actions">
