@@ -4,11 +4,21 @@ import { createHash } from "node:crypto";
 import { db } from "../../lib/supabase.mjs";
 const home = "https://www.stilledev.se/ecosystem/";
 const plans = ["Plus", "Pro"];
+const apiOptions = { maxNetworkRetries: 1, timeout: 8500 };
+const verifier = new Stripe(null, {
+  authenticator: async () => {
+    throw Error("Signature verification only");
+  },
+});
+
 export function commercialConfig(env = process.env) {
+  const key = env.BUDAI_LIVE_KEY?.trim(),
+    secret = env.BUDAI_LIVE_WEBHOOK_SECRET?.trim();
+  const portal = env.BUDAI_LIVE_PORTAL?.trim();
   if (
     env.VERCEL_ENV !== "production" ||
-    !/^rk_live_/.test(env.BUDAI_LIVE_KEY || "") ||
-    !/^whsec_/.test(env.BUDAI_LIVE_WEBHOOK_SECRET || "")
+    !/^rk_live_[A-Za-z0-9_]+$/.test(key || "") ||
+    !/^whsec_[A-Za-z0-9_]+$/.test(secret || "")
   )
     return null;
   try {
@@ -26,15 +36,14 @@ export function commercialConfig(env = process.env) {
     if (prices.Plus.id === prices.Pro.id) return null;
     return {
       prices,
-      secret: env.BUDAI_LIVE_WEBHOOK_SECRET,
+      secret,
+      portal: /^bpc_[A-Za-z0-9]+$/.test(portal || "") ? portal : null,
       selling:
         env.BUDAI_LIVE_SALES === "enabled" &&
+        /^bpc_[A-Za-z0-9]+$/.test(portal || "") &&
         ["no_vat", "inclusive"].includes(env.BUDAI_LIVE_TAX),
       tax: env.BUDAI_LIVE_TAX,
-      api: new Stripe(env.BUDAI_LIVE_KEY, {
-        maxNetworkRetries: 1,
-        timeout: 8500,
-      }),
+      api: new Stripe(key, apiOptions),
     };
   } catch {
     return null;
@@ -51,16 +60,59 @@ function valid(price, expected) {
   );
 }
 export async function customerPortal(cfg, id) {
-  if (!id) throw Error();
-  return (
-    await cfg.api.billingPortal.sessions.create({
-      customer: id,
-      return_url: home,
-    })
-  ).url;
+  if (!id || !cfg?.portal) throw Error();
+  const session = await cfg.api.billingPortal.sessions.create({
+    customer: id,
+    configuration: cfg.portal,
+    return_url: home + "?billing=portal",
+  });
+  if (!session.livemode || session.customer !== id || !session.url)
+    throw Error();
+  return session.url;
+}
+
+// Verify the production credential against both exact prices and the selected
+// portal without creating any customers, sessions, invoices or subscriptions.
+export async function inspectBilling(cfg) {
+  if (!cfg?.portal) return "incomplete";
+  const prices = await Promise.all(
+    plans.map((k) => cfg.api.prices.retrieve(cfg.prices[k].id)),
+  );
+  if (
+    prices.some(
+      (p, i) =>
+        !p.active ||
+        !valid(p, cfg.prices[plans[i]]) ||
+        (cfg.tax === "inclusive" && p.tax_behavior !== "inclusive"),
+    )
+  )
+    return "price mismatch";
+  const portal = await cfg.api.billingPortal.configurations.retrieve(
+    cfg.portal,
+  );
+  const f = portal.features;
+  if (
+    !portal.livemode ||
+    !portal.active ||
+    portal.id !== cfg.portal ||
+    !f.invoice_history?.enabled ||
+    !f.payment_method_update?.enabled ||
+    !f.subscription_cancel?.enabled ||
+    f.subscription_cancel.mode !== "at_period_end" ||
+    f.subscription_update?.enabled
+  )
+    return "portal mismatch";
+  return "verified";
 }
 export async function liveCheckout(store, user, cfg, tier, now = Date.now()) {
-  if (!cfg?.selling || !plans.includes(tier) || !user?.email) throw Error();
+  if (
+    !cfg?.selling ||
+    !cfg.portal ||
+    !plans.includes(tier) ||
+    !user?.email ||
+    !["inclusive", "no_vat"].includes(cfg.tax)
+  )
+    throw Error();
   const api = cfg.api,
     expected = cfg.prices[tier];
   const price = await api.prices.retrieve(expected.id);
@@ -92,7 +144,16 @@ export async function liveCheckout(store, user, cfg, tier, now = Date.now()) {
     await api.checkout.sessions.list({ customer, status: "open", limit: 1 })
   ).data[0];
   if (existing) {
-    if (existing.metadata?.price === price.id && existing.url)
+    if (
+      existing.livemode &&
+      existing.mode === "subscription" &&
+      existing.client_reference_id === user.id &&
+      existing.customer === customer &&
+      existing.metadata?.app === "budai" &&
+      existing.metadata.price === price.id &&
+      existing.metadata.tax === cfg.tax &&
+      existing.url
+    )
       return existing.url;
     throw Object.assign(
       Error("Finish or close the previous checkout before switching plans."),
@@ -111,17 +172,42 @@ export async function liveCheckout(store, user, cfg, tier, now = Date.now()) {
       client_reference_id: user.id,
       integration_identifier: "budai_" + suffix,
       line_items: [{ price: price.id, quantity: 1 }],
-      metadata: { price: price.id, app: "budai" },
-      subscription_data: { metadata: { app: "budai", account: user.id } },
+      metadata: {
+        price: price.id,
+        app: "budai",
+        tax: cfg.tax,
+        buyer: "consumer",
+      },
+      subscription_data: {
+        metadata: { app: "budai", account: user.id, tax: cfg.tax },
+        ...(cfg.tax === "no_vat"
+          ? {
+              invoice_settings: {
+                footer:
+                  "Försäljningen är undantagen från momsplikt på grund av låg årsomsättning.",
+              },
+            }
+          : {}),
+      },
       customer_update: { address: "auto" },
       billing_address_collection: "required",
+      allow_promotion_codes: false,
+      adaptive_pricing: { enabled: false },
       ...(cfg.tax === "inclusive" ? { automatic_tax: { enabled: true } } : {}),
       success_url: home + "?billing=return",
       cancel_url: home + "?billing=cancel",
     },
     { idempotencyKey: key },
   );
-  if (!session.livemode || !session.url) throw Error();
+  if (
+    !session.livemode ||
+    !session.url ||
+    session.customer !== customer ||
+    session.client_reference_id !== user.id ||
+    session.currency !== "sek" ||
+    session.amount_total !== expected.sek * 100
+  )
+    throw Error();
   return session.url;
 }
 const row = async (io, area, id) => {
@@ -141,15 +227,21 @@ export async function receiveLive(
   cfg = commercialConfig(),
   io = db,
 ) {
-  if (!cfg) return 503;
-  const { api, secret, prices } = cfg;
+  const secret =
+    cfg?.secret ||
+    (process.env.VERCEL_ENV === "production" &&
+      process.env.BUDAI_LIVE_WEBHOOK_SECRET?.trim());
+  if (!secret) return 503;
   let event;
   try {
-    event = api.webhooks.constructEvent(raw, signature, secret, 300);
+    event = verifier.webhooks.constructEvent(raw, signature, secret, 300);
   } catch {
     return 400;
   }
   if (!event.livemode || !event.data.object.livemode) return 400;
+  // Return a retryable failure if Stripe sent a real event during key rotation.
+  if (!cfg) return 503;
+  const { api, prices } = cfg;
   const { type, data, id } = event,
     obj = data.object;
   const risk = [

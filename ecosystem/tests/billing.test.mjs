@@ -10,6 +10,8 @@ import {
 } from "../server/sandbox.mjs";
 import {
   commercialConfig,
+  customerPortal,
+  inspectBilling,
   liveCheckout,
   receiveLive,
 } from "../server/commercial.mjs";
@@ -196,7 +198,14 @@ test("Production path uses validated monthly prices and a single customer, never
         list: async () => ({ data: [] }),
         create: async (v) => {
           issued = v;
-          return { url: "https://example.test/", livemode: true };
+          return {
+            url: "https://example.test/",
+            livemode: true,
+            customer: cust,
+            client_reference_id: uid,
+            currency: "sek",
+            amount_total: 11000,
+          };
         },
       },
     },
@@ -223,7 +232,14 @@ test("Production path uses validated monthly prices and a single customer, never
       }),
     },
   };
-  const cfg = { prices, api, selling: true, secret, tax: "no_vat" },
+  const cfg = {
+      prices,
+      api,
+      selling: true,
+      secret,
+      tax: "no_vat",
+      portal: "bpc_test",
+    },
     u = { id: uid, email: "account@example.invalid" };
   io.put("users", uid, u);
   await assert.rejects(() => liveCheckout(io, u, cfg, "Pro"));
@@ -233,6 +249,16 @@ test("Production path uses validated monthly prices and a single customer, never
   await liveCheckout(io, u, cfg, "Plus");
   assert.equal(issued.mode, "subscription");
   assert.equal(issued.customer, cust);
+  assert.match(issued.subscription_data.invoice_settings.footer, /undantagen/);
+  assert.equal(issued.automatic_tax, undefined);
+  assert.equal(issued.metadata.buyer, "consumer");
+  assert.equal(issued.allow_promotion_codes, false);
+  await assert.rejects(() =>
+    liveCheckout(io, u, { ...cfg, tax: "inclusive" }, "Plus"),
+  );
+  await assert.rejects(() =>
+    liveCheckout(io, u, { ...cfg, portal: null }, "Plus"),
+  );
   assert.equal(issued.line_items[0].price, p.id);
   assert.equal(io.get("billing", uid), undefined);
   const send = (...args) => receiveLive(...signed(...args), cfg, io);
@@ -249,4 +275,98 @@ test("Production path uses validated monthly prices and a single customer, never
   assert.equal(io.get("billing", uid).tier, "Free");
   await send("again", "invoice.paid", { subscription: sub }, true);
   assert.equal(io.get("billing", uid).status, "review");
+});
+
+test("A restricted production key and a webhook alone cannot enable sales", () => {
+  const params = {
+    VERCEL_ENV: "production",
+    BUDAI_LIVE_PRICES: JSON.stringify(prices),
+    BUDAI_LIVE_KEY: ["rk", "live", randomBytes(24).toString("hex")].join("_"),
+    BUDAI_LIVE_WEBHOOK_SECRET: secret,
+    BUDAI_LIVE_PORTAL: "bpc_12345",
+  };
+  assert.equal(commercialConfig(params).selling, false);
+  assert.equal(commercialConfig({ ...params, VERCEL_ENV: "preview" }), null);
+  assert.equal(
+    commercialConfig({ ...params, BUDAI_LIVE_SALES: "enabled" }).selling,
+    false,
+  );
+  const ready = {
+    ...params,
+    BUDAI_LIVE_SALES: "enabled",
+    BUDAI_LIVE_TAX: "no_vat",
+  };
+  assert.equal(commercialConfig(ready).selling, true);
+  assert.equal(
+    commercialConfig({ ...ready, BUDAI_LIVE_PORTAL: "" }).selling,
+    false,
+  );
+  assert.equal(
+    commercialConfig({ ...ready, BUDAI_LIVE_KEY: "sk_test_mock" }),
+    null,
+  );
+  assert.equal(
+    commercialConfig({ ...ready, BUDAI_LIVE_TAX: "unknown" }).selling,
+    false,
+  );
+});
+test("Billing checks read both prices and bind portal sessions to the right customer and policy", async () => {
+  const portal = "bpc_example";
+  const settings = {
+    id: portal,
+    active: true,
+    livemode: true,
+    features: {
+      invoice_history: { enabled: true },
+      payment_method_update: { enabled: true },
+      subscription_cancel: { enabled: true, mode: "at_period_end" },
+      subscription_update: { enabled: false },
+    },
+  };
+  const cfg = {
+    prices,
+    portal,
+    tax: "no_vat",
+    api: {
+      prices: {
+        retrieve: async (id) => {
+          const tier = id.split("_")[1];
+          return price(tier, prices[tier].sek * 100, true);
+        },
+      },
+      billingPortal: {
+        configurations: { retrieve: async () => settings },
+        sessions: {
+          create: async (input) => {
+            assert.equal(input.configuration, portal);
+            assert.equal(input.customer, cust);
+            assert.equal(
+              input.return_url,
+              "https://www.stilledev.se/ecosystem/?billing=portal",
+            );
+            return {
+              customer: cust,
+              url: "https://example.invalid/portal",
+              livemode: true,
+            };
+          },
+        },
+      },
+    },
+  };
+  assert.equal(await inspectBilling(cfg), "verified");
+  assert.equal(
+    await customerPortal(cfg, cust),
+    "https://example.invalid/portal",
+  );
+  settings.features.subscription_cancel.mode = "immediately";
+  assert.equal(await inspectBilling(cfg), "portal mismatch");
+  cfg.api.prices.retrieve = async () => price("Plus", 11000, false);
+  assert.equal(await inspectBilling(cfg), "price mismatch");
+  cfg.api.billingPortal.sessions.create = async () => ({
+    customer: "cus_other",
+    livemode: true,
+    url: "https://example.invalid/",
+  });
+  await assert.rejects(() => customerPortal(cfg, cust));
 });

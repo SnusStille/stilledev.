@@ -817,6 +817,19 @@ function sandboxReceipt(pending=false){
     (sub?'<a target="_blank" rel="noopener noreferrer" href="https://dashboard.stripe.com/test/subscriptions/'+encodeURIComponent(sub.sub)+'">Manage in Stripe ↗</a>':'')+
     button("refresh-billing","Refresh status","","outline")+'</div>';
 }
+function billingStatus(pending){
+  if(state.sandbox || (!state.live && pending)) return sandboxReceipt(pending);
+  const b=state.billing;
+  if(!b && !pending)return "<p>No subscription</p>";
+  const labels={canceled:"Subscription cancelled",review:"Payment under review",incomplete:"Waiting for payment",incomplete_expired:"Checkout expired",past_due:"Payment overdue",unpaid:"Payment required",paused:"Subscription paused"};
+  const active=b?.status==="active"&&b.end>Date.now()&&b.tier!=="Free";
+  const title=active?"BudAI "+esc(b.tier):pending&&!b?.subscription?"Waiting for Stripe confirmation":labels[b?.status]||"Checking your payment";
+  const date=active?new Date(b.end).toLocaleDateString("en-GB",{dateStyle:"medium"}):"";
+  return '<div class="test-receipt" role="status"><small>Subscription</small><strong>'+title+"</strong>"+
+    (active?"<p>"+(b.cancels?"Access ends "+date:money(b.amount)+" · Renews "+date)+"</p>":"")+
+    (b?.status==="review"?'<a href="mailto:info@stilledev.se">Contact Stilledev</a>':"")+
+    button("refresh-billing","Refresh status","","outline")+"</div>";
+}
 function account(register = false, pending=false) {
   signup = register;
   if (!state.guest)
@@ -827,16 +840,16 @@ function account(register = false, pending=false) {
         " · BudAI " +
         esc(state.tier) +
         "</p>" +
-        (state.live&&pending&&!state.billing?.subscription?'<div class="test-receipt" role="status">Waiting for Stripe confirmation.'+button("refresh-billing","Refresh status","","outline")+'</div>':state.sandbox||(!state.live&&pending)?sandboxReceipt(pending):"<p>"+esc(state.billing?.status || "No subscription")+"</p>") +
+        billingStatus(pending) +
         (state.billing
           ? button("portal", "Manage billing ↗", "", "outline")
           : "") +
-        state.invoices
+        state.invoices.filter(x=>typeof x.url==="string"&&x.url.startsWith("https://invoice.stripe.com/"))
           .map(
             (x) =>
               '<a href="' +
               esc(x.url) +
-              '">Receipt · ' +
+              '" target="_blank" rel="noopener noreferrer">Invoice · ' +
               money(x.paid / 100) +
               " ↗</a>",
           )
@@ -1007,9 +1020,9 @@ function checkoutReview() {
   if(state.live){
     return modal("BudAI "+tier,
       '<div class="test-receipt"><small>Personal subscription</small><strong>'+money(p.price)+' / month</strong>'+
-      '<p>'+p.messages+' replies and '+p.builds+' website drafts per month.</p></div>'+
+      '<p>'+(state.tax==="inclusive"?"VAT included.":"Exempt from VAT.")+' '+p.messages+' replies and '+p.builds+' website drafts per month.</p></div>'+
       (state.guest ? button("register","Create account or sign in","","pill"):
-      '<form data-form="pay"><p>Stilledev charges '+money(p.price)+' today and every month until you cancel. Manage or cancel in your account. <a href="/legal/purchase" target="_blank" rel="noopener">Purchase terms</a></p>'+
+      '<form data-form="pay"><p>Pay '+money(p.price)+' today and every month until you cancel. Cancel in your account to stop the next renewal. You keep access through the paid period. <a href="/legal/purchase" target="_blank" rel="noopener">Purchase terms</a></p>'+
       check("personal","I am buying as a private individual.",true)+check("renew","I accept the purchase terms and monthly renewal.",true)+
       '<button class="pill">Continue to Stripe '+icon("next")+'</button></form>')+
       button("quote","Buying for a company? Request a quote"));
@@ -1428,7 +1441,7 @@ async function submit(f) {
   if (action === "pay") {
     const [tier, period] = choice.split(":");
     location.assign(
-      (await request("checkout", { tier, period, ref: b.ref, renew:b.renew==="on", live:!!state.live, personal:b.personal==="on", total:state.plans[tier].price })).url,
+      (await request("checkout", { tier, period, ref: b.ref, renew:b.renew==="on", live:!!state.live, personal:b.personal==="on", total:state.plans[tier].price, tax:state.tax })).url,
     );
     return;
   }

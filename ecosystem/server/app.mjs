@@ -340,6 +340,7 @@ export async function createApp(store = open()) {
           invoices: store.rows("invoices:" + uid),
           hosted: !!store.hosted,
           live: !!live?.selling,
+          tax: live?.selling ? live.tax : null,
           payments: store.hosted ? !!links || !!live?.selling : !!stripe() && config.features.checkout,
           sandbox: sandbox || null,
         });
@@ -549,7 +550,7 @@ export async function createApp(store = open()) {
       }
       if(store.hosted && action==="checkout" && live?.selling){
         requireThat(user && b.period==="month" && b.renew===true && b.personal===true &&
-          b.live===true && ["Plus","Pro"].includes(b.tier) && b.total===prices[b.tier].price,
+          b.live===true && b.tax===live.tax && ["Plus","Pro"].includes(b.tier) && b.total===prices[b.tier].price,
           400,"Review the current subscription terms and price.");
         await rate("billing:"+uid,5);
         return done({url:await liveCheckout(store,user,live,b.tier)});
