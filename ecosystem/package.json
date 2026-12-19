@@ -18,8 +18,12 @@
     "highlight.js": "^11.13.0",
     "ipaddr.js": "^2.5.0",
     "marked": "^18.4.2",
+    "openid-client": "^6.9.1",
     "prettier": "^3.10.3",
     "stripe": "^23.4.0",
     "undici": "^8.14.1"
+  },
+  "devDependencies": {
+    "jose": "^6.3.1"
   }
 }

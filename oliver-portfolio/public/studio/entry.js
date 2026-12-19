@@ -11,7 +11,12 @@ window.quickFixProject = {
     video:{url:"/oliver-profile/studio/pulse.mp4",thumbnail:"/oliver-profile/studio/pulse.jpg"}
 };
 // The scene prepends each item, so register them in reverse reading order.
-window.ecosystemProjects = [window.quickFixProject, window.studioProject, {
+window.ecosystemProjects = [{
+    name:"Launch Check",slug:"launch-check",clientName:"Stilledev",priority:3,
+    description:"04  /  Six checks and a launch calendar for a website, store or app.",
+    completionDate:"2027-01-01",tags:"Launch, Planning",uiColor:"a2eddb",
+    video:{url:"/oliver-profile/studio/launch.mp4",thumbnail:"/oliver-profile/studio/launch.jpg"}
+}, window.quickFixProject, window.studioProject, {
     name:"BudAI",slug:"budai",mode:"chat",clientName:"Stilledev",priority:0,
     description:"01  /  Build a site, explore an automation or scan a page with BudAI.",
     completionDate:"2027-01-01",tags:"AI, Development",uiColor:"9ce7da",
@@ -42,6 +47,11 @@ function bind() {
         const product = window.ecosystemProjects.find(v => v.slug === data?.perma);
         button.hidden = !product;
         if (!product) return;
+        if (product.slug === "launch-check") {
+            button.firstChild.nodeValue = "Plan launch　";
+            button.href = "/oliver-stille/project/launch-check";
+            return;
+        }
         button.firstChild.nodeValue = product.mode ? "Open BudAI　" : "Start with BudAI　";
         button.href = product.mode ? "/ecosystem/?mode=" + product.mode
             : "/oliver-profile/studio/" + (product === window.quickFixProject ? "quick-fixes" : "brief") + ".html";

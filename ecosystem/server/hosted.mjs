@@ -9,7 +9,7 @@ import { verifySession } from "../../lib/session.mjs";
 import { COOKIE } from "../../lib/release.mjs";
 
 const hash = (v) => createHash("sha256").update(v).digest("hex");
-const allowed = new Set("state register login logout delete-account click report read search rename delete save restore export submit ask admin/overview admin/settings admin/user admin/partner".split(" "));
+const allowed = new Set("state register login google-start google-finish logout delete-account click report read search rename delete save restore export submit ask admin/overview admin/settings admin/user admin/partner".split(" "));
 
 // Only the server can call these RPCs. The snapshot is specific to one session
 // and is discarded at the end of the invocation, even on a warm instance.
@@ -91,12 +91,21 @@ async function handle(req,res,action) {
     const sid=hash(cookie(req,"__Host-eco_sid")||"");
     const mail=typeof b.email==="string"?b.email.trim().toLowerCase().slice(0,254):"";
     const records=await db.insert("rpc/stille_eco_load",{
-      sid,action,mail:["login","register"].includes(action)?mail:"",
+      sid,action:action==="google-finish"?"register":action,mail:["login","register"].includes(action)?mail:"",
       item:String(b.id||"").trim().slice(0,64),
       report:String(b.report||"").trim().slice(0,64),admin_view
     });
     const data=snapshot(records,sid,(key,n,t)=>key.startsWith("request:")?true:count(key,n,t),
       input=>db.insert("rpc/stille_eco_commit",input));
+    // Resolve only the email from the verified ID token, never the request.
+    data.googleAccount = async email => {
+      const rows=await db.insert("rpc/stille_eco_load",{sid,action:"login",mail:email,item:"",report:"",admin_view:false});
+      const id=rows.find(([area,k])=>area==="emails"&&k===email)?.[2];
+      if(!id)return null;
+      const user=rows.find(([area,k])=>area==="users"&&k===id)?.[2];
+      if(!user)throw Error();
+      return user;
+    };
     const app=await createApp(data);
     return await app({
       method:"POST",headers:{host:new URL(base).host,origin:base,"content-type":"application/json",cookie:header(req,"cookie")||""},

@@ -302,6 +302,7 @@ for (const pathname of [
         (await run("/work/custom-websites", {headers:HTML}))?.headers.get("location")==="/work?locked=1");
     for(const id of ["scan","automate"]) for(const base of ["/work/","/oliver-stille/project/"])
         check("BudAI prelaunch "+base+id,(await run(base+id,{headers:HTML}))?.headers.get("location")==="/work?locked=1");
+    check("Launch Check remains gated",(await run("/work/launch-check",{headers:HTML}))?.headers.get("location")==="/work?locked=1");
     check("Quick Fixes remains gated",(await run("/work/quick-fixes",{headers:HTML}))?.headers.get("location")==="/work?locked=1");
     const restrictedDocs = ["/ecosystem/", "/oliver-stille", "/oliver-stille/project/budai", "/work"];
     for (const pathname of restrictedDocs) {
@@ -324,6 +325,7 @@ for (const pathname of [
         "/ecosystem/app.js", "/ecosystem/style.css", "/ecosystem/index.html",
         "/oliver-profile/studio/brief.js",
         "/oliver-profile/studio/loom.mp4", "/oliver-profile/studio/pulse.mp4", "/oliver-profile/studio/quick-fixes.html",
+        "/oliver-profile/studio/launch.jpg","/oliver-profile/studio/launch.mp4",
         "/oliver-profile/studio/entry.js",
         "/assets/video/budai-showcase.mp4",
         "/assets/meta/stillemaklarna-social.jpg",
@@ -527,6 +529,7 @@ for (const pathname of [
     const labs = await run("/labs", { headers: HTML });
     check("Project 02 deep link opens the full project after launch",
         (await run("/work/custom-websites", {headers:HTML}))?.headers.get("location")==="/oliver-stille/project/custom-websites");
+    check("Launch Check detail",(await run("/work/launch-check",{headers:HTML}))?.headers.get("location")==="/oliver-stille/project/launch-check");
     check("BudAI detail",(await run("/work/budai",{headers:HTML}))?.headers.get("location")==="/oliver-stille/project/budai");
     for(const id of ["scan","automate"]) for(const base of ["/work/","/oliver-stille/project/"])
         check("BudAI tool "+base+id,(await run(base+id,{headers:HTML}))?.headers.get("location")==="/ecosystem/?mode="+id);

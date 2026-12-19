@@ -28,6 +28,7 @@ import {
   checkout,
   portal,
 } from "./payments.mjs";
+import { googleEnabled, beginGoogle, finishGoogle } from "./google.mjs";
 import { deliver } from "./requests.mjs";
 
 const random = () => randomBytes(32).toString("hex");
@@ -305,6 +306,8 @@ export async function createApp(store = open()) {
           .map(({ title, id, at, mode }) => ({ id, title, at, mode }));
         return done({
           email: user?.email,
+          google: googleEnabled(),
+          googleAccount: !!user?.googleId,
           owner: !!owner,
           tier,
           plan,
@@ -414,6 +417,40 @@ export async function createApp(store = open()) {
         store.del("sessions", hash(ua));
         return done({ ok: true });
       }
+      if (action === "google-start" || action === "google-finish") {
+        requireThat(googleEnabled(),503,"Google sign-in is unavailable. Use email instead.");
+        requireThat(guest && valid,403);
+        await rate("auth:" + ip,12,900);
+        if(action==="google-start"){
+          const {url,transaction}=await beginGoogle(base);
+          store.put("sessions",hash(ua),{...session,google:transaction});
+          return done({url});
+        }
+        let profile;
+        try { profile=await finishGoogle(base,session.google,b); }
+        catch {return done({error:"Google sign-in expired or could not be verified. Try again."},403);}
+        const email=emailOf(profile.email);
+        const account=store.hosted ? await store.googleAccount(email)
+          : store.get("users",store.get("emails",email)||"");
+        if(account){
+          // Never merge by email. A password account or a reassigned address
+          // is not proof of ownership of an existing Google identity.
+          requireThat(!account.disabled && account.googleId===profile.subject,403,
+            "This address already has an account. Use its original sign-in method.");
+          setSession(account.id);
+        } else {
+          available("registration");
+          const id=randomUUID();
+          store.transaction(()=>{
+            store.put("users",id,{id,email,googleId:profile.subject,at:now(),beta:false});
+            store.put("emails",email,id);
+            for(const t of store.rows(scope))store.put("chats:"+id,t.id,t);
+            store.wipe(scope);
+          });
+          setSession(id);
+        }
+        return done({ok:true});
+      }
       if (action === "register" || action === "login") {
         await rate("auth:" + ip, 12, 900);
         const email = emailOf(b.email),
@@ -448,7 +485,7 @@ export async function createApp(store = open()) {
         } else {
           requireThat(
             account &&
-              !account.disabled &&
+              !account.disabled && !account.googleId &&
               timingSafeEqual(digest, Buffer.from(account.digest, "hex")),
             403,
             "Unable to sign in.",
@@ -465,7 +502,10 @@ export async function createApp(store = open()) {
           409,
           "Cancel active subscriptions first.",
         );
-        requireThat(
+        if(user.googleId) {
+          requireThat(session.expires-Date.now()>86400000-300000 && b.email===user.email,
+            403,"Sign out and sign back in with Google, then confirm your email within five minutes.");
+        } else requireThat(
           timingSafeEqual(
             await passwordHash(clean(b.password, 180, 12), user.salt),
             Buffer.from(user.digest, "hex"),

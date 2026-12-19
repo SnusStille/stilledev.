@@ -568,7 +568,7 @@ async function handle(request) {
         if (!preLaunch || await hasDeveloperSession(request)) return labsRedirect("/ecosystem/?mode=" + pathname.split("/").pop());
         return labsRedirect("/work?locked=1");
     }
-    if (["/work/custom-websites","/work/quick-fixes","/work/budai"].includes(pathname)) {
+    if (["/work/custom-websites","/work/quick-fixes","/work/launch-check","/work/budai"].includes(pathname)) {
         if (!preLaunch || await hasDeveloperSession(request)) return labsRedirect("/oliver-stille/project/" + pathname.slice(6));
         return labsRedirect("/work?locked=1");
     }

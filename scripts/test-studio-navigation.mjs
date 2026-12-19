@@ -32,8 +32,8 @@ assert.equal(changes.filter(([k])=>k==="Work/project").length,2);
 const source=file("oliver-portfolio/public/studio/entry.js","utf8"),window={};
 vm.runInNewContext(source.slice(0,source.indexOf("window.dispatchEvent")),{window});
 const cards=[...window.ecosystemProjects].reverse();
-assert.deepEqual(cards.map(x=>x.name),["BudAI","Custom Development","Quick Fixes"]);
-assert.deepEqual(cards.map(x=>x.description.slice(0,2)),["01","02","03"]);
+assert.deepEqual(cards.map(x=>x.name),["BudAI","Custom Development","Quick Fixes","Launch Check"]);
+assert.deepEqual(cards.map(x=>x.description.slice(0,2)),["01","02","03","04"]);
 console.log("Scene close, keyboard access and project order passed");
 
 // A stale route must never leave the action for a closed project on screen.
@@ -48,6 +48,7 @@ const page = {
 };
 vm.runInNewContext(source,{window:{AppState:state,dispatchEvent(){}}, document:page,Event});
 for (const [perma, href] of [
+  ["launch-check","/oliver-stille/project/launch-check"],
   ["budai","/ecosystem/?mode=chat"],
   ["quick-fixes","/oliver-profile/studio/quick-fixes.html"],
   ["custom-websites","/oliver-profile/studio/brief.html"]
@@ -61,3 +62,14 @@ for (const [perma, href] of [
 show({perma:"scan"});
 assert.equal(action.hidden,true);
 console.log("Scene actions follow the open project");
+
+// The two navigation capsules must share the Labs stylesheet and audio control.
+for(const filename of ["oliver-portfolio/index.html","ecosystem/client/index.html"])
+  assert.match(file(filename,"utf8"),/stilledev-scene-nav\.css\?v=1/);
+for(const filename of ["oliver-portfolio/src/components/Header.vue","ecosystem/client/index.html"]){
+  const nav=file(filename,"utf8").match(/<nav class="stilledev-scene-nav"[\s\S]*?<\/nav>/)?.[0];
+  assert.ok(nav);
+  assert.match(nav,/href="\/">Home[\s\S]*data-portfolio-sound[\s\S]*Toggle audio[\s\S]*href="\/#contact">Contact/);
+}
+assert.doesNotMatch(scene,/frameEstate|gothenburg-estate/);
+console.log("Shared Labs navigation and Sweden scene passed");

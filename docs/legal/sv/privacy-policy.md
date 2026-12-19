@@ -61,7 +61,11 @@ Ljudinställningen är en funktionell preferens, inte en spårningsidentifierare
 <!-- id: budai -->
 ## 5. BudAI och AI-assistenten
 
-**BudAI-arbetsytan.** Sessionskakan __Host-eco_sid håller dig inloggad i högst ett dygn. På webbplatsen lagrar vi e-postadress, lösenord i form av en saltad hash, samtal och projekt i Supabase. Vi använder uppgifterna för att leverera din tjänst. Gästsessionen löper ut efter ett dygn. Samtal på ditt konto finns kvar tills du raderar dem eller kontot. För att besvara en fråga behandlar Anthropic de senaste meddelandena, eventuella bilagor och relevant projektinformation. Undvik hemligheter och känsliga personuppgifter. Den separata lokala utvecklingsmiljön använder i stället eco_sid, lokal lagring och en lokalt körd modell när den valts.
+**BudAI-arbetsytan.** Sessionskakan __Host-eco_sid håller dig inloggad i högst ett dygn. På webbplatsen lagrar vi e-postadress, en saltad lösenordshash för konton med e-postinloggning, samtal och projekt i Supabase. Vi använder uppgifterna för att leverera din tjänst. Gästsessionen löper ut efter ett dygn. Samtal på ditt konto finns kvar tills du raderar dem eller kontot. För att besvara en fråga behandlar Anthropic de senaste meddelandena, eventuella bilagor och relevant projektinformation. Undvik hemligheter och känsliga personuppgifter. Den separata lokala utvecklingsmiljön använder i stället eco_sid, lokal lagring och en lokalt körd modell när den valts.
+
+**Google-inloggning.** När valet är tillgängligt kan du frivilligt logga in hos Google. Google får tekniska anslutningsuppgifter och ser att du använder BudAI. Vi kontrollerar svaret och lagrar din verifierade e-postadress och Googles kontoidentifierare för inloggning och kontosäkerhet tills du raderar kontot. Vi sparar inte Googles åtkomsttoken. BudAI skickar inga samtal till Google vid inloggningen.
+
+**Launch Check.** Dina markeringar och ditt datum behandlas i webbläsaren. Filer du laddar ned stannar hos dig. Om du öppnar en fråga i BudAI fylls projekttyp och valt steg i lokalt. Du skickar själv frågan.
 
 Scan hämtar en offentlig sida och ett urval av interna länkar. Använd bara sidor du får kontrollera. Frågeparametrar tas bort. Webbplatsen och eventuell nätverksproxy ser anropen. Om PageSpeed är aktiverat får även Google adressen. En fristående rapport löper ut efter en timme. Diskuterar du den med BudAI ingår den också i det samtalet. Först när du bekräftar en separat förfrågan delar du det valda samtalet, rapporten, dina krav, kontaktuppgifterna och AI-sammanfattningen med studion. Förfrågningar och användningsposter gallras automatiskt efter 90 dagar. Om du väljer att jämföra mätningar sparas webbadress, kontrollnamn, tider och storlek i fliken tills du tar bort referensen eller stänger fliken. Att radera chatten återkallar inte en inskickad förfrågan. Kontakta oss för att få den borttagen.
 
@@ -130,6 +134,7 @@ Vi håller antalet mottagare litet. Kategorierna är:
 | --- | --- | --- |
 | Vercel | Drift, tekniska loggar, förfrågningsdata | Personuppgiftsbiträde |
 | Resend | Namn, e-postadress och innehåll i meddelanden som skickas via kontaktformuläret | Personuppgiftsbiträde |
+| Google | Kontoidentifierare och verifierad e-post vid valfri Google-inloggning | Självständig personuppgiftsansvarig för sin inloggningstjänst |
 | Anthropic | Meddelandetext som skickas till BudAI | Personuppgiftsbiträde, eller självständigt ansvarig för sin egen säkerhetsverksamhet enligt sina villkor |
 | E-postleverantör | Korrespondens som skickas till och från info@stilledev.se | Personuppgiftsbiträde |
 | Redovisningsbyrå och ekonomisystem | Faktura- och bokföringsuppgifter | Personuppgiftsbiträde eller självständigt ansvarig enligt yrkesmässiga skyldigheter |

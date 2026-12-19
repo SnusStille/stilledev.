@@ -171,8 +171,6 @@ nav { gap: 10px; }
   left: 50%;
   transform: translateX(-50%);
 }
-.site-nav { margin-left: auto; gap: 18px; }
-.site-nav a { padding: 9px 8px; color: #b9c8ce; }
 nav button {
   padding: 11px 16px;
   gap: 8px;
@@ -894,8 +892,6 @@ main.results #workspace {
     width: 100%;
     gap: 3px;
   }
-  .site-nav {gap: 4px}
-  .site-nav a {font-size: 12px;padding: 8px 7px}
   nav button {
     font-size: 13px;
     padding: 8px 12px;
@@ -981,7 +977,7 @@ main.results #workspace {
     font-size: 11px;
     padding: 8px 10px;
   }
-  #suggest button:nth-child(3) {
+  #suggest button:nth-child(n+3) {
     display: none;
   }
   footer {
@@ -1239,8 +1235,53 @@ main.active #environment{display:none}
   #suggest button{padding:9px 10px;font-size:12px;min-height:36px}
   #suggest .clock{min-width:130px}
   #suggest:has(.clock) button:nth-child(4){display:none}
-  #suggest:has(.clock) button:nth-child(3){display:inline-flex}
+  #suggest:has(.clock) button:nth-child(n+3){display:inline-flex}
   #suggest:has(.clock){display:flex}
 }
 @media(max-height:740px){#intro{margin-top:clamp(80px,15dvh,140px)}#suggest:has(.clock) button:not(.clock){display:none}}
 @media(max-height:510px){#intro{margin-top:20px}#environment{display:none}}
+
+/* The capsule uses the Labs stylesheet, including its type scale and wave. */
+header .stilledev-scene-nav{margin-left:auto;letter-spacing:.02rem}
+header .stilledev-scene-nav :is(button,a){border-radius:0;gap:normal;justify-content:normal}
+header .stilledev-scene-nav button[aria-pressed=true]{background:none;color:inherit}
+@media(min-width:761px) and (max-width:950px){
+  header .account{gap:0}
+  .workspace-nav{gap:0;left:45%}
+  .workspace-nav button{padding-inline:8px}
+}
+@media(max-width:500px){
+  header .account{gap:2px}
+  header .account button{padding:9px 8px}
+}
+@media(max-width:374px){
+  header{padding-inline:6px}
+  header .account button{font-size:12px;padding-inline:5px}
+  header .account #account{max-width:57px;white-space:normal;line-height:1.04}
+}
+dialog:has(.auth){width:min(444px,94vw);background:#0b161b;border-color:#26363b}
+#panel:has(.auth){padding:34px clamp(21px,5vw,36px) 25px}
+#panel:has(.auth) .line{justify-content:center;text-align:center;padding-top:10px}
+#panel:has(.auth) h2{font-size:clamp(25px,6.6vw,34px);font-weight:500;letter-spacing:-.043em}
+#panel:has(.auth) [data-do=close]{position:absolute;right:9px;top:8px;padding:8px;min-height:35px}
+#panel .auth .google,#panel .auth .pill{width:100%;height:49px;gap:11px;font-size:15px;font-weight:540}
+#panel .auth .google{margin:24px 0 10px;background:#fff;color:#1f1f1f;border:1px solid #747775}
+#panel .auth .google:disabled{background:#e2e8e8;opacity:.72}
+#panel .auth .google-g{width:19px;height:19px;stroke:none;fill:revert}
+#panel .auth small{font-family:Inter,Arial,sans-serif;text-transform:none;letter-spacing:normal;display:block;color:#9daeb4;text-align:center;font-size:12px;line-height:1.55}
+#panel .auth .or{margin:16px 0;display:flex;align-items:center;gap:15px;font-size:13px;color:#93a5ac}
+.auth .or::before,.auth .or::after{content:"";height:1px;flex:1;background:var(--edge)}
+#panel .auth input{min-height:48px;border-radius:12px;background:#071015}
+#panel .auth input:focus{outline:1px solid #93dace}
+#panel .auth input[name=password]{padding-right:62px}
+.auth .pass-field{position:relative}
+#panel .auth .reveal{position:absolute;bottom:15px;right:0;height:47px;margin:0;padding:0 12px}
+#panel .auth .switch{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;font-size:14px;gap:4px;margin:11px 0;color:#a6b8bf}
+#panel .auth .switch button{color:var(--ice);padding-inline:4px}
+#panel .auth .pill{margin-top:5px}
+#panel .auth a{display:inline;padding:0;font:inherit;color:#c2d2d7;text-decoration:underline}
+#panel #error:empty{display:none}
+#editor .compare-slider{display:flex;align-items:center;gap:12px;padding:8px 17px;font:12px var(--mono);color:var(--ice)}
+#editor .compare-slider input{flex:1;min-width:45px;padding:0;accent-color:var(--ice);cursor:ew-resize}
+#editor .surface.comparing iframe{pointer-events:none}
+#editor .divider{position:absolute;inset:0 auto 0 50%;width:2px;background:#a0f4e3;box-shadow:0 0 6px #03121390;pointer-events:none}

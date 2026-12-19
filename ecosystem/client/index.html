@@ -6,12 +6,15 @@
       name="viewport"
       content="width=device-width,initial-scale=1,viewport-fit=cover"
     />
+    <meta name="referrer" content="no-referrer" />
     <meta name="robots" content="noindex,nofollow" />
     <meta name="theme-color" content="#060d12" />
     <link rel="icon" href="/assets/meta/stilledev-icon.svg" />
     <title>BudAI — Stilledev</title>
     <link rel="stylesheet" href="/oliver-profile/studio/atmosphere.css" />
     <link rel="stylesheet" href="/ecosystem/style.css" />
+    <link rel="stylesheet" href="/assets/css/stilledev-scene-nav.css?v=1" />
+    <script src="/assets/js/stilledev-preferences.js" defer></script>
     <script type="module" src="/ecosystem/app.js"></script>
   </head>
   <body>
@@ -25,8 +28,11 @@
         <button data-go="automate">Automate</button>
         <button data-go="scan">Scan</button>
       </nav>
-      <nav class="site-nav" aria-label="Stilledev navigation">
+      <nav class="stilledev-scene-nav" aria-label="Stilledev navigation">
         <a href="/">Home</a>
+        <button type="button" data-portfolio-sound aria-label="Toggle audio" aria-pressed="false">
+          <img src="/assets/images/ui/scene-wave.svg" alt="" width="44" height="17" />
+        </button>
         <a href="/#contact">Contact</a>
       </nav>
     </header>

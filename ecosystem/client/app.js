@@ -79,6 +79,27 @@ const $main = $("main"),
   dialog = $("#modal"),
   panel = $("#panel"),
   notice = $("#notice");
+// Only fetch the Labs ambience after the visitor explicitly asks for it.
+const sound = document.querySelector("[data-portfolio-sound]");
+let pads;
+function soundState(playing){
+  sound.setAttribute("aria-pressed",String(playing));
+}
+sound.onclick = async () => {
+  if(!pads){
+    pads = new Audio("/assets/music/oliver-ambient-pads.mp3");
+    pads.loop=true; pads.volume=.24;
+    pads.onpause=()=>soundState(false);pads.onplaying=()=>soundState(true);
+  }
+  const enabled=pads.paused;
+  try {
+    if(enabled) await pads.play();
+    else pads.pause();
+  } catch { message("Audio unavailable on this device.",true);return; }
+  window.StilledevPreferences?.setMuted(!enabled);
+  try { if(enabled)sessionStorage.removeItem("stilledev.session-muted");else sessionStorage.setItem("stilledev.session-muted","1"); } catch {}
+};
+window.addEventListener("pagehide",()=>pads?.pause());
 const spin = orbit($("canvas"));
 let mode = "chat",
   state,
@@ -103,7 +124,7 @@ const products = {
     "Imagine it. <em>Build it.</em>",
     "Explore an idea, write code or build your first website.",
     "What are you imagining?",
-    ["Plan a game", "Shape an app", "Explain code"],
+    ["Plan a game", "Shape an app"],
   ],
   build: [
     "01　/　BudAI Build",
@@ -252,8 +273,9 @@ function change(next, t = null) {
     : examples
         .map((v, i) => button("example", icon("next") + esc(v), i))
         .join("");
-  if (!active && mode==="automate") $("#suggest").insertAdjacentHTML("afterbegin",button("clock","Estimate time saved ↗","","clock"));
-  if (!active && ["build","custom"].includes(mode)) $("#suggest").insertAdjacentHTML("beforeend",button("host","Hosting ↗"));
+  if (!active && mode==="chat") $("#suggest").insertAdjacentHTML("afterbegin",button("prompt",icon("next")+"Shape my prompt","","clock"));
+  if (!active && mode==="automate") $("#suggest").insertAdjacentHTML("afterbegin",button("clock",icon("next")+"Estimate time saved","","clock"));
+  if (!active && ["build","custom"].includes(mode)) $("#suggest").insertAdjacentHTML("beforeend",button("host",icon("next")+"Hosting"));
   $("#extra").innerHTML = scanning
     ? check(
         "permission",
@@ -266,7 +288,7 @@ function change(next, t = null) {
   $(".attach").hidden = service();
   $("#model").hidden = scanning || state.models.length < 2;
   $("#extra").hidden = false;
-  all("nav button").forEach((x) =>
+  all(".workspace-nav button").forEach((x) =>
     x.setAttribute(
       "aria-pressed",
       x.dataset.go === (mode === "build" ? "chat" : mode),
@@ -589,6 +611,8 @@ function showFiles(source) {
   renderEditor();
 }
 function renderEditor() {
+  const previous = thread.versions.at(-2);
+  if (!previous && view==="compare") view="preview";
   const options = thread.versions
     .map((v, i) => '<option value="' + v.id + '">v' + (i + 1) + "</option>")
     .reverse()
@@ -598,8 +622,9 @@ function renderEditor() {
     button("backchat", "Chat", "", "mobile") +
     button("view", "Preview", "preview") +
     button("view", "Files", "code") +
+    (previous ? button("view","Compare","compare") : "") +
     '</div><div class="row">' +
-    (view === "preview"
+    (view !== "code"
       ? ["Desktop", "Tablet", "Phone"]
           .map((v, i) => button("size", v, ["100%", "768px", "390px"][i]))
           .join("")
@@ -614,7 +639,7 @@ function renderEditor() {
     "</div>" +
     button("zip", "Download ZIP " + icon("download")) +
     '</div><div class="toolbar hosting">' +
-    button("host", "HostHuset ↗") +
+    button("host", "HostHuset "+icon("next")) +
     "Optional hosting</div>";
   all("#editor [data-id]").forEach((b) =>
     b.setAttribute("aria-pressed", [tab, device, view].includes(b.dataset.id)),
@@ -631,57 +656,81 @@ function renderEditor() {
     $(".surface").append(code);
     return;
   }
-  const frame = document.createElement("iframe");
-  frame.title = "Isolated website preview";
-  frame.setAttribute("sandbox", "");
-  frame.referrerPolicy = "no-referrer";
-  const html = DOMPurify.sanitize(files["index.html"], {
-    ALLOWED_TAGS: [
-      "main",
-      "section",
-      "article",
-      "aside",
-      "footer",
-      "header",
-      "span",
-      "strong",
-      "h1",
-      "h2",
-      "h3",
-      "h4",
-      "h5",
-      "nav",
-      "p",
-      "em",
-      "div",
-      "i",
-      "b",
-      "a",
-      "ul",
-      "li",
-      "ol",
-      "br",
-      "hr",
-      "small",
-      "details",
-      "summary",
-      "button",
-    ],
-    ALLOWED_ATTR: ["class", "id", "aria-label", "href"],
-  });
-  const css = files["style.css"].replaceAll("<", "\\3c ");
-  frame.srcdoc =
-    "<!doctype html><meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; style-src 'unsafe-inline'; form-action 'none'; base-uri 'none'\"><meta name=\"viewport\" content=\"width=device-width\"><style>" +
-    css +
-    "</style>" +
-    html.replace(/ href="(?!#[a-zA-Z0-9_-]*")[^"]*"/gi, "");
-  $(".surface").append(frame);
+  function isolatedFrame(files) {
+    const frame = document.createElement("iframe");
+    frame.title = "Isolated website preview";
+    frame.setAttribute("sandbox", "");
+    frame.referrerPolicy = "no-referrer";
+    const html = DOMPurify.sanitize(files["index.html"], {
+      ALLOWED_TAGS: [
+        "main",
+        "section",
+        "article",
+        "aside",
+        "footer",
+        "header",
+        "span",
+        "strong",
+        "h1",
+        "h2",
+        "h3",
+        "h4",
+        "h5",
+        "nav",
+        "p",
+        "em",
+        "div",
+        "i",
+        "b",
+        "a",
+        "ul",
+        "li",
+        "ol",
+        "br",
+        "hr",
+        "small",
+        "details",
+        "summary",
+        "button",
+      ],
+      ALLOWED_ATTR: ["class", "id", "aria-label", "href"],
+    });
+    const css = files["style.css"].replaceAll("<", "\\3c ");
+    frame.srcdoc =
+      "<!doctype html><meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; style-src 'unsafe-inline'; form-action 'none'; base-uri 'none'\"><meta name=\"viewport\" content=\"width=device-width\"><style>" +
+      css +
+      "</style>" +
+      html.replace(/ href="(?!#[a-zA-Z0-9_-]*")[^"]*"/gi, "");
+    return frame;
+  }
+  const frame=isolatedFrame(files), surface=$(".surface");
+  const frames=[frame];
+  surface.append(frame);
+  if(view==="compare"){
+    const before=isolatedFrame(previous.files);
+    before.title="Previous version";
+    frames.push(before);
+    surface.classList.add("comparing");
+    const divider=document.createElement("div");
+    divider.className="divider";
+    surface.append(before,divider);
+    const control=document.createElement("label");
+    control.className="compare-slider";
+    control.innerHTML='v'+(thread.versions.length-1)+'<input type="range" min="0" max="100" value="50" aria-label="Reveal previous version">Current';
+    const slider=control.querySelector("input");
+    slider.oninput=()=>{
+      before.style.clipPath="inset(0 "+(100-Number(slider.value))+"% 0 0)";
+      divider.style.left="calc(50% + "+((Number(slider.value)/100-.5)*frame.getBoundingClientRect().width)+"px)";
+    };
+    slider.oninput();
+    surface.before(control);
+  }
   if (queued) queued.disconnect();
   const observer = (queued = new ResizeObserver(([entry]) => {
     if (!frame.isConnected) return observer.disconnect();
     const w = device === "100%" ? 1280 : parseInt(device),
       scale = Math.min(1, entry.contentRect.width / w);
-    frame.style.cssText =
+    for (const preview of frames) preview.style.cssText =
       "width:" +
       w +
       "px;height:" +
@@ -689,6 +738,7 @@ function renderEditor() {
       "px;transform-origin:top center;transform:scale(" +
       scale +
       ");position:absolute;top:0";
+    if(view==="compare")$(".compare-slider input")?.oninput();
   }));
   observer.observe($(".surface"));
 }
@@ -786,26 +836,23 @@ function account(register = false) {
         button("remove", "Delete account") +
         "</div>",
     );
-  modal(
-    register ? "Create account" : "Welcome back",
-    '<p>Use a unique password. Email verification and recovery are not yet available. Registration moves this guest session’s chats into the new account.</p><form data-form="identity">' +
-      input("email", "Email", "email", "", 'required autocomplete="username" autocapitalize="none"') +
-      input(
-        "password",
-        "Password · minimum 12 characters",
-        "password",
-        "",
-        'required minlength="12" maxlength="180" autocomplete="'+(register?"new-password":"current-password")+'"',
-      ) +
-      button("reveal","Show password","","reveal")+
-      '<button class="pill">' +
-      (register ? "Create account" : "Sign in") +
-      "</button></form>" +
-      button(
-        register ? "account" : "register",
-        register ? "Already registered? Sign in" : "Create your free account",
-      ),
-  );
+  const last = panel.querySelector("form[data-form=identity] input[name=email]")?.value||"";
+  const googleIcon='<svg class="google-g" viewBox="0 0 18 18" aria-hidden="true"><path fill="#4285f4" d="M17.64 9.2c0-.64-.06-1.25-.16-1.84H9v3.49h4.84a4.14 4.14 0 01-1.8 2.71v2.26h2.91c1.7-1.57 2.69-3.88 2.69-6.62z"/><path fill="#34a853" d="M9 18c2.43 0 4.47-.81 5.96-2.18l-2.91-2.26a5.4 5.4 0 01-8.04-2.84H1v2.33A9 9 0 009 18z"/><path fill="#fbbc05" d="M4.01 10.72a5.41 5.41 0 010-3.44V4.95H1a9 9 0 000 8.1z"/><path fill="#ea4335" d="M9 3.58a4.87 4.87 0 013.44 1.35l2.58-2.58A8.63 8.63 0 009 0a9 9 0 00-8 4.95l3.01 2.33A5.36 5.36 0 019 3.58z"/></svg>';
+  modal(register ? "Create your account" : "Welcome back",
+    '<div class="auth"><button type="button" class="google" data-do="google" '+
+    (state.google ? '' : 'disabled aria-describedby="google-note"')+'>'+googleIcon+'Continue with Google</button>'+
+    (state.google ? '' : '<small id="google-note">Google sign-in is unavailable. Use email below.</small>')+
+    '<div class="or">or</div><form data-form="identity">'+
+    input("email","Email address","email",last,'required maxlength="254" autocomplete="username" autocapitalize="none" placeholder="you@example.com"')+
+    '<div class="pass-field">'+input("password","Password","password","",
+      'required minlength="12" maxlength="180" placeholder="At least 12 characters" autocomplete="'+(register?"new-password":"current-password")+'"')+
+    '<button type="button" class="reveal" data-do="reveal" aria-label="Show password" aria-pressed="false">Show</button></div>'+
+    '<button class="pill">'+(register?"Sign up with email":"Sign in with email")+'</button></form>'+
+    '<div class="switch">'+(register?'Already have an account?':'New to BudAI?')+
+    button(register?"account":"register",register?"Sign in":"Sign up")+'</div>'+
+    '<small>'+(register?'Creating an account saves your guest chats. Email verification and password recovery are unavailable. ':'')+
+    '<a href="/legal/terms" target="_blank" rel="noopener">Terms</a> · <a href="/legal/privacy" target="_blank" rel="noopener">Privacy</a></small></div>');
+  panel.querySelector("input[name=email]").focus({preventScroll:true});
 }
 function review() {
   modal(
@@ -1133,13 +1180,26 @@ async function act(a, id, el) {
   }
   if (abort) throw Error("Stop the current response first.");
   if (a === "ops" && hosted && !state.owner) throw Error("Sign in as the site owner and enable Devmode first.");
+  if(a==="google"){
+    el.disabled=true;
+    try { location.assign((await request("google-start")).url); }
+    catch(error){ el.disabled=false;throw error; }
+    return;
+  }
   if (a === "reveal") {
     const field=panel.querySelector('[name=password]');
     field.type=field.type==="password"?"text":"password";
     const toggle=panel.querySelector('[data-do=reveal]');
-    toggle.textContent=field.type==="text"?"Hide password":"Show password";
+    toggle.textContent=field.type==="text"?"Hide":"Show";
+    toggle.setAttribute("aria-label",toggle.textContent+" password");
     toggle.setAttribute("aria-pressed",String(field.type==="text"));return;
   }
+  if (a === "prompt") return modal("Shape my prompt",
+    '<p>Aim for a specific result. Edit the draft before sending it.</p><form data-form="prompt">'+
+    input("idea","What should BudAI help you do?","text",box.value,'required maxlength="2500" placeholder="Plan a booking tool"')+
+    input("audience","Who is it for?","text","",'required maxlength="220" placeholder="Independent hairdressers"')+
+    '<label>First result<select name="output"><option>A short action plan</option><option>A working code example</option><option>A project brief</option><option>A list of risks and ways to test them</option></select></label>'+
+    '<button class="pill">Use draft</button></form>');
   if (a === "clock") return timeStudy(modal,box,dialog);
   if (a === "info")
     return modal(
@@ -1301,7 +1361,8 @@ async function act(a, id, el) {
     return modal(
       "Delete this account?",
       '<p>Deletes private chats and projects. Submitted requests and payment records are separate.</p><form data-form="delete-account">' +
-        input("password", "Confirm password", "password") +
+        (state.googleAccount ? input("email","Confirm email within five minutes of signing in","email") :
+          input("password", "Confirm password", "password")) +
         check("confirm", "Delete my account permanently.", true) +
         '<button class="pill">Delete permanently</button></form>',
     );
@@ -1321,6 +1382,10 @@ async function act(a, id, el) {
 async function submit(f) {
   const action = f.dataset.form,
     b = fields(f);
+  if(action==="prompt"){
+    box.value=[b.idea.trim(),"Audience: "+b.audience.trim(),"Please start with: "+b.output+".","Ask me before making assumptions."].join("\n");
+    dialog.close();box.dispatchEvent(new Event("input"));box.focus();return;
+  }
   if (action === "identity") {
     await request(signup ? "register" : "login", b);
     await sync();
@@ -1446,10 +1511,29 @@ panel.onsubmit = (e) => {
 };
 async function init() {
   const params = new URLSearchParams(location.search);
+  const launch=location.hash.match(/^#launch=(Website|Store|App)-([0-5])$/);
+  let authError;
+  if(params.has("code")||params.has("error")){
+    history.replaceState(null,"",location.pathname);
+    if(params.has("code")&&params.has("state")){
+      try { await request("google-finish",{code:params.get("code"),state:params.get("state")}); }
+      catch(e){authError=e;}
+    } else authError=Error("Sign-in cancelled. You can try again or use email.");
+  }
   await sync();
   change(
     Object.hasOwn(products, params.get("mode")) ? params.get("mode") : "chat",
   );
+  if(authError){account();problem(authError);}
+  if(launch && !authError){
+    const type=launch[1].toLowerCase();
+    const step=["the main action for a new visitor","mobile layout and keyboard access",
+      {app:"installation and account recovery",store:"a sandbox order and refund",website:"the contact form and inbox"}[type],
+      "privacy choices","restoring a backup","ownership and support after launch"][Number(launch[2])];
+    box.value="I'm preparing "+(type==="app"?"an ":"a ")+type+" for launch. Walk me through testing "+step+". Ask one question at a time.";
+    box.dispatchEvent(new Event("input"));
+    history.replaceState(null,"",location.pathname);
+  }
   if (params.has("billing")) account();
   if (params.has("console")) act("ops").catch(problem);
 }
@@ -1463,11 +1547,20 @@ function fitArtwork() {
   const room=$("#intro").getBoundingClientRect().top-workspace.getBoundingClientRect().top+workspace.scrollTop-12;
   environment.style.height=Math.max(0,room)+"px";
 }
-new ResizeObserver(fitArtwork).observe(workspace);
-new ResizeObserver(fitArtwork).observe($("#intro"));
-new ResizeObserver(fitArtwork).observe($("#controls"));
+let layoutFrame=0;
+const observeLayout=new ResizeObserver(()=>{
+  if(layoutFrame)return;
+  layoutFrame=requestAnimationFrame(()=>{
+    layoutFrame=0;
+    const footerHeight=$("footer").offsetHeight+"px";
+    const style=document.documentElement.style;
+    if(style.getPropertyValue("--workspace-footer")!==footerHeight)
+      style.setProperty("--workspace-footer",footerHeight);
+    fitArtwork();
+  });
+});
+for(const region of [workspace,$("#intro"),$("#controls"),$("footer")])observeLayout.observe(region);
 workspace.addEventListener("scroll",()=>{environment.style.transform="translateY(-"+workspace.scrollTop+"px)"},{passive:true});
-new ResizeObserver(([entry])=>document.documentElement.style.setProperty("--workspace-footer",entry.target.offsetHeight+"px")).observe($("footer"));
 document.addEventListener("keydown",event=>{
   if(event.key==="Escape" && abort && !dialog.open)abort.abort();
   if ((event.ctrlKey||event.metaKey)&&event.key.toLowerCase()==="k"&&!dialog.open&&!abort) {

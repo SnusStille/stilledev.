@@ -85,7 +85,7 @@ const RULES = [
     // contact-info.html was retired: the scene at / has the contact view.
     [/^\/(?:contact-info\/?|unsupported\.html)$/, () => "/index.html"],
     [/^\/oliver-stille\/basic\/?$/, () => "/oliver-stille.html"],
-    [/^\/oliver-stille(?:\/project\/(?:custom-websites|quick-fixes|automate|scan|stilledev|budai|stillemaklarna))?\/?$/, () => "/oliver-profile/index.html"],
+    [/^\/oliver-stille(?:\/project\/(?:custom-websites|quick-fixes|launch-check|automate|scan|stilledev|budai|stillemaklarna))?\/?$/, () => "/oliver-profile/index.html"],
 ];
 
 function lookup(pathname) {
@@ -122,7 +122,7 @@ const server = createServer((request, response) => {
         return;
     }
 
-    if (ecosystem && /^\/work\/(budai|automate|scan|quick-fixes|custom-websites)$/.test(pathname)) {
+    if (ecosystem && /^\/work\/(budai|automate|scan|quick-fixes|launch-check|custom-websites)$/.test(pathname)) {
       return response.writeHead(302,{Location:"/oliver-stille/project/"+pathname.slice(6)}).end();
     }
     if (labMode && /^\/oliver-stille\/project\/(scan|automate)$/.test(pathname)) {

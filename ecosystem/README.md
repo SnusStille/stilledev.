@@ -8,6 +8,16 @@ Använd samma servervariabler som Stilledev för SUPABASE_URL, SUPABASE_SERVICE_
 
 Betalningar och automatisk tilldelning av webbhotell är avstängda. Genomför kontroll av gallring, kostnadsgränser, e-postverifiering, kontoåterställning och villkor innan en kommersiell lansering.
 
+## Logga in med Google
+
+BudAI använder OpenID Connect direkt med Google och sparar sessionen i samma kontolager som e-postinloggningen. Ingen klienthemlighet eller tjänstenyckel ska finnas i webbläsaren.
+
+1. Skapa en webbklient i Google Auth Platform för Stilledev. Ange `https://www.stilledev.se/ecosystem/` som exakt omdirigeringsadress, inklusive avslutande snedstreck. Lägg bara till andra adresser som faktiskt används för inloggning. Begär endast `openid` och `email`.
+2. Lägg till `GOOGLE_CLIENT_ID` och `GOOGLE_CLIENT_SECRET` som servervariabler i rätt Vercel-miljö. Distribuera om. Utan dem är Google-knappen avstängd. Använd separata autentiseringsuppgifter i testmiljön.
+3. Prova registrering, utloggning, återinloggning, avbrutet flöde och radering med ett testkonto. Före lansering krävs även Devmode. Kontrollera samtyckesskärm, domän och integritetspolicy innan Google-klienten öppnas för allmänheten.
+
+En inloggning som påbörjas i en flik gäller i tio minuter. En ny inloggning ersätter den gamla begäran i samma session. BudAI kopplar aldrig automatiskt ihop ett lösenordskonto med ett Google-konto utifrån samma e-postadress. Ett Google-konto kan raderas inom fem minuter efter inloggning genom att bekräfta adressen. Klienten sparar inga Google-token.
+
 ## Privat utveckling
 
 Projekt 01 BudAI, 03 Automate och 04 Scan ligger bakom en separat lokal server. Quick Fixes är kvar som 02. Använd bara testuppgifter. Servern med `--review` simulerar en öppnad sajt. Kör den endast på en privat dator eller bakom molndatorns inloggade förhandsvisning. Exponera aldrig porten direkt mot internet.
@@ -43,4 +53,4 @@ node scripts/preview.mjs 3000 --review --ecosystem
 
 ## Kvar före kommersiell lansering
 
-Verifiera gemensam Supabase Auth, återställning och e-postbekräftelse, produktionslagring, gallring, åtkomstisolering och kvoter över flera instanser. Granska kundvillkor, moms, ångerrätt, personuppgiftsbiträden och prissättning. Testa en större modell med riktiga arbetsuppgifter och mät svarstid och faktisk kostnad. Kontrollera tillgänglighet på fysiska enheter. Slutför tester mot tjänsternas sandlådor. Separat beslut krävs för publicering, betalningar och partneraktivering.
+Verifiera Google-inloggning med riktig OAuth-klient, återställning och e-postbekräftelse, produktionslagring, gallring, åtkomstisolering och kvoter över flera instanser. Granska kundvillkor, moms, ångerrätt, personuppgiftsbiträden och prissättning. Testa en större modell med riktiga arbetsuppgifter och mät svarstid och faktisk kostnad. Kontrollera tillgänglighet på fysiska enheter. Slutför tester mot tjänsternas sandlådor. Separat beslut krävs för publicering, betalningar och partneraktivering.

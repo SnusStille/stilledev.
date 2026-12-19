@@ -16,6 +16,11 @@ const existing = [{
   thumbnail: "/oliver-profile/studio/pulse.jpg",
   description: "#3　/　Small, practical IT help",
 }, {
+  title: "Launch Check",
+  slug: "launch-check",
+  thumbnail: "/oliver-profile/studio/launch.jpg",
+  description: "#4　/　Make a plan for your website, store or app launch",
+}, {
   title: "Stilledev",
   slug: "stilledev",
   thumbnail: "/assets/meta/stilledev-social.jpg",

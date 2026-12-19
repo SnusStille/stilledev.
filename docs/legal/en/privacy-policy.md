@@ -61,7 +61,11 @@ The sound setting is a functional preference, not a tracking identifier. It is n
 <!-- id: budai -->
 ## 5. BudAI and the AI assistant
 
-**BudAI workspace.** The necessary __Host-eco_sid session cookie keeps you signed in for up to 24 hours. On the website, we store account email, a salted password hash, conversations and projects in Supabase to provide the requested service. Guest sessions expire after one day. Account conversations stay private until you delete them or your account. Anthropic processes recent messages, any attached file and relevant project context to answer your request. Keep secrets and sensitive personal information out of prompts. The separate local development environment uses eco_sid, local storage and an on-device model when selected.
+**BudAI workspace.** The necessary __Host-eco_sid session cookie keeps you signed in for up to 24 hours. On the website, we store account email, a salted password hash for email sign-in, conversations and projects in Supabase to provide the requested service. Guest sessions expire after one day. Account conversations stay private until you delete them or your account. Anthropic processes recent messages, any attached file and relevant project context to answer your request. Keep secrets and sensitive personal information out of prompts. The separate local development environment uses eco_sid, local storage and an on-device model when selected.
+
+**Google sign-in.** When available, you can choose to sign in at Google. Google receives technical connection details and knows you use BudAI. We validate the response and keep your verified email and Google account identifier for sign-in and account security until you delete your account. We do not retain Google access tokens. BudAI does not send your chats to Google when you sign in.
+
+**Launch Check.** Your selections and date are processed in the browser. Downloaded files are yours to keep. Opening a step in BudAI fills in the project type and step locally. You choose whether to send the prompt.
 
 Scan requests a public page and a small sample of same-site links. Only use sites you may check. Query parameters are discarded. The site and any network proxy see the requests. If PageSpeed is enabled, Google also receives the URL. A standalone report expires after one hour. If you discuss it with BudAI it also becomes part of that conversation. Only a separate, confirmed enquiry shares the chosen conversation, report, requirements, contact details and generated summary with the studio. Enquiries and usage records are marked for automatic removal after 90 days. If you choose to compare scans, the tab stores the page address, check names, timings and size until you clear the reference or close the tab. Deleting a chat does not withdraw a submitted enquiry. Contact us for removal.
 
@@ -130,6 +134,7 @@ We keep the number of recipients small. The categories are:
 | --- | --- | --- |
 | Vercel | Hosting, technical logs, request data | Processor |
 | Resend | Name, email address and content of messages sent through the contact form | Processor |
+| Google | Account identifier and verified email for optional Google sign-in | Independent controller for its sign-in service |
 | Anthropic | Message text submitted to BudAI | Processor, or independent controller for its own safety operations as described in its terms |
 | Email provider | Correspondence sent to and from info@stilledev.se | Processor |
 | Accountant and financial systems | Invoice and bookkeeping data | Processor or independent controller under professional obligations |

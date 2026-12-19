@@ -184,6 +184,10 @@
       "destination": "/oliver-profile/index.html"
     },
     {
+      "source": "/oliver-stille/project/launch-check",
+      "destination": "/oliver-profile/index.html"
+    },
+    {
       "source": "/oliver-stille/project/quick-fixes",
       "destination": "/oliver-profile/index.html"
     },

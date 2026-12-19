@@ -1157,19 +1157,33 @@ html[data-prelaunch-locked] .studio-basic-bar button {display:none}
   font:12px nbarchitekt,monospace;
 }
 body.studio-basic-mode.stilledev-contact-open .studio-horizon {top:0}
-.studio-estate {
-  position:fixed; z-index:3; left:50%; top:20dvh; width:min(42vw,52dvh,540px);
-  pointer-events:none; user-select:none; filter:drop-shadow(0 6px 12px #020e1dcc);
+/* Keep type legible while the project film passes underneath. */
+.studio-tasks:has(> .studio-intent) {
+    isolation:isolate; width:min(262px,78vw) !important; padding:0 !important;
+    background:linear-gradient(90deg,rgba(6,16,21,.78),rgba(6,16,21,.58));
+    border:1px solid #c1e5eb30; border-radius:17px;
+    box-shadow:0 10px 24px #020e1426; overflow:hidden;
 }
-.studio-estate:not([hidden]) {display:block}
-body:is(.stilledev-contact-open,.stilledev-policy-open) .studio-estate,
-body:has(dialog[open]) .studio-estate {display:none}
-@media (orientation:portrait) {.studio-estate {top:25dvh;width:min(67vw,36dvh)}}
-@media (prefers-reduced-motion:no-preference) {
- .studio-estate:not([hidden]) {animation:estate-roll 1.4s cubic-bezier(.15,.83,.3,1)}
- @keyframes estate-roll {0%{translate:-40vw;opacity:0} 80%{translate:1vw} 100%{translate:0}}
+.studio-tasks:has(> .studio-intent) > p {
+    color:#a5e5da !important; margin:0 !important; padding:16px 14px 12px;
+    letter-spacing:.06em; font-size:12px;
 }
-
+.studio-tasks a.home.studio-intent {
+    display:flex !important; align-items:center; box-sizing:border-box;
+    color:#f1fffe !important; font:13px/1.2 nbarchitekt,monospace;
+    border-top:1px solid #cae9ec22; text-decoration:none !important;
+    min-height:40px; margin:0 !important; padding:0 15px !important; gap:12px;
+    width:100% !important; cursor:pointer; touch-action:manipulation;
+    transition:background .22s;
+}
+.studio-tasks a.studio-intent::before { content:attr(data-order);font-size:10px;color:#99c6c4 }
+.studio-tasks a.studio-intent::after { content:"";height:6px;width:6px;transform:rotate(45deg);border-top:1px solid #b6eae4;border-right:1px solid #b6eae4;margin-left:auto }
+.studio-tasks a.studio-intent:is(:hover,:focus-visible) {background:#9cded826; outline-offset:-3px}
+@media(pointer:coarse){.studio-tasks a.home.studio-intent{min-height:44px}}
+@media(max-height:620px){
+    .studio-tasks a.home.studio-intent{min-height:30px}
+    .studio-tasks:has(> .studio-intent)>p{padding-block:8px}
+}
 .atlas-controls button[data-plan-call] {
   border-radius:28px; color:#baffee; border:1px solid #8fffff40; min-height:44px;
   font:11px nbarchitekt,monospace; text-transform:uppercase; letter-spacing:.06em;
