@@ -65,23 +65,22 @@ AppState.bind("CMSData/filterNote", (note => {
     if (note.category === "products") _this.addLink("-> open BudAI", "/oliver-stille/project/budai");
 })),
 _this.onInit=function(){
-    _this.addMessage("What do you need?","#e3fff8",true);
+    const animate=!window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    _this.addMessage("What are you looking for?","#f4f4f4",animate);
+    // Keep the four destinations in card order. Automate and Scan live inside BudAI.
     const paths=[
-        ["Explore an idea", "/ecosystem/"],
-        ["Build a site, app or game", "/oliver-profile/studio/brief.html"],
-        ["Automate a task", "/ecosystem/?mode=automate"],
-        ["Fix an IT problem", "/oliver-profile/studio/quick-fixes.html"],
-        ["Check a website", "/ecosystem/?mode=scan"],
-        ["Plan a launch", "/oliver-stille/project/launch-check"]
+        ["BudAI", "/ecosystem/?mode=chat"],
+        ["Custom Development", "/oliver-profile/studio/brief.html"],
+        ["Quick Fixes", "/oliver-profile/studio/quick-fixes.html"],
+        ["Launch Check", "/oliver-stille/project/launch-check"]
     ];
-    paths.forEach(([title,href],i)=>_this.addLink(title,href,true,80*(i+1),i+1));
+    paths.forEach(([title,href],i)=>_this.addLink("-> "+title,href,animate,100*(i+1),true));
 },_this.addMessage=async(str,color,animated=!1,delay=0)=>{let elem=document.createElement("p"),text=document.createTextNode(str);if(elem.appendChild(text),color&&(elem.style.color=color),_this.messages.div.prepend(elem),animated){text.textContent="",await _this.wait(delay),text.progress=.95;let duration=Math.clamp(2*str.length+50,500,1500),setNodeText=_=>{let substr=str.slice(0,str.length*(1-text.progress));text.textContent=substr.slice(0,substr.length*text.progress*text.progress)+replaceRandomLetters(substr.slice(substr.length*text.progress*text.progress),substr.length*text.progress*.5)};_this.startRender(setNodeText,15),tween(text,{progress:0},duration,"linear").onComplete((_=>{_this.stopRender(setNodeText),text.textContent=str}))}return elem},_this.addLink=async(title,href,animated=!1,delay=0,shortcut=false)=>{let link=document.createElement("a");if(link.text=title,link.setAttribute("title",title),link.setAttribute("href",href),link.setAttribute("target",shortcut?"_self":"_blank"),shortcut&&(()=>{
     link.classList.add("home","studio-intent");
-    link.dataset.order=String(shortcut).padStart(2,"0");
-    link.setAttribute("aria-label", title);
+    link.setAttribute("aria-label", title.slice(3));
     _this.messages.div.classList.add("studio-tasks");
     for (const type of ["pointerdown","touchstart","touchend","click"]) link.addEventListener(type,e=>e.stopPropagation());
-})(),_this.messages.div.prepend(link),animated){link.textContent="",await _this.wait(delay),link.progress=.95;let setNodeText=_=>{let substr=title.slice(0,title.length*(1-link.progress));link.textContent=substr.slice(0,substr.length*link.progress*link.progress)+replaceRandomLetters(substr.slice(substr.length*link.progress*link.progress),substr.length*link.progress*.5)};_this.startRender(setNodeText,15),tween(link,{progress:0},600,"linear").onComplete((_=>{_this.stopRender(setNodeText),link.textContent=title}))}return link},_this.addFilter=async(title,tag,animated=!1,delay=0)=>{let link=document.createElement("a");if(link.text=title,link.setAttribute("title",title),tag&&link.classList.add("home"),link.onclick=async event=>{
+})(),shortcut?_this.messages.div.append(link):_this.messages.div.prepend(link),animated){link.textContent="",await _this.wait(delay),link.progress=.95;let setNodeText=_=>{let substr=title.slice(0,title.length*(1-link.progress));link.textContent=substr.slice(0,substr.length*link.progress*link.progress)+replaceRandomLetters(substr.slice(substr.length*link.progress*link.progress),substr.length*link.progress*.5)};_this.startRender(setNodeText,15),tween(link,{progress:0},600,"linear").onComplete((_=>{_this.stopRender(setNodeText),link.textContent=title}))}return link},_this.addFilter=async(title,tag,animated=!1,delay=0)=>{let link=document.createElement("a");if(link.text=title,link.setAttribute("title",title),tag&&link.classList.add("home"),link.onclick=async event=>{
     // A project exit is independent of the tag cooldown. Consume it before the
     // click can fall through to a newly uncovered WebGL card.
     if(tag==null){

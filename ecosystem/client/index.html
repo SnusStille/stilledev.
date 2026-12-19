@@ -12,21 +12,24 @@
     <link rel="icon" href="/assets/meta/stilledev-icon.svg" />
     <title>BudAI — Stilledev</title>
     <link rel="stylesheet" href="/oliver-profile/studio/atmosphere.css" />
-    <link rel="stylesheet" href="/ecosystem/style.css" />
+    <link rel="stylesheet" href="/ecosystem/style.css?v=2" />
     <link rel="stylesheet" href="/assets/css/stilledev-scene-nav.css?v=1" />
     <script src="/assets/js/stilledev-preferences.js" defer></script>
-    <script type="module" src="/ecosystem/app.js"></script>
+    <script type="module" src="/ecosystem/app.js?v=2"></script>
   </head>
   <body>
     <header>
       <div class="account">
-        <button data-do="plans">Plans</button>
+        <button type="button" class="jump" data-do="jump" aria-label="Search tools and chats" aria-keyshortcuts="Control+k Meta+k" aria-haspopup="dialog" title="Search tools and chats">
+          <i data-icon="search"></i><kbd>Ctrl K</kbd>
+        </button>
+        <button data-do="plans" aria-label="Plans" title="Plans"><i data-icon="layers"></i><span>Plans</span></button>
         <button class="outline" id="account" data-do="account">Sign in</button>
       </div>
       <nav class="workspace-nav" aria-label="BudAI tools">
-        <button data-go="chat">BudAI</button>
-        <button data-go="automate">Automate</button>
-        <button data-go="scan">Scan</button>
+        <button data-go="chat" aria-pressed="true"><i data-icon="bud"></i>BudAI</button>
+        <button data-go="automate"><i data-icon="flow"></i>Automate</button>
+        <button data-go="scan"><i data-icon="scan"></i>Scan</button>
       </nav>
       <nav class="stilledev-scene-nav" aria-label="Stilledev navigation">
         <a href="/">Home</a>

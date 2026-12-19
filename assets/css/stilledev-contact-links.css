@@ -1157,32 +1157,56 @@ html[data-prelaunch-locked] .studio-basic-bar button {display:none}
   font:12px nbarchitekt,monospace;
 }
 body.studio-basic-mode.stilledev-contact-open .studio-horizon {top:0}
-/* Keep type legible while the project film passes underneath. */
-.studio-tasks:has(> .studio-intent) {
-    isolation:isolate; width:min(262px,78vw) !important; padding:0 !important;
-    background:linear-gradient(90deg,rgba(6,16,21,.78),rgba(6,16,21,.58));
-    border:1px solid #c1e5eb30; border-radius:17px;
-    box-shadow:0 10px 24px #020e1426; overflow:hidden;
+/* Keep the original open, typewritten list. Only the four project links
+   use forward DOM order so Tab follows the same sequence as the cards. */
+.ChatDOM .studio-tasks:has(> .studio-intent) {
+    flex-direction:column;
+    justify-content:flex-end;
+    height:auto;
+    mask-image:none;
+    -webkit-mask-image:none;
 }
-.studio-tasks:has(> .studio-intent) > p {
-    color:#a5e5da !important; margin:0 !important; padding:16px 14px 12px;
-    letter-spacing:.06em; font-size:12px;
+.ChatDOM .studio-tasks:has(> .studio-intent) > p { margin-bottom:9px; }
+.ChatDOM .studio-tasks a.home.studio-intent {
+    margin-block:0;
+    display:flex;
+    align-items:center;
+    min-height:34px;
+    text-decoration:none;
+    touch-action:manipulation;
+    white-space:nowrap;
 }
-.studio-tasks a.home.studio-intent {
-    display:flex !important; align-items:center; box-sizing:border-box;
-    color:#f1fffe !important; font:13px/1.2 nbarchitekt,monospace;
-    border-top:1px solid #cae9ec22; text-decoration:none !important;
-    min-height:40px; margin:0 !important; padding:0 15px !important; gap:12px;
-    width:100% !important; cursor:pointer; touch-action:manipulation;
-    transition:background .22s;
+.ChatDOM .studio-tasks a.home.studio-intent:is(:hover,:focus-visible) {
+    color:#fff;
+    text-shadow:0 0 12px #a4ffef77;
+    outline-offset:3px;
 }
-.studio-tasks a.studio-intent::before { content:attr(data-order);font-size:10px;color:#99c6c4 }
-.studio-tasks a.studio-intent::after { content:"";height:6px;width:6px;transform:rotate(45deg);border-top:1px solid #b6eae4;border-right:1px solid #b6eae4;margin-left:auto }
-.studio-tasks a.studio-intent:is(:hover,:focus-visible) {background:#9cded826; outline-offset:-3px}
-@media(pointer:coarse){.studio-tasks a.home.studio-intent{min-height:44px}}
-@media(max-height:620px){
-    .studio-tasks a.home.studio-intent{min-height:30px}
-    .studio-tasks:has(> .studio-intent)>p{padding-block:8px}
+@media (hover:hover) and (prefers-reduced-motion:no-preference) {
+    .ChatDOM .studio-tasks a.home.studio-intent:hover { transform:translateX(6px); }
+}
+@media (pointer:coarse) and (min-height:600px) {
+    .ChatDOM .studio-tasks a.home.studio-intent { min-height:44px; }
+}
+@media (max-width:768px) {
+    .ChatDOM .wrapper:has(.studio-intent) {
+        padding-bottom:max(3.2rem,calc(44px + env(safe-area-inset-bottom)));
+    }
+    .ChatDOM .wrapper:has(.studio-intent)::before {
+        content:"";
+        position:absolute;
+        inset:auto 0 0;
+        height:min(62dvh,440px);
+        z-index:-1;
+        background:radial-gradient(ellipse at 10% 70%, #030818b3, #03081863 47%, transparent 76%);
+        pointer-events:none;
+    }
+    .ChatDOM .studio-tasks a.home.studio-intent {
+        color:#c7caff;
+        text-shadow:0 1px 5px #02061b;
+    }
+}
+@media (max-height:510px) {
+    .ChatDOM .studio-tasks a.home.studio-intent { min-height:26px; }
 }
 .atlas-controls button[data-plan-call] {
   border-radius:28px; color:#baffee; border:1px solid #8fffff40; min-height:44px;

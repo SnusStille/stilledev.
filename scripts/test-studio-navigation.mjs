@@ -73,3 +73,35 @@ for(const filename of ["oliver-portfolio/src/components/Header.vue","ecosystem/c
 }
 assert.doesNotMatch(scene,/frameEstate|gothenburg-estate/);
 console.log("Shared Labs navigation and Sweden scene passed");
+
+// Run the actual Work menu in both motion settings. A stale tool or duplicate
+// entry can otherwise displace the launch planner on short screens.
+const menuAt=scene.indexOf("_this.onInit=function(){",scene.indexOf('AppState.bind("CMSData/filterNote"'));
+const menuEnd=scene.indexOf(",_this.addMessage=async",menuAt);
+assert(menuAt>0 && menuEnd>menuAt);
+for (const reduce of [false,true]) {
+  const links=[];
+  const chat={
+    addMessage(title,color,animate) {
+      assert.equal(title,"What are you looking for?");
+      assert.equal(animate,!reduce);
+    },
+    addLink(title,href,animate,delay,shortcut) {
+      assert.equal(animate,!reduce);
+      assert.equal(shortcut,true);
+      links.push([title,href]);
+    }
+  };
+  vm.runInNewContext(scene.slice(menuAt,menuEnd),{_this:chat,window:{matchMedia:()=>({matches:reduce})}});
+  chat.onInit();
+  const expected=cards.map(card=>{
+    show({perma:card.slug});
+    return ["-> "+card.name,action.href];
+  });
+  assert.deepEqual(links,expected);
+}
+const landing=file("index.html","utf8");
+assert.match(landing,/>We build websites, software and AI solutions\.<\/h1>/);
+assert.match(landing,/>Designed around your business\. Built for your future\.<\/p>/);
+assert.doesNotMatch(landing,/data-home-start|studio-start-project/);
+console.log("Studio introduction and four Work destinations passed");

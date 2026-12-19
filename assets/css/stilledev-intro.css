@@ -1,0 +1,234 @@
+@font-face {
+    font-family: StudioInter;
+    src: url(/assets/fonts/inter/inter-latin-wght-normal.woff2) format("woff2");
+    font-weight: 100 900;
+    font-display: swap;
+}
+
+/* Leave the middle third to the silver mark. The heading and the footer
+   share the lower third, even as the browser's address bar changes height. */
+.stilledev-home-intro {
+    --size: min(6.6dvh, 5vw, 78px);
+    --floor: max(66px, 9.8dvh, calc(48px + env(safe-area-inset-bottom)));
+    position: fixed;
+    z-index: 999998;
+    inset: auto 0 max(var(--floor), var(--clearance, 0px));
+    text-align: center;
+    color: #edf5fa;
+    pointer-events: none;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity .23s ease, visibility .23s;
+}
+.stilledev-home-intro::before {
+    content: "";
+    position: absolute;
+    inset: -26% 0 -35%;
+    background: radial-gradient(ellipse closest-side, #020a10e8 0%, #02091099 56%, transparent);
+    z-index: -1;
+}
+.stilledev-home-intro[data-visible] {
+    visibility: visible;
+    opacity: 1;
+    transition: opacity .46s, bottom .7s cubic-bezier(.15,.83,.3,1);
+}
+body:is(.stilledev-contact-open, .stilledev-policy-open) .stilledev-home-intro,
+html:is([data-prelaunch-veil], [data-prelaunch-hold]) .stilledev-home-intro {
+    opacity: 0;
+    visibility: hidden;
+    transition: none;
+}
+.intro-type {
+    font-size: var(--size);
+    width: fit-content;
+    margin: 0 auto;
+    position: relative;
+    perspective: 17em;
+}
+.stilledev-home-intro-lead {
+    position: relative;
+    margin: 0;
+    font: 520 1em/1.055 StudioInter, Arial, sans-serif;
+    letter-spacing: -.062em;
+    text-wrap: balance;
+    transform-style: preserve-3d;
+    transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+    transition: transform .72s cubic-bezier(.16,.71,.24,1);
+}
+.intro-line {
+    display: block;
+    white-space: nowrap;
+    transform-style: preserve-3d;
+}
+.intro-word {
+    display: inline-block;
+    position: relative;
+    transform-origin: 50% 80% -.17em;
+    transform-style: preserve-3d;
+}
+.intro-word::before {
+    content: attr(data-type);
+    position: absolute;
+    inset: 0;
+    transform: translate3d(0, .024em, -.048em);
+    color: #536e7c;
+    text-shadow: 0 1px 0 #223947, 0 .09em .2em #010609;
+    z-index: -1;
+}
+@supports (background-clip: text) {
+    .intro-word > span {
+        display: inline-block;
+        position: relative;
+        background: linear-gradient(173deg, #fff 20%, #edf9ff 43%, #c3d6e0 67%, #f9ffff 89%);
+        color: transparent;
+        background-clip: text;
+    }
+    .intro-line:last-child .intro-word:nth-last-child(-n+2) > span {
+        background-image: linear-gradient(165deg, #f8ffff 18%, #d2fff5 43%, #94decd 68%, #e4ffff 89%);
+    }
+}
+.stilledev-home-intro-sub {
+    margin: clamp(12px, 2.15dvh, 26px) auto 0;
+    font: 400 clamp(10px, 1vw, 13px)/1.52 nbarchitekt, monospace;
+    letter-spacing: .104em;
+    color: #c4d5dd;
+    text-shadow: 0 1px 6px #03070a, 0 0 18px #02080c;
+}
+.light-print {
+    position: absolute;
+    bottom: calc(.22em - 22px);
+    right: calc(.09em - 22px);
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    font-size: inherit;
+    border: 0;
+    border-radius: 50%;
+    cursor: pointer;
+    background: radial-gradient(closest-side, #95ffe633, transparent);
+    pointer-events: auto;
+}
+.light-print::before,.light-print::after {
+    content: "";
+    position: absolute;
+    inset: 50% auto auto 50%;
+    transform: translate(-50%,-50%);
+    background: #e2fffa;
+    box-shadow: 0 0 7px #affff9, 0 0 16px #89fcea;
+}
+.light-print::before { width: .32em; height: 1px; }
+.light-print::after { height: .32em; width: 1px; }
+.light-print:focus-visible { outline: 1px solid #afffef; }
+.light-print:is(:hover, :focus-visible) { background: radial-gradient(closest-side, #93ffe677, transparent); }
+@media (prefers-reduced-motion: no-preference) {
+    [data-visible] .intro-word {
+        animation: cast-type 1.15s cubic-bezier(.16,.82,.22,1) var(--delay) both;
+    }
+    [data-visible] .stilledev-home-intro-sub { animation: studio-line .85s .61s both; }
+    [data-visible] .light-print { animation: print-star 1.1s .83s both; }
+    @keyframes cast-type {
+        from { transform: translate3d(var(--spread),.8em,-3.6em) rotateX(-88deg) rotateY(-22deg); opacity: 0; }
+        58% { opacity: 1; }
+        to { transform: none; }
+    }
+    @keyframes studio-line { from { opacity: 0; transform: translateY(9px); letter-spacing: .14em; } }
+    @keyframes print-star {
+        from { opacity: 0; transform: scale(0) rotate(-80deg); }
+        38% { opacity: 1; transform: scale(1.7) rotate(12deg); }
+    }
+}
+@media (max-width: 780px) {
+    .stilledev-home-intro {
+        --size: min(7.85vw, 6dvh);
+        --floor: max(10.5dvh, calc(65px + env(safe-area-inset-bottom)));
+    }
+    .stilledev-home-intro-sub { width: 38ch; max-width: 95vw; font-size: clamp(10px,2.8vw,12px); letter-spacing: .08em; }
+    .stilledev-home-intro::before { inset-inline: -15%; }
+}
+@media (max-height: 640px) {
+    .stilledev-home-intro { --size: min(7.75vw, 5.2dvh); --floor: max(56px,calc(46px + env(safe-area-inset-bottom))); }
+    .stilledev-home-intro-sub { margin-top: 9px; font-size: 10px; }
+}
+@media (max-height: 520px) and (orientation: landscape) {
+    .stilledev-home-intro { --floor: 48px; --size: min(4vw,6.6dvh); }
+    .intro-line { display: inline; }
+    .stilledev-home-intro-sub { width: auto; margin-top: 6px; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .stilledev-home-intro, .stilledev-home-intro[data-visible], .stilledev-home-intro-lead { transition: none; }
+}
+@media (forced-colors: active) {
+    .intro-word > span { color: CanvasText; }
+    .intro-word::before { content: none; }
+    .light-print { outline: 1px solid ButtonText; }
+}
+
+#light-studies {
+    margin: auto;
+    box-sizing: border-box;
+    width: min(840px, 94vw);
+    max-height: 92dvh;
+    padding: 18px;
+    background: #0a141b;
+    color: #f0fbff;
+    border-radius: 26px;
+    border: 1px solid #d5fff526;
+    font: 400 14px/1.35 StudioInter, sans-serif;
+    overflow: auto;
+    overscroll-behavior: contain;
+    touch-action: pan-y;
+}
+#light-studies[open] { display: grid; grid-template-columns: 1.28fr 1fr; align-items: center; gap: 30px; }
+#light-studies::backdrop { background: #01060bd9; }
+#light-studies button {
+    display: inline-flex; align-items: center; justify-content: center;
+    font: inherit; color: #acc3ca; border: 0; cursor: pointer;
+    background: transparent; padding: 0 9px; min-height: 42px; border-radius: 22px;
+}
+#light-studies button:is(:hover, [aria-pressed=true]) { color: #f4ffff; background: #beeaff10; }
+#light-studies button:focus-visible { outline: 1px solid #bffffa; }
+#light-studies .print-close { position: absolute; top: 10px; right: 10px; width: 42px; background: #071016ce; z-index: 1; }
+#light-studies svg { width: 20px; height: 20px; }
+.print-proof { display: grid; place-items: center; background: #040b10; border-radius: 14px; height: min(61dvh,460px); }
+.print-proof canvas { position: static; width: 100%; height: 100%; min-height: 0; object-fit: contain; }
+.print-controls { display: grid; gap: 14px; justify-items: start; padding: 35px 0; }
+.print-controls h2 { font: 490 clamp(30px,4vw,47px)/1 StudioInter,sans-serif; margin: 0 0 10px; letter-spacing: -.06em; }
+.print-controls small { font: 11px/1.45 nbarchitekt, monospace; color: #a4bcbe; letter-spacing: .09em; }
+.print-swatches, .print-format { display: flex; flex-wrap: wrap; }
+.print-swatches button::before { content:""; width:9px; height:9px; background:var(--swatch); border-radius:50%; margin-right:6px; }
+#light-studies .print-format { border-radius:40px; border:1px solid #c1e4ff24; padding:3px; }
+#light-studies .print-format button { padding-inline:20px; }
+#light-studies .print-save { color:#061916; background:#abf4e3; padding:0 20px; min-height:48px; gap:16px; }
+#light-studies .print-save:hover { background:#dcfff8; }
+@media (max-width: 700px) {
+    #light-studies { width:min(440px,93vw); padding:12px; font-size:13px; }
+    #light-studies[open] { grid-template-columns: minmax(0,1fr); gap:18px; }
+    .print-proof { height: min(37dvh,300px); }
+    .print-controls { justify-items:center; gap:9px; padding:0 0 6px; }
+    .print-controls h2 { margin: 0; }
+}
+
+
+/* A compact first-visit notice leaves the signature legible on tall phones. */
+body:has([data-home-intro]):not(.stilledev-policy-open) .cookie-panel {
+    border-radius: 17px;
+    background: #071116f5;
+    color: #d3e2e7;
+    font: 400 12px/1.43 StudioInter, sans-serif;
+    letter-spacing: 0;
+    padding: 14px;
+}
+body:has([data-home-intro]) .cookie-panel .cookie-panel-status { color: #a0b7bf; font-size: 11px; }
+body:has([data-home-intro]) .cookie-panel-actions { gap: 7px; }
+body:has([data-home-intro]) .cookie-panel button {
+    flex-grow: 1;
+    letter-spacing: 0;
+    text-transform: none;
+    padding: 7px;
+    min-height: 38px;
+    font-size: 12px;
+}
+@media (max-width: 600px) {
+    body:has([data-home-intro]):not(.stilledev-policy-open) .cookie-panel { padding: 11px 14px; }
+    body:has([data-home-intro]) .cookie-panel p { margin-bottom: 6px; }
+}
