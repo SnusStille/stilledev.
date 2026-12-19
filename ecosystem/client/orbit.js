@@ -1,7 +1,20 @@
-// Orthographic sections of a twisted torus. Drawn with a fixed particle budget.
+import { sculpture } from "./sculpture.js";
 export function orbit(canvas) {
+  try {
+    const run=sculpture(canvas);
+    if(run)return run;
+  } catch {
+    const clean=canvas.cloneNode();
+    canvas.replaceWith(clean);
+    canvas=clean;
+  }
+  return wire(canvas);
+}
+// Orthographic sections of a twisted torus. Drawn with a fixed particle budget.
+function wire(canvas) {
   const ctx = canvas.getContext("2d", { alpha: true }),
     reduce = matchMedia("(prefers-reduced-motion: reduce)");
+  if (!ctx) return () => {};
   let w,
     h,
     scale,

@@ -12,11 +12,11 @@ En del av detta är strikt nödvändigt för att leverera en tjänst du bett om.
 <!-- id: summary -->
 ## 2. Vad webbplatsen använder, kort sammanfattat
 
-Webbplatsen använder inga kakor. Den använder ingen analys, annonsering, sociala pluginer eller spårningsskript från tredje part.
+Stilledev använder sessionskakor för BudAI, projektunderlag och behörighetsstyrd åtkomst. Du kan läsa offentliga sidor utan att logga in. Vi använder inga annonspixlar eller spårningsskript från tredje part.
 
-Den använder lagring i webbläsaren för ett enda syfte: att komma ihåg om du bett oss minnas din ljudinställning, och vilken inställning det är. Den lagringen beskrivs i avsnitt 4.
+Webbläsaren sparar även ljudinställningar och, om du begär en jämförelse, en referensmätning för Scan. Se avsnitt 4.
 
-Det finns ingen cookiebanner på webbplatsen eftersom det inte finns något icke-nödvändigt att samtycka till. Kontrollen "Öppna cookieinställningar" i avsnitt 7 i det här dokumentet öppnar cookieinställningarna, där du kan se, ändra eller återkalla ditt val.
+Det är valfritt att spara ljudinställningen. Du styr valet i inställningspanelen. Referensmätningen kan du ta bort direkt i Scan.
 
 <!-- id: legal-basis -->
 ## 3. Rättslig grund
@@ -25,7 +25,7 @@ Lagring av information i och åtkomst till information från din terminalutrustn
 
 Lagring som är strikt nödvändig för att tillhandahålla en tjänst som du uttryckligen begärt är undantagen från samtyckeskravet. Lagring som används för att komma ihåg användarens egen inställning för hur en tjänst ska bete sig omfattas av undantaget när inställningen sätts av användaren och inte används för något annat.
 
-De personuppgifter som är inblandade — en ljudinställning och tekniska förfrågningsuppgifter i serverloggar — behandlas enligt GDPR på de grunder som anges i integritetspolicyn. Integritetsskyddsmyndigheten (IMY) utövar tillsyn över den behandlingen.
+Vi behandlar sessionsidentifierare, inställningar och tekniska uppgifter enligt GDPR på de grunder som anges i integritetspolicyn. Integritetsskyddsmyndigheten (IMY) utövar tillsyn.
 
 <!-- id: storage -->
 ## 4. Lagring som webbplatsen skriver
@@ -36,10 +36,13 @@ De personuppgifter som är inblandade — en ljudinställning och tekniska förf
 | Sessionstillstånd | sessionStorage | `stilledev.session-muted` | Håller ljudet avstängt medan du bläddrar på webbplatsen i samma flik | När du stänger av ljudet | Tills fliken stängs |
 | Sessionstillstånd | sessionStorage | `stilledev.music-position:*` | Låter bakgrundsmusiken återupptas där den slutade inom sessionen | Under uppspelning | Tills fliken stängs |
 | Sessionstillstånd | sessionStorage | `stilledev.music-handoff` | För musiktillståndet från en sida till nästa | När du navigerar | Tills fliken stängs |
+| Nödvändig | Kaka | `__Host-eco_sid` | Öppnar arbetsytan och håller samtal åtskilda | När du öppnar BudAI | Högst 24 timmar |
+| Nödvändig | Kaka | `__Host-stille-brief` och `__Host-stille-fix` | Fortsätta med utkast i Custom Development eller Quick Fixes | När ett utkast påbörjas | Högst 24 timmar |
+| Begärd funktion | sessionStorage | `stilledev-scan-reference` | Sparar sidans adress, kontrollnamn, tider och storlek för jämförelse | När du sparar en mätning | Tills du tar bort den eller stänger fliken |
 
-Om du väljer "Avvisa kakor" tas inställningsposten bort i stället för att ersättas med en vägran, och inget annat skrivs än de sessionsbundna poster som anges ovan, vilka bara finns under flikens livstid och inte innehåller någon identifierare. "Ångra mitt val" i samma panel tar också bort den. Webbplatsen går fortfarande att använda fullt ut i alla dessa lägen.
+Vid begränsad åtkomst används även tillfälliga kakor för inloggning, förhandsvisning och utvecklarläge för behöriga användare. Servern verifierar behörigheten. Du förblir inloggad om du avvisar ljudinställningen.
 
-Inget av dessa värden innehåller ett namn, en e-postadress, en IP-adress eller en annonsidentifierare. De delas inte med tredje part och används inte för att bygga en profil.
+Sessionsidentifierare kan vara personuppgifter. Vi använder dem för att tillhandahålla tjänsten du begär. Undvik personuppgifter i webbadresser som du skickar till Scan.
 
 <!-- id: no-cookies -->
 ## 5. Vad som medvetet inte används
@@ -72,9 +75,9 @@ Du styr inställningslagringen och kan ändra dig när som helst utan att lämna
 - **Rensa webbplatsens data** i webbläsarens inställningar tar bort inställningen direkt.
 - **Ett privat fönster** rensar lagringen när fönstret stängs.
 
-"Avvisa kakor" tar också bort den sparade inställningen i stället för att registrera en vägran, så inget spår av ditt besök sparas i något av fallen. Att avvisa kakor minskar inte tillgången till något innehåll på webbplatsen. Det innebär bara att webbplatsen inte kommer ihåg din ljudinställning mellan besök.
+Om du avvisar eller återkallar ljudinställningen tas den bort. Logga ut för att avsluta en kontosession. Använd Clear reference i Scan för att rensa en jämförelse.
 
-Att blockera all lagring i webbläsaren kan påverka ljudkontrollerna och ljudspåret, men inte texten, navigeringen, de juridiska dokumenten eller kontaktformuläret.
+Om du blockerar all lagring kan inloggning, utkast, ljudinställningar och jämförelser i Scan sluta fungera. Du kan ändå läsa dokumenten och kontakta oss via e-post.
 
 <!-- id: browser -->
 ## 8. Hantera kakor i webbläsaren

@@ -1197,3 +1197,50 @@ nav button[aria-pressed="true"] small {
  .signal section{grid-template-columns:1fr auto;gap:6px}
  .bars{grid-row:2;grid-column:span 2}
 }
+
+/* The sculpture has its own stage, measured above the heading. */
+main{height:calc(100dvh - var(--nav) - var(--workspace-footer,48px))}
+#environment{inset:0 0 auto;height:35%}
+#environment canvas{height:100%;top:0;width:min(760px,100%)}
+#environment:after{top:52%;height:76%;width:min(840px,89vw)}
+#environment:before{inset:0;height:100%;opacity:.6;filter:none}
+main.active #environment{display:none}
+#intro{margin-top:clamp(120px,29vh,380px)}
+#suggest button{white-space:normal;max-width:100%;line-height:1.35;text-align:left}
+#notice{font-family:Inter,sans-serif;text-transform:none;line-height:1.45;letter-spacing:0}
+#notice:empty {min-height:0;margin:0}
+.hosting-art{width:100%;max-height:160px;display:block;margin:12px auto}
+#panel .plan-options .card {padding:clamp(15px,2vw,24px);border-radius:18px}
+.plan-options .card[data-plan=Free]{border-color:#9ceddc66;background:#8efdd907}
+.plan-options .card[data-plan=Free] small,.plan-options .card[data-plan=Free] strong{color:var(--ice)}
+.plan-options .card strong{font-variant-numeric:tabular-nums;letter-spacing:-.04em}
+#panel .plan-options .card .pill {background:transparent;color:var(--paper);border-color:var(--edge);font-size:13px}
+#panel .plan-options .card .pill:hover {border-color:var(--ice)}
+#panel .plan-options .card[data-plan=Free] button {background:var(--ice);color:var(--ink)}
+.compare-plan>div{display:grid;grid-template-columns:1.6fr repeat(2,1fr);gap:10px;border-bottom:1px solid var(--edge);padding:14px 0;font-size:14px}
+.compare-plan span:last-child{color:var(--ice)}
+#matches button[data-do=read]{text-align:left;overflow-wrap:anywhere;white-space:normal;padding:11px 0;min-width:0}
+#matches small{display:block;color:var(--ice);margin-bottom:4px}
+#panel .reveal {display:block;margin:-6px 0 16px;font-size:13px;color:var(--ice);padding-inline:0}
+#panel input:focus-visible, #composer:focus-within{border-color:#a5f2e39c}
+#controls{padding-bottom:6px}
+@media (max-width:760px){
+  #intro{margin-top:clamp(105px,19dvh,220px)}
+  footer{padding-bottom:max(7px,env(safe-area-inset-bottom));display:grid;grid-template-columns:auto 1fr auto;gap:4px 8px;align-items:center}
+  .workspace-footer-copyright,.workspace-footer-identity{font-family:Inter,sans-serif;letter-spacing:0;text-align:center;line-height:1.1;grid-column:2}
+  .workspace-footer-copyright{grid-row:3}
+  .workspace-footer-links{grid-area:2/2;justify-content:center;gap:14px}
+  .workspace-footer-links a{font-size:10px}
+  footer button.mobile{grid-row:1/4;min-height:42px;width:32px}
+  footer button[data-do=ops]{grid-column:3}
+  .workspace-footer-identity{grid-row:1}
+  #notice{font-size:11px}
+  #meter{max-width:66px;white-space:normal;line-height:1.2}
+  #suggest button{padding:9px 10px;font-size:12px;min-height:36px}
+  #suggest .clock{min-width:130px}
+  #suggest:has(.clock) button:nth-child(4){display:none}
+  #suggest:has(.clock) button:nth-child(3){display:inline-flex}
+  #suggest:has(.clock){display:flex}
+}
+@media(max-height:740px){#intro{margin-top:clamp(80px,15dvh,140px)}#suggest:has(.clock) button:not(.clock){display:none}}
+@media(max-height:510px){#intro{margin-top:20px}#environment{display:none}}

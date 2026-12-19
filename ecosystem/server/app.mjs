@@ -780,7 +780,7 @@ export async function createApp(store = open()) {
           (mode === "quick"
             ? "Collect one IT support request. Ask about device, provider, timing and budget. Never request passwords. "
             : mode === "custom"
-              ? "Discuss custom website requirements, users, style, functions and timing. "
+              ? "Ask about player loop and devices for games, Luau and persistence for Roblox experiences, framework and permissions for FiveM resources, runtime and input/output for scripts, data direction and failure handling for integrations. For AI and automation clarify what needs human approval and how sensitive data is handled. Ask only what fits the project. Never request tokens, passwords or source credentials. If hosting is relevant, ask if they have an existing provider. Stilledev develops projects and HostHuset is an optional infrastructure partner. Do not promise prices, compatibility or discounts. Collect the goal, user, platform, constraints, timing and budget. "
               : config.prompts[task] === defaults.prompts[task]
                 ? ""
                 : "override:" + config.prompts[task]) +

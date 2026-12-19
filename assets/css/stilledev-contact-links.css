@@ -1214,3 +1214,6 @@ body:has(#call-clock[open]) .atlas-controls {visibility:hidden}
  .atlas-controls button[data-orbit-flight] {font-size:0;gap:0;min-width:42px}
  .atlas-controls button[data-orbit-flight][aria-pressed=true]::before {border-radius:1px;box-shadow:none;background:currentColor}
 }
+#call-clock #call-save {display:block;width:100%;margin-top:7px;min-height:42px;padding:8px 10px;background:transparent;color:#b9ffeb;border:1px solid #b9ffeb42;border-radius:26px;font:inherit;cursor:pointer}
+#call-clock #call-save:hover,#call-clock #call-save:focus-visible {border-color:currentColor;background:#b9ffeb0b}
+#call-clock[open]{max-height:calc(100dvh - 26px);overflow:auto;overscroll-behavior:contain}

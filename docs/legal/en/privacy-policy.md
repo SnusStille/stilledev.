@@ -29,7 +29,7 @@ It does not cover third-party sites we link to, or a client's own processing of 
 <!-- id: website -->
 ## 3. When you visit the website
 
-The website is a static site hosted by Vercel. It does not use analytics, advertising pixels or third-party tracking scripts, and it does not set cookies of its own. Fonts, scripts and media are served from the same domain.
+Vercel hosts the website and its server functions. Our own endpoints process technical requests and functional usage counts. We use necessary session cookies for protected access, BudAI and project drafts. You can read about browser storage in the Cookie Policy.
 
 What is inevitably processed when any website is visited:
 
@@ -65,7 +65,7 @@ The sound setting is a functional preference, not a tracking identifier. It is n
 
 Scan requests a public page and a small sample of same-site links. Only use sites you may check. Query parameters are discarded. The site and any network proxy see the requests. If PageSpeed is enabled, Google also receives the URL. A standalone report expires after one hour. If you discuss it with BudAI it also becomes part of that conversation. Only a separate, confirmed enquiry shares the chosen conversation, report, requirements, contact details and generated summary with the studio. Enquiries and usage records are marked for automatic removal after 90 days. If you choose to compare scans, the tab stores the page address, check names, timings and size until you clear the reference or close the tab. Deleting a chat does not withdraw a submitted enquiry. Contact us for removal.
 
-HostHuset is optional. Its website receives your visit only when you follow a link. We count outbound clicks without sending your chat. A verified referral may earn commission. A separately agreed three-month hosting exchange carries no follow-on commission. The provider must disclose renewal and cancellation terms before you accept hosting. BudAI may display illustrative prices, but there are currently no live subscriptions or payments. If billing is enabled, the payment provider processes the information needed for the subscription. No payment is made without express confirmation.
+HostHuset is our optional hosting and infrastructure partner. Following a link connects you to the provider. BudAI may count the click without forwarding your chat. A referral may earn commission. Hosting requires a separate agreement. BudAI prices illustrate possible plans. Live subscriptions and payments are disabled. We will explain billing data and the payment provider before enabling paid orders.
 
 BudAI is Stilledev’s own AI workspace and product. To generate replies and project-brief suggestions, the selected message, any attachment and relevant context are sent through a Stilledev endpoint to Anthropic, which currently provides the underlying language model. BudAI has its own interface and service; it is not another provider’s branded assistant. The provider is identified here for transparency. The reply is returned to your workspace.
 

@@ -1,24 +1,22 @@
 window.studioProject = {
-    name:"Custom Websites",slug:"custom-websites",clientName:"Stilledev",
-    description:"01  /  Powered by BudAI. Shape a website with our studio, from the first idea to a personal proposal.",
-    completionDate:"2027-01-01",priority:0,tags:"Web design, Development",uiColor:"78e6db",
+    name:"Custom Development",slug:"custom-websites",clientName:"Stilledev",
+    description:"02  /  Plan a game, an app, a website or a custom integration with Oliver.",
+    completionDate:"2027-01-01",priority:1,tags:"Software, Games, Development",uiColor:"78e6db",
     video:{url:"/oliver-profile/studio/loom.mp4",thumbnail:"/oliver-profile/studio/loom.jpg"}
 };
 window.quickFixProject = {
     name:"Quick Fixes",slug:"quick-fixes",clientName:"Stilledev",
-    description:"02  /  Powered by BudAI. Get help with a domain, email or your computer. Set a budget and ask Oliver for a quote.",
-    completionDate:"2027-01-01",priority:1,tags:"IT support, Domains",uiColor:"85e7fc",
+    description:"03  /  Powered by BudAI. Get help with a domain, email or your computer. Set a budget and ask Oliver for a quote.",
+    completionDate:"2027-01-01",priority:2,tags:"IT support, Domains",uiColor:"85e7fc",
     video:{url:"/oliver-profile/studio/pulse.mp4",thumbnail:"/oliver-profile/studio/pulse.jpg"}
 };
-window.ecosystemProjects = [
-          ["scan","Scan","04  /  Every website has potential. Discover yours."],
-          ["automate","Automate","03  /  Less repetition. More possibilities."],
-          ["budai","BudAI","01  /  Imagine it. Build it. With BudAI."]
-        ].map(([slug,name,description])=>({name,slug,description,mode:slug==="budai"?"chat":slug,clientName:"Stilledev",completionDate:"2027-01-01",tags:"AI, Development",uiColor:"9ce7da",video:{url:"/oliver-profile/studio/"+slug+".mp4",thumbnail:"/oliver-profile/studio/"+slug+".jpg"}}));
-if (window.ecosystemProjects) {
-    window.studioProject.description=window.studioProject.description.replace("01  /  ","");
-    window.ecosystemProjects=[window.studioProject,...window.ecosystemProjects.slice(0,2),window.quickFixProject,window.ecosystemProjects[2]];
-}
+// The scene prepends each item, so register them in reverse reading order.
+window.ecosystemProjects = [window.quickFixProject, window.studioProject, {
+    name:"BudAI",slug:"budai",mode:"chat",clientName:"Stilledev",priority:0,
+    description:"01  /  Build a site, explore an automation or scan a page with BudAI.",
+    completionDate:"2027-01-01",tags:"AI, Development",uiColor:"9ce7da",
+    video:{url:"/oliver-profile/studio/budai.mp4",thumbnail:"/oliver-profile/studio/budai.jpg"}
+}];
 window.dispatchEvent(new Event("stilledev-studio-ready"));
 const button = document.createElement("a");
 button.textContent = "Start with BudAI　";
@@ -31,18 +29,24 @@ sheet.textContent=`
 .studio-start{display:inline-flex;align-items:center;gap:10px;position:fixed;right:5vw;bottom:max(16vh,78px);white-space:nowrap;z-index:2000;padding:15px 20px;color:#0a1c24;background:#aee9da;border-radius:32px;font:14px nbarchitekt,monospace;text-decoration:none;pointer-events:auto;transition:background .24s,box-shadow .24s}
 .studio-start:hover,.studio-start:focus-visible{background:#e2fff9;box-shadow:0 0 34px #8dfde338}
 .studio-start[hidden],.stilledev-contact-open .studio-start{display:none}
-@media(max-width:680px){.studio-start{right:18px;top:max(14vh,88px);bottom:auto;font-size:12px;padding:13px 15px}}
+@media(max-width:680px){.studio-start{right:18px;top:max(20vh,124px);bottom:auto;font-size:12px;padding:13px 15px}}
 `;
 document.head.append(sheet);
 for (const type of ["pointerdown","mousedown","touchstart","touchend","click"]) button.addEventListener(type,e=>e.stopPropagation());
 document.body.append(button);
 function bind() {
     if (!window.AppState?.bind) return setTimeout(bind,250);
-    window.AppState.bind("Router/state",state=>{
-        const fix=state==="work/quick-fixes";
-        const product = window.ecosystemProjects?.find(v=>state==="work/"+v.slug);
-        button.hidden=!product && !fix && state!=="work/custom-websites";
-        button.href=product?.mode ? "/ecosystem/?mode="+product.mode : "/oliver-profile/studio/"+(fix?"quick-fixes":"brief")+".html";
-    });
+    // Route updates can trail the scene while the camera is transitioning.
+    // Always show the action belonging to the currently open project.
+    function showProject(data) {
+        const product = window.ecosystemProjects.find(v => v.slug === data?.perma);
+        button.hidden = !product;
+        if (!product) return;
+        button.firstChild.nodeValue = product.mode ? "Open BudAI　" : "Start with BudAI　";
+        button.href = product.mode ? "/ecosystem/?mode=" + product.mode
+            : "/oliver-profile/studio/" + (product === window.quickFixProject ? "quick-fixes" : "brief") + ".html";
+    }
+    window.AppState.bind("Work/project", showProject);
+    showProject(window.AppState.get("Work/project"));
 }
 bind();

@@ -5,7 +5,7 @@ Dessa villkor gäller vid beställning av utveckling, design, integration, autom
 <!-- id: scope -->
 ## 1. Tillämpningsområde
 
-Dessa villkor gäller för företagskunder och konsumenter som beställer arbete från Stilledev, oavsett om beställningen sker via e-post, genom en konversation på webbplatsen eller enligt ett skriftligt erbjudande.
+Dessa villkor gäller för företagskunder och konsumenter som beställer arbete från Stilledev, oavsett om beställningen sker via e-post, genom en konversation på webbplatsen eller enligt ett skriftligt erbjudande. Custom Development kan omfatta programvara, webbplatser, skript, AI, integrationer och spel. En dialog med BudAI, en uppskattning eller en inskickad förfrågan skapar ingen betalningsskyldighet.
 
 De gäller inte för den kostnadsfria användningen av webbplatsen eller BudAI. Den regleras i Användarvillkoren och policyn för AI-användning.
 
@@ -40,7 +40,7 @@ Vad priset omfattar beskrivs i erbjudandet. Arbete utanför omfattningen debiter
 
 Betalning sker enligt den betalningsplan som anges i erbjudandet eller avtalet. Om ingen plan avtalats förfaller fakturan 30 dagar efter fakturadatum, om inte erbjudandet anger annat.
 
-BudAI kan visa exempel på abonnemang och priser, men det finns för närvarande inga aktiva skarpa abonnemang eller betalningar i tjänsten. Test- och demonstrationsbetalningar är inte köp. Om ett abonnemang erbjuds senare visas totalpris, faktureringsperiod, automatisk förnyelse, uppsägningsflöde, betalningsleverantör och tillämpliga konsumentvillkor innan du bekräftar. Inga återkommande betalningar startar utan ditt uttryckliga godkännande.
+BudAI kan visa exempel på abonnemang och priser, men det finns för närvarande inga aktiva skarpa abonnemang eller betalningar i tjänsten. Test- och demonstrationsbetalningar är inte köp. Om ett abonnemang erbjuds senare visas totalpris, faktureringsperiod, automatisk förnyelse, uppsägningsflöde, betalningsleverantör och tillämpliga konsumentvillkor innan du bekräftar. Inga återkommande betalningar startar utan ditt uttryckliga godkännande. Vid distansavtal med konsument informerar vi om tillämplig ångerrätt och inhämtar de uttryckliga begäranden, samtycken och bekräftelser som lagen kräver innan leveransen påbörjas i förtid.
 
 Vid försenad betalning kan vi ta ut dröjsmålsränta och påminnelseavgift med de belopp lagen tillåter. För konsumenter tar vi inte ut påminnelseavgift som överstiger det lagstadgade maximibeloppet, och vi pausar arbetet först efter att ha lämnat ett meddelande och en skälig möjlighet att betala.
 
@@ -110,7 +110,7 @@ Projekt bygger ofta på tredjepartstjänster — drift, betalning, e-post, AI-mo
 
 Tredjepartstjänster regleras av sina egna villkor och kan ändra priser, gränser eller tillgänglighet. Vi väljer dem noggrant och informerar om väsentliga ändringar som påverkar din leverans, men vi kontrollerar dem inte och kan inte garantera deras framtida beteende. Om en tredjepartstjänst slutar fungera eller avvecklas hjälper vi dig att migrera inom ramen för ett separat avtal.
 
-Om Stilledev får ersättning för en hänvisning till en samarbetspartner, till exempel HostHuset, påverkar ersättningen inte det pris som partnern tar ut av dig. Partnern ansvarar för sina egna tjänster, priser, förnyelser, betalningar och uppsägningsvillkor. Eventuell hänvisningsersättning och eventuella separata kampanj- eller hostingavtal beskrivs där länken eller erbjudandet visas. Stilledev blir inte part i ditt avtal med leverantören.
+Stilledev ansvarar för utvecklingsarbetet enligt vårt avtal. Om du väljer HostHuset ingår du ett separat avtal med leverantören om webbhotell, servrar eller infrastruktur. Granska totalpris, förnyelse, uppsägning, support och datavillkor innan du beställer. Du kan välja en annan leverantör. Stilledev kan få hänvisningsprovision. En partnerlänk startar inget abonnemang och garanterar ingen rabatt. Tvingande konsumenträttigheter påverkas inte.
 
 
 Komponenter med öppen källkod används enligt sina egna licenser. När en licens kräver att upphovsman anges eller att källkod publiceras framgår det av det tredjepartsmeddelande som följer leveransen.

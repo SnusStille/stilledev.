@@ -99,42 +99,42 @@ let mode = "chat",
   queued;
 const products = {
   chat: [
-    "#1　/　BudAI",
+    "01　/　BudAI",
     "Imagine it. <em>Build it.</em>",
-    "From a first question to a working prototype, clear plan or next step.",
+    "Explore an idea, write code or build your first website.",
     "What are you imagining?",
-    ["I am planning a 2D puzzle game and need help deciding where to start.", "I have an app idea and want to explore the key features.", "Explain how this code works and suggest a next step."],
+    ["Plan a game", "Shape an app", "Explain code"],
   ],
   build: [
-    "#1　/　BudAI Build",
+    "01　/　BudAI Build",
     "Start with <em>an idea.</em>",
     "Describe a website. Watch it take shape, then refine the details.",
     "A Nordic bakery with a quiet editorial layout…",
     ["A bakery in Malmö", "A design portfolio", "A jazz festival"],
   ],
   automate: [
-    "#3　/　Automate",
+    "BudAI　/　Automate",
     "Less repetition. <em>More possibilities.</em>",
     "What do you do over and over? Let’s find a simpler way.",
     "Every week I have to…",
-    ["Follow up leads", "Sort support emails", "Connect Discord"],
+    ["Follow up leads", "Sort email", "Connect Discord"],
   ],
   scan: [
-    "#4　/　Scan",
+    "BudAI　/　Scan",
     "Discover <em>what’s missing.</em>",
     "A free check of one public page. No account needed.",
     "https://your-website.se",
     ["www.stilledev.se", "stillemaklarna.vercel.app"],
   ],
   quick: [
-    "#2　/　Quick Fixes",
+    "03　/　Quick Fixes",
     "One small <em>fix.</em>",
     "A domain, email or a computer problem. Tell Oliver what you need.",
     "What’s not working?",
     [],
   ],
   custom: [
-    "Services　/　Development",
+    "02　/　Custom Development",
     "Build <em>with Oliver.</em>",
     "Describe any digital project — software, a game, an app or website. We’ll shape a brief together.",
     "What kind of project are you planning?",
@@ -183,6 +183,7 @@ async function sync() {
   state = await request("state");
   if (hosted) $("#notice").setAttribute("aria-live","polite");
   $("#account").textContent = state.guest ? "Sign in" : state.tier + " account";
+  all('[data-do="ops"]').forEach(el => el.hidden = hosted && !state.owner);
   const m = $("#model");
   m.innerHTML = state.models
     .map(
@@ -252,6 +253,7 @@ function change(next, t = null) {
         .map((v, i) => button("example", icon("next") + esc(v), i))
         .join("");
   if (!active && mode==="automate") $("#suggest").insertAdjacentHTML("afterbegin",button("clock","Estimate time saved ↗","","clock"));
+  if (!active && ["build","custom"].includes(mode)) $("#suggest").insertAdjacentHTML("beforeend",button("host","Hosting ↗"));
   $("#extra").innerHTML = scanning
     ? check(
         "permission",
@@ -262,7 +264,7 @@ function change(next, t = null) {
   $("#build").hidden = service();
   $("#build").setAttribute("aria-pressed", mode === "build");
   $(".attach").hidden = service();
-  $("#model").hidden = scanning;
+  $("#model").hidden = scanning || state.models.length < 2;
   $("#extra").hidden = false;
   all("nav button").forEach((x) =>
     x.setAttribute(
@@ -281,7 +283,7 @@ function change(next, t = null) {
     scanning && state.proxy
       ? "Private preview · Stilledev, StilleMäklarna, HostHuset or example.com"
       : service()
-        ? "Private until you review and submit. Keep passwords and personal data out of chat."
+        ? "Leave passwords and personal data out of chat."
         : "",
   );
   history.replaceState(null, "", "/ecosystem/?mode=" + mode);
@@ -386,7 +388,7 @@ async function ask(prompt) {
   $("#suggest").innerHTML = "";
   $("#extra").innerHTML = "";
   $("#report").innerHTML = "";
-  $("#model").hidden = false;
+  $("#model").hidden = state.models.length < 2;
   const outgoing = document.createElement("div");
   outgoing.className = "message user";
   outgoing.textContent = prompt;
@@ -399,7 +401,7 @@ async function ask(prompt) {
   output.textContent =
     mode === "build"
       ? "Designing your page and writing its source…"
-      : "Thinking…";
+      : mode === "scan" ? "Reading your findings…" : mode === "automate" ? "Tracing the steps…" : "Thinking…";
   feed.scrollTop = feed.scrollHeight;
   box.value = "";
   box.disabled = true;
@@ -429,7 +431,7 @@ async function ask(prompt) {
       buffer = lines.pop();
       for (const line of lines) {
         const packet = JSON.parse(line);
-        if (packet.using) message("Retrying with " + packet.using);
+        if (packet.using) message("BudAI is trying again…");
         if (packet.error) throw Error(packet.error);
         if (packet.text) {
           answer += packet.text;
@@ -693,16 +695,17 @@ function renderEditor() {
 function plans(period = "month") {
   const annual = period === "year";
   modal(
-    "Plans for your next idea",
-    '<p>Preview pricing in SEK. No live charges. Monthly limits reset on the first day of each UTC month. The business plan is individually agreed.</p><div class="row">' +
-      button("period", "Monthly", "month") +
-      button("period", "Annual", "year") +
-      '</div><div class="cards">' +
+    "Choose your workspace",
+    '<p>Start free. Limits reset on the first day of each UTC month. Prices are illustrative and shown in SEK.</p>' +
+      (state.plans.Plus.annual || state.plans.Pro.annual
+        ? '<div class="row">'+button("period", "Monthly", "month",annual?"":"outline")+
+          button("period", "Annual", "year",annual?"outline":"")+'</div>':"")+
+      '<div class="cards plan-options">' +
       Object.entries(state.plans)
         .map(([name, p]) => {
           const price = annual ? p.annual : p.price;
           return (
-            '<div class="card"><small>BudAI ' +
+            '<div class="card" data-plan="' + esc(name) + '"><small>BudAI ' +
             name +
             "</small><strong>" +
             (price === null
@@ -738,7 +741,7 @@ function plans(period = "month") {
                   : price
                     ? button(
                         "buy",
-                        state.payments ? "Test checkout" : "Review plan",
+                        state.payments ? "Test checkout" : "Compare with Free",
                         name + ":" + period,
                         "pill",
                       )
@@ -747,10 +750,8 @@ function plans(period = "month") {
           );
         })
         .join("") +
-      "</div><p>Indicative totals. No VAT is added in this workspace. A test subscription renews each billing period until cancelled in the billing portal. Changes depend on the configured portal rules. Free service enquiries stay available.</p>" +
-      (!state.payments
-        ? "<p>Paid subscriptions are not available yet. This preview cannot charge you. You can use the Free plan.</p>"
-        : ""),
+      "</div><p>" + (state.payments ? "Sandbox checkout only. Test subscriptions renew until cancelled." : "Free is available now. Paid plans are shown for comparison. No payment is taken.") +
+      ' <a href="/legal/purchase">Purchase terms ↗</a></p>',
     true,
   );
 }
@@ -788,14 +789,15 @@ function account(register = false) {
   modal(
     register ? "Create account" : "Welcome back",
     '<p>Use a unique password. Email verification and recovery are not yet available. Registration moves this guest session’s chats into the new account.</p><form data-form="identity">' +
-      input("email", "Email", "email") +
+      input("email", "Email", "email", "", 'required autocomplete="username" autocapitalize="none"') +
       input(
         "password",
         "Password · minimum 12 characters",
         "password",
         "",
-        'required minlength="12" maxlength="180"',
+        'required minlength="12" maxlength="180" autocomplete="'+(register?"new-password":"current-password")+'"',
       ) +
+      button("reveal","Show password","","reveal")+
       '<button class="pill">' +
       (register ? "Create account" : "Sign in") +
       "</button></form>" +
@@ -868,10 +870,10 @@ function hosting() {
           ? "One slow response cannot identify the cause. Check caching and backend work before considering a hosting move."
           : "Web hosting can serve an exported site and handle a domain and email.";
   modal(
-    "Built by Stilledev. Hosted with HostHuset.",
-    "<p>" +
+    "Stilledev × HostHuset",
+    '<img class="hosting-art" src="/oliver-profile/studio/relay.svg" alt=""><p>' +
       text +
-      "</p><p>HostHuset is an optional Swedish provider. You can choose any host. Stilledev may receive a commission on eligible referrals. No subscription starts here.</p>" +
+      "</p><p>Stilledev develops the software. HostHuset is our Swedish infrastructure partner. You can choose any host. Stilledev may receive a commission on eligible referrals. No subscription starts here.</p>" +
       (mode === "custom" && p.hosting
         ? "<p>Eligible custom website clients may qualify for three months of web hosting. HostHuset would bill you directly afterwards only on agreed terms. These arrangements do not earn Stilledev commission.</p>"
         : "") +
@@ -898,6 +900,7 @@ function historyList() {
     "Conversations",
     '<input id="search" placeholder="Search by title" aria-label="Search conversations"><div id="matches"></div>',
   );
+  $("#search").focus();
   let revision = 0;
   const redraw = async () => {
     const q = $("#search").value.trim(),
@@ -909,7 +912,7 @@ function historyList() {
         .map(
           (v) =>
             '<div class="listitem">' +
-            button("read", esc(v.title), v.id) +
+            button("read", '<span><small>'+esc(v.mode || "BudAI")+(v.at ? " · "+esc(new Date(v.at).toLocaleDateString("en-GB")):"")+'</small>'+esc(v.title)+'</span>', v.id) +
             button("rename", "Rename", v.id) +
             button("delete", "Delete", v.id) +
             "</div>",
@@ -926,6 +929,15 @@ function historyList() {
 function checkoutReview() {
   const [tier, period] = choice.split(":");
   const p = state.plans[tier];
+  if (!state.payments) {
+    const base=state.plans.Free;
+    return modal("Free and "+tier, '<p>Monthly allowances for a registered account.</p><div class="compare-plan">'+
+      [["Replies",base.messages,p.messages],["Website drafts",base.builds,p.builds],["Saved versions",base.save,p.save],["File uploads",base.files,p.files],["ZIP export",base.export,p.export]].map(([key,l,r],i)=>
+        (i===0?'<div><b>Per month</b><b>Free</b><b>'+tier+'</b></div>':"")+
+        '<div><span>'+key+'</span>'+[l,r].map(v=>'<span>'+(typeof v==="boolean"?(v?"Yes":"No"):esc(v))+'</span>').join("")+'</div>').join("")+
+      '</div><p>'+tier+' is not available for purchase yet. You can continue on Free.</p>'+
+      button("plans","All plans")+button("close","Return to BudAI","","pill"));
+  }
   modal(
     "BudAI " + tier,
     "<p>" +
@@ -1121,6 +1133,13 @@ async function act(a, id, el) {
   }
   if (abort) throw Error("Stop the current response first.");
   if (a === "ops" && hosted && !state.owner) throw Error("Sign in as the site owner and enable Devmode first.");
+  if (a === "reveal") {
+    const field=panel.querySelector('[name=password]');
+    field.type=field.type==="password"?"text":"password";
+    const toggle=panel.querySelector('[data-do=reveal]');
+    toggle.textContent=field.type==="text"?"Hide password":"Show password";
+    toggle.setAttribute("aria-pressed",String(field.type==="text"));return;
+  }
   if (a === "clock") return timeStudy(modal,box,dialog);
   if (a === "info")
     return modal(
@@ -1435,3 +1454,23 @@ async function init() {
   if (params.has("console")) act("ops").catch(problem);
 }
 init().catch(problem);
+
+
+// Keep the canvas above the actual heading, even at 200% zoom or with an open keyboard.
+const workspace = $("#workspace"), environment=$("#environment");
+function fitArtwork() {
+  if ($("#intro").hidden) return;
+  const room=$("#intro").getBoundingClientRect().top-workspace.getBoundingClientRect().top+workspace.scrollTop-12;
+  environment.style.height=Math.max(0,room)+"px";
+}
+new ResizeObserver(fitArtwork).observe(workspace);
+new ResizeObserver(fitArtwork).observe($("#intro"));
+new ResizeObserver(fitArtwork).observe($("#controls"));
+workspace.addEventListener("scroll",()=>{environment.style.transform="translateY(-"+workspace.scrollTop+"px)"},{passive:true});
+new ResizeObserver(([entry])=>document.documentElement.style.setProperty("--workspace-footer",entry.target.offsetHeight+"px")).observe($("footer"));
+document.addEventListener("keydown",event=>{
+  if(event.key==="Escape" && abort && !dialog.open)abort.abort();
+  if ((event.ctrlKey||event.metaKey)&&event.key.toLowerCase()==="k"&&!dialog.open&&!abort) {
+    event.preventDefault();historyList();
+  }
+});

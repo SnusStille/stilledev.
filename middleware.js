@@ -563,7 +563,12 @@ async function handle(request) {
 
     // The WebGL router handles taps in place. A cold link opens the
     // corresponding full project instead of resetting to the Work carousel.
-    if (["/work/custom-websites","/work/quick-fixes","/work/automate","/work/scan","/work/budai"].includes(pathname)) {
+    // Previous tool links continue to work, but both tools now live inside BudAI.
+    if (/^\/(work|oliver-stille\/project)\/(automate|scan)$/.test(pathname)) {
+        if (!preLaunch || await hasDeveloperSession(request)) return labsRedirect("/ecosystem/?mode=" + pathname.split("/").pop());
+        return labsRedirect("/work?locked=1");
+    }
+    if (["/work/custom-websites","/work/quick-fixes","/work/budai"].includes(pathname)) {
         if (!preLaunch || await hasDeveloperSession(request)) return labsRedirect("/oliver-stille/project/" + pathname.slice(6));
         return labsRedirect("/work?locked=1");
     }

@@ -125,6 +125,9 @@ const server = createServer((request, response) => {
     if (ecosystem && /^\/work\/(budai|automate|scan|quick-fixes|custom-websites)$/.test(pathname)) {
       return response.writeHead(302,{Location:"/oliver-stille/project/"+pathname.slice(6)}).end();
     }
+    if (labMode && /^\/oliver-stille\/project\/(scan|automate)$/.test(pathname)) {
+        return response.writeHead(302,{Location:"/ecosystem/?mode="+pathname.split("/").pop()}).end();
+    }
     const rewritten = lookup(pathname);
     if (rewritten) pathname = rewritten;
 

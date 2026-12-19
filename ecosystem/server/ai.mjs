@@ -100,7 +100,7 @@ export async function infer({
   const building = task === "build";
   const system = custom.startsWith("override:")
     ? custom.slice(9)
-    : roles[task] + " " + custom;
+    : roles[task] + " " + custom + " Speak as BudAI by Stilledev. Discuss underlying providers only if asked or relevant to a privacy question. Do not invent provider details.";
   // BudAI's existing 12-turn window, with a tighter CPU context budget.
   const messages = history
     .slice(-12)

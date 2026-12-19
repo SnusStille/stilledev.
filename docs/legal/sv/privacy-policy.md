@@ -29,7 +29,7 @@ Den omfattar inte tredjepartssidor som vi länkar till, eller en kunds egen beha
 <!-- id: website -->
 ## 3. När du besöker webbplatsen
 
-Webbplatsen är en statisk webbplats som driftas av Vercel. Den använder ingen analys, inga annonspixlar och inga spårningsskript från tredje part, och den sätter inga egna kakor. Typsnitt, skript och media serveras från samma domän.
+Vercel tillhandahåller webbplatsen och dess serverfunktioner. Våra egna tjänster behandlar tekniska anrop och räknar användning av funktioner. Vi använder nödvändiga sessionskakor för skyddad åtkomst, BudAI och projektutkast. Läs om lagring i webbläsaren i cookiepolicyn.
 
 Det som oundvikligen behandlas när en webbplats besöks:
 
@@ -65,7 +65,7 @@ Ljudinställningen är en funktionell preferens, inte en spårningsidentifierare
 
 Scan hämtar en offentlig sida och ett urval av interna länkar. Använd bara sidor du får kontrollera. Frågeparametrar tas bort. Webbplatsen och eventuell nätverksproxy ser anropen. Om PageSpeed är aktiverat får även Google adressen. En fristående rapport löper ut efter en timme. Diskuterar du den med BudAI ingår den också i det samtalet. Först när du bekräftar en separat förfrågan delar du det valda samtalet, rapporten, dina krav, kontaktuppgifterna och AI-sammanfattningen med studion. Förfrågningar och användningsposter gallras automatiskt efter 90 dagar. Om du väljer att jämföra mätningar sparas webbadress, kontrollnamn, tider och storlek i fliken tills du tar bort referensen eller stänger fliken. Att radera chatten återkallar inte en inskickad förfrågan. Kontakta oss för att få den borttagen.
 
-HostHuset är valfritt. Du besöker leverantören först när du följer en länk. Vi räknar klick utan att vidarebefordra din chatt. Verifierade hänvisningar kan ge provision. Ett separat avtal om tre månaders webbhotell ger ingen efterföljande provision. Leverantören ska ange förnyelsepris och uppsägningsvillkor innan du accepterar tjänsten. BudAI kan visa exempelpriser, men det finns för närvarande inga aktiva skarpa abonnemang eller betalningar. Om betalning aktiveras behandlar betalningsleverantören de uppgifter som behövs för abonnemanget. Ingen betalning sker utan uttrycklig bekräftelse.
+HostHuset är vår valfria partner för webbhotell och infrastruktur. När du följer en länk ansluter du till leverantören. BudAI kan räkna klicket utan att skicka med din chatt. En hänvisning kan ge provision. Hosting kräver ett separat avtal. Priserna i BudAI är exempel. Abonnemang och betalningar är avstängda. Vi informerar om betalningsuppgifter och betalningsleverantör innan det går att köpa tjänsten.
 
 BudAI är Stilledevs egen AI-arbetsyta och produkt. För att skapa svar och förslag till projektbeskrivningar skickas det valda meddelandet, eventuella bilagor och relevant sammanhang via en funktion hos Stilledev till Anthropic, som för närvarande tillhandahåller den underliggande språkmodellen. BudAI har ett eget gränssnitt och en egen tjänst; den är inte en annan leverantörs varumärkesassistent. Leverantören anges här av transparensskäl. Svaret returneras till din arbetsyta.
 

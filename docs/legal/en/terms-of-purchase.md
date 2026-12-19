@@ -5,7 +5,7 @@ These terms apply to orders for development, design, integration, automation and
 <!-- id: scope -->
 ## 1. Scope and application
 
-These terms apply to business customers and consumers who order work from Stilledev, whether the order is placed by email, through a conversation on the website, or under a written offer.
+These terms apply to business customers and consumers who order work from Stilledev, whether the order is placed by email, through a conversation on the website, or under a written offer. Custom Development can cover software, websites, scripts, AI, integrations and games. A BudAI conversation, scope estimate or submitted brief is a request for a proposal. It creates no obligation to pay.
 
 They do not apply to the free use of the website or of BudAI, which is governed by the Terms of Service and the AI Usage Policy.
 
@@ -40,7 +40,7 @@ What the price covers is described in the offer. Work that falls outside the sco
 
 Payment is made according to the schedule in the offer or agreement. If no schedule is agreed, the invoice is due 30 days after the invoice date, unless the offer states otherwise.
 
-BudAI may display illustrative plans and prices, but there are currently no live subscriptions or payments in the service. Test and demonstration payments are not purchases. If a subscription is offered later, the total price, billing period, automatic renewal, cancellation process, payment provider and applicable consumer terms will be shown before you confirm. No recurring payment starts without your express approval.
+BudAI may display illustrative plans and prices, but there are currently no live subscriptions or payments in the service. Test and demonstration payments are not purchases. If a subscription is offered later, the total price, billing period, automatic renewal, cancellation process, payment provider and applicable consumer terms will be shown before you confirm. No recurring payment starts without your express approval. For consumer distance contracts we will explain the applicable right of withdrawal and obtain any legally required express request, consent and acknowledgement before early performance.
 
 If a payment is late, we may charge late-payment interest and a reminder fee in the amounts the law allows. For consumers we may not charge a reminder fee that exceeds the statutory maximum, and we may only suspend work after giving you notice and a reasonable chance to pay.
 
@@ -110,7 +110,7 @@ Projects often rely on third-party services — hosting, payment, email, AI mode
 
 Third-party services are governed by their own terms and may change their prices, limits or availability. We choose them with care and tell you about material changes that affect your delivery, but we do not control them and cannot guarantee their future behaviour. Where a third-party service fails or is discontinued, we help you migrate within the scope of a separate agreement.
 
-If Stilledev receives compensation for a referral to a partner, such as HostHuset, that compensation does not change the price charged to you by the partner. The partner is responsible for its own services, prices, renewals, payments and cancellation terms. Any referral compensation and any separate promotional or hosting arrangement are described where the link or offer appears. Stilledev is not a party to your agreement with the provider.
+Stilledev is responsible for the development work in our agreement. If you choose HostHuset, you contract separately with that provider for hosting, servers or infrastructure. Check its total price, renewal, cancellation, support and data terms before ordering. You may choose another provider. Stilledev may receive a referral commission. A partner link does not start a subscription or guarantee a discount. Your mandatory consumer rights remain unaffected.
 
 
 Open-source components are used under their own licences. Where a licence requires attribution or the publication of source code, this is stated in the third-party notice that accompanies the delivery.

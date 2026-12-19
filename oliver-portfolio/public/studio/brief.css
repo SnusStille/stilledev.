@@ -166,3 +166,9 @@ textarea::placeholder{color:#a7bac3}
 #limit {display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
 #limit button {border:1px solid #446876;color:var(--mist);border-radius:24px;padding:8px 11px;font-size:12px;min-height:40px}
 #limit button:is(:hover,:focus-visible) {background:#143845}
+
+#ideas button[aria-pressed=true]{background:var(--mist);color:#082024;border-color:transparent}
+#direction{margin:14px 0 4px;line-height:1.45;color:#d4fcf1;font-size:16px}
+#infra:not([hidden]){display:block;color:#a6bbc1;font-size:12px;margin:9px 0 4px;max-width:56ch}
+#infra a{color:var(--mist);text-decoration:underline;text-underline-offset:3px}
+#history{overscroll-behavior:contain}

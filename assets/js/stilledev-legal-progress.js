@@ -66,7 +66,7 @@
             const hash = new URL(link.href, location.href).hash.slice(1);
             if (hash) tocLinks.set(hash, link);
         }
-        let currentSection = null;
+        let currentSection = null, reading = null;
 
         const progress = (readerTop = 0) => {
             const rect = article.getBoundingClientRect();
@@ -93,10 +93,19 @@
                 else break;
             }
             if (active.id === currentSection) return;
-            currentSection = active.id;
-            for (const [id, link] of tocLinks) {
-                if (id === active.id) link.dataset.current = "true";
-                else delete link.dataset.current;
+            if (reading) delete reading.dataset.reading;
+            const previous=tocLinks.get(currentSection);
+            if(previous){
+                delete previous.dataset.current;
+                previous.removeAttribute("aria-current");
+            }
+            reading=active;
+            reading.dataset.reading="true";
+            currentSection=active.id;
+            const link=tocLinks.get(currentSection);
+            if(link){
+                link.dataset.current="true";
+                link.setAttribute("aria-current","location");
             }
         };
 

@@ -418,9 +418,15 @@
         ctx.clearRect(-1.3, -1.3, 2.6, 2.6);
 
         // A restrained deep field, then the rear half of one inclined orbit.
-        for (const bucket of starBuckets) {
+        // A small camera baseline separates the sky from the orbit. Reuse the
+        // four pre-batched point sets; static and reduced-motion views stay still.
+        for (let layer=0;layer<starBuckets.length;layer++) {
+            const bucket=starBuckets[layer];
+            const depth=reduced.matches?0:(layer+1)*.024;
+            const dx=depth*Math.sin((yaw-home[0])*rad);
+            const dy=depth*(Math.sin((pitch-home[1])*rad)+Math.sin(travel*Math.PI)*.65);
             ctx.fillStyle = bucket.colour; ctx.beginPath();
-            for (const [x, y, size] of bucket.points) ctx.rect(x - size / 2, y - size / 2, size, size);
+            for (const [x, y, size] of bucket.points) ctx.rect(x+dx-size/2,y+dy-size/2,size,size);
             ctx.fill();
         }
         ctx.strokeStyle = "#9edce326"; ctx.lineWidth = .0022; strokeOrbit(false);
@@ -765,6 +771,19 @@
                     choice=i;
                     for(const sibling of list.children) sibling.setAttribute("aria-pressed",String(sibling===button));
                     const note="Hi Oliver,\n\nCould we talk on "+studioDay.format(at)+" "+new Date(at).getUTCFullYear()+" at "+studioHour.format(at)+" Gothenburg time? That’s "+theirDate.format(at)+" at "+theirs.format(at)+" in "+zone.value+".\n\nI’d like to discuss ";
+                    const save=clock.querySelector("#call-save");
+                    if (save) save.onclick=()=>{
+                        const stamp=value=>new Date(value).toISOString().replace(/[-:]/g,"").split(".")[0]+"Z";
+                        const data=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Stilledev//Studio call//EN",
+                            "BEGIN:VEVENT","UID:studio-"+stamp(at)+"@stilledev.se","DTSTAMP:"+stamp(Date.now()),
+                            "DTSTART:"+stamp(at),"DTEND:"+stamp(at+1800000),"STATUS:TENTATIVE","TRANSP:TRANSPARENT",
+                            "SUMMARY:Proposed Stilledev call (unconfirmed)","DESCRIPTION:Email info@stilledev.se to confirm the proposed time.",
+                            "END:VEVENT","END:VCALENDAR",""].join("\r\n");
+                        const a=document.createElement("a");
+                        a.href=URL.createObjectURL(new Blob([data],{type:"text/calendar;charset=utf-8"}));
+                        a.download="stilledev-proposed-call.ics";a.click();
+                        setTimeout(()=>URL.revokeObjectURL(a.href),10000);
+                    };
                     mail.href="mailto:info@stilledev.se?subject=Proposed%20call&body="+encodeURIComponent(note);
                 };
                 list.append(button);

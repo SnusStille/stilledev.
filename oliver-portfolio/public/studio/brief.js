@@ -87,7 +87,7 @@ function render() {
     $("#review").hidden=!state.estimate;
     $("#messages").replaceChildren();
     for(const m of state.transcript) line($("#messages"),"p",m.content,m.role);
-    historyBox.scrollTop=historyBox.scrollHeight;
+    historyBox.scrollTop=state.revision ? historyBox.scrollHeight : 0;
     $("#step").textContent=state.estimate?"Ready to review":state.revision?
         Object.values(state.specification).filter(Boolean).length+" / "+Object.keys(topics).length+" details":"Studio assistant";
 }
@@ -169,7 +169,33 @@ function clear(){
 $("#review").onclick=()=>review(true);
 $("#back").onclick=()=>review(false);
 $("#discard").onclick=()=>{if(confirm("Delete this conversation and draft?")) request("discard");};
-$("#ideas").onclick=e=>{if(e.target.matches("button")){input.value=e.target.dataset.start || (starter && input.value.startsWith(starter) ? starter+" " : "")+e.target.textContent+" for ";input.focus();}};
+const directions=[
+    ["What should a visitor do first?", "I need a website where visitors can ", "webbhotell.php"],
+    ["Who uses it and on which devices?", "I need an app for ", "vps.php"],
+    ["What can players do in the first minute?", "The core loop of my game is ", "spelservrar.php"],
+    ["Is this a new experience or a Luau feature for one you own?", "My Roblox experience needs "],
+    ["Which server framework and player roles are involved?", "I need a FiveM resource for ", "spelservrar.php"],
+    ["Which platform, input and expected output?", "I want a script that takes "],
+    ["What should trigger it and when should a person review it?", "I want to automate ", "vps.php"],
+    ["Which systems should exchange data and in what direction?", "I need to connect ", "vps.php"],
+];
+let suggested="";
+$("#ideas").onclick=e=>{
+    const button=e.target.closest("button");if(!button)return;
+    const buttons=[...$("#ideas").querySelectorAll("button")];
+    if(fix){input.value=button.dataset.start||button.textContent+" for ";input.focus();return;}
+    const [question,start,link]=directions[buttons.indexOf(button)];
+    buttons.forEach(el=>el.setAttribute("aria-pressed",String(el===button)));
+    $("#direction").hidden=false;$("#first-question").textContent=question;
+    $("#infra").hidden=!link;
+    if(link)$("#infra a").href="https://hosthuset.se/"+link;
+    if(!input.value.trim()||input.value===suggested||input.value===starter+" My project is "){
+        suggested=(starter?starter+" ":"")+start;input.value=suggested;
+    }
+    input.placeholder=question;
+    historyBox.scrollTop=historyBox.scrollHeight;
+    input.focus({preventScroll:true});
+};
 if(fix) $("#limit").onclick=e=>{
     if(!e.target.matches("button"))return;
     input.value=e.target.value;

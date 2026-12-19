@@ -300,8 +300,10 @@ for (const pathname of [
     }
     check("Project 01 is locked on direct navigation",
         (await run("/work/custom-websites", {headers:HTML}))?.headers.get("location")==="/work?locked=1");
+    for(const id of ["scan","automate"]) for(const base of ["/work/","/oliver-stille/project/"])
+        check("BudAI prelaunch "+base+id,(await run(base+id,{headers:HTML}))?.headers.get("location")==="/work?locked=1");
     check("Quick Fixes remains gated",(await run("/work/quick-fixes",{headers:HTML}))?.headers.get("location")==="/work?locked=1");
-    const restrictedDocs = ["/ecosystem/", "/oliver-stille/project/scan", "/oliver-stille/project/automate", "/oliver-stille", "/oliver-stille/project/budai", "/work"];
+    const restrictedDocs = ["/ecosystem/", "/oliver-stille", "/oliver-stille/project/budai", "/work"];
     for (const pathname of restrictedDocs) {
         const res = await run(pathname, { headers: HTML });
         check(`restricted document is answered by the teaser: ${pathname}`, res instanceof Response && res.status === 200);
@@ -523,9 +525,11 @@ for (const pathname of [
     const chunk = await run("/oliver-profile/chunks/index-BPvIB4yS.js", {});
     check("once live, the bundle is served", chunk === undefined || chunk === null);
     const labs = await run("/labs", { headers: HTML });
-    check("Project 01 deep link opens the full project after launch",
+    check("Project 02 deep link opens the full project after launch",
         (await run("/work/custom-websites", {headers:HTML}))?.headers.get("location")==="/oliver-stille/project/custom-websites");
-    for(const id of ["budai","automate","scan"]) check("Labs deep link "+id,(await run("/work/"+id,{headers:HTML}))?.headers.get("location")==="/oliver-stille/project/"+id);
+    check("BudAI detail",(await run("/work/budai",{headers:HTML}))?.headers.get("location")==="/oliver-stille/project/budai");
+    for(const id of ["scan","automate"]) for(const base of ["/work/","/oliver-stille/project/"])
+        check("BudAI tool "+base+id,(await run(base+id,{headers:HTML}))?.headers.get("location")==="/ecosystem/?mode="+id);
     check("Quick Fixes direct link",(await run("/work/quick-fixes",{headers:HTML}))?.headers.get("location")==="/oliver-stille/project/quick-fixes");
     check("once live, visitors can use the Labs alias", labs?.headers.get("location") === "/oliver-stille");
 

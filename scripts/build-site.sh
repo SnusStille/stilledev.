@@ -53,6 +53,7 @@ node scripts/test-labs-performance.mjs
 node scripts/test-labs-lifecycle.mjs
 node scripts/test-studio-film.mjs
 node scripts/test-interaction-regressions.mjs
+node scripts/test-studio-navigation.mjs
 
 # Contact/footer removals, native-resolution scene labels and Labs typography.
 node scripts/test-ui-refinements.mjs

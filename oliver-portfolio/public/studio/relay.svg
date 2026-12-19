@@ -1,0 +1,48 @@
+<svg viewBox="0 0 650 226" xmlns="http://www.w3.org/2000/svg" fill="none">
+<style>
+.pulse{stroke:#bcfbee;stroke-width:1.55;stroke-dasharray:.095 .905;animation:travel 4.8s linear infinite}
+@keyframes travel{to{stroke-dashoffset:-1}}
+@media(prefers-reduced-motion: reduce){.pulse{animation:none}}
+</style>
+<defs><linearGradient id="t"><stop stop-color="#92fdd6"/><stop offset="1" stop-color="#81b3ff"/></linearGradient></defs>
+<g stroke="#bce9fc" opacity=".24" stroke-dasharray="2 6"><circle cx="118" cy="113" r="95"/><circle cx="535" cy="113" r="95"/><path d="M0 113h650"/></g>
+<g stroke="url(#t)"><path d="M167.0 113.0 C237.0 110.0 411.0 110.0 486.0 113.0" stroke-opacity="0.46"/>
+<path class="pulse" pathLength="1" d="M167.0 113.0 C237.0 110.0 411.0 110.0 486.0 113.0" style="animation-delay:-0.0s"/>
+<path d="M166.1 127.4 C237.9 87.0 410.1 133.0 486.9 98.6" stroke-opacity="0.46"/>
+<path d="M163.3 141.3 C240.7 64.7 407.3 155.3 489.7 84.7" stroke-opacity="0.45"/>
+<path d="M158.7 154.1 C245.3 44.2 402.7 175.8 494.3 71.9" stroke-opacity="0.43"/>
+<path d="M152.6 165.3 C251.4 26.3 396.6 193.7 500.4 60.7" stroke-opacity="0.41"/>
+<path d="M145.2 174.5 C258.8 11.6 389.2 208.4 507.8 51.5" stroke-opacity="0.38"/>
+<path d="M136.8 181.4 C267.2 0.6 380.8 219.4 516.2 44.6" stroke-opacity="0.35"/>
+<path class="pulse" pathLength="1" d="M136.8 181.4 C267.2 0.6 380.8 219.4 516.2 44.6" style="animation-delay:-0.9s"/>
+<path d="M127.6 185.6 C276.4 -6.2 371.6 226.2 525.4 40.4" stroke-opacity="0.32"/>
+<path d="M118.0 187.0 C286.0 -8.4 362.0 228.4 535.0 39.0" stroke-opacity="0.28"/>
+<path d="M108.4 185.6 C295.6 -6.2 352.4 226.2 544.6 40.4" stroke-opacity="0.24"/>
+<path d="M99.2 181.4 C304.8 0.6 343.2 219.4 553.8 44.6" stroke-opacity="0.21"/>
+<path d="M90.8 174.5 C313.2 11.6 334.8 208.4 562.2 51.5" stroke-opacity="0.18"/>
+<path d="M83.4 165.3 C320.6 26.3 327.4 193.7 569.6 60.7" stroke-opacity="0.15"/>
+<path class="pulse" pathLength="1" d="M83.4 165.3 C320.6 26.3 327.4 193.7 569.6 60.7" style="animation-delay:-1.7s"/>
+<path d="M77.3 154.1 C326.7 44.2 321.3 175.8 575.7 71.9" stroke-opacity="0.13"/>
+<path d="M72.7 141.3 C331.3 64.7 316.7 155.3 580.3 84.7" stroke-opacity="0.11"/>
+<path d="M69.9 127.4 C334.1 87.0 313.9 133.0 583.1 98.6" stroke-opacity="0.10"/>
+<path d="M69.0 113.0 C335.0 110.0 313.0 110.0 584.0 113.0" stroke-opacity="0.10"/>
+<path d="M69.9 98.6 C334.1 133.0 313.9 87.0 583.1 127.4" stroke-opacity="0.10"/>
+<path d="M72.7 84.7 C331.3 155.3 316.7 64.7 580.3 141.3" stroke-opacity="0.11"/>
+<path class="pulse" pathLength="1" d="M72.7 84.7 C331.3 155.3 316.7 64.7 580.3 141.3" style="animation-delay:-2.6s"/>
+<path d="M77.3 71.9 C326.7 175.8 321.3 44.2 575.7 154.1" stroke-opacity="0.13"/>
+<path d="M83.4 60.7 C320.6 193.7 327.4 26.3 569.6 165.3" stroke-opacity="0.15"/>
+<path d="M90.8 51.5 C313.2 208.4 334.8 11.6 562.2 174.5" stroke-opacity="0.18"/>
+<path d="M99.2 44.6 C304.8 219.4 343.2 0.6 553.8 181.4" stroke-opacity="0.21"/>
+<path d="M108.4 40.4 C295.6 226.2 352.4 -6.2 544.6 185.6" stroke-opacity="0.24"/>
+<path d="M118.0 39.0 C286.0 228.4 362.0 -8.4 535.0 187.0" stroke-opacity="0.28"/>
+<path class="pulse" pathLength="1" d="M118.0 39.0 C286.0 228.4 362.0 -8.4 535.0 187.0" style="animation-delay:-3.4s"/>
+<path d="M127.6 40.4 C276.4 226.2 371.6 -6.2 525.4 185.6" stroke-opacity="0.32"/>
+<path d="M136.8 44.6 C267.2 219.4 380.8 0.6 516.2 181.4" stroke-opacity="0.35"/>
+<path d="M145.2 51.5 C258.8 208.4 389.2 11.6 507.8 174.5" stroke-opacity="0.38"/>
+<path d="M152.6 60.7 C251.4 193.7 396.6 26.3 500.4 165.3" stroke-opacity="0.41"/>
+<path d="M158.7 71.9 C245.3 175.8 402.7 44.2 494.3 154.1" stroke-opacity="0.43"/>
+<path d="M163.3 84.7 C240.7 155.3 407.3 64.7 489.7 141.3" stroke-opacity="0.45"/>
+<path class="pulse" pathLength="1" d="M163.3 84.7 C240.7 155.3 407.3 64.7 489.7 141.3" style="animation-delay:-4.3s"/>
+<path d="M166.1 98.6 C237.9 133.0 410.1 87.0 486.9 127.4" stroke-opacity="0.46"/></g>
+<g stroke="#bbe9ef" stroke-width="1.2"><ellipse cx="118" cy="113" rx="49" ry="74"/><ellipse cx="535" cy="113" rx="49" ry="74"/></g>
+</svg>

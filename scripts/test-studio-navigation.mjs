@@ -1,0 +1,63 @@
+import {readFileSync as file} from "node:fs";
+import assert from "node:assert/strict";
+import vm from "node:vm";
+
+// Exercise the actual scene closure, starting inside the tag-click cooldown.
+const scene = file("assets/js/app.1780406240914.js","utf8");
+const init=scene.indexOf("_this.addFilter=async");
+const end=scene.indexOf(',_this.bind("updateText"',init);
+assert(init>0 && end>init);
+const changes=[];
+const local={
+  get:name=>name==="disableFiltering",
+  set:(k,v)=>changes.push([k,v]),
+  messages:{div:{prepend(){}}},listen(){},
+};
+const sandbox={
+  _this:local,defer:fn=>fn(),
+  document:{createElement:()=>({
+    setAttribute(){},addEventListener(){},dataset:{},style:{cssText:""},
+    click(){return this.onclick({preventDefault(){},stopPropagation(){}})}
+  })},
+};
+vm.runInNewContext(scene.slice(init,end),sandbox);
+const close=await local.addFilter("<- Close",null,true,1400);
+assert.equal(close.tabIndex,0);
+await close.click();
+assert.deepEqual(changes.map(r=>r[0]),["lastClick","Work/project"]);
+assert.equal(changes[1][1],null);
+close.onkeydown({key:"Enter",preventDefault(){}});
+assert.equal(changes.filter(([k])=>k==="Work/project").length,2);
+
+const source=file("oliver-portfolio/public/studio/entry.js","utf8"),window={};
+vm.runInNewContext(source.slice(0,source.indexOf("window.dispatchEvent")),{window});
+const cards=[...window.ecosystemProjects].reverse();
+assert.deepEqual(cards.map(x=>x.name),["BudAI","Custom Development","Quick Fixes"]);
+assert.deepEqual(cards.map(x=>x.description.slice(0,2)),["01","02","03"]);
+console.log("Scene close, keyboard access and project order passed");
+
+// A stale route must never leave the action for a closed project on screen.
+let show, action;
+const state = {
+  bind(key, fn) { assert.equal(key, "Work/project"); show=fn; },
+  get() { return null; }
+};
+const page = {
+  head:{append(){}}, body:{append(el){ action=el; }},
+  createElement:()=>({firstChild:{},insertAdjacentHTML(){},addEventListener(){}})
+};
+vm.runInNewContext(source,{window:{AppState:state,dispatchEvent(){}}, document:page,Event});
+for (const [perma, href] of [
+  ["budai","/ecosystem/?mode=chat"],
+  ["quick-fixes","/oliver-profile/studio/quick-fixes.html"],
+  ["custom-websites","/oliver-profile/studio/brief.html"]
+]) {
+  show({perma});
+  assert.equal(action.hidden,false);
+  assert.equal(action.href,href);
+  show(null);
+  assert.equal(action.hidden,true);
+}
+show({perma:"scan"});
+assert.equal(action.hidden,true);
+console.log("Scene actions follow the open project");

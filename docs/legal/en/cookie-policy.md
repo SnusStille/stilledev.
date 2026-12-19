@@ -12,11 +12,11 @@ Some of these are strictly necessary to deliver a service you asked for. Others 
 <!-- id: summary -->
 ## 2. What this site uses, in short
 
-The website does not use cookies. It does not use analytics, advertising, social plug-ins or third-party tracking scripts.
+Stilledev uses session cookies for the BudAI workspace, project briefs and restricted access. Public reading pages work without signing in. We do not use advertising pixels or third-party tracking scripts.
 
-It uses browser storage for one purpose: to remember whether you asked us to remember your sound setting, and what that setting is. That storage is described in section 4.
+Your browser also stores sound settings and, if you request a comparison, a reference measurement for Scan. Section 4 describes these choices.
 
-There is no cookie banner on the site because there is nothing non-essential to consent to. The "Open cookie settings" control in section 7 of this document opens the cookie settings, where you can review, change or withdraw your choice.
+The sound preference is optional. The settings panel controls this choice. You can clear a scan reference directly in Scan.
 
 <!-- id: legal-basis -->
 ## 3. Legal basis
@@ -25,7 +25,7 @@ Storage of information in, and access to information from, your terminal equipme
 
 Storage that is strictly necessary to provide a service you have expressly requested is exempt from the consent requirement. Storage used to remember a user's own preference for how a service should behave falls within that exemption when the preference is set by the user and is not used for anything else.
 
-The personal data involved — a sound preference, and technical request data in server logs — is processed under the GDPR on the bases described in the Privacy Policy. The Swedish Authority for Privacy Protection (IMY) supervises that processing.
+We process session identifiers, user settings and technical request data under the GDPR on the bases described in the Privacy Policy. The Swedish Authority for Privacy Protection (IMY) supervises that processing.
 
 <!-- id: storage -->
 ## 4. Storage the site writes
@@ -36,10 +36,13 @@ The personal data involved — a sound preference, and technical request data in
 | Session state | sessionStorage | `stilledev.session-muted` | Keeps the sound muted while you browse the site in the same tab | When you mute the sound | Until the tab is closed |
 | Session state | sessionStorage | `stilledev.music-position:*` | Lets background music resume where it stopped within the session | During playback | Until the tab is closed |
 | Session state | sessionStorage | `stilledev.music-handoff` | Carries music state from one page to the next | When you navigate | Until the tab is closed |
+| Required | Cookie | `__Host-eco_sid` | Opens your workspace and keeps conversations separate | When you open BudAI | Up to 24 hours |
+| Required | Cookie | `__Host-stille-brief` and `__Host-stille-fix` | Resume a Custom Development or Quick Fixes draft | When a draft starts | Up to 24 hours |
+| Requested feature | sessionStorage | `stilledev-scan-reference` | Keeps the page address, check names, timings and size for comparison | When you save a scan | Until you remove it or close the tab |
 
-If you choose "Reject cookies", the preference record is removed rather than replaced with a refusal, and nothing else is written except the session-only entries above, which exist only for the duration of the tab and hold no identifier. "Undo my choice" in the same panel removes it as well. The site remains fully usable in every one of these states.
+Restricted access also uses temporary authentication, preview and development-mode cookies for authorised users. The server verifies access. Rejecting a sound preference does not sign you out.
 
-None of these values contains a name, an email address, an IP address or an advertising identifier. They are not shared with third parties and are not used to build a profile.
+Session identifiers can be personal data. We use them to deliver the service you ask for. Avoid personal information in URLs you submit to Scan.
 
 <!-- id: no-cookies -->
 ## 5. What is deliberately not used
@@ -72,9 +75,9 @@ You control the preference storage, and you can change your mind at any time wit
 - **Clearing this site's data** in your browser settings removes the preference immediately.
 - **A private browsing window** clears storage when the window closes.
 
-"Reject cookies" also removes the stored preference rather than recording a refusal, so no record of your visit is kept either way. Rejecting does not reduce access to any content on the site. It only means the site will not remember your sound setting between visits.
+Rejecting or withdrawing the sound preference removes it. To end an account session, sign out. To clear a comparison, use Clear reference in Scan.
 
-Blocking all storage in your browser may affect the sound controls and the soundtrack, but not the text, navigation, legal documents or contact form.
+Blocking all storage may prevent sign-in, draft recovery, sound preferences and scan comparisons. You can still read the legal documents and contact us by email.
 
 <!-- id: browser -->
 ## 8. Managing cookies in your browser
