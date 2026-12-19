@@ -156,15 +156,35 @@
     }
     .stilledev-home-intro[data-visible="true"] { opacity: 1; transform: translate(-50%, 0); }
     .stilledev-home-intro-lead {
-        font: 400 clamp(13px, 1.15vw, 16px)/1.45 nbarchitekt, monospace;
-        letter-spacing: .035em;
-        color: #f2f5f6;
+        font: 400 clamp(18px, 2.2vw, 34px)/1.18 Inter,Arial,sans-serif;
+        letter-spacing: -.045em;
+        color: #f2f7fa;
+        text-shadow: 0 2px 18px #01101c;
     }
-    .stilledev-home-intro-sub {
-        font: 300 clamp(11px, .95vw, 13px)/1.5 nbarchitekt, monospace;
-        letter-spacing: .03em;
-        color: #a9afb8;
+    .studio-start-project {
+        justify-self:center;
+        display:inline-flex; gap:16px; align-items:center;
+        background:linear-gradient(120deg,#0f262de6,#07151be0);
+        font:400 12px/1 nbarchitekt,monospace;
+        letter-spacing:.045em;
+        border:1px solid #b1f8ed66;
+        border-radius:40px;
+        margin-top:10px;
+        min-height:44px;
+        padding:0 19px;
+        color:#edffff;
+        cursor:pointer;
+        box-shadow:inset 0 1px 5px #b1fbff16,0 6px 21px #001c2440;
     }
+    .studio-start-project[hidden]{display:none}
+    .stilledev-home-intro[data-visible] button{pointer-events:auto}
+    .studio-start-project svg{color:#acfbea}
+    .studio-start-project:is(:focus-visible,:hover){background:#112e37;border-color:#bcfff2}
+    @media(prefers-reduced-motion:no-preference){
+        .studio-start-project svg{transition:transform .35s ease}
+        .studio-start-project:hover svg{transform:translate(2px,-2px)}
+    }
+    @media(max-height:570px){.stilledev-home-intro-lead{display:none}.stilledev-home-intro{bottom:63px!important}}
     body.stilledev-contact-open .stilledev-home-intro,
     body.stilledev-policy-open .stilledev-home-intro { opacity: 0 !important; visibility: hidden; }
     @media (max-width: 640px) {
@@ -241,7 +261,7 @@
       ]
     }
     </script>
-    <script defer src="/assets/js/stilledev-home-intro.js?v=3"></script>
+    <script defer src="/assets/js/stilledev-home-intro.js?v=4"></script>
     <script defer src="/assets/js/stilledev-chrome-reveal.js?v=1"></script>
 </head>
 <body data-cookie-notice>
@@ -329,13 +349,15 @@
         </div>
     </nav>
     <div class="studio-code"><img src="/assets/meta/stilledev-qr.png" width="64" height="64" alt="QR code for stilledev.se"></div>
-    <p class="stilledev-home-intro" data-home-intro>
-        <span class="stilledev-home-intro-lead">We build websites, software and AI solutions.</span>
-        <span class="stilledev-home-intro-sub">Designed around your business. Built for your future.</span>
-    </p>
+    <div class="stilledev-home-intro" data-home-intro inert>
+        <span class="stilledev-home-intro-lead">Websites, software &amp; AI.</span>
+        <button type="button" class="studio-start-project" data-home-start data-open-conversation hidden>
+            Start a project <svg width="16" height="16" viewBox="0 0 16 16" stroke="currentColor" stroke-width="1.3" fill="none" aria-hidden="true"><path d="M2 14L14 2M3 2H14V13"/></svg>
+        </button>
+    </div>
     <section class="stilledev-policy-reader" id="stilledev-policy-reader" aria-labelledby="stilledev-policy-title" hidden></section>
     <!-- stilledev-conversation-dialog -->
-    <script defer src="/assets/js/stilledev-conversation.js?v=6"></script>
+    <script defer src="/assets/js/stilledev-conversation.js?v=7"></script>
     <script defer src="/assets/js/stilledev-music.js?v=6"></script>
     <script defer src="/assets/js/stilledev-clipboard.js"></script>
     <script defer src="/assets/js/stilledev-policy-scene.js?v=8"></script>

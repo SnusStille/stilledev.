@@ -29,6 +29,8 @@ import {
   portal,
 } from "./payments.mjs";
 import { googleEnabled, beginGoogle, finishGoogle } from "./google.mjs";
+import { commercialConfig, liveCheckout, customerPortal } from "./commercial.mjs";
+import { testLinks, startTest, testAccount } from "./sandbox.mjs";
 import { deliver } from "./requests.mjs";
 
 const random = () => randomBytes(32).toString("hex");
@@ -264,7 +266,16 @@ export async function createApp(store = open()) {
       const owner =
         ownerSession() || (!store.hosted && valid && session.admin && uid === session.id);
       const guest = !user;
-      const tier = safePlan(store, uid),
+      const live=store.hosted && commercialConfig();
+      const links=store.hosted && !live?.selling && !store.get("billing",uid)?.subscription && owner && testLinks();
+      const prices=live?.selling ? structuredClone(config.plans) : config.plans;
+      if(live?.selling)for(const k of ["Plus","Pro"]){
+        prices[k].price=live.prices[k].sek;
+        prices[k].annual=null;
+      }
+      const sandbox = links && user && ["state","ask","save","export","restore","checkout","delete-account"].includes(action)
+        ? await testAccount(uid) : null;
+      const tier = sandbox?.status === "active" ? sandbox.tier : safePlan(store, uid),
         plan = config.plans[tier];
       const scope = "chats:" + uid,
         day = now().slice(0, 10),
@@ -311,7 +322,7 @@ export async function createApp(store = open()) {
           owner: !!owner,
           tier,
           plan,
-          plans: config.plans,
+          plans: prices,
           usage: usage(),
           limits: limits(),
           guest,
@@ -328,7 +339,9 @@ export async function createApp(store = open()) {
           billing: store.get("billing", uid),
           invoices: store.rows("invoices:" + uid),
           hosted: !!store.hosted,
-          payments: !store.hosted && !!stripe() && config.features.checkout,
+          live: !!live?.selling,
+          payments: store.hosted ? !!links || !!live?.selling : !!stripe() && config.features.checkout,
+          sandbox: sandbox || null,
         });
       }
       if (action === "unlock") {
@@ -498,7 +511,7 @@ export async function createApp(store = open()) {
         requireThat(
           user &&
             b.confirm === true &&
-            !store.get("billing", uid)?.subscription,
+            !store.get("billing", uid)?.subscription && !(sandbox && ["active","pending","refunded","failed"].includes(sandbox.status)),
           409,
           "Cancel active subscriptions first.",
         );
@@ -528,6 +541,26 @@ export async function createApp(store = open()) {
           }
         });
         return done({ ok: true });
+      }
+      if(store.hosted && action==="portal"){
+        requireThat(user && live && store.get("customers",uid),403,"No billing account available.");
+        await rate("billing:"+uid,5);
+        return done({url:await customerPortal(live,store.get("customers",uid))});
+      }
+      if(store.hosted && action==="checkout" && live?.selling){
+        requireThat(user && b.period==="month" && b.renew===true && b.personal===true &&
+          b.live===true && ["Plus","Pro"].includes(b.tier) && b.total===prices[b.tier].price,
+          400,"Review the current subscription terms and price.");
+        await rate("billing:"+uid,5);
+        return done({url:await liveCheckout(store,user,live,b.tier)});
+      }
+      if (action === "checkout" && store.hosted) {
+        requireThat(user && links,403,"Owner test access required.");
+        requireThat(b.live!==true && b.renew===true && b.period==="month" && ["Plus","Pro"].includes(b.tier) &&
+          config.plans[b.tier].price===defaults.plans[b.tier].price,400,"Review the test subscription before continuing.");
+        requireThat(!sandbox || sandbox.status==="canceled",409,"Manage the current sandbox subscription first.");
+        await rate("billing:" + uid, 5);
+        return done({url:startTest(store,uid,b.tier,links)});
       }
       if (action === "checkout" || action === "portal") {
         requireThat(

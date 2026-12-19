@@ -2,11 +2,27 @@
 
 ## Vercel
 
-Det vanliga produktionsbygget kör ecosystem/build.mjs för att skapa klientfiler i dist/ecosystem och servermodulen ecosystem/runtime.mjs. Endast den privata lokala servern kan köra SQLite, lokala modeller, Stripe i testläge och granskningsgalleriet. Starta aldrig den servern i produktion.
+Det vanliga produktionsbygget kör ecosystem/build.mjs för att skapa klientfiler i dist/ecosystem och servermodulen ecosystem/runtime.mjs. Endast den privata lokala servern kan köra SQLite, lokala modeller och granskningsgalleriet. Starta aldrig den servern i produktion.
 
 Använd samma servervariabler som Stilledev för SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, STILLEDEV_SESSION_SECRET, ANTHROPIC_API_KEY och ANTHROPIC_MODEL. Installera supabase/ecosystem.sql en gång i projektet med Studio-tabellerna. RLS och RPC-behörigheterna nekar direktåtkomst från webbläsaren. Produktionskoden använder webbplatsens lanseringsinställningar och kontrollerar åtkomst på nytt i /api/conversation. Konton är separata från Supabase Auth. Ägaren öppnar ärenden via /ecosystem/?console=1 med aktiv ägarsession och Devmode. Ärenden levereras till denna inkorg utan automatiskt mejl.
 
-Betalningar och automatisk tilldelning av webbhotell är avstängda. Genomför kontroll av gallring, kostnadsgränser, e-postverifiering, kontoåterställning och villkor innan en kommersiell lansering.
+Skarpa betalningar och automatisk tilldelning av webbhotell är avstängda. Genomför kontroll av gallring, kostnadsgränser, e-postverifiering, kontoåterställning och villkor innan en kommersiell lansering.
+
+## Betalningar i BudAI
+
+I Vercel är testkassan tillgänglig för ägaren i Devmode med ett inloggat BudAI-konto. Plus och Pro använder två separata månadslänkar i sandlådan och webbplatsens publika planer visar exempelpriser. Business förbereder ett mejl till Oliver. Kunden granskar och skickar själv förfrågan. Ett pris och eventuell moms ska framgå av offerten.
+
+- Servern använder `BUDAI_TEST_LINKS` med fälten `id`, `url` och `price` för varje plan samt `STRIPE_WEBHOOK_SECRET` för testhändelser till `https://www.stilledev.se/api/conversation?eco=webhook`. Sätt metadata `app=budai-owner-test` och `plan` på abonnemangen. För test i Devmode används Stripe Dashboard i sandlådan för att hantera och avsluta abonnemang.
+- En orderreferens måste stämma med en order på servern. Bara signerade händelser för rätt betalningslänk, rätt betald faktura och aktiv prenumeration ger en testplan. Köparens återkomst från Stripe öppnar kontot och uppdaterar status. Konto utanför ägarläget får aldrig testplanen.
+
+### Före första skarpa köpet
+
+1. Kontrollera livekontots identitet, utbetalningskonto, priser, bokföring och momsstatus. Publicera korrekta säljvillkor, information om ångerrätt och integritetsinformation. De nuvarande köpvillkoren beskriver enbart tester. Kontrollera även att kontoinnehavaren kan bekräfta och återställa sin mejladress.
+2. Skapa två fasta månadspriser i SEK för privatpersoner i livekontot. Aktivera kundportalen med uppsägning, betalsätt och fakturor. Tillåt inga andra prisbyten eller rabattkoder innan de stöds av avstämningen.
+3. I Stripe Workbench skapas en separat måladress `https://www.stilledev.se/api/conversation?eco=stripe-live`. Händelserna är `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `checkout.session.async_payment_failed`, `customer.subscription.created`, `customer.subscription.updated`, `customer.subscription.deleted`, `invoice.paid`, `invoice.payment_failed`, `charge.refunded`, `charge.dispute.created` och `radar.early_fraud_warning.created`.
+4. Lägg in separata hemligheter i Vercel Production. Använd `BUDAI_LIVE_WEBHOOK_SECRET` för liveadressens signeringshemlighet och `BUDAI_LIVE_KEY` för en begränsad servernyckel med läsbehörighet för priser, abonnemang, fakturor och debiteringar samt läs- och skrivbehörighet för kunder, Checkout Sessions och kundportalsessioner. Lägg aldrig in nycklar i Git eller klienten.
+5. Sätt `BUDAI_LIVE_PRICES` till ett JSON-objekt med `Plus` och `Pro`, vardera med `id` för livepriset och `sek` för godkänt totalpris i hela kronor. `BUDAI_LIVE_TAX` kan vara `no_vat` om moms inte ska tas ut eller `inclusive` för momsinkluderande Stripe-priser efter verifierad Stripe Tax-konfiguration. Kontrollera registreringar, produktklassificering och provberäkningar innan automatiska skatter används.
+6. Verifiera webhook, portalen och returadressen. Sätt `BUDAI_LIVE_SALES=enabled` först efter godkännande av skarpa köp och gör en ny produktionsdriftsättning. Pausa nyförsäljning genom att ta bort enbart denna flagga och driftsätta igen. Befintliga abonnemang behöver fortfarande hanteras och stämmas av. Återbetalningar, kortreklamationer och bedrägerivarningar kräver manuell uppföljning i Stripe och `billing-review`.
 
 ## Logga in med Google
 

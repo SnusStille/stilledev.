@@ -2,7 +2,7 @@ import Stripe from "stripe";
 export function stripe() {
   const token = process.env.STRIPE_SECRET_KEY || "";
   if (
-    !token.startsWith("sk_test_") ||
+    !/^(sk|rk)_test_/.test(token) ||
     !process.env.STRIPE_WEBHOOK_SECRET?.startsWith("whsec_")
   )
     return null;
@@ -142,7 +142,7 @@ export async function reconcile(store, event, c, api) {
     ? obj.parent?.subscription_details?.subscription || obj.subscription
     : event.type.startsWith("customer.subscription.")
       ? obj.id
-      : event.type === "checkout.session.completed"
+      : ["checkout.session.completed", "checkout.session.async_payment_succeeded", "checkout.session.async_payment_failed"].includes(event.type)
         ? obj.subscription
         : null;
   if (!subscription) return;

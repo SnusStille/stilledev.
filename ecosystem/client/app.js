@@ -273,7 +273,7 @@ function change(next, t = null) {
     : examples
         .map((v, i) => button("example", icon("next") + esc(v), i))
         .join("");
-  if (!active && mode==="chat") $("#suggest").insertAdjacentHTML("afterbegin",button("prompt",icon("next")+"Shape my prompt","","clock"));
+  if (!active && mode==="chat") $("#suggest").insertAdjacentHTML("afterbegin",button("prompt",icon("next")+"Shape my prompt","","clock")+button("start-project",icon("next")+"Start a project"));
   if (!active && mode==="automate") $("#suggest").insertAdjacentHTML("afterbegin",button("clock",icon("next")+"Estimate time saved","","clock"));
   if (!active && ["build","custom"].includes(mode)) $("#suggest").insertAdjacentHTML("beforeend",button("host",icon("next")+"Hosting"));
   $("#extra").innerHTML = scanning
@@ -742,70 +742,82 @@ function renderEditor() {
   }));
   observer.observe($(".surface"));
 }
-function plans(period = "month") {
-  const annual = period === "year";
-  modal(
-    "Choose your workspace",
-    '<p>Start free. Limits reset on the first day of each UTC month. Prices are illustrative and shown in SEK.</p>' +
-      (state.plans.Plus.annual || state.plans.Pro.annual
-        ? '<div class="row">'+button("period", "Monthly", "month",annual?"":"outline")+
-          button("period", "Annual", "year",annual?"outline":"")+'</div>':"")+
-      '<div class="cards plan-options">' +
-      Object.entries(state.plans)
-        .map(([name, p]) => {
-          const price = annual ? p.annual : p.price;
-          return (
-            '<div class="card" data-plan="' + esc(name) + '"><small>BudAI ' +
-            name +
-            "</small><strong>" +
-            (price === null
-              ? "By agreement"
-              : price + " kr / " + (annual ? "yr" : "mo")) +
-            "</strong><p>" +
-            p.messages +
-            " replies<br>" +
-            p.builds +
-            " site drafts<br>" +
-            p.context.toLocaleString() +
-            " characters</p><p>" +
-            [
-              p.save && "Saved versions",
-              p.export && "Code export",
-              p.files && "Uploads",
-              p.models.length > 1 && "More models when available",
-            ]
-              .filter(Boolean)
-              .join(" · ") +
-            "</p>" +
-            (name === "Business"
-              ? '<a href="mailto:info@stilledev.se?subject=BudAI%20Business">Contact Stilledev ↗</a>'
-              : name === state.tier
-                ? button(
-                    state.guest ? "register" : "close",
-                    state.guest ? "Create account" : "Current plan",
-                    "",
-                    "outline",
-                  )
-                : name === "Free"
-                  ? button("portal", "Manage plan")
-                  : price
-                    ? button(
-                        "buy",
-                        state.payments ? "Test checkout" : "Compare with Free",
-                        name + ":" + period,
-                        "pill",
-                      )
-                    : "<small>Not offered yet</small>") +
-            "</div>"
-          );
-        })
-        .join("") +
-      "</div><p>" + (state.payments ? "Sandbox checkout only. Test subscriptions renew until cancelled." : "Free is available now. Paid plans are shown for comparison. No payment is taken.") +
-      ' <a href="/legal/purchase">Purchase terms ↗</a></p>',
-    true,
-  );
+// Each plan has its own wire sculpture. All four render as lightweight SVG paths.
+function planShape(index){
+  const paths=Array.from({length:18},(_,j)=>{
+    const a=j/17, angle=(a-.5)*[62,148,220,292][index];
+    const x=58+(a-.5)*[22,12,30,8][index],y=42+Math.sin(a*Math.PI*2)*[0,6,9,0][index];
+    return '<ellipse cx="'+x+'" cy="'+y+'" rx="'+(15+index*2)+'" ry="'+(33-3*Math.cos(a*6.28))+'" transform="rotate('+angle+' 58 42)" opacity="'+(.25+.7*a)+'"/>';
+  }).join("");
+  return '<svg class="plan-object" aria-hidden="true" viewBox="0 0 116 84" fill="none" stroke="currentColor">'+paths+'</svg>';
 }
-function account(register = false) {
+function startProject(){
+  const paths=[
+    ["custom","A website or app","Design and development"],
+    ["automate","An automation","Simplify a recurring task"],
+    ["quick","A quick fix","Domains, email or devices"],
+    ["chat","Explore an idea","Think it through with BudAI"]
+  ];
+  modal("What’s on your mind?",
+    '<form data-form="project" class="project-start"><div class="project-paths">'+
+    paths.map(([id,title,sub],i)=>'<label><input type="radio" name="route" value="'+id+'" '+(i===0?"checked":"")+'>'+
+      planShape(i)+'<span>'+title+'<small>'+sub+'</small></span></label>').join("")+
+      '</div><label for="project-note">In a sentence, what would you like to change?</label>'+
+      '<textarea id="project-note" name="note" rows="3" maxlength="800" placeholder="I’d like to take bookings from my phone."></textarea>'+
+      '<p>BudAI will help you shape the brief. You can edit it before sending.</p>'+
+      '<button class="pill">Prepare my draft '+icon("next")+'</button></form>');
+  const samples={custom:"I’d like to take bookings from my phone.",automate:"I copy order details from emails into a spreadsheet every morning.",quick:"My domain works, but I’m not receiving emails.",chat:"I have an idea for a local food guide."};
+  $(".project-start").onchange=()=>{$("#project-note").placeholder=samples[fields($(".project-start")).route]};
+}
+function suggestPlan(){
+  const dial=$("#draftCount"), n=Number(dial.value);
+  const pick=Object.keys(state.plans).find(k=>state.plans[k].builds>=n)||"Business";
+  $("#draftChoice").textContent=n+(n===1?" draft":" drafts")+" · "+pick;
+  dial.style.setProperty("--fill",100*(n-1)/(Number(dial.max)-1)+"%");
+  all("[data-plan]").forEach(card=>card.toggleAttribute("data-match",card.dataset.plan===pick));
+}
+function plans(period = "month") {
+  choice="";
+  const annual=period==="year", max=state.plans.Pro.builds+1;
+  modal("Find your plan",
+    '<div class="plan-tuner"><div><label for="draftCount">Website drafts per month</label>'+
+    '<output id="draftChoice" for="draftCount" aria-live="polite"></output></div>'+
+    '<input type="range" min="1" max="'+max+'" id="draftCount" value="'+Math.min(max,Math.max(1,(state.usage?.builds||0)+1))+'"/></div>'+
+    (state.plans.Plus.annual || state.plans.Pro.annual
+      ? '<div class="row">'+button("period","Monthly","month",annual?"":"outline")+
+      button("period","Annual","year",annual?"outline":"")+'</div>':"")+
+    '<div class="cards plan-options">'+
+    Object.entries(state.plans).map(([name,p],i)=>{
+      const price=annual?p.annual:p.price;
+      const title=["Explore an idea","Build a first version","Iterate on projects","Plan with Oliver"][i];
+      const features=[p.messages+" replies",p.builds+" website drafts",(p.context/1000).toLocaleString("en")+"k characters of context",p.save&&"Save versions",p.export&&"Export code",p.files&&"Upload files"].filter(Boolean);
+      const hasTest=state.sandbox&&state.sandbox.status!=="canceled";
+      const label=state.live?"Review plan":state.payments&&(!hosted||!annual)?"Test checkout":"Compare with Free";
+      const cta=name==="Business"?button("quote","Request a quote","","plan-contact"):
+        hasTest?button("account","Manage test","","outline"):
+        state.billing?.subscription?button("portal","Manage subscription","","outline"):
+        name===state.tier?button(state.guest?"register":"close",state.guest?"Create account":"Current plan","","outline"):
+        name==="Free"?button("portal","Manage plan"):
+        price?button("buy",label,name+":"+period,"pill"):"<small>Not offered yet</small>";
+      return '<div class="card" data-plan="'+name+'"><div class="plan-label">'+name+'<span>Best fit</span></div>'+planShape(i)+
+        '<strong>'+(price===null?"Let’s talk":price+' kr <small>/ '+(annual?'year':'month')+'</small>')+'</strong>'+
+        '<div class="plan-use">'+title+'</div><ul>'+features.map(f=>'<li>'+f+'</li>').join("")+'</ul>'+cta+'</div>';
+    }).join("")+'</div><p>'+(state.live?"Personal plans renew monthly until cancelled. Companies receive individual quotes.":state.payments?"Sandbox only. No real money is charged.":"Free is available today. Paid plans show example prices in SEK.")+
+    ' Limits reset on the first of each month (UTC). <a href="/legal/purchase">Purchase terms</a></p>',true);
+  $("#draftCount").oninput=suggestPlan;
+  suggestPlan();
+}
+function sandboxReceipt(pending=false){
+  const sub=state.sandbox;
+  if(!sub&&!pending)return "";
+  const status=sub?.status||"pending";
+  const labels={active:"Paid in test mode",failed:"Payment failed",refunded:"Refund recorded",canceled:"Subscription cancelled",pending:"Waiting for Stripe confirmation",expired:"Test period ended"};
+  return '<div class="test-receipt" role="status"><small>Stripe sandbox'+(sub?' · BudAI '+esc(sub.tier):'')+'</small><strong>'+esc(labels[status])+'</strong>'+
+    (sub?.end?'<p>'+(sub.cancels?"Ends ":"Renews ")+new Date(sub.end).toLocaleDateString("en-GB",{dateStyle:"medium"})+'</p>':'')+
+    (sub?'<a target="_blank" rel="noopener noreferrer" href="https://dashboard.stripe.com/test/subscriptions/'+encodeURIComponent(sub.sub)+'">Manage in Stripe ↗</a>':'')+
+    button("refresh-billing","Refresh status","","outline")+'</div>';
+}
+function account(register = false, pending=false) {
   signup = register;
   if (!state.guest)
     return modal(
@@ -814,9 +826,8 @@ function account(register = false) {
         esc(state.email) +
         " · BudAI " +
         esc(state.tier) +
-        "</p><p>" +
-        esc(state.billing?.status || "No subscription") +
         "</p>" +
+        (state.live&&pending&&!state.billing?.subscription?'<div class="test-receipt" role="status">Waiting for Stripe confirmation.'+button("refresh-billing","Refresh status","","outline")+'</div>':state.sandbox||(!state.live&&pending)?sandboxReceipt(pending):"<p>"+esc(state.billing?.status || "No subscription")+"</p>") +
         (state.billing
           ? button("portal", "Manage billing ↗", "", "outline")
           : "") +
@@ -973,10 +984,18 @@ function historyList() {
   };
   redraw();
 }
+function businessQuote(){
+  modal("Request a quote",
+    '<p>Tell Oliver what your company needs. Your quote will include scope, price and any applicable VAT.</p>'+
+    '<form data-form="quote">'+input("company","Company","text","","required maxlength=90 autocomplete=organization")+
+    '<label>What should BudAI help your team do?<textarea name="scope" required rows="3" maxlength="700" placeholder="We want to turn incoming requests into project briefs."></textarea></label>'+
+    input("team","Number of people (optional)","number","","min=1 max=100000")+
+    '<button class="pill">Prepare email '+icon("next")+'</button></form><p>You can review the request before sending. No order is placed.</p>');
+}
 function checkoutReview() {
   const [tier, period] = choice.split(":");
   const p = state.plans[tier];
-  if (!state.payments) {
+  if (!state.payments || (hosted && period!=="month")) {
     const base=state.plans.Free;
     return modal("Free and "+tier, '<p>Monthly allowances for a registered account.</p><div class="compare-plan">'+
       [["Replies",base.messages,p.messages],["Website drafts",base.builds,p.builds],["Saved versions",base.save,p.save],["File uploads",base.files,p.files],["ZIP export",base.export,p.export]].map(([key,l,r],i)=>
@@ -985,32 +1004,27 @@ function checkoutReview() {
       '</div><p>'+tier+' is not available for purchase yet. You can continue on Free.</p>'+
       button("plans","All plans")+button("close","Return to BudAI","","pill"));
   }
-  modal(
-    "BudAI " + tier,
-    "<p>" +
-      money(period === "month" ? p.price : p.annual) +
-      " per " +
-      period +
-      ". Test mode only, no VAT added. Renews automatically until cancelled through the billing portal.</p>" +
-      (!state.payments
-        ? "<p>Checkout is disabled until test credentials, a verified webhook and matching Stripe prices are configured.</p>"
-        : "") +
-      (state.guest
-        ? button("register", "Create account or sign in", "", "pill")
-        : state.payments
-          ? '<form data-form="pay">' +
-            input(
-              "ref",
-              "Partner reference, if applicable",
-              "text",
-              "",
-              'maxlength="28"',
-            ) +
-            "<p>Referral attribution is separate from discount codes entered at Stripe Checkout.</p>" +
-            check("renew", "I accept the test renewal terms.", true) +
-            '<button class="pill">Continue to Stripe test checkout</button></form>'
-          : "<p>Subscriptions are not available yet. No payment will be taken.</p>"),
-  );
+  if(state.live){
+    return modal("BudAI "+tier,
+      '<div class="test-receipt"><small>Personal subscription</small><strong>'+money(p.price)+' / month</strong>'+
+      '<p>'+p.messages+' replies and '+p.builds+' website drafts per month.</p></div>'+
+      (state.guest ? button("register","Create account or sign in","","pill"):
+      '<form data-form="pay"><p>Stilledev charges '+money(p.price)+' today and every month until you cancel. Manage or cancel in your account. <a href="/legal/purchase" target="_blank" rel="noopener">Purchase terms</a></p>'+
+      check("personal","I am buying as a private individual.",true)+check("renew","I accept the purchase terms and monthly renewal.",true)+
+      '<button class="pill">Continue to Stripe '+icon("next")+'</button></form>')+
+      button("quote","Buying for a company? Request a quote"));
+  }
+  modal("Review BudAI "+tier,
+    '<div class="test-receipt"><small>Stripe sandbox · '+(period==="month"?"Monthly":"Annual")+'</small>'+
+      '<strong>'+money(period==="month"?p.price:p.annual)+' / '+period+'</strong>'+
+      '<p>'+p.messages+' replies and '+p.builds+' website drafts each month. No VAT is added. No real money changes hands.</p></div>'+
+      (state.guest?button("register","Create account or sign in","","pill"):
+        '<form data-form="pay">'+
+        (hosted?'':'<details><summary>Partner reference</summary>'+input("ref","Reference","text","","maxlength=28")+'</details>')+
+        '<p>The test subscription renews every '+period+' until cancelled. Manage it from your BudAI account. <a href="/legal/purchase" target="_blank" rel="noopener">Purchase terms</a></p>'+
+        check("renew","I agree to the recurring test subscription.",true)+
+        '<button class="pill">Continue to Stripe ↗</button></form>')+
+        button("plans","Back to plans","","outline"));
 }
 function admin(data = ops, page = "overview") {
   ops = data;
@@ -1194,6 +1208,8 @@ async function act(a, id, el) {
     toggle.setAttribute("aria-label",toggle.textContent+" password");
     toggle.setAttribute("aria-pressed",String(field.type==="text"));return;
   }
+  if(a==="quote")return businessQuote();
+  if(a==="start-project")return startProject();
   if (a === "prompt") return modal("Shape my prompt",
     '<p>Aim for a specific result. Edit the draft before sending it.</p><form data-form="prompt">'+
     input("idea","What should BudAI help you do?","text",box.value,'required maxlength="2500" placeholder="Plan a booking tool"')+
@@ -1349,6 +1365,7 @@ async function act(a, id, el) {
     choice = id;
     return checkoutReview();
   }
+  if(a==="refresh-billing"){await sync();return account(false,true)}
   if (a === "portal") {
     location.assign((await request("portal")).url);
     return;
@@ -1382,6 +1399,19 @@ async function act(a, id, el) {
 async function submit(f) {
   const action = f.dataset.form,
     b = fields(f);
+  if(action==="quote"){
+    if(!b.company.trim()||!b.scope.trim())throw Error("Add your company and a short description.");
+    const body=["Hi Oliver,","", "I’d like a quote for "+b.company.trim()+".", b.team?"Team size — "+b.team:"",b.scope.trim(),"","Please include the scope, total and any applicable VAT.","","Thank you!"].join("\n");
+    modal("Your request",'<label>To info@stilledev.se<textarea rows="8" readonly>'+esc(body)+'</textarea></label><p>Review and send from your email app or copy the text above.</p><a class="pill" href="mailto:info@stilledev.se?subject=BudAI%20Business&amp;body='+encodeURIComponent(body)+'">Open email app '+icon("next")+'</a>');
+    return;
+  }
+  if(action==="project"){
+    const opening={custom:"I’d like to plan a website or app.",automate:"I’d like to automate a recurring task.",quick:"I need help with a technical issue.",chat:"Help me explore an idea."};
+    if(!Object.hasOwn(opening,b.route))return;
+    change(b.route);
+    box.value=[opening[b.route],b.note.trim(),"Ask me one question at a time."].filter(Boolean).join("\n");
+    box.dispatchEvent(new Event("input"));box.focus();return;
+  }
   if(action==="prompt"){
     box.value=[b.idea.trim(),"Audience: "+b.audience.trim(),"Please start with: "+b.output+".","Ask me before making assumptions."].join("\n");
     dialog.close();box.dispatchEvent(new Event("input"));box.focus();return;
@@ -1398,7 +1428,7 @@ async function submit(f) {
   if (action === "pay") {
     const [tier, period] = choice.split(":");
     location.assign(
-      (await request("checkout", { tier, period, ref: b.ref })).url,
+      (await request("checkout", { tier, period, ref: b.ref, renew:b.renew==="on", live:!!state.live, personal:b.personal==="on", total:state.plans[tier].price })).url,
     );
     return;
   }
@@ -1511,6 +1541,7 @@ panel.onsubmit = (e) => {
 };
 async function init() {
   const params = new URLSearchParams(location.search);
+  const starter=location.hash==="#start";
   const launch=location.hash.match(/^#launch=(Website|Store|App)-([0-5])$/);
   let authError;
   if(params.has("code")||params.has("error")){
@@ -1525,6 +1556,7 @@ async function init() {
     Object.hasOwn(products, params.get("mode")) ? params.get("mode") : "chat",
   );
   if(authError){account();problem(authError);}
+  if(starter && !authError)startProject();
   if(launch && !authError){
     const type=launch[1].toLowerCase();
     const step=["the main action for a new visitor","mobile layout and keyboard access",
@@ -1534,7 +1566,20 @@ async function init() {
     box.dispatchEvent(new Event("input"));
     history.replaceState(null,"",location.pathname);
   }
-  if (params.has("billing")) account();
+  if (params.has("billing")) {
+    const pending=params.get("billing")==="return" && state.payments;
+    account(false,pending);
+    if(pending&&!state.guest){
+      for(const wait of [1300,2600,4200]){
+        if(state.sandbox?.status==="active"||state.billing?.status==="active") break;
+        await new Promise(resolve=>setTimeout(resolve,wait));
+        if(!dialog.open||!$(".test-receipt"))break;
+        await sync();
+        if(!dialog.open||!$(".test-receipt"))break;
+        account(false,true);
+      }
+    }
+  }
   if (params.has("console")) act("ops").catch(problem);
 }
 init().catch(problem);

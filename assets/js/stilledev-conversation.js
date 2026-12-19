@@ -156,6 +156,10 @@
         if (!trigger) return;
         event.preventDefault();
         event.stopPropagation();
+        if (trigger.hasAttribute("data-home-start") && document.documentElement.hasAttribute("data-stilledev-release-tools")) {
+            location.assign("/ecosystem/#start");
+            return;
+        }
         open(trigger);
     }, true);
     document.addEventListener("keydown", event => {

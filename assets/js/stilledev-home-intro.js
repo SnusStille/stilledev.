@@ -1,7 +1,7 @@
 /**
  * Homepage statement.
  *
- * Shows "We build websites, software and AI solutions." once the cinematic
+ * Shows the studio introduction once the cinematic
  * intro has settled, then steps out of the way as soon as the visitor starts
  * exploring. Purely additive: it never touches the 3D scene, scrolling or audio.
  */
@@ -15,7 +15,7 @@
     // A direct visit to /work must never show the homepage statement.
     if (!onHome()) return;
 
-    const IGNORE_TARGETS = ".cookie-panel, .stilledev-conversation, .stilledev-policy-reader";
+    const IGNORE_TARGETS = "[data-home-intro], .cookie-panel, .stilledev-conversation, .stilledev-policy-reader";
     const startedAt = performance.now();
 
     let revealed = false;
@@ -33,6 +33,7 @@
         if (dismissed) return;
         dismissed = true;
         window.clearInterval(routeWatch);
+        intro.inert = true;
         intro.removeAttribute("data-visible");
     };
 
@@ -43,6 +44,7 @@
             return;
         }
         revealed = true;
+        intro.inert = false;
         intro.setAttribute("data-visible", "true");
         // SPA navigation: hide if the visitor moves to another scene.
         routeWatch = window.setInterval(() => {
@@ -79,7 +81,7 @@
     // scene scrolls a real element — .FXScroll carries overflow-y: scroll — so
     // a scroll event is the honest signal, and it fires on every device the
     // moment movement begins. `touchstart` is kept only as an early hint.
-    const onScroll = () => dismiss();
+    const onScroll = event => dismiss(event);
     for (const type of ["wheel", "touchmove"]) {
         window.addEventListener(type, dismiss, { passive: true, once: true });
     }

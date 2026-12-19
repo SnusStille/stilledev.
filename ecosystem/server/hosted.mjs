@@ -1,5 +1,7 @@
 import { createHash } from "node:crypto";
 import { EventEmitter } from "node:events";
+import { receiveLive } from "./commercial.mjs";
+import { receiveTest } from "./sandbox.mjs";
 import { createApp } from "./app.mjs";
 import { defaults } from "./store.mjs";
 import { db } from "../../lib/supabase.mjs";
@@ -9,7 +11,7 @@ import { verifySession } from "../../lib/session.mjs";
 import { COOKIE } from "../../lib/release.mjs";
 
 const hash = (v) => createHash("sha256").update(v).digest("hex");
-const allowed = new Set("state register login google-start google-finish logout delete-account click report read search rename delete save restore export submit ask admin/overview admin/settings admin/user admin/partner".split(" "));
+const allowed = new Set("state checkout portal register login google-start google-finish logout delete-account click report read search rename delete save restore export submit ask admin/overview admin/settings admin/user admin/partner".split(" "));
 
 // Only the server can call these RPCs. The snapshot is specific to one session
 // and is discarded at the end of the invocation, even on a warm instance.
@@ -47,10 +49,13 @@ export function snapshot(records, sid, count, commit) {
   };
 }
 
-async function parse(req) {
+async function parse(req, raw=false) {
   let data;
   if (typeof req.arrayBuffer === "function") data=Buffer.from(await req.arrayBuffer());
-  else if(req.body!=null) data=Buffer.isBuffer(req.body)?req.body:Buffer.from(typeof req.body==="string"?req.body:JSON.stringify(req.body));
+  else if(raw && !req[Symbol.asyncIterator]) {
+    if(!Buffer.isBuffer(req.body) && typeof req.body!=="string")throw Error("Raw payload required");
+    data=Buffer.from(req.body);
+  } else if(!raw && req.body!=null) data=Buffer.isBuffer(req.body)?req.body:Buffer.from(typeof req.body==="string"?req.body:JSON.stringify(req.body));
   else {
     let n=0;
     const chunks=[];
@@ -71,6 +76,17 @@ async function handle(req,res,action) {
     res.end(JSON.stringify({error})+"\n");
   };
   try {
+    if(req.method==="POST" && ["webhook","stripe-live"].includes(action)){
+      const signature=header(req,"stripe-signature");
+      if(!signature||Number(header(req,"content-length"))>512000)return fail(400,"Invalid event.");
+      let raw;
+      try{raw=await parse(req,true)}catch{return fail(400,"Invalid body.")}
+      if(raw.length>512000)return fail(413,"Request too large.");
+      const code=await (action==="webhook"?receiveTest:receiveLive)(raw,signature);
+      if(code!==200)return fail(code,"Event not accepted.");
+      res.writeHead(200,{"Content-Type":"application/json","Cache-Control":"no-store"});
+      return res.end('{"received":true}');
+    }
     if(req.method!=="POST" || !allowed.has(action)) return fail(404,"Unavailable.");
     const base=origin(req);
     if (!base.startsWith("https://") || header(req,"origin")!==base ||
