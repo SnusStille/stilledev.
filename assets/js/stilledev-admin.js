@@ -1071,7 +1071,7 @@
             els.messagesWrap.hidden = true;
             els.messagesEmpty.hidden = false;
             if (els.messagesEmptyText) {
-                els.messagesEmptyText.textContent = "No private messages yet. The first one will appear here with the time it arrived.";
+                els.messagesEmptyText.textContent = "No earlier correspondence.";
             }
             if (els.messagesSql) els.messagesSql.hidden = true;
             return;
@@ -1121,6 +1121,7 @@
         });
     }
 
+    window.addEventListener("crm-updated", () => load());
     function load() {
         setStatus("loading");
         return request("/api/admin/data")

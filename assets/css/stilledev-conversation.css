@@ -183,3 +183,24 @@ html:has(.stilledev-conversation[open]),body:has(.stilledev-conversation[open]) 
 }
 #Stage textarea[data-open-conversation] {cursor:pointer!important;caret-color:transparent}
 #Stage textarea[data-open-conversation]::placeholder {color:#dcfff8;opacity:1}
+.stilledev-conversation .inquiry-tools {display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.stilledev-conversation .inquiry-tools label {min-width:0}
+.stilledev-conversation .inquiry-tools select {box-sizing:border-box;width:100%;min-width:0;background:#0d191f;color:#e0efed;border:1px solid #afdbda40;border-radius:12px;padding:11px 8px;min-height:44px;font:inherit;color-scheme:dark;cursor:pointer}
+.stilledev-conversation label[hidden],.stilledev-conversation [data-guide] {display:none}
+.project-inquiry .brief-help [data-guide],.brief-help {display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.brief-help button {font:13px/1.2 system-ui;color:#b1eee5;border:none;cursor:pointer;min-height:40px;padding:0 9px;border-radius:16px;background:#a6e4ed0b}
+.brief-help button:hover {background:#a6e4ed17}
+.brief-help [data-guide] span {width:40px;height:40px;background:url(/assets/images/ui/brief-guide.webp) no-repeat 0 0/800% 400%}
+.brief-help [data-guide][aria-expanded=true] span {background-position:71.4286% 0}
+#brief-tip:not([hidden]) {padding:10px 14px;border-left:2px solid #a6ebdf;background:#a6ebdf0a;color:#def7ee;font:14px/1.5 system-ui}
+.inquiry-notice {font:12px/1.5 system-ui;color:#b6c8c8}
+.inquiry-notice a {color:#c7fff2;text-decoration:underline}
+.stilledev-conversation.project-inquiry[data-mode="private"] {--accent:#bbf6e8;background:radial-gradient(ellipse at 91% -23%,#174b54 0%,transparent 55%),#081317}
+.stilledev-conversation.project-inquiry form[data-mode="private"] {gap:11px}
+.stilledev-conversation.project-inquiry form[data-mode="private"] textarea {min-height:96px;height:clamp(96px,14vh,165px)}
+@media(max-width:600px){.inquiry-tools select{font-size:16px!important}.brief-help{gap:4px}.brief-help button{font-size:12px}}
+.project-inquiry .conversation-prompts[aria-label="Project starters"] {display:none}
+.project-inquiry .conversation-lead {margin:0}
+.stilledev-conversation .brief-help button {font:12px/1.3 system-ui;text-transform:none;letter-spacing:0}
+.stilledev-conversation .brief-help {justify-content:space-between}
+.stilledev-conversation .inquiry-tools select {font:15px/1.25 system-ui;text-transform:none;letter-spacing:0}

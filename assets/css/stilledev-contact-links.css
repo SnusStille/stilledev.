@@ -1239,3 +1239,24 @@ body:has(#call-clock[open]) .atlas-controls {visibility:hidden}
 .studio-atlas .atlas-controls [data-plan-call] {font:400 11px nbarchitekt,monospace;text-transform:uppercase;
  letter-spacing:.12em;border:1px solid #a2f5eb52;border-radius:28px;min-height:44px;padding:0 19px;background:#0f252aa6;color:#cbfbf4}
 .atlas-controls [data-plan-call]::after{content:"";width:6px;height:6px;border:solid currentColor;border-width:1px 1px 0 0;margin-left:10px}
+
+/* The inquiry is part of the existing Contact scene and shares its gate. */
+.studio-atlas .atlas-controls {width:max-content;max-width:96vw;left:50%;right:auto;transform:translateX(-50%)}
+.studio-atlas .atlas-controls .inquiry-cta {
+ display:inline-flex;align-items:center;gap:12px;padding:0 18px;min-height:44px;
+ font:600 11px nbarchitekt,monospace;text-transform:uppercase;letter-spacing:.07em;
+ color:#041c21;background:linear-gradient(115deg,#ddfff5,#95e8e6);border-radius:28px;
+ box-shadow:inset 0 1px 0 #fff9,0 6px 32px #65e7e22b
+}
+html:is([data-prelaunch-locked],[data-prelaunch-veil]) .studio-atlas .atlas-controls .inquiry-cta {display:none}
+.studio-atlas .atlas-controls .inquiry-cta:hover {color:#052023;background:#e5fff7}
+.studio-atlas .atlas-controls button:focus-visible {outline:2px solid white;outline-offset:3px}
+@media (prefers-reduced-motion:no-preference) {
+ .inquiry-cta span {transition:transform .23s ease}
+ .inquiry-cta:is(:hover,:focus-visible) span {transform:translate(2px,-2px)}
+ .studio-atlas:has(.inquiry-cta:is(:hover,:focus-visible)) .core-orbit::after {transform:rotate(135deg)}
+ .studio-atlas .core-orbit::after {transition:transform .9s cubic-bezier(.2,.7,.25,1)}
+}
+@media (max-width:370px),(max-height:520px) {
+ .studio-atlas .atlas-controls :is([data-plan-call],.inquiry-cta) {padding:0 10px;letter-spacing:.02em;gap:5px}
+}

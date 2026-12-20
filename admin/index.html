@@ -9,7 +9,7 @@
 <title>Stilledev · Admin</title>
 <link rel="icon" type="image/png" sizes="32x32" href="/assets/meta/favicon-32x32.png?v=8">
 <link rel="stylesheet" href="/assets/css/stilledev-prelaunch.css?v=27">
-<link rel="stylesheet" href="/assets/css/stilledev-admin.css?v=10">
+<link rel="stylesheet" href="/assets/css/stilledev-admin.css?v=11">
 </head>
 <body class="admin" data-admin>
 <div class="admin-shell">
@@ -168,7 +168,7 @@
     <section class="admin-section" id="messages">
       <h2 class="admin-h"><span class="admin-h-num">02</span>Messages</h2>
       <p class="admin-note">
-        Reply by email, then mark the message as answered to update your public response time.
+        Review inquiries, send quotes and manage client projects.
       </p>
 
       <div class="admin-visit-totals">
@@ -177,10 +177,23 @@
         <div class="admin-visit-total"><span class="admin-dim">Answered</span><strong data-reply-answered>—</strong></div>
       </div>
 
+      <section class="crm" aria-label="Client workspace">
+        <div class="crm-nav">
+          <button type="button" data-work="leads" aria-pressed="true">Inquiries</button>
+          <button type="button" data-work="projects" aria-pressed="false">Customers &amp; projects</button>
+          <select aria-label="Filter by stage" id="crm-stage">
+            <option value="">All stages</option><option value="new">New</option><option value="review">Review</option>
+            <option value="replied">Replied</option><option value="quoted">Quoted</option><option value="won">Converted</option><option value="closed">Closed</option>
+          </select>
+        </div>
+        <p data-crm-status role="status"></p>
+        <div data-crm-content></div>
+      </section>
       <details id="studio-inbox">
-        <summary style="cursor:pointer;padding:1em 0">Project requests　/　Development and IT support</summary>
+        <summary style="cursor:pointer;padding:1em 0">Original briefs　/　Development and IT support</summary>
         <div data-briefs style="white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.55"></div>
       </details>
+      <h3 class="admin-note">Earlier correspondence</h3>
       <div class="admin-visit-empty" data-messages-empty hidden>
         <p class="admin-note" data-messages-empty-text></p>
         <code class="admin-sql" data-messages-sql hidden>supabase/presence.sql</code>
@@ -370,6 +383,7 @@
   </footer>
 </div>
 
-<script src="/assets/js/stilledev-admin.js?v=17" defer></script>
+<script src="/assets/js/stilledev-admin.js?v=18" defer></script>
+<script defer src="/assets/js/stilledev-clients.js?v=1"></script>
 </body>
 </html>

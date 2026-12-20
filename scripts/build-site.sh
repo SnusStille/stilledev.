@@ -49,6 +49,7 @@ node scripts/test-site-metadata.mjs
 # Check the Core render budget, fallback and private contact delivery.
 node scripts/test-core.mjs
 node scripts/test-contact-delivery.mjs
+node scripts/test-contact-pipeline.mjs
 node scripts/test-weather.mjs
 node scripts/test-labs-performance.mjs
 node scripts/test-labs-lifecycle.mjs

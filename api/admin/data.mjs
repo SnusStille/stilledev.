@@ -18,6 +18,7 @@
 //                               the panel's override of the release
 //   send-release-email —        the opening email, to the un-notified
 
+import { manageContact } from "../../lib/contact.mjs";
 import { notify } from "../../lib/studio.mjs";
 import { header, origin } from "../../lib/request.mjs";
 import { verifySession, ROLE, devToken } from "../../lib/session.mjs";
@@ -146,7 +147,7 @@ async function handler(request) {
         }
 
         if (request.method === "GET") {
-            const [signups, devs, events, configRows, visitRows, messageRows, presence] = await Promise.all([
+            const [signups, devs, events, configRows, visitRows, messageRows, presence, leads] = await Promise.all([
                 db.select("release_signups", "?select=*&order=created_at.desc&limit=2000"),
                 db.select("dev_access", "?select=*&order=created_at.desc&limit=500"),
                 db.select("admin_events", "?select=*&order=created_at.desc&limit=100"),
@@ -161,7 +162,7 @@ async function handler(request) {
                 // Private messages, for the reply-time average and the
                 // "waiting" list. A missing table is null, not an empty list,
                 // for the same reason a missing visits table is.
-                db.select("messages", "?select=id,name,email,body,created_at,answered_at&order=created_at.desc&limit=300")
+                db.select("messages", "?select=id,name,email,body,created_at,answered_at&request_id=not.is.null&email=not.is.null&order=created_at.desc&limit=300")
                     .catch(function (error) {
                         if (error?.status === 404 || /PGRST205|does not exist|schema cache/i.test(String(error?.message || ""))) return null;
                         throw error;
@@ -170,12 +171,13 @@ async function handler(request) {
                 // does not open with an empty "on the site now" for fifteen
                 // seconds. The poll keeps it current afterwards.
                 presenceSnapshot(),
+                db.select("stille_leads","?select=created_at,answered_at&stage=neq.closed&order=created_at.desc&limit=1000").catch(()=>[]),
             ]);
 
             const list = Array.isArray(signups) ? signups : [];
             const guests = Array.isArray(devs) ? devs : [];
             const messages = Array.isArray(messageRows) ? messageRows : null;
-            const reply = replyStats(messages || []);
+            const reply = replyStats([...(messages || []), ...(Array.isArray(leads)?leads:[])]);
 
             return json(200, {
                 ok: true,
@@ -221,6 +223,11 @@ async function handler(request) {
             const body = await readBody(request);
             const action = String(body.action || "");
 
+            if (action.startsWith("crm-")) {
+                if (!header(request,"origin") || header(request,"origin") !== origin(request)) return json(403,{error:"origin"});
+                const {status,data}=await manageContact(body);
+                return json(status,data);
+            }
             if (action.startsWith("brief-")) {
                 if (!header(request,"origin") || header(request,"origin") !== origin(request)) return json(403,{error:"origin"});
                 if (action === "brief-list") {
@@ -293,7 +300,7 @@ async function handler(request) {
             if (action === "mark-answered") {
                 const id = String(body.id || "");
                 if (!id) return json(400, { error: "missing_id" });
-                await db.patch("messages", `?id=eq.${encodeURIComponent(id)}`, {
+                await db.patch("messages", `?request_id=not.is.null&email=not.is.null&id=eq.${encodeURIComponent(id)}`, {
                     answered_at: new Date().toISOString(),
                 });
                 await db.insert("admin_events", { action: "mark-answered", detail: { id } });
@@ -303,7 +310,7 @@ async function handler(request) {
             if (action === "delete-message") {
                 const id = String(body.id || "");
                 if (!id) return json(400, { error: "missing_id" });
-                await db.remove("messages", `?id=eq.${encodeURIComponent(id)}`);
+                await db.remove("messages", `?request_id=not.is.null&email=not.is.null&id=eq.${encodeURIComponent(id)}`);
                 await db.insert("admin_events", { action: "delete-message", detail: { id } });
                 return json(200, { ok: true });
             }

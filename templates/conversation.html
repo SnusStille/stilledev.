@@ -45,18 +45,33 @@
         </div>
 
         <form data-mode="private" hidden>
-            <p class="conversation-lead">Tell me what’s on your mind and where I can reply.</p>
+            <p class="conversation-lead">What would you like to change? A rough idea is enough.</p>
             <div class="conversation-fields">
                 <label>Name <input name="name" autocomplete="name" maxlength="100" required></label>
                 <label>Reply email <input name="email" type="email" autocomplete="email" maxlength="180" required></label>
             </div>
+            <div class="inquiry-tools">
+                <label>Project type<select name="service">
+                    <option>General inquiry</option><option>Website</option><option>Software</option><option>AI workflow</option><option>IT support</option><option>Other</option>
+                </select></label>
+                <label>Timeline<select name="timing">
+                    <option>Flexible</option><option>Within a month</option><option>1–3 months</option><option>Later</option>
+                </select></label>
+            </div>
+            <label hidden aria-hidden="true">Leave blank<input type="text" name="company_url" autocomplete="off" tabindex="-1"></label>
             <div class="conversation-prompts" aria-label="Project starters">
                 <button type="button" data-starter="a website">Website</button>
                 <button type="button" data-starter="custom software">Software</button>
                 <button type="button" data-starter="an AI workflow">AI workflow</button>
             </div>
-            <label>Message <textarea name="message" rows="5" maxlength="3000" required placeholder="What are you building?"></textarea></label>
+            <label>Message <textarea name="message" rows="5" maxlength="2000" minlength="6" required placeholder="Who is it for, what should it do, and what would make it a success?"></textarea></label>
             <p class="conversation-count" data-private-count aria-hidden="true"></p>
+            <div class="brief-help">
+                <button type="button" data-guide aria-controls="brief-tip" aria-expanded="false"><span aria-hidden="true"></span>Bug’s tip</button>
+                <button type="button" data-select-mode="ai">Explore with BudAI</button>
+            </div>
+            <p id="brief-tip" role="status" hidden></p>
+            <small class="inquiry-notice">Only this form goes to Oliver. No chat history or account needed. <a href="/legal/read/privacy" target="_blank" rel="noopener">Privacy</a></small>
             <div class="conversation-actions">
                 <button type="submit" class="conversation-primary">Send message <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></button>
                 <button type="button" class="conversation-ghost" data-select-mode="">Back</button>

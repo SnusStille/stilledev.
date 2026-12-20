@@ -219,3 +219,7 @@ The Privacy Policy states this commitment; this file records the steps.
 
 None of these gaps involves processing that should stop. They are documentation
 and confirmation items.
+
+## Contact and owner-managed projects
+
+The server keeps submitted contact details, service, timeline, message and response status in stille_leads. The owner can send replies and quotations through Resend. The content, quoted total, submission key and provider acceptance timestamp are recorded in stille_outbox. A confirmed conversion creates or links a customer by email in stille_customers and records the project phase and next step in stille_projects. These tables are restricted to the service role. No customer authentication account is created. Refer to docs/contact-pipeline.md for deletion relationships, operational checks and retry handling.

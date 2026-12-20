@@ -26,7 +26,7 @@ const bundle = read("assets/js/app.1780406240914.js");
     }
     assert(!home.includes("studio-earth") && !home.includes("data-turn="));
     assert(home.includes("stille-core.webp") && home.includes('data-plan-call'));
-    assert(home.includes('stilledev-core.js?v=1') && home.includes('stilledev-contact-links.css?v=32'));
+    assert(home.includes('stilledev-core.js?v=1') && home.includes('stilledev-contact-links.css?v=33'));
     assert(home.includes('stilledev-scene-labels.css?v=2') && home.includes('window._CACHE_="1780406240914"') && home.includes('.js?v=argent-15'));
 }
 

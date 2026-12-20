@@ -1,12 +1,13 @@
 import studio from "../lib/studio.mjs";
 import { query } from "../lib/request.mjs";
 import { createHash } from "node:crypto";
-import { db, isConfigured } from "../lib/supabase.mjs";
+import { receiveContact } from "../lib/contact.mjs";
+import { isConfigured } from "../lib/supabase.mjs";
 
 const activity = new Map();
 const windowMs = 60_000;
 const maxClients = 4096;
-const contactEmail = "info@stilledev.se";
+
 
 function takeSlot(req, mode) {
     const now = Date.now();
@@ -27,32 +28,6 @@ function takeSlot(req, mode) {
 }
 
 const field = (value) => typeof value === "string" ? value.trim() : "";
-
-async function sendEmail({ name, email, message, requestId }) {
-    const token = process.env.RESEND_API_KEY;
-    const from = process.env.CONTACT_FROM_EMAIL;
-    if (!token || !from) return null;
-
-    const response = await fetch("https://api.resend.com/emails", {
-        method: "POST",
-        headers: {
-            Authorization: "Bearer " + token,
-            "Content-Type": "application/json",
-            "Idempotency-Key": requestId,
-        },
-        body: JSON.stringify({
-            from,
-            to: [contactEmail],
-            reply_to: email,
-            subject: "Private message from the Stilledev website",
-            text: "Name: " + name + "\nEmail: " + email + "\n\n" + message +
-                "\n\nReply from your own mail client, then mark it answered in the panel: https://stilledev.se/admin#messages",
-        }),
-        signal: AbortSignal.timeout(12_000),
-    });
-    if (!response.ok) throw new Error("Email provider refused the request");
-    return "Your message has been sent to Oliver.";
-}
 
 async function askBudAI(message) {
     const key = process.env.ANTHROPIC_API_KEY;
@@ -123,32 +98,12 @@ export default async function handler(req, res) {
     }
 
     try {
-        const reply = mode === "private"
-            ? await sendEmail({ name, email, message, requestId })
-            : await askBudAI(message);
-        if (!reply) return res.status(503).json({
-            error: mode === "private" ? "Website delivery is not configured. You can email Oliver directly." : "BudAI is not configured on this deployment.",
-        });
-
-        /* Keep the message so the panel can answer "how long does a reply
-         * take" with measurements instead of a guess. Only private messages
-         * are stored — a BudAI chat is not correspondence. This is after the
-         * email succeeds, and its failure is logged rather than returned: the
-         * visitor's message has already reached Oliver, and a missing copy in
-         * the panel must not tell them it did not. */
-        if (mode === "private" && isConfigured()) {
-            try {
-                await db.insert("messages", {
-                    name,
-                    email,
-                    body: message,
-                    request_id: requestId,
-                });
-            } catch (error) {
-                console.error("[conversation] message not stored:", String(error?.status || error?.message || "").slice(0, 80));
-            }
+        if (mode==="private") {
+            const result=await receiveContact({...req.body,name,email,message,requestId},isConfigured());
+            return res.status(result.status).json(result.data);
         }
-
+        const reply=await askBudAI(message);
+        if (!reply) return res.status(503).json({error:"BudAI is unavailable."});
         return res.status(200).json({ reply });
     } catch {
         return res.status(502).json({ error: "We couldn’t complete the request. Please try again." });

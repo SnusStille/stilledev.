@@ -72,7 +72,7 @@
     function select(mode) {
         choices.hidden = Boolean(mode);
         for (const form of forms) form.hidden = form.dataset.mode !== mode;
-        title.textContent = titles[mode] || "Ask me anything.";
+        title.textContent = mode==="private" && dialog.classList.contains("project-inquiry") ? "Your project." : titles[mode] || "Ask me anything.";
         if (kicker) kicker.textContent = kickers[mode] || kickers[""];
         dialog.dataset.mode = mode || "menu";
         dialog.scrollTop = 0;
@@ -101,7 +101,9 @@
             stageLock = { stage, previous: stage.inert };
             stage.inert = true;
         }
-        if (trigger?.dataset?.openConversation === "brief") openBrief();
+        dialog.classList.toggle("project-inquiry",trigger?.dataset?.openConversation === "project");
+        if (dialog.classList.contains("project-inquiry")) select("private");
+        else if (trigger?.dataset?.openConversation === "brief") openBrief();
         else select("");
     }
 
@@ -257,9 +259,37 @@
     }
     // Keep an edited draft intact. Selecting a different starter only
     // replaces the text if it still matches an unedited template.
+    const service=privateTextarea.form.elements.namedItem("service");
+    const guide=dialog.querySelector("[data-guide]");
+    const tip=dialog.querySelector("#brief-tip");
+    function refreshTip() {
+        tip.textContent=({
+            "Website":"Which page matters most? Tell Oliver what someone should do when they get there.",
+            "Software":"Walk through one task you do today. Include the step you wish you could skip.",
+            "AI workflow":"Give one example input and the result you want. Leave out personal data.",
+            "IT support":"Device, error message, what changed. No passwords. Even I know that."
+        })[service.value] || "Start with one thing that should be easier. I’m a feature, so I’m biased.";
+    }
+    guide.onclick=()=>{
+        tip.hidden=!tip.hidden;
+        guide.setAttribute("aria-expanded",String(!tip.hidden));
+        refreshTip();
+    };
+    service.addEventListener("change",()=>{
+        refreshTip();
+        privateTextarea.placeholder=({
+            Website:"What should someone be able to do on your site?",
+            Software:"Which task should the software make easier?",
+            "AI workflow":"What comes in, and what should happen next?",
+            "IT support":"What stopped working? Leave out any passwords."
+        })[service.value] || "What are you building, and who is it for?";
+    });
     let starter="";
     for(const chip of dialog.querySelectorAll("[data-starter]")){
         chip.addEventListener("click",()=>{
+            service.value=chip.textContent.trim();
+            service.dispatchEvent(new Event("input",{bubbles:true}));
+            refreshTip();
             const field=privateTextarea;
             const firstLine="I’m interested in "+chip.dataset.starter+".";
             if(!field.value.trim() || field.value===brief || field.value===starter){
@@ -316,6 +346,12 @@
                 feedback.textContent="";
             }
             const payload=Object.fromEntries(new FormData(form));
+            if(!ai && (!payload.name.trim() || payload.message.trim().length<6 ||
+                payload.message.trim()===brief.trim() || payload.message.trim()===starter.trim())) {
+                status.textContent="Add your name and describe the result you want before sending.";
+                (!payload.name.trim()?form.elements.namedItem("name"):privateTextarea).focus();
+                return;
+            }
             submit.disabled = true;
             dialog.dataset.busy = "true";
             if (email) email.hidden = true;
@@ -341,6 +377,9 @@
                 if (response.ok && !ai && Object.entries(payload).every(([key,value])=>form.elements.namedItem(key).value===value)) {
                     requestId = "";
                     form.reset();
+                    service.dispatchEvent(new Event("change"));
+                    tip.hidden=true;
+                    guide.setAttribute("aria-expanded","false");
                     updateCount();
                 }
             } catch {
@@ -352,6 +391,7 @@
                     replyTools.hidden=false;
                     if(dialog.open && !form.hidden) status.scrollIntoView({block:"nearest"});
                 }
+                if(!ai && dialog.open && !form.hidden) status.scrollIntoView({block:"nearest"});
                 submit.disabled = false;
                 delete dialog.dataset.busy;
             }
