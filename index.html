@@ -69,7 +69,7 @@
             // handler. It cancels touchstart, which suppresses the click on
             // touch laptops and mobile browsers using desktop mode.
             function keepNativeTap(event) {
-                if (event.target.closest?.(".contact-directory, .studio-atlas, .stilledev-site-footer, .prelaunch-release-actions, .prelaunch-reveal, .studio-basic-bar, .light-print, #light-studies, #call-clock, #launch-night")) {
+                if (event.target.closest?.(".contact-directory, .studio-atlas, .stilledev-site-footer, .prelaunch-release-actions, .prelaunch-reveal, .studio-basic-bar, .light-print, #light-studies, #launch-night")) {
                     event.stopImmediatePropagation();
                 }
             }
@@ -82,7 +82,7 @@
         })();
     </script>
     <link rel="stylesheet" href="/assets/css/stilledev-preferences.css?v=2">
-    <link rel="stylesheet" href="/assets/css/stilledev-contact-links.css?v=33">
+    <link rel="stylesheet" href="/assets/css/stilledev-contact-links.css?v=34">
     <link rel="stylesheet" href="/assets/css/stilledev-scene-labels.css?v=2">
     <script src="/assets/js/stilledev-preferences.js?v=2"></script>
     <script>!function(){window._ENV_='production';window._CMS_="%CMS%";window._UNSUPPORTED_PAGE_=window.StilledevPolicyEntry?window.StilledevLegalFallback+location.hash:"/unsupported.html";try{eval("let obj = {}; obj?.prop")}catch(e){window.studioBasicView();return}window._CACHE_="1780406240914",window.UIL_STATIC_PATH="assets/data/uil.1780406240914.json?v=10";var p,s="assets/js/app."+window._CACHE_+".js?v=argent-15",h=document.head,e=document.createElement("link");e.href=s,e.rel="preload",e.as="script",h.appendChild(e),(e=document.createElement("script")).src=s,e.async=!0,h.appendChild(e)}();</script>
@@ -203,7 +203,7 @@
     </script>
     <script defer src="/assets/js/stilledev-home-intro.js?v=5"></script>
     <script defer src="/assets/js/stilledev-chrome-reveal.js?v=1"></script>
-    <link rel="stylesheet" href="/assets/css/stilledev-harbour.css?v=1">
+    <link rel="stylesheet" href="/assets/css/stilledev-harbour.css?v=2">
 </head>
 <body data-cookie-notice>
     <noscript><main style="max-width:44rem;margin:15vh auto;padding:2rem;font-family:Helvetica,Arial,sans-serif;color:#eef5f1">
@@ -224,17 +224,19 @@
         <a href="/"><img src="/assets/meta/stilledev-icon.svg" alt="" width="31" height="31">Stilledev.</a>
         <button data-open-conversation hidden type="button">Ask me anything ↗</button>
     </header>
-    <div class="studio-horizon" aria-hidden="true"><div class="river-lights"></div></div>
+    <div class="studio-horizon" aria-hidden="true">
+        <div class="river-lights"></div>
+        <div class="tide-sky"></div>
+        <div class="tide-water"></div>
+    </div>
     <div class="studio-atlas">
         <div class="stille-core" role="img" aria-label="The Stille Core, a floating segmented S">
             <div class="core-orbit" aria-hidden="true"></div>
-            <img src="/assets/meta/stille-core.webp" loading="lazy" decoding="async" alt="" width="768" height="768">
+            <div class="tide-orbit" aria-hidden="true"><div class="tide-comet"></div></div>
+            <img src="/assets/meta/stille-core.webp?v=2" loading="lazy" decoding="async" alt="" width="768" height="768">
             <canvas hidden aria-hidden="true"></canvas>
         </div>
-        <div class="atlas-controls">
-            <button type="button" data-open-conversation="project" aria-haspopup="dialog" class="inquiry-cta">Start a project <span aria-hidden="true">↗</span></button>
-            <button type="button" data-plan-call aria-haspopup="dialog" aria-controls="call-clock">Find a time</button>
-        </div>
+        <div class="atlas-controls"></div>
     </div>
     <dialog id="launch-night" aria-labelledby="night-title">
         <div class="night-view">
@@ -261,24 +263,6 @@
             </div>
             <div role="status"></div>
         </div>
-    </dialog>
-    <dialog id="call-clock" aria-labelledby="call-title">
-        <div class="call-top"><h2 id="call-title">Find a time<span>.</span></h2><button type="button" aria-label="Close time finder"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor"><path d="M3 3L17 17M3 17L17 3"/></svg></button></div>
-        <div class="call-sky" aria-hidden="true"></div>
-        <div class="call-fields">
-            <label>Your time zone<select id="call-zone"></select></label>
-            <label>Studio day<select id="call-date"></select></label>
-        </div>
-        <div class="call-times">
-            <div>Gothenburg<strong id="call-studio"></strong></div>
-            <svg width="32" height="14" viewBox="0 0 32 14" fill="none" stroke="currentColor" aria-hidden="true"><path d="M1 7h30M7 1L1 7l6 6M25 1l6 6-6 6"/></svg>
-            <div id="call-local"><span></span><strong></strong></div>
-        </div>
-        <input type="range" min="0" max="15" step="1" id="call-slot" aria-label="Proposed start time, in half-hour steps">
-        <div class="call-scale"><span>09:00</span><button type="button" id="call-match">Suggest a time</button><span>16:30</span></div>
-        <a id="call-email">Propose by email <svg width="14" height="14" viewBox="0 0 16 16" stroke="currentColor" fill="none"><path d="M2 14L14 2H4M14 2V12"/></svg></a>
-        <button type="button" id="call-save">Save tentative slot · 30 min</button>
-        <p>Oliver confirms by email.</p>
     </dialog>
     <div class="stilledev-scene-labels" aria-hidden="true">
         <span data-scene-label="work">Work</span>
@@ -343,8 +327,8 @@
     <script defer src="/assets/js/stilledev-legal-search.js?v=1"></script>
     <script defer src="/assets/js/stilledev-prelaunch.js?v=44"></script>
     <script defer src="/assets/js/stilledev-contact-notify.js?v=4"></script>
-    <script defer src="/assets/js/stilledev-core.js?v=2"></script>
-    <script defer src="/assets/js/stilledev-river.js?v=1"></script>
+    <script defer src="/assets/js/stilledev-core.js?v=3"></script>
+    <script defer src="/assets/js/stilledev-river.js?v=2"></script>
     <script defer src="/assets/js/stilledev-studio-time.js?v=5"></script>
     <script defer src="/assets/js/stilledev-presence.js?v=3"></script>
     <script defer src="/assets/js/stilledev-delight.js?v=1"></script>

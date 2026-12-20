@@ -33,15 +33,12 @@ html body .studio-basic-bar button.launch-chip:not([hidden]),
     box-shadow:inset 0 1px #d6fffb14,0 6px 28px #5effed0c;
 }
 body.studio-basic-mode .studio-atlas .atlas-controls .launch-chip:not([hidden]),body .launch-chip[hidden] {display:none}
-.studio-atlas .atlas-controls button[data-plan-call] {display:inline-flex;align-items:center}
-.studio-atlas .atlas-controls [data-plan-call]::after {display:inline-block}
-.studio-atlas .atlas-controls [data-plan-call] {background:linear-gradient(125deg,#0e2736,#123a3cea);box-shadow:0 6px 25px #0005}
 @media (max-width:700px) {
     .studio-horizon .river-lights {background-size:auto 56%;background-position:45% 45%;mask-image:linear-gradient(transparent 23%,black 53%,transparent 75%)}
     html body .studio-basic-bar button.launch-chip:not([hidden]) {padding:0 10px;font-size:11px;gap:5px}
 }
 #launch-night:not([open]) {display:none}
-#launch-night,#call-clock {
+#launch-night {
     color:#e7fbff;background:linear-gradient(162deg,#142c40,#06121e 66%,#05171b);
     font:14px/1.35 nbarchitekt,monospace;
     border:1px solid #b2ebff40;border-radius:25px;box-shadow:0 34px 100px #000b;
@@ -59,15 +56,15 @@ body.studio-basic-mode .studio-atlas .atlas-controls .launch-chip:not([hidden]),
     font:12px/1 nbarchitekt,monospace;letter-spacing:.12em;text-transform:uppercase;
 }
 #night-title {top:24px}
-#launch-night #night-close,#call-clock .call-top button {display:grid;place-items:center;width:44px;height:44px;background:#04141caa;border:1px solid #dcfbff42;border-radius:50%}
+#launch-night #night-close {display:grid;place-items:center;width:44px;height:44px;background:#04141caa;border:1px solid #dcfbff42;border-radius:50%}
 #launch-night #night-close {position:absolute;z-index:2;right:11px;top:10px}
 .night-print {bottom:8%;display:flex;align-items:baseline;justify-content:space-between;font-size:clamp(11px,2.4vw,14px);letter-spacing:.02em}
 .night-print strong {font:400 clamp(22px,5vw,32px)/1 nbarchitekt,monospace;letter-spacing:-.03em}
 .night-body {padding:6px 5% 5%}
-.night-editions,.night-times,.night-editions>div,.night-actions,.call-times,.call-scale {
+.night-editions,.night-times,.night-editions>div,.night-actions {
     display:flex;align-items:center;justify-content:space-between;
 }
-.night-editions,.night-times,.call-times,.call-scale {text-transform:uppercase;color:#accccF;letter-spacing:.08em;font-size:11px}
+.night-editions,.night-times {text-transform:uppercase;color:#accccF;letter-spacing:.08em;font-size:11px}
 .night-editions {height:52px;color:#c9fff3}
 #launch-night [data-ink] {width:44px;height:44px;display:grid;place-items:center;border-radius:50%}
 #launch-night [data-ink]::after {content:"";width:22px;height:22px;border-radius:50%;background:linear-gradient(145deg,#baffd7,#41a5c1 70%,#153a5c)}
@@ -75,47 +72,16 @@ body.studio-basic-mode .studio-atlas .atlas-controls .launch-chip:not([hidden]),
 #launch-night [data-ink="ember"]::after {background:linear-gradient(145deg,#ffdfa4,#ff838b 60%,#882858)}
 #launch-night [aria-pressed=true]::after {outline:1px solid #dbfff8;outline-offset:4px}
 .night-times {border-top:1px solid #a9efff28;padding:20px 0}
-#night-local,#call-local {text-align:right}
+#night-local {text-align:right}
 .night-times time {display:block;margin-top:6px;font-size:clamp(13px,3.8vw,20px);color:#efffff;letter-spacing:0;text-transform:none}
 .night-actions {gap:8px}
 #launch-night .night-actions button {flex:1;min-height:46px;border:1px solid #cafffb49;color:#ccfbf2;border-radius:24px;font-size:clamp(12px,3.4vw,14px)}
-#launch-night #night-save,#call-clock #call-email {color:#052023;background:linear-gradient(110deg,#c4ffe8,#a0ebe6);border:0}
-#launch-night button:hover,#call-clock a:hover {filter:brightness(1.15)}
+#launch-night #night-save {color:#052023;background:linear-gradient(110deg,#c4ffe8,#a0ebe6);border:0}
+#launch-night button:hover {filter:brightness(1.15)}
 #launch-night button:disabled {opacity:.54;cursor:progress}
 #launch-night [role=status]:not(:empty) {margin-top:12px}
-#call-clock {padding:0 22px 22px}
-#call-clock .call-top {position:relative;z-index:1;padding:16px 0 0}
-#call-clock h2 {font-size:clamp(24px,3vw,34px);text-shadow:0 1px 14px #0007}
-.call-sky {height:clamp(130px,24dvh,210px);margin:-60px -22px 0;background-size:cover;position:relative}
-.call-sky::before {content:"";position:absolute;inset:0;background:linear-gradient(#031422ca,transparent 62%,#12283a90)}
-#call-clock .call-fields {margin:18px 0 20px;gap:18px}
-#call-clock select {padding:0;min-height:40px}
-.call-times {gap:4px}
-.call-times svg {color:#8ad6cb}
-#call-clock .call-times strong {font-size:clamp(28px,6vw,40px);line-height:1.15;color:white;letter-spacing:-.045em}
-#call-clock #call-local strong {color:#acffdf}
-#call-clock #call-slot {
-    appearance:none;display:block;cursor:pointer;width:100%;margin:6px 0 -7px;
-    height:44px;border:0;touch-action:pan-y;
-    background:linear-gradient(to right,#a9fbe1 var(--elapsed),#bedfea44 var(--elapsed)) center / 100% 2px no-repeat,
-        repeating-linear-gradient(to right,#b5e0e658 0 1px,transparent 1px 6.66667%) center / calc(100% - 18px) 10px no-repeat;
-}
-#call-slot::-webkit-slider-thumb {appearance:none;width:20px;height:20px;border-radius:50%;background:#c9ffed;border:4px solid #388f8e;box-shadow:0 0 14px #6bffff62}
-#call-slot::-moz-range-thumb {width:14px;height:14px;border:4px solid #388f8e;border-radius:50%;background:#c9ffed}
-.call-scale {margin-bottom:12px}
-#call-clock #call-match {font-size:12px;color:#bcffef;min-height:40px}
-@media(max-height:690px),(max-width:370px) {
-    #call-clock {padding:0 14px 14px}
-    .call-sky {margin-inline:-14px;height:115px}
-    #call-clock .call-fields {margin:10px 0;gap:10px}
-    #call-clock select {font-size:12px}
-    #call-clock #call-save {font-size:12px}
-    .call-scale {margin:0 0 5px}
-    #call-clock p {font-size:10px}
-}
 @media(prefers-reduced-motion:no-preference) {
-    .call-sky {transition:background-position .45s}
-    #launch-night[open],#call-clock[open] {animation:harbour-in .34s cubic-bezier(.2,.8,.25,1)}
+    #launch-night[open] {animation:harbour-in .34s cubic-bezier(.2,.8,.25,1)}
     @keyframes harbour-in {from {opacity:0;transform:translateY(12px)}}
 }
 
@@ -134,4 +100,131 @@ body.studio-basic-mode .studio-atlas .atlas-controls .launch-chip:not([hidden]),
         24% {opacity:1}
         100% {opacity:0;transform:translate(-175%,4700%) rotate(-25deg) scaleX(1)}
     }
+}
+
+/* The relief sits between the two halves of a tilted light orbit. */
+.studio-atlas {
+    perspective:1100px;
+    pointer-events:none;
+}
+.studio-atlas .atlas-controls button {pointer-events:auto}
+.studio-atlas .stille-core {
+    contain:none;
+    transform-style:preserve-3d;
+    transform:rotateX(var(--tide-pitch,0deg)) rotateY(var(--tide-yaw,0deg));
+    background:radial-gradient(closest-side,#86fff326,#29c6de0d 60%,transparent 94%);
+}
+.stille-core :is(img,canvas) {
+    transform:translateZ(6px) scale(.87);
+}
+.stille-core img {
+    filter:drop-shadow(0 10px 8px #020d1880);
+}
+.stille-core .core-orbit {
+    inset:7.5%;
+    transform:translateZ(-30px) rotateY(-4deg);
+    background:radial-gradient(closest-side,#09182666 48%,#63dbef0c 84%,#5beee71c);
+    border-color:#90e3fa52;
+    box-shadow:inset 0 0 45px #a1e7ff16,0 0 0 7px #65edff08,0 0 0 8px #9de0ef24;
+}
+.stille-core .core-orbit::before {
+    mask:radial-gradient(closest-side,transparent 98.8%,black 99%);
+    opacity:.7;
+}
+.stille-core .core-orbit::after {
+    border-left-color:transparent;border-right-color:transparent;
+    border-bottom-color:#b3cae488;
+    box-shadow:0 0 29px #a0f4ff24;
+}
+.tide-orbit {
+    position:absolute;
+    inset:0;
+    transform:rotateZ(-24deg) rotateX(68deg);
+    transform-style:preserve-3d;
+}
+.tide-comet {
+    position:absolute;inset:0;border-radius:50%;
+    transform:rotateZ(35deg);
+    transform-style:preserve-3d;
+    border:1.6px solid #9deaff50;
+    box-shadow:inset 0 0 4px #80f5fe33;
+}
+.tide-comet::before {
+    content:"";position:absolute;inset:-1.5px;border-radius:inherit;
+    background:conic-gradient(transparent 8deg 291deg,#64d5fa4a 315deg,#7deded 351deg,white);
+    mask:radial-gradient(closest-side, transparent calc(100% - 3px),black calc(100% - 2px));
+}
+.tide-comet::after {
+    content:"";position:absolute;left:50%;top:0;width:2.2%;aspect-ratio:1;
+    border-radius:50%;transform:translate(-50%,-50%) rotateZ(-35deg) rotateX(-68deg);
+    background:radial-gradient(circle at 34% 30%,white 9%,#bafff7 23%,#46aaba 44%,#11304c 69%,#bcf9ff);
+    box-shadow:0 0 2px white,0 0 9px #80ffed,0 0 20px 4px #4cccf4a4;
+}
+
+/* Moving sky above the city and a separate plane of glints on the river. */
+.studio-horizon {overflow:hidden;--sky-tones:#6cffe0;--dusk:#8a93ff}
+.studio-horizon[data-ink="iris"] {--sky-tones:#80e8ff;--dusk:#e584ff}
+.studio-horizon[data-ink="ember"] {--sky-tones:#ffc898;--dusk:#ff88ac}
+.studio-horizon .river-lights {
+    inset:-16px;
+    transform:translate(var(--tide-drift,0px),var(--tide-lift,0px));
+}
+.studio-horizon .tide-sky {
+    position:absolute;inset:0;pointer-events:none;
+    mask-image:linear-gradient(transparent,#000 18%,#000 55%,transparent 84%);
+}
+.tide-sky::before,.tide-sky::after {
+    content:"";position:absolute;inset:-6% -8% 35%;
+    background:
+       radial-gradient(ellipse 42% 38% at 72% 54%,transparent 49%,var(--sky-tones) 58%,transparent 87%),
+       radial-gradient(ellipse 38% 51% at 40% -4%,transparent 42%,var(--dusk) 85%,transparent);
+    transform:skewY(-7deg);opacity:.19;
+    mask-image:linear-gradient(black,transparent 90%);
+}
+.tide-sky::after {
+    inset:0 -6%;
+    background:url('/assets/images/orbit-field.svg') repeat center/620px auto;
+    opacity:.78;transform:rotate(5deg);
+}
+.tide-water {
+    position:absolute;width:60%;left:42%;height:19%;top:61%;
+    background:
+      radial-gradient(ellipse 11% 1.3% at 50% 20%,#ddffff,transparent),
+      radial-gradient(ellipse 16% 1.7% at 39% 27%,var(--sky-tones),transparent),
+      radial-gradient(ellipse 9% 1.2% at 58% 31%,#defcff,transparent),
+      radial-gradient(ellipse 15% 1% at 52% 39%,var(--sky-tones),transparent),
+      radial-gradient(ellipse 11% 1.6% at 49% 53%,#c7eafa,transparent),
+      radial-gradient(ellipse 8% 1.3% at 57% 63%,var(--sky-tones),transparent),
+      radial-gradient(ellipse 31% 60% at 50% 12%,#87fff54f,transparent);
+    opacity:.38;
+}
+@media(min-width:701px) {
+    body.stilledev-contact-open .studio-horizon .river-lights {opacity:.55}
+    .river-lights::before {background:linear-gradient(90deg,#010c19ef 3%,#010c19ab 38%,transparent 70%)}
+    .studio-atlas .stille-core {transform:translateY(-3%) rotateX(var(--tide-pitch,0deg)) rotateY(var(--tide-yaw,0deg))}
+}
+@media(max-width:700px) {
+    .tide-water {width:106%;left:-3%;height:12%;top:53%}
+    .studio-horizon .tide-sky {mask-image:linear-gradient(transparent,#000 18%,#000 40%,transparent 64%)}
+    .studio-horizon .river-lights {background-size:auto 62%}
+    body.stilledev-contact-open .studio-horizon .river-lights {opacity:.54}
+    .studio-atlas {perspective:820px}
+    .studio-basic-mode .studio-atlas {translate:0 12px}
+    .studio-horizon .river-lights {mask-image:linear-gradient(transparent 20%,black 47%,transparent 67%)}
+}
+@media(prefers-reduced-motion:no-preference) {
+    .studio-atlas[data-tide] .stille-core,
+    .studio-horizon[data-tide] .river-lights {transition:transform .8s cubic-bezier(.18,.65,.25,1)}
+    [data-tide] .tide-comet {animation:orbit-travel 14s linear infinite}
+    [data-tide] .tide-comet::after {animation:orbit-return 14s linear infinite}
+    [data-tide] .core-orbit::after {animation:orbit-glass 48s linear infinite}
+    [data-tide] .tide-sky::before {animation:aurora-rise 12s ease-in-out alternate infinite}
+    [data-tide] .tide-sky::after {animation:sky-drift 32s linear alternate infinite}
+    [data-tide] .tide-water {animation:tide-ripple 4s ease-in-out alternate infinite}
+    @keyframes orbit-travel {to {transform:rotateZ(395deg)}}
+    @keyframes orbit-return {to {transform:translate(-50%,-50%) rotateZ(-395deg) rotateX(-68deg)}}
+    @keyframes orbit-glass {to {transform:rotate(396deg)}}
+    @keyframes aurora-rise {to {transform:skewY(3deg) translateX(5%);opacity:.34}}
+    @keyframes sky-drift {to {transform:rotate(-2deg) translateX(4%);opacity:.42}}
+    @keyframes tide-ripple {to {transform:translate(1%,6%) scale(1.14,.86);opacity:.16}}
 }

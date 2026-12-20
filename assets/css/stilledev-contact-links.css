@@ -1177,52 +1177,6 @@ body.studio-basic-mode.stilledev-contact-open .studio-horizon {top:0}
 @media (max-height:510px) {
     .ChatDOM .studio-tasks a.home.studio-intent { min-height:26px; }
 }
-.atlas-controls button[data-plan-call] {
-  border-radius:28px; color:#baffee; border:1px solid #8fffff40; min-height:44px;
-  font:11px nbarchitekt,monospace; text-transform:uppercase; letter-spacing:.06em;
-  padding:0 15px; background:#17455255;
-}
-#call-clock {
-  margin:auto auto auto 6vw; inset:0; width:min(41vw,470px); max-height:88dvh;
-  box-sizing:border-box; padding:clamp(16px,2.4vw,36px); border-radius:24px;
-  background:linear-gradient(145deg,#102b3c,#050f18 75%); color:#ecffff;
-  font:14px/1.5 nbarchitekt,monospace; border:1px solid #96e5ec47;
-  box-shadow:0 25px 85px #000b; pointer-events:auto; text-align:left;
-  color-scheme:dark; overscroll-behavior:contain;
-}
-#call-clock:not([open]) {display:none}
-#call-clock::backdrop {background:linear-gradient(90deg,#01070ede,transparent 65%)}
-#call-clock :is(button,select,a) {color:inherit;cursor:pointer;background:transparent;font:inherit;border:0}
-#call-clock :focus-visible {outline:2px solid #adfff1;outline-offset:2px}
-#call-clock .call-top {display:flex;align-items:center;justify-content:space-between}
-#call-clock h2 {margin:0;font:400 clamp(24px,3vw,42px)/1 nbarchitekt,monospace;text-transform:uppercase;letter-spacing:-.05em}
-#call-clock h2 span {color:#b4ffed}
-#call-clock .call-top button {width:44px;height:44px;border-radius:50%;border:1px solid #c5f9ff44}
-.call-fields,.call-list {display:grid;grid-template-columns:1.2fr 1fr;gap:8px;margin:18px 0}
-#call-clock label,#call-clock p,.call-list span {font:11px/1.4 nbarchitekt,monospace;letter-spacing:.04em;color:#a6c5d6}
-#call-clock label,.call-list span {text-transform:uppercase;min-width:0}
-#call-clock select {display:block;width:100%;border-bottom:1px solid #c8feff44;color:white;min-height:44px;font-size:14px}
-#call-clock option {color:white;background:#0b1c29}
-.call-list {grid-template-columns:repeat(3,1fr)}
-#call-clock .call-list button {padding:10px 4px;border:1px solid #a7cbef3b;border-radius:13px}
-#call-clock strong span {display:block;font-size:10px;letter-spacing:0;margin:3px 0}
-body:has(#call-clock[open]) .atlas-controls {visibility:hidden}
-#call-clock strong {display:block;font:400 18px/1.35 nbarchitekt,monospace}
-#call-clock button[aria-pressed=true] {border-color:#96ebdf;background:#55eaca16;color:#b8ffec}
-#call-clock a {display:flex;align-items:center;justify-content:center;gap:14px;border-radius:28px;background:#b9ffeb;color:#051420;text-decoration:none;min-height:46px}
-#call-clock p {text-align:center;margin:12px 0 0}
-@media (max-width:880px),(max-height:560px) {
-  #call-clock {width:min(94vw,440px);margin:auto auto max(12px,env(safe-area-inset-bottom))}
-  #call-clock::backdrop {background:linear-gradient(0deg,#01070ef0 24%,transparent 65%)}
-  .call-fields,.call-list {margin:10px 0}
-}
-@media (max-width:700px) {
- .atlas-controls {gap:4px}
-}
-#call-clock #call-save {display:block;width:100%;margin-top:7px;min-height:42px;padding:8px 10px;background:transparent;color:#b9ffeb;border:1px solid #b9ffeb42;border-radius:26px;font:inherit;cursor:pointer}
-#call-clock #call-save:hover,#call-clock #call-save:focus-visible {border-color:currentColor;background:#b9ffeb0b}
-#call-clock[open]{max-height:calc(100dvh - 26px);overflow:auto;overscroll-behavior:contain}
-
 /* Baked metal on a thin, stationary instrument ring. No drag target. */
 .stille-core {position:relative;width:100%;aspect-ratio:1;pointer-events:none;contain:layout paint;
   background:radial-gradient(closest-side, #23c8cc1a, #3adae708 66%,transparent)}
@@ -1236,27 +1190,5 @@ body:has(#call-clock[open]) .atlas-controls {visibility:hidden}
  mask:radial-gradient(closest-side,transparent 98%,black 98.3%)}
 .core-orbit::after {inset:-1px;border:1px solid transparent;border-top-color:#a6f7ef;border-bottom-color:#b3cae4;
  transform:rotate(36deg);box-shadow:0 0 24px #a0f4ff11}
-.studio-atlas .atlas-controls [data-plan-call] {font:400 11px nbarchitekt,monospace;text-transform:uppercase;
- letter-spacing:.12em;border:1px solid #a2f5eb52;border-radius:28px;min-height:44px;padding:0 19px;background:#0f252aa6;color:#cbfbf4}
-.atlas-controls [data-plan-call]::after{content:"";width:6px;height:6px;border:solid currentColor;border-width:1px 1px 0 0;margin-left:10px}
-
-/* The inquiry is part of the existing Contact scene and shares its gate. */
 .studio-atlas .atlas-controls {width:max-content;max-width:96vw;left:50%;right:auto;transform:translateX(-50%)}
-.studio-atlas .atlas-controls .inquiry-cta {
- display:inline-flex;align-items:center;gap:12px;padding:0 18px;min-height:44px;
- font:600 11px nbarchitekt,monospace;text-transform:uppercase;letter-spacing:.07em;
- color:#041c21;background:linear-gradient(115deg,#ddfff5,#95e8e6);border-radius:28px;
- box-shadow:inset 0 1px 0 #fff9,0 6px 32px #65e7e22b
-}
-html:is([data-prelaunch-locked],[data-prelaunch-veil]) .studio-atlas .atlas-controls .inquiry-cta {display:none}
-.studio-atlas .atlas-controls .inquiry-cta:hover {color:#052023;background:#e5fff7}
 .studio-atlas .atlas-controls button:focus-visible {outline:2px solid white;outline-offset:3px}
-@media (prefers-reduced-motion:no-preference) {
- .inquiry-cta span {transition:transform .23s ease}
- .inquiry-cta:is(:hover,:focus-visible) span {transform:translate(2px,-2px)}
- .studio-atlas:has(.inquiry-cta:is(:hover,:focus-visible)) .core-orbit::after {transform:rotate(135deg)}
- .studio-atlas .core-orbit::after {transition:transform .9s cubic-bezier(.2,.7,.25,1)}
-}
-@media (max-width:370px),(max-height:520px) {
- .studio-atlas .atlas-controls :is([data-plan-call],.inquiry-cta) {padding:0 10px;letter-spacing:.02em;gap:5px}
-}

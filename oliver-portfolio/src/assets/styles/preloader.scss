@@ -14,13 +14,3 @@
   @media (max-width:700px){canvas {width:730px;height:730px}}
   @media (prefers-reduced-motion:reduce){transition-duration:.15s}
 }
-
-// The studio footer floats over both a bright daytime harbour and a dark lab.
-[data-stilledev-labs-document] .stilledev-site-footer {
-  padding-top: 40px;
-  background: linear-gradient(transparent, #06101cb8 65%, #030c16e0);
-  text-shadow: 0 1px 3px #01090f;
-  a { color: #d3e5ea; }
-  a:hover, a:focus-visible { color: white; }
-  &-identity, &-copyright { color: #a1b5c2; }
-}

@@ -15,6 +15,7 @@
         for(const swatch of swatches) swatch.setAttribute("aria-pressed",String(swatch===button));
         find(".night-editions span").textContent="0"+(1+swatches.indexOf(button))+" / "+palette;
         scene.src=asset(palette+"-small");
+        document.querySelector(".studio-horizon").dataset.ink=palette;
         document.querySelector(".river-lights").style.setProperty("--river-image","url("+scene.src+")");
     }
     for(const button of swatches) button.onclick=()=>setInk(button);
@@ -122,96 +123,4 @@
             status.textContent="Couldn’t save the card. Please try again.";
         } finally { save.disabled=false; }
     };
-    const clock=document.querySelector("#call-clock");
-    if(clock) {
-        const studio="Europe/Stockholm";
-        const cities=[
-            ["Stockholm",studio],["London","Europe/London"],
-            ["Paris","Europe/Paris"],["Berlin","Europe/Berlin"],
-            ["Helsinki","Europe/Helsinki"],["Reykjavík","Atlantic/Reykjavik"],
-            ["New York","America/New_York"],["Toronto","America/Toronto"],
-            ["Chicago","America/Chicago"],["Los Angeles","America/Los_Angeles"],
-            ["São Paulo","America/Sao_Paulo"],["Cape Town","Africa/Johannesburg"],
-            ["Dubai","Asia/Dubai"],["Mumbai","Asia/Kolkata"],
-            ["Singapore","Asia/Singapore"],["Tokyo","Asia/Tokyo"],
-            ["Sydney","Australia/Sydney"],["Auckland","Pacific/Auckland"]
-        ];
-        const local=Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
-        const zone=clock.querySelector("#call-zone"), day=clock.querySelector("#call-date");
-        const mail=clock.querySelector("#call-email");
-        const format=(timeZone,opts)=>new Intl.DateTimeFormat("en-GB",{timeZone,...opts});
-        const dateFormat={weekday:"short",day:"numeric",month:"short"};
-        const timeFormat={hour:"2-digit",minute:"2-digit",hourCycle:"h23"};
-        const studioDay=format(studio,dateFormat), studioHour=format(studio,timeFormat);
-        const myCity=cities.find(([,tz])=>tz===local);
-        zone.add(new Option(myCity?.[0] || local.split("/").pop().replaceAll("_"," "),local));
-        for(const [city,tz] of cities) if(tz!==local) zone.add(new Option(city,tz));
-        const slider=clock.querySelector("#call-slot");
-        const sky=clock.querySelector(".call-sky");
-        const match=clock.querySelector("#call-match");
-        slider.oninput=()=>slots();
-        match.onclick=()=>{slots(true);slider.focus();};
-        function slots(suggest=false) {
-            const noon=Number(day.value);
-            // Stockholm offset on the requested working day, not the current day.
-            const offset=Number(studioHour.format(noon).slice(0,2))-12;
-            const start=noon-(3+offset)*3600000;
-            const theirs=format(zone.value,timeFormat), theirDate=format(zone.value,dateFormat);
-            const timeAt=i=>start+i*1800000;
-            let best=Infinity, pick=0;
-            for(let i=0;i<=Number(slider.max);i++) {
-                const localTime=timeAt(i);
-                const [h,m]=theirs.format(localTime).split(":").map(Number);
-                const weekend=/^(Sat|Sun)/.test(theirDate.format(localTime));
-                const score=Math.abs(h+m/60-12)+(weekend?24:0);
-                if(score<best){best=score;pick=i;}
-            }
-            if(suggest) slider.value=pick;
-            const choice=Number(slider.value), at=timeAt(choice);
-            match.dataset.suggested=String(choice===pick);
-            match.textContent=choice===pick?"Suggested time":"Suggest a time";
-            slider.style.setProperty("--elapsed",choice/Number(slider.max)*100+"%");
-            const city=zone.selectedOptions[0].text;
-            const localLabel=theirDate.format(at)===studioDay.format(at)?city:city+" · "+theirDate.format(at);
-            clock.querySelector("#call-studio").textContent=studioHour.format(at);
-            clock.querySelector("#call-local strong").textContent=theirs.format(at);
-            clock.querySelector("#call-local span").textContent=localLabel;
-            slider.setAttribute("aria-valuetext",studioHour.format(at)+" Gothenburg, "+theirs.format(at)+" "+localLabel);
-            // Illustrative winter twilight at the ends of the studio day.
-            const winter=[0,1,10,11].includes(new Date(noon).getUTCMonth());
-            const light=choice<3?"morning":choice<11?"day":winter && choice>=14?"iris-small":"afternoon";
-            sky.style.backgroundImage="url("+asset(light)+")";
-            sky.style.backgroundPosition="center "+(47+choice*.8)+"%";
-            const note="Hi Oliver,\n\nCould we talk on "+studioDay.format(at)+" "+new Date(at).getUTCFullYear()+" at "+studioHour.format(at)+" Gothenburg time? That’s "+theirDate.format(at)+" at "+theirs.format(at)+" in "+zone.value+".\n\nI’d like to discuss ";
-            const save=clock.querySelector("#call-save");
-            if (save) save.onclick=()=>{
-                const stamp=value=>new Date(value).toISOString().replace(/[-:]/g,"").split(".")[0]+"Z";
-                const data=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Stilledev//Studio call//EN",
-                    "BEGIN:VEVENT","UID:studio-"+stamp(at)+"@stilledev.se","DTSTAMP:"+stamp(Date.now()),
-                    "DTSTART:"+stamp(at),"DTEND:"+stamp(at+1800000),"STATUS:TENTATIVE","TRANSP:TRANSPARENT",
-                    "SUMMARY:Proposed Stilledev call (unconfirmed)","DESCRIPTION:Email info@stilledev.se to confirm the proposed time.",
-                    "END:VEVENT","END:VCALENDAR",""].join("\r\n");
-                const a=document.createElement("a");
-                a.href="data:text/calendar;charset=utf-8,"+encodeURIComponent(data);
-                a.download="stilledev-proposed-call.ics";a.click();
-            };
-            mail.href="mailto:info@stilledev.se?subject=Proposed%20call&body="+encodeURIComponent(note);
-        }
-        zone.onchange=()=>{slots(true);};
-        day.onchange=()=>slots(match.dataset.suggested==="true");
-        document.querySelector("[data-plan-call]").onclick=()=>{
-            const parts=Object.fromEntries(format(studio,{year:"numeric",month:"numeric",day:"numeric"}).formatToParts(new Date()).map(p=>[p.type,p.value]));
-            day.replaceChildren();
-            for(let d=1;day.length<15;d++) {
-                const noon=Date.UTC(+parts.year,+parts.month-1,+parts.day+d,12);
-                if(new Date(noon).getUTCDay()%6) day.add(new Option(studioDay.format(noon),String(noon)));
-            }
-            clock.showModal();
-            slots(true);
-        };
-        clock.querySelector("button").onclick=()=>clock.close();
-        clock.onclose=()=>document.querySelector("[data-plan-call]").focus({preventScroll:true});
-        for(const type of ["pointerdown","click","keydown","wheel","touchstart","touchmove"])
-            clock.addEventListener(type,event=>event.stopPropagation());
-    }
 })();

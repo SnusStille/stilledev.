@@ -242,3 +242,36 @@ html.stilledev-chrome-pending .stilledev-site-footer {
 @media print {
     .stilledev-site-footer { display: none; }
 }
+
+/* Labs paints the harbour and the dark room beneath this same bar.
+   Let the Labs preloader own its reveal, including direct project visits. */
+[data-stilledev-labs-document].is-loading .stilledev-site-footer {
+    visibility:hidden;
+    opacity:0;
+}
+[data-stilledev-labs-document] .stilledev-site-footer {
+    z-index:999997;
+    padding-top:24px;
+    background:linear-gradient(transparent,#030c16c9 52%,#030c16f0);
+    text-shadow:0 1px 3px #01090f;
+    transition:opacity .4s ease;
+}
+[data-stilledev-labs-document] .stilledev-site-footer a {
+    color:#d5e8ec;
+    padding-block:12px;
+    margin-block:-12px;
+    touch-action:manipulation;
+}
+[data-stilledev-labs-document] .stilledev-site-footer a::after {bottom:10px}
+[data-stilledev-labs-document] .stilledev-site-footer a:is(:hover,:focus-visible) {color:white}
+[data-stilledev-labs-document] :is(.stilledev-site-footer-identity,.stilledev-site-footer-copyright) {
+    color:#acbdc8;
+    pointer-events:none;
+}
+[data-stilledev-labs-document].profile-page main {
+    padding-bottom:calc(86px + env(safe-area-inset-bottom));
+}
+@media (max-width:780px) {
+    [data-stilledev-labs-document] .stilledev-site-footer {gap:8px}
+    [data-stilledev-labs-document] .stilledev-site-footer-nav {gap:0 1.65em}
+}

@@ -25,17 +25,23 @@ const bundle = read("assets/js/app.1780406240914.js");
             `${file} has no globe hints or Remote project UI`);
     }
     assert(!home.includes("studio-earth") && !home.includes("data-turn="));
-    assert(home.includes("stille-core.webp") && home.includes('data-plan-call'));
-    assert(home.includes('stilledev-river.js?v=1') && home.includes('stilledev-harbour.css?v=1'));
+    assert(home.includes("stille-core.webp") && home.includes('tide-orbit'));
+    assert(home.includes('stilledev-river.js?v=2') && home.includes('stilledev-harbour.css?v=2'));
     const river=read("assets/js/stilledev-river.js");
     assert(river.includes('data-launch-time') && !/20\d{2}-\d{2}-\d{2}/.test(river), "The gate supplies the postcard date");
-    assert(river.includes('STATUS:TENTATIVE') && river.includes('at+1800000'), "Proposals are unconfirmed 30-minute slots");
+    assert(!/data-plan-call|inquiry-cta|call-clock|call-slot/.test(home+river), "No retired clock or project buttons on Contact");
+    for (const path of ["oliver-portfolio/index.html","oliver-stille.html"]) {
+        const labs=read(path);
+        assert(!/stilledev-chrome-pending|stilledev-chrome-reveal/.test(labs),"Labs must not wait for the home renderer");
+        const nav=labs.match(/<nav class="stilledev-site-footer-nav"[\s\S]*?<\/nav>/)?.[0] || "";
+        assert.deepEqual([...nav.matchAll(/href="([^"]+)"/g)].map(m=>m[1]),["/","/oliver-stille","/legal"]);
+    }
     const inks=[...home.matchAll(/data-ink="([a-z]+)"/g)].map(match=>match[1]);
     assert.equal(inks.length,3);
     for(const name of ["morning","day","afternoon",...inks,...inks.map(ink=>ink+"-small")]) {
         assert(exists("assets/harbour/"+name+".webp"), "Missing harbour artwork for "+name);
     }
-    assert(home.includes('stilledev-core.js?v=2') && home.includes('stilledev-contact-links.css?v=33'));
+    assert(home.includes('stilledev-core.js?v=3') && home.includes('stilledev-contact-links.css?v=34'));
     assert(home.includes('stilledev-scene-labels.css?v=2') && home.includes('window._CACHE_="1780406240914"') && home.includes('.js?v=argent-15'));
 }
 
