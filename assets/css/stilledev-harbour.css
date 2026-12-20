@@ -1,0 +1,137 @@
+/* Launch controls share one silhouette. Keep the centre aligned with the timer. */
+.prelaunch-release-actions {
+    background:linear-gradient(120deg,#132935ea,#050f19f2);
+    border:1px solid #b0f3ff42;border-radius:28px;padding:3px;
+    box-shadow:0 6px 24px #01081173,inset 0 1px #eaffff12;
+}
+.prelaunch-release-actions .prelaunch-notify {
+    background:linear-gradient(100deg,#c8ffeb,#9bdded);border-radius:24px;
+    color:#051a1d;text-shadow:none;letter-spacing:.1em;min-height:38px;
+}
+.prelaunch-release-actions .prelaunch-notify::before {display:none}
+.prelaunch-release-actions :is(.night-open,.prelaunch-calendar) {
+    position:static;display:grid;place-items:center;
+    border:0;background:none;color:#bef5ed;
+    width:44px;height:40px;padding:0;cursor:pointer;border-radius:50%;
+}
+.night-open {order:-1}
+.prelaunch-release-actions button:hover {filter:brightness(1.15);box-shadow:inset 0 0 16px #b4ffff24}
+.prelaunch-release-actions button:focus-visible,#launch-night button:focus-visible,.launch-chip:focus-visible {outline:2px solid #ccfff2;outline-offset:3px}
+.prelaunch-countdown-timer::after {background:linear-gradient(90deg,#84ffe2,#a8bfff)}
+.studio-horizon .river-lights {
+    position:absolute;inset:0;pointer-events:none;
+    background:var(--river-image,url(/assets/harbour/jade-small.webp)) center 52% / cover no-repeat;
+    opacity:.33;mask-image:linear-gradient(transparent 8%,#000 55%,transparent 93%);
+}
+body.studio-basic-mode .studio-horizon .river-lights {opacity:.38}
+html body .studio-basic-bar button.launch-chip:not([hidden]),
+.studio-atlas .atlas-controls .launch-chip:not([hidden]) {
+    display:inline-flex;align-items:center;gap:8px;
+    font:12px nbarchitekt,monospace;letter-spacing:.04em;
+    border:1px solid #a3f7de52;border-radius:26px;padding:0 14px;min-height:44px;
+    background:linear-gradient(120deg,#164343aa,#102032b3);color:#c4fff2;
+    box-shadow:inset 0 1px #d6fffb14,0 6px 28px #5effed0c;
+}
+body.studio-basic-mode .studio-atlas .atlas-controls .launch-chip:not([hidden]),body .launch-chip[hidden] {display:none}
+.studio-atlas .atlas-controls button[data-plan-call] {display:inline-flex;align-items:center}
+.studio-atlas .atlas-controls [data-plan-call]::after {display:inline-block}
+.studio-atlas .atlas-controls [data-plan-call] {background:linear-gradient(125deg,#0e2736,#123a3cea);box-shadow:0 6px 25px #0005}
+@media (max-width:700px) {
+    .studio-horizon .river-lights {background-size:auto 56%;background-position:45% 45%;mask-image:linear-gradient(transparent 23%,black 53%,transparent 75%)}
+    html body .studio-basic-bar button.launch-chip:not([hidden]) {padding:0 10px;font-size:11px;gap:5px}
+}
+#launch-night:not([open]) {display:none}
+#launch-night,#call-clock {
+    color:#e7fbff;background:linear-gradient(162deg,#142c40,#06121e 66%,#05171b);
+    font:14px/1.35 nbarchitekt,monospace;
+    border:1px solid #b2ebff40;border-radius:25px;box-shadow:0 34px 100px #000b;
+    max-height:calc(100dvh - 26px);overflow:auto;overscroll-behavior:contain;
+    box-sizing:border-box;pointer-events:auto;
+}
+#launch-night {position:fixed;inset:0;margin:auto;padding:0;width:min(94vw,558px);max-width:94vw}
+#launch-night::backdrop {background:#010810e6}
+#launch-night button {padding:0;border:0;background:none;font:inherit;color:inherit;cursor:pointer}
+.night-view {position:relative;overflow:hidden;isolation:isolate;background:#061324}
+#night-scene {display:block;width:100%;height:auto;aspect-ratio:1100/680}
+.night-view::after {content:"";position:absolute;inset:0;background:linear-gradient(#000a,transparent 33% 70%,#010914a1);pointer-events:none}
+#night-title,.night-print {
+    position:absolute;left:5%;right:5%;margin:0;z-index:1;
+    font:12px/1 nbarchitekt,monospace;letter-spacing:.12em;text-transform:uppercase;
+}
+#night-title {top:24px}
+#launch-night #night-close,#call-clock .call-top button {display:grid;place-items:center;width:44px;height:44px;background:#04141caa;border:1px solid #dcfbff42;border-radius:50%}
+#launch-night #night-close {position:absolute;z-index:2;right:11px;top:10px}
+.night-print {bottom:8%;display:flex;align-items:baseline;justify-content:space-between;font-size:clamp(11px,2.4vw,14px);letter-spacing:.02em}
+.night-print strong {font:400 clamp(22px,5vw,32px)/1 nbarchitekt,monospace;letter-spacing:-.03em}
+.night-body {padding:6px 5% 5%}
+.night-editions,.night-times,.night-editions>div,.night-actions,.call-times,.call-scale {
+    display:flex;align-items:center;justify-content:space-between;
+}
+.night-editions,.night-times,.call-times,.call-scale {text-transform:uppercase;color:#accccF;letter-spacing:.08em;font-size:11px}
+.night-editions {height:52px;color:#c9fff3}
+#launch-night [data-ink] {width:44px;height:44px;display:grid;place-items:center;border-radius:50%}
+#launch-night [data-ink]::after {content:"";width:22px;height:22px;border-radius:50%;background:linear-gradient(145deg,#baffd7,#41a5c1 70%,#153a5c)}
+#launch-night [data-ink="iris"]::after {background:linear-gradient(145deg,#9eefff,#ad70f7 65%,#693866)}
+#launch-night [data-ink="ember"]::after {background:linear-gradient(145deg,#ffdfa4,#ff838b 60%,#882858)}
+#launch-night [aria-pressed=true]::after {outline:1px solid #dbfff8;outline-offset:4px}
+.night-times {border-top:1px solid #a9efff28;padding:20px 0}
+#night-local,#call-local {text-align:right}
+.night-times time {display:block;margin-top:6px;font-size:clamp(13px,3.8vw,20px);color:#efffff;letter-spacing:0;text-transform:none}
+.night-actions {gap:8px}
+#launch-night .night-actions button {flex:1;min-height:46px;border:1px solid #cafffb49;color:#ccfbf2;border-radius:24px;font-size:clamp(12px,3.4vw,14px)}
+#launch-night #night-save,#call-clock #call-email {color:#052023;background:linear-gradient(110deg,#c4ffe8,#a0ebe6);border:0}
+#launch-night button:hover,#call-clock a:hover {filter:brightness(1.15)}
+#launch-night button:disabled {opacity:.54;cursor:progress}
+#launch-night [role=status]:not(:empty) {margin-top:12px}
+#call-clock {padding:0 22px 22px}
+#call-clock .call-top {position:relative;z-index:1;padding:16px 0 0}
+#call-clock h2 {font-size:clamp(24px,3vw,34px);text-shadow:0 1px 14px #0007}
+.call-sky {height:clamp(130px,24dvh,210px);margin:-60px -22px 0;background-size:cover;position:relative}
+.call-sky::before {content:"";position:absolute;inset:0;background:linear-gradient(#031422ca,transparent 62%,#12283a90)}
+#call-clock .call-fields {margin:18px 0 20px;gap:18px}
+#call-clock select {padding:0;min-height:40px}
+.call-times {gap:4px}
+.call-times svg {color:#8ad6cb}
+#call-clock .call-times strong {font-size:clamp(28px,6vw,40px);line-height:1.15;color:white;letter-spacing:-.045em}
+#call-clock #call-local strong {color:#acffdf}
+#call-clock #call-slot {
+    appearance:none;display:block;cursor:pointer;width:100%;margin:6px 0 -7px;
+    height:44px;border:0;touch-action:pan-y;
+    background:linear-gradient(to right,#a9fbe1 var(--elapsed),#bedfea44 var(--elapsed)) center / 100% 2px no-repeat,
+        repeating-linear-gradient(to right,#b5e0e658 0 1px,transparent 1px 6.66667%) center / calc(100% - 18px) 10px no-repeat;
+}
+#call-slot::-webkit-slider-thumb {appearance:none;width:20px;height:20px;border-radius:50%;background:#c9ffed;border:4px solid #388f8e;box-shadow:0 0 14px #6bffff62}
+#call-slot::-moz-range-thumb {width:14px;height:14px;border:4px solid #388f8e;border-radius:50%;background:#c9ffed}
+.call-scale {margin-bottom:12px}
+#call-clock #call-match {font-size:12px;color:#bcffef;min-height:40px}
+@media(max-height:690px),(max-width:370px) {
+    #call-clock {padding:0 14px 14px}
+    .call-sky {margin-inline:-14px;height:115px}
+    #call-clock .call-fields {margin:10px 0;gap:10px}
+    #call-clock select {font-size:12px}
+    #call-clock #call-save {font-size:12px}
+    .call-scale {margin:0 0 5px}
+    #call-clock p {font-size:10px}
+}
+@media(prefers-reduced-motion:no-preference) {
+    .call-sky {transition:background-position .45s}
+    #launch-night[open],#call-clock[open] {animation:harbour-in .34s cubic-bezier(.2,.8,.25,1)}
+    @keyframes harbour-in {from {opacity:0;transform:translateY(12px)}}
+}
+
+@media (min-width:880px) {
+    .river-lights::before {content:"";position:absolute;inset:0;background:linear-gradient(90deg,#010c19c2 24%,transparent 60%)}
+}
+@media (prefers-reduced-motion:no-preference) {
+    .night-view::before {
+        content:"";position:absolute;width:18%;height:1px;left:63%;top:9%;
+        background:linear-gradient(90deg,#fff,#bdfffbb0,transparent);opacity:0;
+        transform-origin:left;pointer-events:none;box-shadow:-1px 0 5px #adffee4d;
+    }
+    #launch-night[open] .night-view::before {animation:meteor 1.15s .32s ease-out}
+    @keyframes meteor {
+        0% {transform:rotate(-25deg) scaleX(.05)}
+        24% {opacity:1}
+        100% {opacity:0;transform:translate(-175%,4700%) rotate(-25deg) scaleX(1)}
+    }
+}
