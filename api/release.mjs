@@ -26,7 +26,7 @@
 // that this copy and lib/release.mjs agree.
 // ---------------------------------------------------------------------------
 
-const DEFAULT_RELEASE_AT = "2027-01-01T00:00:00+01:00";
+const DEFAULT_RELEASE_AT = "2027-01-15T00:00:00+01:00";
 const MODES = ["auto", "locked", "live"];
 
 function releaseAt() {

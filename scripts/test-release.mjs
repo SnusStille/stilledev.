@@ -45,6 +45,23 @@ check(
         : `api säger ${inlined?.[1]}, lib säger ${RELEASE_AT_ISO}`,
 );
 
+// Keep the clock in sync even when a visitor only gets the offline UI.
+const source = path => readFileSync(join(root, path), "utf8");
+const client = source("assets/js/stilledev-prelaunch.js");
+for (const [file, declaration] of [
+    ["middleware.js", /DEFAULT_RELEASE_AT\s*=\s*"([^"]+)"/],
+    ["api/admin/data.mjs", /STILLEDEV_RELEASE_AT\s*\|\|\s*"([^"]+)"/],
+    ["assets/js/stilledev-prelaunch.js", /RELEASE_FALLBACK\s*=\s*"([^"]+)"/],
+]) {
+    check(file + " follows the studio release", source(file).match(declaration)?.[1] === RELEASE_AT_ISO);
+}
+const launchDay = RELEASE_AT_ISO.slice(0, 10);
+const projects = [...source("oliver-portfolio/public/studio/entry.js").matchAll(/completionDate:\s*"([^"]+)"/g)];
+check("all four studio projects use the same release day",
+    projects.length === 4 && projects.every(([, day]) => day === launchDay));
+const shortDay = launchDay.slice(2).split("-").reverse().join("-");
+check("the landing page fallback uses the release day", client.includes('date: "' + shortDay + '"'));
+
 // 2. Samma tolkning av den. Två strängar kan vara lika och ändå betyda olika
 //    saker om ena sidan tolkar dem som UTC och den andra som lokal tid.
 const expectedMs = new Date(RELEASE_AT_ISO).getTime();

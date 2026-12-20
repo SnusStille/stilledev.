@@ -52,7 +52,7 @@
  * Release clock — inlined from lib/release.mjs
  * ------------------------------------------------------------------ */
 
-var DEFAULT_RELEASE_AT = "2027-01-01T00:00:00+01:00";
+var DEFAULT_RELEASE_AT = "2027-01-15T00:00:00+01:00";
 var MODES = ["auto", "locked", "live"];
 
 function releaseAt() {
@@ -399,7 +399,15 @@ export var config = {
  * restricted path, including /admin, so that nothing can be learned from
  * comparing them.
  */
-async function restrictedAnswer(request) {
+function releaseDay(at) {
+    var instant = at && !Number.isNaN(Date.parse(at)) ? new Date(at) : releaseAt();
+    var date = new Intl.DateTimeFormat("sv-SE", {
+        timeZone: "Europe/Stockholm", year: "2-digit", month: "2-digit", day: "2-digit"
+    }).format(instant);
+    return date.split("-").reverse().join("-");
+}
+
+async function restrictedAnswer(request, at) {
     var pathname = pathOf(request);
     var file = /\.[a-z0-9]+$/i.test(pathname) && !/\.html?$/i.test(pathname);
     var wantsDocument = !file && String(request.headers.get("accept") || "").indexOf("text/html") !== -1;
@@ -437,7 +445,7 @@ async function restrictedAnswer(request) {
                 "<body style=\"margin:0;background:#000;color:#8b9aa1;" +
                 "font:12px/1.6 ui-monospace,monospace;display:grid;place-items:center;" +
                 "min-height:100vh;text-align:center\">" +
-                "<p>Release date 01-01-27<br><a href=\"/\" style=\"color:#9fe8dc\">Stilledev</a></p>",
+                "<p>Release date " + releaseDay(at) + "<br><a href=\"/\" style=\"color:#9fe8dc\">Stilledev</a></p>",
                 {
                     status: 200,
                     headers: {
@@ -596,7 +604,7 @@ async function handle(request) {
         if (pathname === "/admin" || pathname === "/admin/index.html") return;
         var role = await sessionRole(request);
         if (role === "owner") return;
-        return await restrictedAnswer(request);
+        return await restrictedAnswer(request, at);
     }
 
     if (labsAlias || legacyLabs) {
@@ -608,7 +616,7 @@ async function handle(request) {
         if (await hasDeveloperSession(request)) return;
         // Never bootstrap the scene router with a locked project slug.
         if (/^\/work\/[^/]/.test(pathname)) return labsRedirect("/work?locked=1");
-        return await restrictedAnswer(request);
+        return await restrictedAnswer(request, at);
     }
 
     // Everything else is part of the teaser.

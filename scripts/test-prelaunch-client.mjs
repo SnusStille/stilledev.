@@ -525,7 +525,7 @@ function check(name, condition, detail) {
     check("there is a compiled-in release date to fall back to",
         /RELEASE_FALLBACK/.test(script) && /Date\.parse\(RELEASE_FALLBACK\)/.test(script));
     check("the fallback date is the configured release",
-        script.includes("2027-01-01T00:00:00+01:00"));
+        script.includes("2027-01-15T00:00:00+01:00"));
     check("the source of the release time is distinguishable",
         /source: "api"/.test(script) && /source: "fallback"/.test(script));
 }

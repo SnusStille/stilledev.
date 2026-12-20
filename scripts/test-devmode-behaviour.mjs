@@ -260,8 +260,8 @@ async function run(routes, options) {
 }
 
 const RELEASE = {
-    releaseAt: "2026-12-31T23:00:00.000Z",
-    releaseAtMs: Date.parse("2026-12-31T23:00:00.000Z"),
+    releaseAt: "2027-01-14T23:00:00.000Z",
+    releaseAtMs: Date.parse("2027-01-14T23:00:00.000Z"),
     preLaunch: true,
     mode: "auto",
 };

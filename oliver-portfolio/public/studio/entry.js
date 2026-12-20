@@ -1,25 +1,25 @@
 window.studioProject = {
     name:"Custom Development",slug:"custom-websites",clientName:"Stilledev",
     description:"02  /  Plan a game, an app, a website or a custom integration with Oliver.",
-    completionDate:"2027-01-01",priority:1,tags:"Software, Games, Development",uiColor:"78e6db",
+    completionDate:"2027-01-15",priority:1,tags:"Software, Games, Development",uiColor:"78e6db",
     video:{url:"/oliver-profile/studio/loom.mp4",thumbnail:"/oliver-profile/studio/loom.jpg"}
 };
 window.quickFixProject = {
     name:"Quick Fixes",slug:"quick-fixes",clientName:"Stilledev",
     description:"03  /  Powered by BudAI. Get help with a domain, email or your computer. Set a budget and ask Oliver for a quote.",
-    completionDate:"2027-01-01",priority:2,tags:"IT support, Domains",uiColor:"85e7fc",
+    completionDate:"2027-01-15",priority:2,tags:"IT support, Domains",uiColor:"85e7fc",
     video:{url:"/oliver-profile/studio/pulse.mp4",thumbnail:"/oliver-profile/studio/pulse.jpg"}
 };
 // The scene prepends each item, so register them in reverse reading order.
 window.ecosystemProjects = [{
     name:"Launch Check",slug:"launch-check",clientName:"Stilledev",priority:3,
     description:"04  /  Six checks and a launch calendar for a website, store or app.",
-    completionDate:"2027-01-01",tags:"Launch, Planning",uiColor:"a2eddb",
+    completionDate:"2027-01-15",tags:"Launch, Planning",uiColor:"a2eddb",
     video:{url:"/oliver-profile/studio/launch.mp4",thumbnail:"/oliver-profile/studio/launch.jpg"}
 }, window.quickFixProject, window.studioProject, {
     name:"BudAI",slug:"budai",mode:"chat",clientName:"Stilledev",priority:0,
     description:"01  /  Build a site, explore an automation or scan a page with BudAI.",
-    completionDate:"2027-01-01",tags:"AI, Development",uiColor:"9ce7da",
+    completionDate:"2027-01-15",tags:"AI, Development",uiColor:"9ce7da",
     video:{url:"/oliver-profile/studio/budai.mp4",thumbnail:"/oliver-profile/studio/budai.jpg"}
 }];
 window.dispatchEvent(new Event("stilledev-studio-ready"));

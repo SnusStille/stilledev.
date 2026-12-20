@@ -21,7 +21,7 @@ Use separate test resources and recipients for Preview. Never use a VITE_ or pub
 | RESEND_API_KEY | Resend key with sending permission |
 | CONTACT_FROM_EMAIL | Verified sender on your Resend domain |
 | STILLEDEV_PRELAUNCH_MODE | Keep existing auto or locked setting. Admin overrides take priority |
-| STILLEDEV_RELEASE_AT | Optional. Defaults to 2027-01-01T00:00:00+01:00 |
+| STILLEDEV_RELEASE_AT | Optional. Defaults to 2027-01-15T00:00:00+01:00 |
 
 Keep the existing owner credentials and never copy production credentials into an untrusted preview.
 Redeploy after changing variables. Resend sends a link to info@stilledev.se. Change the

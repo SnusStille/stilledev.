@@ -353,7 +353,7 @@ assert(app.state().running && app.state().gateReturn, "Project tap opens the gat
 assert(app.html.hasAttribute("data-prelaunch-veil"));
 assert.equal(clickCount(), 0, "The opening gesture never reaches the 3D tile's mouseup click");
 assert.equal(app.veil().querySelector(".prelaunch-reveal-devlead").textContent, "This website is in development mode.");
-assert.match(app.veil().querySelector("[data-veil-release-line]").textContent, /The release is set to 01-01-27\./);
+assert.match(app.veil().querySelector("[data-veil-release-line]").textContent, /The release is set to 15-01-27\./);
 assert.equal(app.veil().querySelector(".prelaunch-reveal-devhint").textContent, "Click anywhere to close.");
 assert.equal(app.flushDeferred(), 0, "No project-open callback was queued by the opening tap");
 app.advance(1000);

@@ -401,7 +401,7 @@ async function handler(request) {
              * meaning anything. { reset: true } clears both rows outright. */
             if (action === "set-release") {
                 const envMode = (process.env.STILLEDEV_PRELAUNCH_MODE || "auto").trim().toLowerCase();
-                const envAt = process.env.STILLEDEV_RELEASE_AT || "2027-01-01T00:00:00+01:00";
+                const envAt = process.env.STILLEDEV_RELEASE_AT || "2027-01-15T00:00:00+01:00";
                 const desired = {};
 
                 if (body.reset) {

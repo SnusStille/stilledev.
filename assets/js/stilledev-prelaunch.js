@@ -68,10 +68,10 @@
     // a little early: the sections before it total 5vh of the 22.2vh run.
     var BOUNDARY_TRIGGER = 0.92;
 
-    var RELEASE_FALLBACK = "2027-01-01T00:00:00+01:00";
+    var RELEASE_FALLBACK = "2027-01-15T00:00:00+01:00";
 
     var COPY = {
-        date: "01-01-27",
+        date: "15-01-27",
         headline: "THE NEXT CHAPTER BEGINS.",
         short: "You’re a little bit too early.",
         release: "Release date",
@@ -1919,15 +1919,15 @@
         document.title = next.d + "d " + next.h + ":" + next.m + ":" + next.s + " · " + countdown.pageTitle;
     }
 
-    /* The date, and nothing else. The owner took the countdown off the
-     * standing clock — the announcement keeps its own figures, the page keeps
-     * one quiet date — and asked for it to look like the season it counts
-     * down to. The value comes from the configured release rather than a
-     * constant, so a date changed in the panel shows here too. The string is
-     * read out of the ISO text instead of formatted from the epoch: the
-     * release carries its own offset, and formatting the epoch in the
-     * visitor's timezone would show 31-12-26 to anybody west of Sweden. */
+    // /api/config preserves the offset chosen in the studio. The backup
+    // clock sends UTC, so convert that instant back to Sweden's calendar
+    // before showing the day. The countdown always uses the exact epoch.
     function dateFromISO(iso) {
+        if (/Z$/i.test(iso) && Number.isFinite(Date.parse(iso))) {
+            iso = new Intl.DateTimeFormat("sv-SE", {
+                timeZone: "Europe/Stockholm", year: "numeric", month: "2-digit", day: "2-digit"
+            }).format(new Date(iso));
+        }
         var match = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(iso || ""));
         if (!match) return COPY.date;
         return match[3] + "-" + match[2] + "-" + match[1].slice(2);

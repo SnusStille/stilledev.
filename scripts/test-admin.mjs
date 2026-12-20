@@ -16,7 +16,7 @@
 
 process.env.STILLEDEV_SESSION_SECRET = "test-secret-that-is-at-least-32-chars-long";
 process.env.STILLEDEV_PRELAUNCH_MODE = "locked";
-process.env.STILLEDEV_RELEASE_AT = "2027-01-01T00:00:00+01:00";
+process.env.STILLEDEV_RELEASE_AT = "2027-01-15T00:00:00+01:00";
 
 const { default: middleware } = await import("../middleware.js");
 const { createSession, verifySession, ROLE, devToken } = await import("../lib/session.mjs");
