@@ -53,7 +53,6 @@ Webbplatsen sparar en liten mängd information i din webbläsare för att komma 
 | sessionStorage | `stilledev.session-muted` | Håller ljudet avstängt under den aktuella sessionen | Tills fliken stängs |
 | sessionStorage | `stilledev.music-position:*` | Återupptar bakgrundsmusiken på samma punkt inom en session | Tills fliken stängs |
 | sessionStorage | `stilledev.music-handoff` | För musiktillståndet mellan webbplatsens sidor | Tills fliken stängs |
-| sessionStorage | `stilledev.bug.*` | Sparar om Bug är synlig eller i tyst läge. Med valfri lagring sparas även senaste landningssida och skämt. | Tills fliken stängs |
 
 Inställningen skrivs först när du gör ett val i cookiepanelen. Avvisar du kakor fungerar webbplatsen fortfarande; det är bara bekvämligheten med en ihågkommen ljudinställning som försvinner. Du kan när som helst ändra eller återkalla ditt val via knappen "Öppna cookieinställningar" i avsnitt 7 i cookiepolicyn, som också erbjuder "Ångra mitt val".
 

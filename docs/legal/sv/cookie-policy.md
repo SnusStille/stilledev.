@@ -36,7 +36,6 @@ Vi behandlar sessionsidentifierare, inställningar och tekniska uppgifter enligt
 | Sessionstillstånd | sessionStorage | `stilledev.session-muted` | Håller ljudet avstängt medan du bläddrar på webbplatsen i samma flik | När du stänger av ljudet | Tills fliken stängs |
 | Sessionstillstånd | sessionStorage | `stilledev.music-position:*` | Låter bakgrundsmusiken återupptas där den slutade inom sessionen | Under uppspelning | Tills fliken stängs |
 | Sessionstillstånd | sessionStorage | `stilledev.music-handoff` | För musiktillståndet från en sida till nästa | När du navigerar | Tills fliken stängs |
-| Sessionstillstånd | sessionStorage | `stilledev.bug.*` | Sparar om Bug är synlig eller i tyst läge. Med valfri lagring sparas även senaste landningssida och skämt. | När du använder Bug eller godkänner lagring | Tills fliken stängs |
 | Nödvändig | Kaka | `__Host-eco_sid` | Öppnar arbetsytan och håller samtal åtskilda | När du öppnar BudAI | Högst 24 timmar |
 | Nödvändig | Kaka | `__Host-stille-brief` och `__Host-stille-fix` | Fortsätta med utkast i Custom Development eller Quick Fixes | När ett utkast påbörjas | Högst 24 timmar |
 | Begärd funktion | sessionStorage | `stilledev-scan-reference` | Sparar sidans adress, kontrollnamn, tider och storlek för jämförelse | När du sparar en mätning | Tills du tar bort den eller stänger fliken |

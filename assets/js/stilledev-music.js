@@ -1,12 +1,12 @@
-// Neon Ferry. Each surface follows the same transport, including the 3D scenes.
+// Travis Scott — THANK GOD. Each surface follows the same transport, including the 3D scenes.
 (() => {
     if (window.StilledevMusic) return;
     const audio = new Audio();
     audio.preload = "none";
     audio.loop = true;
-    audio.src = "/assets/music/neon-ferry.mp3";
+    audio.src = "/assets/music/Travis%20Scott%20-%20THANK%20GOD%20(Official%20Audio).mp3";
     const prefs = window.StilledevPreferences;
-    const positionKey = "stilledev.music-position:neon-ferry";
+    const positionKey = "stilledev.music-position:thank-god";
     const muteKey = "stilledev.session-muted";
     const handoffKey = "stilledev.music-handoff";
     const reduced = matchMedia("(prefers-reduced-motion: reduce)");
@@ -22,6 +22,7 @@
     store(handoffKey, null);
     let muted = read(muteKey) === "1" || prefs?.readMuted() === true;
     let context, filter, gain, source, ducked = false, requested = false, playing = false;
+    let analyser, bins, lastSample = -1, energy = 0;
     let animation = 0, pendingPause, generation = 0;
     const surface = document.body.dataset.audioSurface;
     const level = () => ducked ? .031 : .18;
@@ -47,6 +48,14 @@
             filter.connect(gain).connect(context.destination);
             source = context.createMediaElementSource(audio);
             source.connect(filter);
+            // Analyse a parallel tap so visual effects never change the audio mix.
+            if (context.createAnalyser) {
+                analyser = context.createAnalyser();
+                analyser.fftSize = 1024;
+                analyser.smoothingTimeConstant = .58;
+                bins = new Uint8Array(analyser.frequencyBinCount);
+                source.connect(analyser);
+            }
             audio.volume = 1;
         } catch {
             context?.close().catch(()=>{});
@@ -63,27 +72,24 @@
         ducked = !!on;
         if (requested && playing) ramp(level(), ducked ? .14 : .38);
     }
-    // This is the actual syncopated kick pattern. The quiet bridges have no kick.
-    const beats = [[0,1.75,2.5],[0,1.5,2.75,3.5],[0,.75,2.5,3.25],[0,1.75,2.5,3.75]];
-    const pickup = [0,1.5], verse = [0,2.5];
+    // Follow the recording directly, including tempo changes and quiet passages.
     function pulse() {
-        if (!playing || reduced.matches || document.hidden || muted || audio.paused) return 0;
-        const beat = audio.currentTime / .625;
-        const bar = Math.floor(beat / 4) % 40;
-        if (bar < 2 || (bar >= 16 && bar < 20) || bar >= 38) return 0;
-        const pattern = [3,15,23,35,37].includes(bar) ? pickup :
-            ((bar >= 4 && bar < 12) || (bar >= 24 && bar < 36)) ? beats[bar%4] : verse;
-        const phase = beat % 4;
-        let i = pattern.length - 1;
-        while (i && phase < pattern[i]) i--;
-        return Math.exp(-7 * (phase - pattern[i])) * (i ? .8 : 1);
+        if (!playing || !analyser || reduced.matches || document.hidden || muted || audio.paused) return 0;
+        const now = context.currentTime;
+        if (now - lastSample >= 1/30) {
+            lastSample = now;
+            analyser.getByteFrequencyData(bins);
+            const bass = (bins[1] + bins[2] + bins[3]) / 765;
+            energy = Math.pow(bass, 4);
+        }
+        return energy;
     }
     function animate() {
         animation = 0;
         if (!playing || reduced.matches || document.hidden) return;
         const wave = document.querySelector("[data-sound-wave]");
-        if (!wave) return;
-        const phase = audio.currentTime * Math.PI / .625;
+        if (!wave || wave.closest("[hidden]")) return;
+        const phase = audio.currentTime * Math.PI * 2;
         const strength = pulse();
         for (let i=0; i<wave.children.length; i++) {
             const amp = .22 + .44 * Math.abs(Math.sin(phase*1.5+i*1.26)) + .34*strength;
@@ -91,6 +97,10 @@
         }
         animation = requestAnimationFrame(animate);
     }
+    document.addEventListener("studio-menu-change", () => {
+        cancelAnimationFrame(animation);
+        animate();
+    });
     function update(on) {
         playing = on;
         window.AppState?.set?.("Global/audioEnabled", on);
@@ -106,7 +116,7 @@
     }
     function restore() {
         const last = Number(read(positionKey));
-        if (prefs?.remembersAudio() && last > 0 && last < 100) audio.currentTime = last;
+        if (prefs?.remembersAudio() && last > 0 && last < audio.duration) audio.currentTime = last;
     }
     audio.addEventListener("loadedmetadata", restore, {once:true});
     function blockedByVideo() {

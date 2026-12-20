@@ -326,7 +326,7 @@ ${printable ? `<style>${styles}</style>` : `
 <link rel="stylesheet" href="/assets/css/stilledev-preferences.css">
 <link rel="stylesheet" href="/assets/css/stilledev-policy-scene.css?v=19">
 <script src="/assets/js/stilledev-preferences.js?v=2"></script>
-<script defer src="/assets/js/stilledev-music.js?v=7"></script>
+<script defer src="/assets/js/stilledev-music.js?v=8"></script>
 <script defer src="/assets/js/stilledev-clipboard.js"></script>
 <script defer src="/assets/js/stilledev-policy-doc.js?v=6"></script>
 <script defer src="/assets/js/stilledev-legal-reading.js?v=3"></script>

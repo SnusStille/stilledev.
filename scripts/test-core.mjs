@@ -6,10 +6,9 @@ const read = p => readFileSync(new URL("../"+p,import.meta.url),"utf8");
 const js = read("assets/js/stilledev-core.js");
 assert.doesNotMatch(js, /getContext\("webgl|pointerdown.*canvas|preventDefault\(/);
 assert.ok(statSync("assets/meta/stille-core.webp").size < 100000);
-assert.ok(statSync("assets/images/ui/bug-flight.webp").size < 240000);
 for (const file of ["index.html","oliver-portfolio/index.html","ecosystem/client/index.html"]) {
   const page=read(file);
-  assert.match(page,/stilledev-bug\.js/);
+  assert.doesNotMatch(page,/stilledev-bug|data-bug=/);
   assert.match(page,/stilledev-music\.js/);
 }
 function exercise({motion=true,cores=6,missing=false,slow=false}={}) {

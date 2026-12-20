@@ -12,13 +12,13 @@
     <link rel="icon" href="/assets/meta/stilledev-icon.svg" />
     <title>BudAI — Stilledev</title>
     <link rel="stylesheet" href="/oliver-profile/studio/atmosphere.css" />
-    <link rel="stylesheet" href="/ecosystem/style.css?v=3" />
+    <link rel="stylesheet" href="/ecosystem/style.css?v=4" />
     <script src="/assets/js/stilledev-preferences.js" defer></script>
-    <script src="/assets/js/stilledev-music.js?v=7" defer></script>
-    <script type="module" src="/ecosystem/app.js?v=3"></script>
-      <link rel="stylesheet" href="/assets/css/stilledev-bug.css?v=1">
-    <script data-bug="budai" defer src="/assets/js/stilledev-bug.js?v=1"></script>
-</head>
+    <script src="/assets/js/stilledev-music.js?v=8" defer></script>
+    <script type="module" src="/ecosystem/app.js?v=4"></script>
+    <link rel="stylesheet" href="/assets/css/stilledev-menu.css?v=1">
+    <script defer src="/assets/js/stilledev-menu.js?v=1"></script>
+  </head>
   <body data-audio-surface="workspace">
     <header>
       <div class="studio-mark">
@@ -36,14 +36,11 @@
           <a href="/oliver-stille/project/launch-check"><i data-icon="next"></i>Launch Check</a>
           <hr>
           <button data-do="plans"><i data-icon="layers"></i>Plans</button>
+          <button type="button" data-document-music aria-label="Toggle music" title="THANK GOD · Travis Scott" aria-pressed="false"><span data-sound-wave aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>Music<span class="music-state" aria-hidden="true"></span></button>
           <a href="/#contact"><i data-icon="next"></i>Contact</a>
         </nav>
       </div>
       <div class="account">
-        <button type="button" class="jump" data-do="jump" aria-label="Search tools and chats" aria-keyshortcuts="Control+k Meta+k" aria-haspopup="dialog" title="Search tools and chats">
-          <i data-icon="search"></i><kbd>Ctrl K</kbd>
-        </button>
-        <button type="button" class="studio-audio" data-document-music aria-label="Toggle audio" title="Neon Ferry · Stilledev" aria-pressed="false"><span data-sound-wave aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span></button>
         <button class="outline" id="account" data-do="account">Sign in</button>
       </div>
       <nav class="workspace-nav" aria-label="BudAI tools">
@@ -61,7 +58,7 @@
       <button
         data-do="history"
         data-icon="history"
-        aria-label="Search history"
+        aria-label="Conversation history"
         title="History"
       ></button>
       <button

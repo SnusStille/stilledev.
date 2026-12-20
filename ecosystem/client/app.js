@@ -16,7 +16,6 @@ const esc = (v) =>
     .replaceAll('"', "&quot;")
     .replaceAll("'", "&#39;");
 const icons = {
-  search: "M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0Zm-2 5 6 6",
   bud: "M13 8C8-1 0 8 7 13s13 5 13 0-5-7-10-4-7 10-2 11 8-4 8-10-6-10-9-5-1 11 6 14",
   flow: "M8 6h7a4 4 0 0 1 0 8H9a2 2 0 1 0 0 4h7M3 6a2.5 2.5 0 1 0 5 0 2.5 2.5 0 1 0-5 0M16 18a2.5 2.5 0 1 0 5 0 2.5 2.5 0 1 0-5 0",
   scan: "M3 8V5q0-2 2-2h3m8 0h3q2 0 2 2v3M3 16v3q0 2 2 2h3m8 0h3q2 0 2-2v-3M2 12h20",
@@ -40,7 +39,6 @@ const icon = (n) =>
   icons[n] +
   '"/></svg>';
 all("[data-icon]").forEach((x) => (x.innerHTML = icon(x.dataset.icon)));
-if (/Mac|iPhone|iPad/.test(navigator.platform)) $(".jump kbd").textContent = "⌘ K";
 const button = (a, title, id = "", css = "") =>
   '<button type="button" class="' +
   css +
@@ -84,33 +82,7 @@ const $main = $("main"),
   dialog = $("#modal"),
   panel = $("#panel"),
   notice = $("#notice");
-const switcher = $("#studio-switch"), links = $("#studio-links");
-function switchMenu(open) {
-  links.hidden = !open;
-  switcher.setAttribute("aria-expanded",String(open));
-}
-switcher.addEventListener("click",()=>switchMenu(links.hidden));
-switcher.addEventListener("keydown",event=>{
-  if (event.key!=="ArrowDown") return;
-  event.preventDefault();switchMenu(true);links.querySelector("a").focus();
-});
-links.addEventListener("keydown",event=>{
-  if(!["ArrowUp","ArrowDown","Home","End"].includes(event.key))return;
-  const items=[...links.querySelectorAll("a,button")];
-  const i=items.indexOf(document.activeElement);
-  event.preventDefault();
-  items[event.key==="Home"?0:event.key==="End"?items.length-1:
-    (i+items.length+(event.key==="ArrowUp"?-1:1))%items.length].focus();
-});
-document.addEventListener("click",e=>{
-  if (!switcher.contains(e.target)) switchMenu(false);
-});
-document.addEventListener("focusin",e=>{
-  if (!e.target.closest(".studio-mark")) switchMenu(false);
-});
-document.addEventListener("keydown",e=>{
-  if (e.key==="Escape" && !links.hidden) { switchMenu(false); switcher.focus(); }
-});
+const links = $("#studio-links");
 const spin = orbit($("canvas"));
 let mode = "chat",
   state,
@@ -1002,84 +974,12 @@ function switchTool(next) {
   workspace.scrollTop = 0;
 }
 
-// Local filtering only. A typed shortcut is never sent as a chat message.
-function jumpMenu() {
-  const commands = [
-    ["chat", "BudAI", "Explore an idea", "bud"],
-    ["build", "Build", "Create a website", "code"],
-    ["custom", "Custom Development", "Plan an app, site or game", "layers"],
-    ["quick", "Quick Fixes", "Get help with IT or a domain", "settings"],
-    ["history", "Conversations", "Search all chats", "history"],
-    ["plans", "Plans", "Compare allowances", "layers"],
-  ];
-  modal("Jump to",
-    '<div class="jump-search">'+icon("search")+
-    '<input id="jump-query" aria-label="Search tools and recent chats" autocomplete="off" placeholder="Find a tool or recent chat…" maxlength="120"></div>'+
-    '<div id="jump-list"></div><small class="jump-hint">↑ ↓ &nbsp; Navigate　 Enter &nbsp; Open　 Esc &nbsp; Close</small>');
-  const query = $("#jump-query"), list = $("#jump-list");
-  let active;
-  function select(index, scroll) {
-    const buttons = list.querySelectorAll("button");
-    if (!buttons.length) return;
-    active = (index+buttons.length)%buttons.length;
-    buttons.forEach((b,i) => b.classList.toggle("current", i===active));
-    if (scroll) buttons[active].scrollIntoView({block:"nearest"});
-  }
-  function draw() {
-    const q=query.value.trim().toLowerCase();
-    const matches=commands.filter(([key,name,hint]) => (key+" "+name+" "+hint).toLowerCase().includes(q));
-    const chats=(state.history||[]).filter(t=>t.title.toLowerCase().includes(q)).slice(0,5);
-    function row(name,hint,shape,run) {
-      const item=document.createElement("button");
-      item.type="button";
-      item.innerHTML=icon(shape)+'<span>'+esc(name)+'<small>'+esc(hint)+'</small></span>'+icon("next");
-      item.onclick=run;
-      const i=list.childElementCount;
-      item.onpointerenter=()=>select(i,false);
-      item.onfocus=()=>select(i,false);
-      list.append(item);
-    }
-    list.replaceChildren();
-    for(const [key,name,hint,shape] of matches) row(name,hint,shape,()=>{
-      if (key==="history") return historyList();
-      if (key==="plans") return plans();
-      switchTool(key);
-    });
-    for(const t of chats) row(t.title,"Recent chat","history",()=>act("read",t.id).catch(problem));
-    if (!list.childElementCount) list.textContent="No matching tools or recent chats.";
-    list.scrollTop=0;
-    select(0,false);
-  }
-  query.oninput=draw;
-  query.onkeydown=e=>{
-    if (e.isComposing) return;
-    if (e.key==="ArrowUp" || e.key==="ArrowDown") {
-      e.preventDefault();
-      select(active+(e.key==="ArrowDown" ? 1 : -1),true);
-    }
-    if (e.key==="Enter") {
-      e.preventDefault();
-      list.querySelector(".current")?.click();
-    }
-  };
-  draw();
-  query.focus();
-}
-
 function historyList() {
   modal(
     "Conversations",
-    '<input id="search" placeholder="Search by title" aria-label="Search conversations"><div id="matches"></div>',
+    '<div id="matches"></div>',
   );
-  $("#search").focus();
-  let revision = 0;
-  const redraw = async () => {
-    const q = $("#search").value.trim(),
-      v = ++revision;
-    const hits = q ? await request("search", { term: q }) : state.history;
-    if (v !== revision || !$("#matches")) return;
-    $("#matches").innerHTML =
-      hits
+  $("#matches").innerHTML = state.history
         .map(
           (v) =>
             '<div class="listitem">' +
@@ -1088,14 +988,7 @@ function historyList() {
             button("delete", "Delete", v.id) +
             "</div>",
         )
-        .join("") || "<p>No matching conversations.</p>";
-  };
-  let timer;
-  $("#search").oninput = () => {
-    clearTimeout(timer);
-    timer = setTimeout(() => redraw().catch(problem), 250);
-  };
-  redraw();
+        .join("") || "<p>No conversations yet.</p>";
 }
 function businessQuote(){
   modal("Request a quote",
@@ -1393,7 +1286,6 @@ async function act(a, id, el) {
     }
     return;
   }
-  if (a === "jump" && state) return jumpMenu();
   if (a === "history") return historyList();
   if (a === "read") {
     const t = await request("read", { id });
@@ -1749,7 +1641,4 @@ for(const region of [workspace,$("#intro"),$("#controls"),$("footer")])observeLa
 workspace.addEventListener("scroll",()=>{environment.style.transform="translateY(-"+workspace.scrollTop+"px)";$("#finish").style.marginTop=(-workspace.scrollTop)+"px"},{passive:true});
 document.addEventListener("keydown",event=>{
   if(event.key==="Escape" && abort && !dialog.open)abort.abort();
-  if ((event.ctrlKey||event.metaKey)&&event.key.toLowerCase()==="k"&&state&&!dialog.open&&!abort) {
-    event.preventDefault();jumpMenu();
-  }
 });

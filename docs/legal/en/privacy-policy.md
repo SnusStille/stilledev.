@@ -53,7 +53,6 @@ The site stores a small amount of information in your browser to remember a pref
 | sessionStorage | `stilledev.session-muted` | Keeps the sound muted during the current browsing session | Until the tab is closed |
 | sessionStorage | `stilledev.music-position:*` | Resumes background music at the same point within a session | Until the tab is closed |
 | sessionStorage | `stilledev.music-handoff` | Carries the music state between pages of the site | Until the tab is closed |
-| sessionStorage | `stilledev.bug.*` | Remembers Bug’s visibility and quiet mode. With optional storage enabled, also remembers the last landing side and joke. | Until the tab is closed |
 
 The preference is written only after you make a choice in the cookie panel. If you reject cookies, the site still works; only the convenience of a remembered sound setting is lost. You can change or withdraw your choice at any time through the "Open cookie settings" button in section 7 of the Cookie Policy, which also offers "Undo my choice".
 

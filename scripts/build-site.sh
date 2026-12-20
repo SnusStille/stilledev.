@@ -21,7 +21,7 @@ npm ci --prefix ecosystem --no-audit --no-fund
 node ecosystem/build.mjs
 cp -R assets dist/
 # Keep the retired soundtrack out of the public distribution.
-find dist/assets/music -type f -name '*.mp3' ! -name 'neon-ferry.mp3' -delete
+find dist/assets/music -type f -name '*.mp3' ! -name 'Travis Scott - THANK GOD (Official Audio).mp3' -delete
 node scripts/forge-s.mjs
 node --check dist/assets/js/app.1780406240914.js
 node scripts/test-mark-motion.mjs

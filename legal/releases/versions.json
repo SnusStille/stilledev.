@@ -85,21 +85,21 @@
     "status": "published",
     "effectiveDate": "2026-12-19",
     "reviewDate": "2026-12-19",
-    "contentHash": "77b570a57cce",
+    "contentHash": "1a8c59da4aee",
     "languages": {
       "en": {
         "words": 2284,
-        "pages": 9,
+        "pages": 10,
         "sections": 18,
         "page": "/legal/privacy",
         "read": "/legal/read/privacy",
-        "pdf": "/legal/releases/privacy/77b570a57cce/en.pdf",
-        "docx": "/legal/releases/privacy/77b570a57cce/en.docx",
-        "pdfBytes": 69620,
-        "docxBytes": 11795,
+        "pdf": "/legal/releases/privacy/1a8c59da4aee/en.pdf",
+        "docx": "/legal/releases/privacy/1a8c59da4aee/en.docx",
+        "pdfBytes": 69772,
+        "docxBytes": 11707,
         "sha256": {
-          "pdf": "3471874b7a48b34765b362b43c54771cf990b667aeca2ab04a8d1ad500ec3341",
-          "docx": "90967572205ad64f5754d09c1706e1137bd1ea9989fe849617fb5e12437e15ce"
+          "pdf": "601c0fabf51aaa1ec13b5e01cbae09b9f56862cab45cc9d1881240b38a9da2fb",
+          "docx": "419cb824498e2e35141843680473c044f7bd5d3a0663dfb302fa4fa1747e7e06"
         }
       },
       "sv": {
@@ -108,13 +108,13 @@
         "sections": 18,
         "page": "/legal/sv/privacy",
         "read": "/legal/read/sv/privacy",
-        "pdf": "/legal/releases/privacy/77b570a57cce/sv.pdf",
-        "docx": "/legal/releases/privacy/77b570a57cce/sv.docx",
-        "pdfBytes": 71630,
-        "docxBytes": 12044,
+        "pdf": "/legal/releases/privacy/1a8c59da4aee/sv.pdf",
+        "docx": "/legal/releases/privacy/1a8c59da4aee/sv.docx",
+        "pdfBytes": 71009,
+        "docxBytes": 11962,
         "sha256": {
-          "pdf": "8364d431899b1231cc1312e6ead35a4b7b51d9d6560792c305b563d54bec4bab",
-          "docx": "3badce46ca7be89a750a06f2258a9e20b02118d52fd1a949c054e76dff04024f"
+          "pdf": "a6d68745d9cbf755b1e8cf756fadaec6326d053d2c38ebf0d99e1423d1d51e52",
+          "docx": "8d4a7fb5b29113ee1f4dcd3a2229322a90e8cc91d02a8d6423ef0c051af7d008"
         }
       }
     }
@@ -125,7 +125,7 @@
     "status": "published",
     "effectiveDate": "2026-12-19",
     "reviewDate": "2026-12-19",
-    "contentHash": "489d489d786a",
+    "contentHash": "87dc295945a1",
     "languages": {
       "en": {
         "words": 853,
@@ -133,13 +133,13 @@
         "sections": 10,
         "page": "/legal/cookies",
         "read": "/legal/read/cookies",
-        "pdf": "/legal/releases/cookies/489d489d786a/en.pdf",
-        "docx": "/legal/releases/cookies/489d489d786a/en.docx",
-        "pdfBytes": 43598,
-        "docxBytes": 7362,
+        "pdf": "/legal/releases/cookies/87dc295945a1/en.pdf",
+        "docx": "/legal/releases/cookies/87dc295945a1/en.docx",
+        "pdfBytes": 42540,
+        "docxBytes": 7243,
         "sha256": {
-          "pdf": "23e3f42e8df9210e85463fb116edc967e4199fd335927fb6c2ebba7df525dd4a",
-          "docx": "dbf9c6bc544c08792a72914a8bb09bb278a77d189cc755f66e71e43c10a1dda6"
+          "pdf": "cdebfed5f6fa041979694588546f19a52fc9061c2df2e4025cc303699264bc5a",
+          "docx": "69dd92a6095f831d862b9da53f660a1c7dfc6852db2a2f6b6be7efedc8effc10"
         }
       },
       "sv": {
@@ -148,13 +148,13 @@
         "sections": 10,
         "page": "/legal/sv/cookies",
         "read": "/legal/read/sv/cookies",
-        "pdf": "/legal/releases/cookies/489d489d786a/sv.pdf",
-        "docx": "/legal/releases/cookies/489d489d786a/sv.docx",
-        "pdfBytes": 44852,
-        "docxBytes": 7493,
+        "pdf": "/legal/releases/cookies/87dc295945a1/sv.pdf",
+        "docx": "/legal/releases/cookies/87dc295945a1/sv.docx",
+        "pdfBytes": 43836,
+        "docxBytes": 7394,
         "sha256": {
-          "pdf": "200c47ffafef427b71da085ca5a43ac34f22379569abfd42d7eca13798044eb9",
-          "docx": "2c55e20e2a547525636c9b04b1f6b3ad93db9f4e7b314fb6f69e4a20f6a8b380"
+          "pdf": "d7a045aa91299cc57d01bd0f276665e4e8f647290884b8ef669595cbdd66456c",
+          "docx": "b5d7fc469884036c99871228e3194d2e722f6c49c4c6682a4528adb2983c6270"
         }
       }
     }

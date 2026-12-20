@@ -36,7 +36,6 @@ We process session identifiers, user settings and technical request data under t
 | Session state | sessionStorage | `stilledev.session-muted` | Keeps the sound muted while you browse the site in the same tab | When you mute the sound | Until the tab is closed |
 | Session state | sessionStorage | `stilledev.music-position:*` | Lets background music resume where it stopped within the session | During playback | Until the tab is closed |
 | Session state | sessionStorage | `stilledev.music-handoff` | Carries music state from one page to the next | When you navigate | Until the tab is closed |
-| Session state | sessionStorage | `stilledev.bug.*` | Remembers Bug’s visibility and quiet mode. With optional storage enabled, also remembers the last landing side and joke. | When you interact with Bug or allow storage | Until the tab is closed |
 | Required | Cookie | `__Host-eco_sid` | Opens your workspace and keeps conversations separate | When you open BudAI | Up to 24 hours |
 | Required | Cookie | `__Host-stille-brief` and `__Host-stille-fix` | Resume a Custom Development or Quick Fixes draft | When a draft starts | Up to 24 hours |
 | Requested feature | sessionStorage | `stilledev-scan-reference` | Keeps the page address, check names, timings and size for comparison | When you save a scan | Until you remove it or close the tab |
