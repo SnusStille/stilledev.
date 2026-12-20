@@ -15,12 +15,12 @@ function exercise({motion=true,cores=6,missing=false,slow=false}={}) {
   const events={}, queue=new Map(), listeners=[], stats={draws:0,contexts:0};
   let callback, now=0,id=0;
   const still="/assets/meta/stille-core.webp?v=2";
-  const image={src:still,naturalWidth:768,style:{},addEventListener:k=>{}};
+  const image={src:still,naturalWidth:768,complete:false,style:{},addEventListener:(k,fn)=>{events[k]=fn;}};
   const ctx={clearRect(){},translate(){},rotate(){},scale(){},save(){},restore(){},drawImage(){stats.draws++;}};
   const canvas={hidden:true,getContext(){stats.contexts++;return missing?null:ctx;}};
   const moving=new Set();
   const layer={toggleAttribute(k,on){if(on)moving.add(k);else moving.delete(k);},style:{setProperty(){}}};
-  const core={parentElement:layer,clientWidth:750,getBoundingClientRect:()=>({left:0,top:0,width:750,height:750}),querySelector:s=>s==="img"?image:canvas};
+  const core={setAttribute(k){assert.equal(k,"data-cast")},parentElement:layer,clientWidth:750,getBoundingClientRect:()=>({left:0,top:0,width:750,height:750}),querySelector:s=>s==="img"?image:canvas};
   const listen=(k,f,options)=>{events[k]=f;listeners.push([k,options]);};
   const document={
     hidden:false,body:{matches:()=>false,classList:{contains:()=>true}},
@@ -38,6 +38,8 @@ function exercise({motion=true,cores=6,missing=false,slow=false}={}) {
   vm.runInNewContext(js,sandbox);
   assert.equal(stats.contexts,0);
   callback([{isIntersecting:true}]);
+  assert.equal(stats.contexts,0,"Wait until the cold image is ready");
+  events.load();
   function tick(ms){now=ms;const list=[...queue.values()];queue.clear();list.forEach(fn=>fn(now));}
   tick(330);
   if(!motion || cores<=2 || missing) {

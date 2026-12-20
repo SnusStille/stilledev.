@@ -50,6 +50,12 @@
                 return;
             }
             document.documentElement.classList.remove("stilledev-chrome-pending");
+            // Contact is the first view here. Start the relief before layout.
+            const relief = document.querySelector(".stille-core img");
+            if (relief) {
+                relief.fetchPriority = "high";
+                relief.loading = "eager";
+            }
             document.body.classList.add("studio-basic-mode", "stilledev-contact-open");
             document.getElementById("stilledev-contact-directory").hidden = false;
             document.querySelector(".studio-basic-bar").hidden = false;
@@ -203,7 +209,7 @@
     </script>
     <script defer src="/assets/js/stilledev-home-intro.js?v=5"></script>
     <script defer src="/assets/js/stilledev-chrome-reveal.js?v=1"></script>
-    <link rel="stylesheet" href="/assets/css/stilledev-harbour.css?v=2">
+    <link rel="stylesheet" href="/assets/css/stilledev-harbour.css?v=3">
 </head>
 <body data-cookie-notice>
     <noscript><main style="max-width:44rem;margin:15vh auto;padding:2rem;font-family:Helvetica,Arial,sans-serif;color:#eef5f1">
@@ -327,7 +333,7 @@
     <script defer src="/assets/js/stilledev-legal-search.js?v=1"></script>
     <script defer src="/assets/js/stilledev-prelaunch.js?v=44"></script>
     <script defer src="/assets/js/stilledev-contact-notify.js?v=4"></script>
-    <script defer src="/assets/js/stilledev-core.js?v=3"></script>
+    <script defer src="/assets/js/stilledev-core.js?v=4"></script>
     <script defer src="/assets/js/stilledev-river.js?v=2"></script>
     <script defer src="/assets/js/stilledev-studio-time.js?v=5"></script>
     <script defer src="/assets/js/stilledev-presence.js?v=3"></script>

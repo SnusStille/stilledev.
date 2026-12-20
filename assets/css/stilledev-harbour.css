@@ -108,6 +108,7 @@ body.studio-basic-mode .studio-atlas .atlas-controls .launch-chip:not([hidden]),
     pointer-events:none;
 }
 .studio-atlas .atlas-controls button {pointer-events:auto}
+.stille-core:not([data-cast]) :is(.core-orbit,.tide-orbit) {visibility:hidden}
 .studio-atlas .stille-core {
     contain:none;
     transform-style:preserve-3d;

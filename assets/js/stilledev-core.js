@@ -13,13 +13,14 @@
     const offsets = [-.07,.115,-.13,.07,-.105,.12,-.06];
     let staticOnly=false, slowFrames=0;
     let near=false, active=false, ctx, raf=0, start=0, last=0, previous=0;
-    const unavailable = () => document.hidden || staticOnly || !near || !image.naturalWidth || lowPower || reduced.matches ||
+    const unavailable = () => document.hidden || staticOnly || !near || !cast || !image.naturalWidth || lowPower || reduced.matches ||
         !document.body.classList.contains("stilledev-contact-open") ||
         document.body.matches(".stilledev-policy-open") ||
         document.documentElement.hasAttribute("data-prelaunch-veil") || document.querySelector("dialog[open]");
     // The tiny orbit and the harbour use compositor transforms. Pointer input
     // changes their viewpoint, never the geometry or the page's scroll.
     const horizon=document.querySelector(".studio-horizon");
+    let cast=false;
     let tracking=0, px=0, py=0;
     function viewpoint() {
         tracking=0;
@@ -128,7 +129,20 @@
         near=entry.isIntersecting;sync();
     }).observe(core);
     if(lowPower) useStill();
-    image.addEventListener("load",sync);
+    // A cold browser can report dimensions before it has painted the WebP.
+    // Reveal the metal and its orbit together, including on reduced motion.
+    function showRelief() {
+        if(cast) return;
+        cast=true;
+        core.setAttribute("data-cast","");
+        sync();
+    }
+    function onLoad() {
+        if(image.decode) image.decode().then(showRelief,showRelief);
+        else showRelief();
+    }
+    image.addEventListener("load",onLoad);
+    if(image.complete && image.naturalWidth) onLoad();
     image.addEventListener("error",()=>{ useStill(); image.src="/assets/meta/stille-signal.svg"; },{once:true});
     document.addEventListener("visibilitychange",sync);
     reduced.addEventListener("change",sync);
