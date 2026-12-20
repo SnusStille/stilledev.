@@ -1809,6 +1809,28 @@
     // Keep Notify me above the canvas and in the same document as Contact.
     var releaseActions = null;
 
+    function downloadReleaseCalendar() {
+        var start = state.releaseAt || Date.parse(state.releaseAtISO);
+        if (!Number.isFinite(start)) return;
+        function utc(ms) {
+            return new Date(ms).toISOString().replace(/[-:]/g, "").slice(0, 15) + "Z";
+        }
+        // Stockholm midnight is on the previous UTC day. Use the same instant as the clock.
+        var event = [
+            "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Stilledev//Launch//EN",
+            "BEGIN:VEVENT", "UID:launch@stilledev.se", "DTSTAMP:" + utc(Date.now()),
+            "DTSTART:" + utc(start), "DTEND:" + utc(start + 15 * 60000),
+            "SUMMARY:Stilledev opens", "URL:https://www.stilledev.se/",
+            "DESCRIPTION:Explore Stilledev at https://www.stilledev.se/",
+            "TRANSP:TRANSPARENT", "END:VEVENT", "END:VCALENDAR", ""
+        ].join("\r\n");
+        var link = document.createElement("a");
+        // This is the one download type allowed by the pre-launch link filter.
+        link.href = "data:text/calendar;charset=utf-8," + encodeURIComponent(event);
+        link.download = "Stilledev.ics";
+        link.click();
+    }
+
     function buildReleaseActions() {
         var group = document.createElement("div");
         group.className = "prelaunch-release-actions";
@@ -1824,6 +1846,14 @@
             window.dispatchEvent(new Event("stilledev-notify-request"));
         });
         group.appendChild(notify);
+        var calendar = document.createElement("button");
+        calendar.type = "button";
+        calendar.className = "prelaunch-calendar";
+        calendar.title = "Add launch to calendar";
+        calendar.setAttribute("aria-label", calendar.title);
+        calendar.innerHTML = '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18m-9 3v5m-2.5-2.5h5"/></svg>';
+        calendar.addEventListener("click", downloadReleaseCalendar);
+        group.appendChild(calendar);
         document.body.appendChild(group);
         releaseActions = group;
     }
@@ -1879,7 +1909,7 @@
         root.appendChild(timer);
 
         document.body.appendChild(root);
-        countdown = { root: root, date: date, units: units, pageTitle: document.title };
+        countdown = { root: root, date: date, units: units };
         tickCountdown();
         countdown.timer = window.setInterval(tickCountdown, 1000);
         buildReleaseActions();
@@ -1914,9 +1944,6 @@
             void cell.offsetWidth; /* restart the animation */
             cell.classList.add("is-tick");
         });
-        // Surprise two: the wait follows into the tab title — the browser
-        // tab itself counts down until the work opens.
-        document.title = next.d + "d " + next.h + ":" + next.m + ":" + next.s + " · " + countdown.pageTitle;
     }
 
     // /api/config preserves the offset chosen in the studio. The backup
@@ -1970,7 +1997,6 @@
             if (countdown.timer) window.clearInterval(countdown.timer);
             if (countdown.root.parentNode) countdown.root.parentNode.removeChild(countdown.root);
         }
-        if (countdown && countdown.pageTitle) document.title = countdown.pageTitle;
         countdown = null;
         window.removeEventListener("resize", onNotifyResize);
         if (releaseActions && releaseActions.parentNode) releaseActions.parentNode.removeChild(releaseActions);

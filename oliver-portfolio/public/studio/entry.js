@@ -18,7 +18,7 @@ window.ecosystemProjects = [{
     video:{url:"/oliver-profile/studio/launch.mp4",thumbnail:"/oliver-profile/studio/launch.jpg"}
 }, window.quickFixProject, window.studioProject, {
     name:"BudAI",slug:"budai",mode:"chat",clientName:"Stilledev",priority:0,
-    description:"01  /  Build a site, explore an automation or scan a page with BudAI.",
+    description:"01  /  Ask BudAI a question, draft code or prototype a website.",
     completionDate:"2027-01-15",tags:"AI, Development",uiColor:"9ce7da",
     video:{url:"/oliver-profile/studio/budai.mp4",thumbnail:"/oliver-profile/studio/budai.jpg"}
 }];

@@ -12,31 +12,43 @@
     <link rel="icon" href="/assets/meta/stilledev-icon.svg" />
     <title>BudAI — Stilledev</title>
     <link rel="stylesheet" href="/oliver-profile/studio/atmosphere.css" />
-    <link rel="stylesheet" href="/ecosystem/style.css?v=2" />
-    <link rel="stylesheet" href="/assets/css/stilledev-scene-nav.css?v=1" />
+    <link rel="stylesheet" href="/ecosystem/style.css?v=3" />
     <script src="/assets/js/stilledev-preferences.js" defer></script>
-    <script type="module" src="/ecosystem/app.js?v=2"></script>
-  </head>
-  <body>
+    <script src="/assets/js/stilledev-music.js?v=7" defer></script>
+    <script type="module" src="/ecosystem/app.js?v=3"></script>
+      <link rel="stylesheet" href="/assets/css/stilledev-bug.css?v=1">
+    <script data-bug="budai" defer src="/assets/js/stilledev-bug.js?v=1"></script>
+</head>
+  <body data-audio-surface="workspace">
     <header>
+      <div class="studio-mark">
+        <a href="/" class="studio-home" aria-label="Stilledev home"><img src="/assets/meta/stilledev-icon.svg" width="32" height="32" alt=""></a>
+        <button id="studio-switch" aria-label="BudAI · Explore Stilledev projects" aria-expanded="false" aria-controls="studio-links">
+          BudAI <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m5 8 5 5 5-5"/></svg>
+        </button>
+        <nav id="studio-links" aria-label="Stilledev projects" hidden>
+          <a href="/"><i data-icon="bud"></i>Home</a>
+          <a href="/oliver-stille"><i data-icon="layers"></i>Labs</a>
+          <hr>
+          <button data-go="chat"><i data-icon="bud"></i>BudAI</button>
+          <button data-go="custom"><i data-icon="code"></i>Custom Development</button>
+          <button data-go="quick"><i data-icon="settings"></i>Quick Fixes</button>
+          <a href="/oliver-stille/project/launch-check"><i data-icon="next"></i>Launch Check</a>
+          <hr>
+          <button data-do="plans"><i data-icon="layers"></i>Plans</button>
+          <a href="/#contact"><i data-icon="next"></i>Contact</a>
+        </nav>
+      </div>
       <div class="account">
         <button type="button" class="jump" data-do="jump" aria-label="Search tools and chats" aria-keyshortcuts="Control+k Meta+k" aria-haspopup="dialog" title="Search tools and chats">
           <i data-icon="search"></i><kbd>Ctrl K</kbd>
         </button>
-        <button data-do="plans" aria-label="Plans" title="Plans"><i data-icon="layers"></i><span>Plans</span></button>
+        <button type="button" class="studio-audio" data-document-music aria-label="Toggle audio" title="Neon Ferry · Stilledev" aria-pressed="false"><span data-sound-wave aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span></button>
         <button class="outline" id="account" data-do="account">Sign in</button>
       </div>
       <nav class="workspace-nav" aria-label="BudAI tools">
-        <button data-go="chat" aria-pressed="true"><i data-icon="bud"></i>BudAI</button>
-        <button data-go="automate"><i data-icon="flow"></i>Automate</button>
-        <button data-go="scan"><i data-icon="scan"></i>Scan</button>
-      </nav>
-      <nav class="stilledev-scene-nav" aria-label="Stilledev navigation">
-        <a href="/">Home</a>
-        <button type="button" data-portfolio-sound aria-label="Toggle audio" aria-pressed="false">
-          <img src="/assets/images/ui/scene-wave.svg" alt="" width="44" height="17" />
-        </button>
-        <a href="/#contact">Contact</a>
+        <button data-go="chat" aria-pressed="true"><i data-icon="bud"></i>Chat</button>
+        <button data-go="build"><i data-icon="code"></i>Build</button>
       </nav>
     </header>
     <aside id="rail">
@@ -68,8 +80,8 @@
       ><button
         data-do="ops"
         data-icon="settings"
-        title="Studio access"
-        aria-label="Studio access"
+        title="Playground admin"
+        aria-label="Playground admin"
       ></button>
       <button
         data-do="info"
@@ -80,6 +92,7 @@
     </aside>
     <main id="main">
       <div id="environment"><canvas aria-hidden="true"></canvas></div>
+      <button id="finish" type="button" aria-label="Change sculpture finish" title="Change sculpture finish" hidden><span aria-live="polite"></span></button>
       <section id="workspace">
         <div id="intro">
           <div class="eyebrow" id="label">01 &nbsp; / &nbsp; BudAI</div>
@@ -150,7 +163,7 @@
         class="mobile"
         data-do="ops"
         data-icon="settings"
-        aria-label="Studio access"
+        aria-label="Playground admin"
       ></button>
     </footer>
     <dialog id="modal" aria-labelledby="modalHeading">

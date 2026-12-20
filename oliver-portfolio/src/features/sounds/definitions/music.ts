@@ -1,16 +1,13 @@
-import { Howl } from "howler";
-
-
-import trackAbout from "../../../assets/music/ambient-pads.ogg";
-
-import type { MusicTrack } from "../types";
-
-export const musicTracks = {
-  luci: new Howl({ src: ["/assets/music/stilledev-after-hours.mp3"], loop: true, volume: 0, preload: false }),
-  about: new Howl({ src: [trackAbout, "/assets/music/oliver-ambient-pads.mp3"], loop: true, volume: 0, preload: false }),
-} as const;
-
-export const BASE_VOLUMES = {
-  luci: 0.2,
-  about: 0.3,
-} as const satisfies Record<MusicTrack, number>;
+// The ambient track is owned by the shared HTML player. Howler only plays effects.
+declare global {
+  interface Window {
+    StilledevMusic?: {
+      toggle(): void;
+      play(): Promise<void>;
+      isPlaying(): boolean;
+      pulse(): number;
+      setEnvironment(name: string, active: boolean): void;
+    };
+  }
+}
+export const transport = () => window.StilledevMusic;

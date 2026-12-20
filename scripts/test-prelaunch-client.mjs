@@ -265,11 +265,12 @@ function check(name, condition, detail) {
         script.includes('openGateInPlace(link || document.activeElement, "/work")') &&
         script.includes("runMoment({ long: false, target: target })") &&
         !script.includes("prelaunch-project-notice") && !css.includes("prelaunch-project-notice"));
-    check("Notify me sits under the countdown and leads to the mail field",
+    check("Notify me opens contact and the calendar uses the countdown time",
         /className = "prelaunch-notify"/.test(script) &&
         /window\.StilledevContact\.open\(\)/.test(script) &&
         /stilledev-notify-request/.test(script) &&
-        !/prelaunch-calendar|downloadReleaseCalendar/.test(script) &&
+        /calendar.addEventListener\("click", downloadReleaseCalendar\)/.test(script) &&
+        /"DTSTART:" \+ utc\(start\)/.test(script) &&
         /textContent = "Notify me"/.test(script) &&
         /buildReleaseActions\(\);/.test(script) &&
         /syncNotifyPosition\(\);/.test(script) &&
@@ -285,15 +286,13 @@ function check(name, condition, detail) {
         /anchor\.origin === window\.location\.origin && isLabsPath\(anchor\.pathname\)/.test(script) &&
         /replaceState\(null, "", "\/"\)/.test(script),
         "the same three lines a project gets, and the URL returns to the landing behind it");
-    check("the release block sits higher, and the wait follows into the tab",
+    check("the page shows the release countdown without taking over browser tabs",
         /html\[data-prelaunch-locked="true"\] \.prelaunch-countdown \{[^}]*top: 64px/.test(css.replace(/\n/g, " ")) &&
         css.includes(".prelaunch-release-actions") &&
-        /document\.title = next\.d \+ "d "/.test(script) &&
-        /pageTitle: document\.title/.test(script) &&
-        /document\.title = countdown\.pageTitle/.test(script) &&
+        !/document\.title\s*=/.test(script) &&
         /classList\.add\("is-tick"\)/.test(script) &&
         /\.prelaunch-countdown-unit b\.is-tick/.test(css.replace(/\n/g, " ")),
-        "the owner asked for it higher; the tab counts down and a moved cell gives one soft flash");
+        "the date stays on the page and only changed digits flash");
     check("the notify link points an arrow at the mail field",
         read("assets/js/stilledev-contact-notify.js").includes('classList.add("contact-notify-pointed")') &&
         read("assets/css/stilledev-contact-links.css").includes(".contact-notify.contact-notify-pointed .contact-notify-label::before") &&

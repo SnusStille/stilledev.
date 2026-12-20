@@ -421,7 +421,10 @@ export async function createApp(store = open()) {
           accounts,
           usage: store.rows("usage"),
           sales: store.rows("sales"),
-          leads: store.rows("inquiries"),
+          leads: store.rows("inquiries").map(
+            ({id, service, name, email, delivery, requirements, at}) =>
+              ({id, service, name, email, delivery, requirements, at}),
+          ),
           partner: store.rows("partner"),
           events: store.rows("events").slice(0, 50),
           receipts: store.rows("receipts").length,

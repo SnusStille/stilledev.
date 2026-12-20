@@ -827,15 +827,6 @@ html[data-prelaunch-veil="true"] :is(.studio-atlas,.studio-horizon,.studio-code)
     left:70%;
     transform:translate(-50%,-50%);
 }
-#studio-earth {
-    display:block;
-    width:100%;
-    aspect-ratio:1;
-    touch-action:none;
-    cursor:grab;
-    -webkit-tap-highlight-color:transparent;
-}
-#studio-earth:active {cursor:grabbing}
 .atlas-controls {
     display:flex;
     align-items:center;
@@ -857,7 +848,6 @@ html[data-prelaunch-veil="true"] :is(.studio-atlas,.studio-horizon,.studio-code)
     min-width:40px;
     cursor:pointer;
 }
-.atlas-controls button:not([data-turn="0"]) {font:18px system-ui}
 .atlas-controls button:is(:hover,:focus-visible) {color:white;text-shadow:0 0 12px #9ae5ed}
 .studio-code {bottom:10vh;right:4vw;opacity:.76;pointer-events:none}
 .studio-code img {display:block;border-radius:4px}
@@ -918,7 +908,6 @@ html[data-prelaunch-veil="true"] :is(.studio-atlas,.studio-horizon,.studio-code)
     .studio-atlas {width:min(77vw,calc(100dvh - 444px));left:50%;top:calc(50dvh - 139px)}
     .atlas-controls {top:calc(50% - 20px);left:50%;width:95vw;transform:translateX(-50%);justify-content:space-between;pointer-events:none}
     .atlas-controls button {pointer-events:auto}
-    .atlas-controls [data-turn="0"] {display:none}
 }
 @media(max-height:620px) and (orientation:portrait){
     #stilledev-contact-directory:not([hidden]) {row-gap:5px}
@@ -938,7 +927,6 @@ html[data-prelaunch-veil="true"] :is(.studio-atlas,.studio-horizon,.studio-code)
 }
 @media(max-height:460px){
     .studio-address p {display:none}
-    .atlas-controls [data-turn="0"] {display:none}
 }
 @media(prefers-reduced-motion:no-preference) {
     .studio-address,.studio-atlas {animation:atlas-in .75s cubic-bezier(.15,.55,.3,1) both}
@@ -1081,30 +1069,14 @@ body.stilledev-contact-open:not(.stilledev-policy-open) .studio-horizon {
 
 .studio-origin time {color:#b9ffeb;letter-spacing:.05em}
 .studio-origin time:not(:empty) {padding-left:12px;border-left:1px solid #83aabb63}
-#studio-earth {contain:paint}
+
 .studio-atlas {top:51%;width:min(54vw,75dvh)}
 .atlas-controls {top:96%;gap:8px;white-space:nowrap}
-.atlas-controls button:is([data-turn],[data-orbit-flight]) {
-  display:inline-flex;align-items:center;justify-content:center;min-height:44px;
-  font:11px nbarchitekt,monospace;text-transform:uppercase;letter-spacing:.065em;
-  color:#c3e1e9;transition:color .25s,background .25s;
-}
-.atlas-controls svg {width:18px;fill:none;stroke:currentColor;stroke-width:1.4}
-.atlas-controls [data-turn]:not([data-turn="0"]) {
-  width:44px;border-radius:50%;border:1px solid #abdcf32b;
-}
-.atlas-controls [data-turn="0"] {padding-inline:6px}
-.atlas-controls button[data-orbit-flight] {color:#affded;gap:8px;padding:0 10px}
-.atlas-controls button[data-orbit-flight]::before {
-  content:"";width:13px;height:13px;border:1px solid;border-radius:50%;
-  box-shadow:inset 4px -2px 0 #9de8db;
-}
 .atlas-controls button:is(:hover,:focus-visible) {background:#a7e4ff12;color:white}
 .studio-code {bottom:7vh;right:3.3vw}
 .studio-code img {width:50px;height:50px}
 @media (max-width:950px),(max-height:620px) {
   .atlas-controls {gap:3px}
-  .atlas-controls button[data-turn="0"] {font-size:10px}
 }
 @media (max-width:700px) and (orientation:portrait) {
   .studio-horizon::after {height:12px}
@@ -1120,7 +1092,6 @@ body.stilledev-contact-open:not(.stilledev-policy-open) .studio-horizon {
     top:96%;width:92vw;left:50%;transform:translateX(-50%);
     justify-content:center;gap:9px;
   }
-  .atlas-controls button[data-turn="0"] {display:none}
   .studio-origin {gap:8px}
 
   .studio-address .studio-origin time {padding-left:8px}
@@ -1136,13 +1107,11 @@ body.stilledev-contact-open:not(.stilledev-policy-open) .studio-horizon {
   #stilledev-contact-directory:not([hidden]) {row-gap:4px}
 }
 @media (max-height:510px),(max-width:700px) and (orientation:landscape) {
-  .atlas-controls button[data-turn="0"] {display:none}
 }
 @media (max-height:600px) and (orientation:landscape) {
   .studio-atlas {width:min(45vw,55dvh);top:51%;left:74%}
 }
 @media (prefers-reduced-motion:reduce) {
-  .atlas-controls button[data-orbit-flight] {display:none}
 }
 .studio-basic-mode #Stage,
 html[data-prelaunch-locked] .studio-basic-bar button {display:none}
@@ -1249,9 +1218,24 @@ body:has(#call-clock[open]) .atlas-controls {visibility:hidden}
 }
 @media (max-width:700px) {
  .atlas-controls {gap:4px}
- .atlas-controls button[data-orbit-flight] {font-size:0;gap:0;min-width:42px}
- .atlas-controls button[data-orbit-flight][aria-pressed=true]::before {border-radius:1px;box-shadow:none;background:currentColor}
 }
 #call-clock #call-save {display:block;width:100%;margin-top:7px;min-height:42px;padding:8px 10px;background:transparent;color:#b9ffeb;border:1px solid #b9ffeb42;border-radius:26px;font:inherit;cursor:pointer}
 #call-clock #call-save:hover,#call-clock #call-save:focus-visible {border-color:currentColor;background:#b9ffeb0b}
 #call-clock[open]{max-height:calc(100dvh - 26px);overflow:auto;overscroll-behavior:contain}
+
+/* Baked metal on a thin, stationary instrument ring. No drag target. */
+.stille-core {position:relative;width:100%;aspect-ratio:1;pointer-events:none;contain:layout paint;
+  background:radial-gradient(closest-side, #23c8cc1a, #3adae708 66%,transparent)}
+.stille-core :is(img,canvas) {position:absolute;inset:0;width:100%;height:100%}
+.stille-core canvas[hidden]{display:none}
+.core-orbit {position:absolute;inset:6%;border-radius:50%;border:1px solid #97cbd247;
+ background:radial-gradient(closest-side,#040f1677,transparent 89%,#72e9f609);
+ box-shadow:inset 0 0 0 5px #8cdfe007,0 0 0 8px #112c3955,0 0 0 9px #96e5eb21}
+.core-orbit::before,.core-orbit::after {content:"";position:absolute;inset:2%;border-radius:50%;pointer-events:none}
+.core-orbit::before {background:repeating-conic-gradient(#c0f1f89c 0 .24deg,transparent .3deg 3deg);
+ mask:radial-gradient(closest-side,transparent 98%,black 98.3%)}
+.core-orbit::after {inset:-1px;border:1px solid transparent;border-top-color:#a6f7ef;border-bottom-color:#b3cae4;
+ transform:rotate(36deg);box-shadow:0 0 24px #a0f4ff11}
+.studio-atlas .atlas-controls [data-plan-call] {font:400 11px nbarchitekt,monospace;text-transform:uppercase;
+ letter-spacing:.12em;border:1px solid #a2f5eb52;border-radius:28px;min-height:44px;padding:0 19px;background:#0f252aa6;color:#cbfbf4}
+.atlas-controls [data-plan-call]::after{content:"";width:6px;height:6px;border:solid currentColor;border-width:1px 1px 0 0;margin-left:10px}

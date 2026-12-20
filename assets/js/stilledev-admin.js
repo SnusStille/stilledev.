@@ -179,7 +179,7 @@
         els.panel.hidden = false;
         els.signout.hidden = false;
         if (els.devmodeQuick) els.devmodeQuick.hidden = false;
-        installScrollspy();
+        installViews();
         startLive();
         setStatus("owner");
         els.loginError.textContent = "";
@@ -327,13 +327,13 @@
         });
     }
 
-    function cards(counts, release) {
+    function cards(counts, reply) {
         els.cards.innerHTML = "";
         var items = [
-            ["On the list", counts.signups],
-            ["Not yet told", counts.pending],
+            ["Release list", counts.signups],
+            ["Awaiting email", counts.pending],
             ["Devmode granted", counts.activeDevs],
-            ["Days to release", release ? Math.max(0, Math.ceil((release.releaseAtMs - Date.now()) / 86400000)) : "—"],
+            ["Unanswered", reply ? reply.pending || 0 : "—"],
         ];
         items.forEach(function (item) {
             els.cards.appendChild(
@@ -817,13 +817,8 @@
         if (!main) return;
 
         var release = data.release || null;
-        var counts = data.counts || {};
         var configured = data.supabase !== "missing";
         var preLaunch = release ? release.preLaunch !== false : null;
-        var daysLeft = release && release.releaseAtMs
-            ? Math.max(0, Math.ceil((release.releaseAtMs - Date.now()) / 86400000))
-            : null;
-
         var mode = state.devmode ? "devmode" : (state.preview ? "preview" : "visitor");
 
         if (!configured) {
@@ -833,33 +828,13 @@
             return;
         }
 
-        if (preLaunch === false) {
-            main.textContent = "The site is open to everybody.";
-            main.removeAttribute("data-tone");
-            sub.textContent = counts.signups
-                ? counts.signups + " addresses on the release list, " + counts.pending + " of them not yet told."
-                : "Nobody is on the release list yet.";
-            return;
-        }
-
-        main.textContent = "The site is held back until " + (release && release.releaseAt ? fmtDate(release.releaseAt) : "the release date") +
-            (daysLeft === null ? "." : " — " + daysLeft + (daysLeft === 1 ? " day" : " days") + " to go.");
+        var locked = release && release.mode === "locked";
+        main.textContent = locked ? "Site locked manually" : preLaunch === false ? "Site open to everyone" :
+            release && release.releaseAt ? "Scheduled for " + fmtDate(release.releaseAt) : "Awaiting release date";
         main.removeAttribute("data-tone");
+        sub.textContent = (mode === "devmode" ? "Devmode on" : mode === "preview" ? "Preview mode" : "Visitor view")
+            + " · " + (data.supabase === "error" ? "Database unavailable" : "Database connected");
 
-        var parts = [];
-        if (mode === "devmode") parts.push("You are in devmode: this browser sees the released site, everybody else sees the gate.");
-        else if (mode === "preview") parts.push("You are reading as a visitor.");
-        else parts.push("You are seeing what a visitor sees.");
-
-        if (counts.signups) {
-            parts.push(counts.signups + (counts.signups === 1 ? " address" : " addresses") + " waiting" +
-                (counts.pending ? ", " + counts.pending + " not yet told" : ", all told") + ".");
-        } else {
-            parts.push("Nobody has left an address yet.");
-        }
-        if (counts.activeDevs) parts.push(counts.activeDevs + " devmode grant" + (counts.activeDevs === 1 ? "" : "s") + " live.");
-
-        sub.textContent = parts.join(" ");
     }
 
     function utcToday() {
@@ -1153,7 +1128,7 @@
                 if (!data || !data.ok) throw Object.assign(new Error("failed"), { status: 401 });
                 state.data = data;
                 health(data);
-                cards(data.counts || {}, data.release);
+                cards(data.counts || {}, data.reply);
                 devs(data.devs || []);
                 signups(visibleSignups());
                 events(data.events || []);
@@ -1586,33 +1561,41 @@
         }
     }
 
-    /* Which section is under the eye. The header's numbers light up as the
-       page moves, so the menu is a map rather than a list of anchors. The
-       observer is installed once per page load and only when the panel is
-       actually shown — a sign-in form has no sections to spy on. */
-    var scrollspyInstalled = false;
-
-    function installScrollspy() {
-        if (scrollspyInstalled) return;
-        if (!("IntersectionObserver" in window)) return;
-        var links = document.querySelectorAll("[data-spy]");
-        if (!links.length) return;
-        scrollspyInstalled = true;
-        var byId = {};
-        for (var i = 0; i < links.length; i++) {
-            byId[links[i].getAttribute("data-spy")] = links[i];
-        }
-        var observer = new IntersectionObserver(function (entries) {
-            for (var e = 0; e < entries.length; e++) {
-                if (!entries[e].isIntersecting) continue;
-                var id = entries[e].target.id;
-                for (var key in byId) {
-                    byId[key].setAttribute("data-active", key === id ? "true" : "false");
-                }
-            }
-        }, { rootMargin: "-20% 0px -65% 0px" });
+    // Keep filters and forms mounted while switching between work areas.
+    var viewsInstalled = false;
+    function selectView(hash) {
         var sections = document.querySelectorAll("section.admin-section[id]");
-        for (var s = 0; s < sections.length; s++) observer.observe(sections[s]);
+        var links = document.querySelectorAll("[data-spy]");
+        if (!sections.length) return;
+        var view = "overview";
+        for (var i = 0; i < sections.length; i++) {
+            var section = sections[i];
+            if (hash === "#" + section.id || (hash === "#studio-inbox" && section.id === "messages")) view = section.id;
+        }
+        for (var n = 0; n < sections.length; n++) sections[n].hidden = sections[n].id !== view;
+        for (var j = 0; j < links.length; j++) {
+            var active = links[j].getAttribute("data-spy") === view;
+            links[j].setAttribute("aria-current", active ? "page" : "false");
+            if (active && links[j].parentElement && links[j].parentElement.scrollWidth > links[j].parentElement.clientWidth) {
+                links[j].parentElement.scrollLeft = links[j].offsetLeft - 20;
+            }
+        }
+        if (hash === "#studio-inbox" && $("#studio-inbox")) $("#studio-inbox").open = true;
+        if (window.scrollTo) window.scrollTo(0, 0);
+    }
+    function installViews() {
+        selectView(location.hash);
+        if (viewsInstalled) return;
+        viewsInstalled = true;
+        window.addEventListener("hashchange", function () { selectView(location.hash); });
+        var nav = document.querySelector(".admin-sections");
+        if (nav) nav.addEventListener("click", function (event) {
+            var link = event.target.closest("[data-spy]");
+            if (link && link.hash === location.hash) {
+                event.preventDefault();
+                selectView(link.hash);
+            }
+        });
     }
 
     /* How far along the wait is, as a fraction.
@@ -1747,10 +1730,6 @@
                     for (const [k,v] of Object.entries(thread.specification)) add("p",k.toUpperCase()+"　"+v);
                     const q=thread.estimate;
                     add("p",q.pricing==="manual" ? "Personal quote · Confirm price and timing with the customer" : q.min+"–"+q.max+" SEK · "+q.daysMin+"–"+q.daysMax+" working days · "+["base",...q.scope].join(" + "));
-                    for (const m of thread.transcript) {
-                        add("strong",(m.role==="user"?"Customer":"BudAI")+" · "+m.at);
-                        add("p",m.content);
-                    }
                     if(!row.notified_at) add("button","Retry notification",()=>briefs("retry",id));
                     add("button","Delete request",()=>{if(confirm("Permanently delete this request and conversation?")) briefs("delete",id);});
                 } catch {
@@ -1954,6 +1933,7 @@
         { id: "backup", label: "Back up everything as JSON", run: function () { exportAll(); } },
         { id: "mark-all", label: "Mark every address as notified", run: function () { $("[data-mark-all]").click(); } },
         { id: "grant", label: "Grant Devmode to somebody", run: function () { goTo("#devmode"); var f = $("#grant-email"); if (f) f.focus(); } },
+        { id: "go-overview", label: "Go to Overview", run: function () { goTo("#overview"); } },
         { id: "go-visitors", label: "Go to Visitors", run: function () { goTo("#visitors"); } },
         { id: "go-messages", label: "Go to Messages", run: function () { goTo("#messages"); } },
         { id: "go-list", label: "Go to the release list", run: function () { goTo("#release-list"); } },
@@ -1969,7 +1949,7 @@
     function goTo(hash) {
         var target = document.querySelector(hash);
         if (!target) return;
-        target.scrollIntoView({ behavior: "smooth", block: "start" });
+        selectView(hash);
         // The anchor is the page's own, so the URL stays honest and a reload
         // lands in the same place.
         if (history.replaceState) history.replaceState(null, "", hash);

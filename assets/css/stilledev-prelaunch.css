@@ -574,3 +574,23 @@ body.stilledev-contact-open .prelaunch-release-actions[data-visible] { visibilit
     from { background-position: 100% 50%; }
     to { background-position: 0 50%; }
 }
+
+.prelaunch-calendar {
+    position:absolute;
+    left:calc(100% + 4px);
+    display:grid;
+    place-items:center;
+    width:44px;
+    height:44px;
+    border:0;
+    border-radius:50%;
+    padding:0;
+    background:transparent;
+    color:#bcd3de;
+    cursor:pointer;
+    transition:background .22s,color .22s;
+}
+.prelaunch-calendar:is(:hover,:focus-visible) {
+    background:#abf2e81c;
+    color:#c0fff3;
+}

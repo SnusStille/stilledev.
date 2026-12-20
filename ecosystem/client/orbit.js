@@ -49,7 +49,7 @@ function wire(canvas) {
     py += (my - py) * 0.045;
     ctx.clearRect(0, 0, w, h);
     const r =
-      Math.min(w * 0.28, h * 0.34) *
+      Math.min(w * 0.28, h * 0.34) * (1+.025*(window.StilledevMusic?.pulse()||0)) *
       (reduce.matches ? 1 : 1 - 0.26 * Math.exp(-time * 3));
     const n = w > 650 ? 136 : 96,
       m = w > 650 ? 78 : 60;

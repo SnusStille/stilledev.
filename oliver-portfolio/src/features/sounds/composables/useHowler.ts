@@ -1,4 +1,5 @@
 import { onMounted, onUnmounted, watch, ref } from "vue";
+import { transport } from "../definitions/music";
 import gsap from "gsap";
 import { Howler } from "howler";
 import { lerp } from "../../../utils/math";
@@ -45,16 +46,8 @@ function unlockAudio() {
 }
 
 export function toggleSounds() {
-  const enabled = !(howlerUnlocked.value && soundsEnabled.value);
-  soundsEnabled.value = enabled;
-  window.StilledevPreferences?.setMuted(!enabled);
-  try {
-    if (enabled) sessionStorage.removeItem(muteKey);
-    else sessionStorage.setItem(muteKey, "1");
-  } catch {
-    // The current page still respects the change.
-  }
-  if (enabled) unlockAudio();
+  unlockAudio();
+  transport()?.toggle();
 }
 
 export const useHowler = () => {
@@ -73,11 +66,11 @@ export const useHowler = () => {
   };
 
   const startAudio = (event: Event) => {
-    if (howlerUnlocked.value || !event.isTrusted ||
+    if (!event.isTrusted ||
         (event.target instanceof Element && event.target.closest("[data-portfolio-sound], video[controls]"))) return;
     if (savedMute()) return;
-    soundsEnabled.value = true;
-    unlockAudio();
+    if (!howlerUnlocked.value) unlockAudio();
+    if (!soundsEnabled.value) void transport()?.play();
   };
 
   const handleKeyPress = (event: KeyboardEvent) => {
@@ -117,6 +110,7 @@ export const useHowler = () => {
 
   onMounted(() => {
     if (!isFeatureEnabled("sounds")) return;
+    if (soundsEnabled.value) unlockAudio();
     gsap.ticker.add(tick);
     window.addEventListener("click", startAudio);
     window.addEventListener("keydown", handleKeyPress);

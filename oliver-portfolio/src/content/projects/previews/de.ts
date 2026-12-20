@@ -21,11 +21,6 @@ const existing = [{
   thumbnail: "/oliver-profile/studio/launch.jpg",
   description: "#4　/　Den Start deiner Website, deines Shops oder deiner App planen",
 }, {
-  title: "Stilledev",
-  slug: "stilledev",
-  thumbnail: "/assets/meta/stilledev-social.jpg",
-  description: "Interaktive Studio-Website",
-}, {
   title: "StilleMäklarna",
   slug: "stillemaklarna",
   thumbnail: "/assets/meta/stillemaklarna-social.jpg",

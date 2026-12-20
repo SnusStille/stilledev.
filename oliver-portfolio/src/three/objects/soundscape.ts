@@ -1,6 +1,6 @@
 import { lanterns } from "./contact/lanterns";
 import { fin, pass } from "./contact/visitor";
-import { musicTracks } from "../../features/sounds/definitions/music";
+import { transport } from "../../features/sounds/definitions/music";
 import { schooner, meteor } from "./contact/schooner";
 import { post } from "./post";
 import { exposure, updateDay, endDay } from "./daylight";
@@ -60,9 +60,7 @@ const callsign = ["...", "-", "..", ".-..", ".-..", "."]
 function tick(time: number) {
   updateDay();
   pass(time,!reduced.matches && sceneWeights.contact>.91);
-  const track=musicTracks.luci;
-  const seconds=!reduced.matches && track.playing()?Number(track.seek()):0;
-  uniforms.uKick.value=seconds>0?Math.exp(-5*((seconds*2.4)%2)):0;
+  uniforms.uKick.value = reduced.matches ? 0 : (transport()?.pulse() ?? 0);
   uniforms.uBeacon.value = reduced.matches ? 1 : Number(callsign[Math.floor(time/.18)%callsign.length]);
   architecture.tick();
   post.tick(time);

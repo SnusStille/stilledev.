@@ -230,9 +230,12 @@ async function handler(request) {
                 }
                 const id = body.id;
                 if (typeof id !== "string" || !/^[0-9a-f-]{36}$/.test(id)) return json(400,{error:"id"});
-                const [row] = await db.select("stille_requests","?thread_id=eq."+id+"&select=*,stille_threads(transcript,specification,estimate)");
+                const [row] = await db.select("stille_requests","?thread_id=eq."+id+"&select=*,stille_threads(specification,estimate)");
                 if (!row) return json(404,{error:"missing"});
-                if (action === "brief-read") return json(200,{row});
+                if (action === "brief-read") {
+                    const { specification, estimate } = row.stille_threads;
+                    return json(200,{row:{...row,stille_threads:{specification,estimate}}});
+                }
                 if (action === "brief-delete") {
                     await db.remove("stille_threads","?id=eq."+id+"&token_hash=is.null");
                     return json(200,{ok:true});

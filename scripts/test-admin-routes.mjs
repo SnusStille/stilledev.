@@ -287,9 +287,9 @@ check("the release countdown keeps ticking while the page is open",
 
 check("the menu lights up the section you are in",
     /data-spy/.test(read("admin/index.html")) &&
-        /function installScrollspy/.test(panel) &&
-        /IntersectionObserver/.test(panel),
-    "five numbered anchors are a map only when one of them is lit");
+        /function selectView/.test(panel) &&
+        /aria-current/.test(panel) && /hashchange/.test(panel),
+    "the current view and URL stay in sync");
 
 check("the header counts the wait and can switch devmode",
     /data-head-count/.test(read("admin/index.html")) &&

@@ -5,7 +5,7 @@
         window.setTimeout(function () { document.documentElement.classList.remove("stilledev-chrome-pending"); }, 14000);</script>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Stilledev.</title>
+    <title>Labs — Stilledev</title>
     <meta name="robots" content="noindex">
     <meta name="description" content="Stilledev. — the experimental studio of Stilledev EF in Gothenburg, Sweden. Interactive websites, real-time 3D and motion.">
     <link rel="canonical" href="https://stilledev.se/oliver-stille">
@@ -14,11 +14,13 @@
     <link rel="stylesheet" href="/assets/css/stilledev-scene-nav.css?v=2">
     <link rel="stylesheet" href="/assets/css/stilledev-transitions.css?v=3">
   <link rel="stylesheet" href="/assets/css/stilledev-site-footer.css?v=4">
-    <link rel="stylesheet" href="/assets/css/stilledev-prelaunch.css?v=27">
+    <link rel="stylesheet" href="/assets/css/stilledev-prelaunch.css?v=32">
   <script defer src="/assets/js/stilledev-chrome-reveal.js?v=2"></script>
     <script defer src="/assets/js/stilledev-page-transition.js?v=4"></script>
     <script src="/assets/js/stilledev-preferences.js?v=2"></script>
-    <script defer src="/assets/js/stilledev-music.js?v=6"></script>
+    <script defer src="/assets/js/stilledev-music.js?v=7"></script>
+    <link rel="stylesheet" href="/assets/css/stilledev-bug.css?v=1">
+    <script data-bug="labs" defer src="/assets/js/stilledev-bug.js?v=1"></script>
 </head>
 <body class="company-page profile-page" data-music-track="oliver" data-stilledev-labs-document>
     <main>
@@ -105,27 +107,34 @@
                 <h2 id="profile-projects-title">Projects</h2>
             </div>
             <div class="profile-projects-grid">
+                <article class="profile-project profile-project-featured" id="budai">
+                    <div class="profile-project-body">
+                        <p class="profile-project-tag">#1　/　AI product</p>
+                        <h3>BudAI</h3>
+                        <p>Ask BudAI a question, draft code or prototype a website.</p>
+                        <a href="/ecosystem/?mode=chat">Open BudAI ↗</a>
+                    </div>
+                    <video controls playsinline preload="none" width="720" height="1280"
+                        aria-label="Early BudAI demo" src="/assets/video/budai-showcase.mp4"
+                        poster="/assets/video/budai-showcase.webp"></video>
+                </article>
                 <article class="profile-project" id="custom-websites">
-                    <p class="profile-project-tag">#1　/　Powered by BudAI</p>
+                    <p class="profile-project-tag">#2　/　Powered by BudAI</p>
                     <h3>Custom Development</h3>
                     <p>Bring an idea for a website, app, game, software tool or other digital project. BudAI helps shape a clear project brief.</p>
                     <a href="/oliver-profile/studio/brief.html">Start a website brief</a>
                 </article>
                 <article class="profile-project" id="quick-fixes">
-                    <p class="profile-project-tag">#2　/　Powered by BudAI</p>
+                    <p class="profile-project-tag">#3　/　Powered by BudAI</p>
                     <h3>Quick Fixes</h3>
                     <p>Need help with email, a domain or your computer? Set a budget and request a personal quote.</p>
                     <a href="/oliver-profile/studio/quick-fixes.html">Ask for IT help</a>
                 </article>
-                <article class="profile-project profile-project-featured" id="budai">
-                    <div class="profile-project-body">
-                        <p class="profile-project-tag">#3　/　AI product</p>
-                        <h3>BudAI</h3>
-                        <p>See how BudAI Premium switches between conversation styles and languages.</p>
-                    </div>
-                    <video controls playsinline preload="none" width="720" height="1280"
-                        aria-label="BudAI Premium showcase" src="/assets/video/budai-showcase.mp4"
-                        poster="/assets/video/budai-showcase.webp"></video>
+                <article class="profile-project" id="launch-check">
+                    <p class="profile-project-tag">#4　/　Planning</p>
+                    <h3>Launch Check</h3>
+                    <p>Prepare your website, store or app for release.</p>
+                    <a href="/oliver-stille/project/launch-check">Create a checklist ↗</a>
                 </article>
                 <article class="profile-project" id="stillemaklarna">
                     <p class="profile-project-tag">Real estate</p>
@@ -133,12 +142,7 @@
                     <p>An interactive website concept for Julia Stille, a real estate agent in Helsingborg.</p>
                     <a href="https://stillemaklarna.vercel.app/">View StilleMäklarna <span aria-hidden="true">↗</span></a>
                 </article>
-                <article class="profile-project" id="stilledev">
-                    <p class="profile-project-tag">Studio</p>
-                    <h3>Stilledev</h3>
-                    <p>The interactive website for my creative development studio.</p>
-                    <a href="/">Visit Stilledev <span aria-hidden="true">↗</span></a>
-                </article>
+
             </div>
         </section>
 
@@ -152,13 +156,13 @@
         <div class="stilledev-site-footer">
         <span class="stilledev-site-footer-identity">Stilledev EF · Gothenburg, Sweden</span>
         <nav class="stilledev-site-footer-nav" aria-label="Site">
-            <a href="/">Studio</a>
+            <a href="/">Home</a>
             <a href="/oliver-stille">Labs</a>
             <a href="/legal">Legal</a>
         </nav>
         <span class="stilledev-site-footer-copyright">© 2026 Stilledev. All rights reserved.</span>
     </div>
     </main>
-    <script defer src="/assets/js/stilledev-prelaunch.js?v=43"></script>
+    <script defer src="/assets/js/stilledev-prelaunch.js?v=44"></script>
 </body>
 </html>

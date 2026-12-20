@@ -3,7 +3,7 @@
     const direct = document.body.hasAttribute("data-policy-entry");
     const routePattern = /^\/legal(?:\/(sv))?(?:\/([a-z][a-z0-9-]*))?\/?$/;
     const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
-    const baseTitle = "Stilledev — Websites, Software & AI by Oliver Stille";
+    const baseTitle = "Stilledev";
     const content = new Map();
     const positions = new Map();
     let active = false;
@@ -260,6 +260,18 @@
         } else {
             void restore();
         }
+    });
+
+    document.addEventListener("keydown", event => {
+        if (!active || event.defaultPrevented || event.key !== "Escape" ||
+            document.querySelector("dialog[open], .cookie-panel:not([hidden])")) return;
+        const menu = reader.querySelector(".legal-mobile-nav[open]");
+        if (menu) {
+            menu.open = false;
+            menu.querySelector("summary")?.focus({preventScroll:true});
+        } else close();
+        event.preventDefault();
+        event.stopPropagation();
     });
 
     document.addEventListener("click", event => {

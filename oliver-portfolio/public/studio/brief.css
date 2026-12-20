@@ -172,3 +172,12 @@ textarea::placeholder{color:#a7bac3}
 #infra:not([hidden]){display:block;color:#a6bbc1;font-size:12px;margin:9px 0 4px;max-width:56ch}
 #infra a{color:var(--mist);text-decoration:underline;text-underline-offset:3px}
 #history{overscroll-behavior:contain}
+header .studio-audio { width:42px; min-height:40px; padding:0; display:grid;place-items:center; background:none;border:0;color:#a6bfc4;cursor:pointer;flex:none }
+header [data-sound-wave] { display:flex;align-items:center;gap:2px;height:20px; color:inherit; }
+header [data-sound-wave] i { width:2px; height:18px; border-radius:4px; background:currentColor; transform:scaleY(.21) }
+header [data-sound-wave] i:nth-child(3n){transform:scaleY(.42)}
+header [data-sound-wave] i:nth-child(5){transform:scaleY(.7)}
+header .studio-audio[aria-pressed=true] { color:#95fbe3; background:none }
+header .studio-audio { margin-left:auto; }
+header span:not([data-sound-wave]) { margin-inline-start:auto; }
+@media(max-width:540px){header {gap:4px;padding-inline:12px} header a{letter-spacing:.02em} header #discard{font-size:11px}}

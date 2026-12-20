@@ -70,6 +70,7 @@ describe. The Privacy Policy says this rather than calling it a pure processor.
 | `stilledev.session-muted` | Keep sound muted for the tab | Until the tab closes |
 | `stilledev.music-position:*` | Resume background music where it stopped | Until the tab closes |
 | `stilledev.music-handoff` | Carry music state between pages | Until the tab closes |
+| `stilledev.bug.*` | Bug visibility, quiet mode and optional continuity | Until the tab closes |
 
 `sessionStorage` only. No identifier, no server transmission. Described in
 Cookie Policy §4.
@@ -149,6 +150,7 @@ Every key the site writes, verified by searching the shipped JavaScript:
 | `sessionStorage` | `stilledev.session-muted` | `assets/js/stilledev-music.js` |
 | `sessionStorage` | `stilledev.music-position:*` | `assets/js/stilledev-music.js` |
 | `sessionStorage` | `stilledev.music-handoff` | `assets/js/stilledev-music.js` |
+| `sessionStorage` | `stilledev.bug.*` | `assets/js/stilledev-bug.js` |
 | Cookie | — | **none** |
 
 `document.cookie` was searched across the shipped site: **zero occurrences**

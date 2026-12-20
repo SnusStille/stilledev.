@@ -84,27 +84,33 @@ const $main = $("main"),
   dialog = $("#modal"),
   panel = $("#panel"),
   notice = $("#notice");
-// Only fetch the Labs ambience after the visitor explicitly asks for it.
-const sound = document.querySelector("[data-portfolio-sound]");
-let pads;
-function soundState(playing){
-  sound.setAttribute("aria-pressed",String(playing));
+const switcher = $("#studio-switch"), links = $("#studio-links");
+function switchMenu(open) {
+  links.hidden = !open;
+  switcher.setAttribute("aria-expanded",String(open));
 }
-sound.onclick = async () => {
-  if(!pads){
-    pads = new Audio("/assets/music/oliver-ambient-pads.mp3");
-    pads.loop=true; pads.volume=.24;
-    pads.onpause=()=>soundState(false);pads.onplaying=()=>soundState(true);
-  }
-  const enabled=pads.paused;
-  try {
-    if(enabled) await pads.play();
-    else pads.pause();
-  } catch { message("Audio unavailable on this device.",true);return; }
-  window.StilledevPreferences?.setMuted(!enabled);
-  try { if(enabled)sessionStorage.removeItem("stilledev.session-muted");else sessionStorage.setItem("stilledev.session-muted","1"); } catch {}
-};
-window.addEventListener("pagehide",()=>pads?.pause());
+switcher.addEventListener("click",()=>switchMenu(links.hidden));
+switcher.addEventListener("keydown",event=>{
+  if (event.key!=="ArrowDown") return;
+  event.preventDefault();switchMenu(true);links.querySelector("a").focus();
+});
+links.addEventListener("keydown",event=>{
+  if(!["ArrowUp","ArrowDown","Home","End"].includes(event.key))return;
+  const items=[...links.querySelectorAll("a,button")];
+  const i=items.indexOf(document.activeElement);
+  event.preventDefault();
+  items[event.key==="Home"?0:event.key==="End"?items.length-1:
+    (i+items.length+(event.key==="ArrowUp"?-1:1))%items.length].focus();
+});
+document.addEventListener("click",e=>{
+  if (!switcher.contains(e.target)) switchMenu(false);
+});
+document.addEventListener("focusin",e=>{
+  if (!e.target.closest(".studio-mark")) switchMenu(false);
+});
+document.addEventListener("keydown",e=>{
+  if (e.key==="Escape" && !links.hidden) { switchMenu(false); switcher.focus(); }
+});
 const spin = orbit($("canvas"));
 let mode = "chat",
   state,
@@ -157,14 +163,14 @@ const products = {
     "One small <em>fix.</em>",
     "A domain, email or a computer problem. Tell Oliver what you need.",
     "What’s not working?",
-    [],
+    ["Domain & email", "Slow computer", "Backups"],
   ],
   custom: [
     "02　/　Custom Development",
     "Build <em>with Oliver.</em>",
     "Describe any digital project — software, a game, an app or website. We’ll shape a brief together.",
     "What kind of project are you planning?",
-    [],
+    ["Bookings", "Online store", "Portfolio"],
   ],
 };
 const service = () => ["scan", "automate", "custom", "quick"].includes(mode);
@@ -274,6 +280,7 @@ function change(next, t = null) {
   $("h1").innerHTML = h;
   $("#description").textContent = d;
   box.placeholder = active ? "Ask a follow-up…" : placeholder;
+  $("#suggest").classList.toggle("starters", !active && (mode==="quick" || mode==="custom"));
   $("#suggest").innerHTML = active
     ? ""
     : examples
@@ -281,7 +288,7 @@ function change(next, t = null) {
         .join("");
   if (!active && mode==="chat") $("#suggest").insertAdjacentHTML("afterbegin",button("prompt",icon("next")+"Shape my prompt","","clock")+button("start-project",icon("next")+"Start a project"));
   if (!active && mode==="automate") $("#suggest").insertAdjacentHTML("afterbegin",button("clock",icon("next")+"Estimate time saved","","clock"));
-  if (!active && ["build","custom"].includes(mode)) $("#suggest").insertAdjacentHTML("beforeend",button("host",icon("next")+"Hosting"));
+  if (!active && ["build","custom"].includes(mode)) $("#suggest").insertAdjacentHTML("beforeend",button("host",icon("next")+"Hosting · HostHuset"));
   $("#extra").innerHTML = scanning
     ? check(
         "permission",
@@ -295,10 +302,14 @@ function change(next, t = null) {
   $("#model").hidden = scanning || state.models.length < 2;
   $("#extra").hidden = false;
   document.body.dataset.tool = mode;
+  for (const control of links.querySelectorAll("[data-go]")) {
+    if (control.dataset.go === (mode==="build" ? "chat" : mode)) control.setAttribute("aria-current","page");
+    else control.removeAttribute("aria-current");
+  }
   all(".workspace-nav button").forEach((x) =>
     x.setAttribute(
       "aria-pressed",
-      x.dataset.go === (mode === "build" ? "chat" : mode),
+      x.dataset.go === mode,
     ),
   );
   if (active) {
@@ -316,7 +327,8 @@ function change(next, t = null) {
         : "",
   );
   history.replaceState(null, "", "/ecosystem/?mode=" + mode);
-  document.title = k.split("　").at(-1) + " — Stilledev";
+  document.title = mode==="chat" ? "BudAI — Stilledev" : mode==="build" ? "Build — BudAI" : k.split("　").at(-1) + " — Stilledev";
+  window.dispatchEvent(new Event("stilledev-project-change"));
 }
 function markdown(target, text) {
   target.innerHTML = DOMPurify.sanitize(marked.parse(text), {
@@ -523,7 +535,7 @@ function showReport() {
   $("#extra").innerHTML = "";
   $("#suggest").innerHTML = "";
   $("#report").innerHTML =
-    '<div class="line"><small>#4 / Free scan</small>' +
+    '<div class="line"><small>Website check</small>' +
     button("new", "New scan +") +
     "</div><h2>" +
     esc(new URL(r.url).hostname) +
@@ -761,7 +773,7 @@ function planShape(index){
 function startProject(){
   const paths=[
     ["custom","A website or app","Design and development"],
-    ["automate","An automation","Simplify a recurring task"],
+    ["automate","A recurring task","Simplify a recurring task"],
     ["quick","A quick fix","Domains, email or devices"],
     ["chat","Explore an idea","Think it through with BudAI"]
   ];
@@ -995,8 +1007,6 @@ function jumpMenu() {
   const commands = [
     ["chat", "BudAI", "Explore an idea", "bud"],
     ["build", "Build", "Create a website", "code"],
-    ["automate", "Automate", "Simplify a recurring task", "flow"],
-    ["scan", "Scan", "Check a website", "scan"],
     ["custom", "Custom Development", "Plan an app, site or game", "layers"],
     ["quick", "Quick Fixes", "Get help with IT or a domain", "settings"],
     ["history", "Conversations", "Search all chats", "history"],
@@ -1141,7 +1151,7 @@ function admin(data = ops, page = "overview") {
   ];
   const cost = data.usage.reduce((a, x) => a + x.cost, 0);
   const mrr = data.accounts
-    .filter((a) => a.tier !== "Free")
+    .filter((a) => a.tier !== "Free" && a.billing?.amount != null)
     .reduce(
       (n, a) => n + a.billing.amount / (a.billing.period === "year" ? 12 : 1),
       0,
@@ -1179,23 +1189,24 @@ function admin(data = ops, page = "overview") {
       "Confirmed commission",
     ],
   ];
-  const record = (v) =>
-    '<div class="letter">' + esc(JSON.stringify(v, null, 2)) + "</div>";
+  const facts = (entries) =>
+    '<dl class="ops-facts">' + entries.filter(([,v])=>v !== undefined && v !== null && v !== "")
+      .map(([k,v])=>"<div><dt>"+esc(k)+"</dt><dd>"+esc(v)+"</dd></div>").join("") + "</dl>";
+  const list = (title, items, describe) =>
+    '<details><summary>'+title+' · '+items.length+'</summary>'+
+    (items.length ? items.map(describe).join("") : "<p>Nothing recorded yet.</p>")+"</details>";
+  const timestamp = (at) => at && Number.isFinite(+new Date(at))
+    ? new Date(at).toLocaleString("en-GB",{dateStyle:"medium",timeStyle:"short"}) : "";
   let html = "";
-  if (page === "overview")
-    html =
-      '<div class="cards">' +
-      metrics
-        .map(
-          ([v, k]) =>
-            '<div class="card"><small>' +
-            k +
-            "</small><strong>" +
-            esc(v) +
-            "</strong></div>",
-        )
-        .join("") +
-      "</div><p>Development data only. AI estimates exclude hardware, interrupted requests and unpriced models. No cash settlement or live revenue.</p>";
+  if (page === "overview") {
+    const highlights = [0,8,4,5];
+    html = '<div class="ops-metrics">' + highlights.map(i=>{
+      const [v,k] = metrics[i];
+      return '<div><small>'+esc(k)+'</small><strong>'+esc(v)+'</strong></div>';
+    }).join("") + '</div><details><summary>Usage, costs and referrals</summary>'+
+      facts(metrics.filter((_,i)=>!highlights.includes(i)).map(([v,k])=>[k,v]))+
+      '</details><p>Test sales and MRR exclude live revenue. AI cost estimates exclude hardware, interrupted requests and unpriced models.</p>';
+  }
   if (page === "settings") html = controls(data.config);
   if (page === "users")
     html =
@@ -1235,23 +1246,20 @@ function admin(data = ops, page = "overview") {
             "<details><summary>" +
             esc(x.service + " · " + x.name + " · " + x.delivery) +
             "</summary>" +
-            record(x) +
+            facts([["Email",x.email],["Goal",x.requirements?.goal],["Tools",x.requirements?.tools],
+              ["Timing",x.requirements?.timing],["Hosting",x.requirements?.hosting ? "Requested" : "—"]]) +
             button("retry", "Retry configured delivery", x.id) +
             "</details>",
         )
         .join("") || "<p>No submitted requests yet.</p>";
   if (page === "activity")
-    html = record({
-      health: {
-        api: "responsive",
-        modelChoices: state.models.length,
-        stripe: state.payments,
-        verifiedEvents: data.receipts,
-      },
-      usage: data.usage,
-      sales: data.sales,
-      events: data.events,
-    });
+    html = facts([["API","Connected"],["Model choices",state.models.length],
+      ["Payments",state.live ? "Live" : state.payments ? "Test" : "Off"],["Verified events",data.receipts]]) +
+      list("Recent activity", [...data.events].sort((a,b)=>new Date(b.at)-new Date(a.at)),
+        x=>facts([[x.type,timestamp(x.at) || "Recorded"]])) +
+      list("Usage",data.usage,x=>facts([["Messages",x.messages],["Builds",x.builds],
+        ["Tokens",x.input+x.output],["Estimated cost",money(x.cost)]])) +
+      list("Test sales",data.sales,x=>facts([[timestamp(x.at) || "Sale",money(x.amount/100)]]));
   if (page === "partner")
     html =
       '<p>Manual reconciliation in öre. Reuse an existing reference to update its status. The hosting exchange always carries zero commission. A record here does not provision infrastructure.</p><form data-form="partner">' +
@@ -1278,15 +1286,19 @@ function admin(data = ops, page = "overview") {
         "Customer accepted provider, renewal price, billing and cancellation terms",
       ) +
       '<button class="pill">Record manually</button></form>' +
-      record(data.partner);
+      list("Referrals",data.partner,x=>facts([["Reference",x.reference],["Status",x.status],
+        ["Kind",x.kind],["Expiry",x.expiry],["Amount",money(x.amount/100)]]));
   modal(
-    "BudAI / " + page,
-    '<div class="row">' +
-      tabs.map((k) => button("admin", k, k)).join("") +
-      "</div>" +
-      html,
+    "Playground",
+    '<nav aria-label="Manage Playground" class="ops-tabs">' +
+      tabs.map((k) => button("admin", k, k, page===k ? "selected" : "")).join("") +
+      '</nav><div class="ops-content">' + html + '</div>',
     true,
   );
+  const current = panel.querySelector(".ops-tabs .selected");
+  current.setAttribute("aria-current","page");
+  current.parentElement.scrollLeft = current.offsetLeft - 16;
+  current.focus({preventScroll:true});
 }
 async function act(a, id, el) {
   if (a === "close") return dialog.close();
@@ -1339,6 +1351,16 @@ async function act(a, id, el) {
   if (a === "clearfile") return resetFile();
   if (a === "example") {
     const examples = {
+      quick: [
+        "I want to use my own domain for email. Help me set it up without losing my existing messages.",
+        "My computer has slowed down. Help me find the cause before I replace anything.",
+        "I want my files backed up automatically. How can I check that I can restore them?",
+      ],
+      custom: [
+        "I want customers to see available times, book from their phone and get a confirmation.",
+        "I want a small online shop with a simple checkout. Help me choose what to launch with.",
+        "I want a portfolio that shows my best projects and makes it easy to ask for a quote.",
+      ],
       chat: [
         "I am planning a 2D puzzle game and need help deciding where to start.",
         "I have an app idea and want to explore the key features.",
@@ -1355,8 +1377,20 @@ async function act(a, id, el) {
         "I want a bot that welcomes people to our Discord server.",
       ],
     };
-    box.value = (examples[mode] || products[mode][4])[+id];
+    const sample = (examples[mode] || products[mode][4])[+id];
+    // These are draft starters. Keep any details the customer has typed.
+    if (mode === "quick" || mode === "custom") {
+      const current = box.value.trim();
+      const last = examples[mode].find(t=>current === t || current.startsWith(t+"\n"));
+      const details = last ? current.slice(last.length).trim() : current;
+      box.value = sample + (details ? "\n"+details : "");
+    } else box.value = sample;
+    box.dispatchEvent(new Event("input"));
     box.focus();
+    if (mode === "quick" || mode === "custom") {
+      box.setSelectionRange(0,0);
+      box.scrollTop = 0;
+    }
     return;
   }
   if (a === "jump" && state) return jumpMenu();
@@ -1491,7 +1525,7 @@ async function act(a, id, el) {
     return state.owner
       ? admin(await request("admin/overview"))
       : modal(
-          "Studio access",
+          "Playground admin",
           '<form data-form="unlock">' +
             input("key", "Private development key", "password") +
             '<button class="pill">Unlock</button></form>',
@@ -1695,6 +1729,9 @@ function fitArtwork() {
   if ($("#intro").hidden) return;
   const room=$("#intro").getBoundingClientRect().top-workspace.getBoundingClientRect().top+workspace.scrollTop-12;
   environment.style.height=Math.max(0,room)+"px";
+  const finish=$("#finish");
+  finish.style.setProperty("--finish-size", Math.min(innerWidth*.64,room*.92)+"px");
+  finish.style.setProperty("--finish-y",room*.5+"px");
 }
 let layoutFrame=0;
 const observeLayout=new ResizeObserver(()=>{
@@ -1709,7 +1746,7 @@ const observeLayout=new ResizeObserver(()=>{
   });
 });
 for(const region of [workspace,$("#intro"),$("#controls"),$("footer")])observeLayout.observe(region);
-workspace.addEventListener("scroll",()=>{environment.style.transform="translateY(-"+workspace.scrollTop+"px)"},{passive:true});
+workspace.addEventListener("scroll",()=>{environment.style.transform="translateY(-"+workspace.scrollTop+"px)";$("#finish").style.marginTop=(-workspace.scrollTop)+"px"},{passive:true});
 document.addEventListener("keydown",event=>{
   if(event.key==="Escape" && abort && !dialog.open)abort.abort();
   if ((event.ctrlKey||event.metaKey)&&event.key.toLowerCase()==="k"&&state&&!dialog.open&&!abort) {

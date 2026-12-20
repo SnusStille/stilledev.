@@ -21,7 +21,7 @@ npm ci --prefix ecosystem --no-audit --no-fund
 node ecosystem/build.mjs
 cp -R assets dist/
 # Keep the retired soundtrack out of the public distribution.
-rm -f "dist/assets/music/Travis Scott - THANK GOD (Official Audio).mp3"
+find dist/assets/music -type f -name '*.mp3' ! -name 'neon-ferry.mp3' -delete
 node scripts/forge-s.mjs
 node --check dist/assets/js/app.1780406240914.js
 node scripts/test-mark-motion.mjs
@@ -46,8 +46,9 @@ node scripts/test-legal-speech.mjs
 # Public metadata, retired routes and deterministic brand assets.
 node scripts/test-site-metadata.mjs
 
-# Contact globe projection, inert clicks, orbit controls and interaction gates.
-node scripts/test-atlas.mjs
+# Check the Core render budget, fallback and private contact delivery.
+node scripts/test-core.mjs
+node scripts/test-contact-delivery.mjs
 node scripts/test-weather.mjs
 node scripts/test-labs-performance.mjs
 node scripts/test-labs-lifecycle.mjs

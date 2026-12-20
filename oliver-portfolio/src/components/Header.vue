@@ -8,7 +8,7 @@ import { projectId } from "../composables/useRouteObserver";
 import ButtonRound from "./ButtonRound.vue";
 import ArrowRight from "./icons/ArrowRight.vue";
 import { useRouter } from "../composables/useRouter";
-import { howlerUnlocked, soundsEnabled, toggleSounds } from "../features/sounds/composables/useHowler";
+import { soundsEnabled, toggleSounds } from "../features/sounds/composables/useHowler";
 import { lenis } from "../composables/useScroll";
 import { isTransitioning } from "../composables/useProjectTransition";
 
@@ -78,7 +78,7 @@ const classNames = computed(() => {
           type="button"
           data-portfolio-sound
           aria-label="Toggle audio"
-          :aria-pressed="soundsEnabled && howlerUnlocked"
+          :aria-pressed="soundsEnabled"
           @click="toggleSounds"
         >
           <img :src="sceneWave" alt="" width="44" height="17" />

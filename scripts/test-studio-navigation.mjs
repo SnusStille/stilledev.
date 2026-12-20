@@ -63,14 +63,14 @@ show({perma:"scan"});
 assert.equal(action.hidden,true);
 console.log("Scene actions follow the open project");
 
-// The two navigation capsules must share the Labs stylesheet and audio control.
-for(const filename of ["oliver-portfolio/index.html","ecosystem/client/index.html"])
-  assert.match(file(filename,"utf8"),/stilledev-scene-nav\.css\?v=1/);
-for(const filename of ["oliver-portfolio/src/components/Header.vue","ecosystem/client/index.html"]){
-  const nav=file(filename,"utf8").match(/<nav class="stilledev-scene-nav"[\s\S]*?<\/nav>/)?.[0];
-  assert.ok(nav);
-  assert.match(nav,/href="\/">Home[\s\S]*data-portfolio-sound[\s\S]*Toggle audio[\s\S]*href="\/#contact">Contact/);
-}
+// Labs keeps its scene capsule. The Playground has a single project switcher.
+assert.match(file("oliver-portfolio/index.html","utf8"),/stilledev-scene-nav\.css/);
+assert.match(file("oliver-portfolio/src/components/Header.vue","utf8"),/href="\/">Home[\s\S]*data-portfolio-sound[\s\S]*Toggle audio[\s\S]*href="\/#contact">Contact/);
+const playground = file("ecosystem/client/index.html","utf8");
+assert.doesNotMatch(playground,/stilledev-scene-nav/);
+assert.match(playground,/aria-expanded="false" aria-controls="studio-links"/);
+assert.match(playground,/id="studio-links"[\s\S]*Home[\s\S]*Labs[\s\S]*Custom Development[\s\S]*Quick Fixes[\s\S]*Launch Check[\s\S]*Contact/);
+assert.match(playground,/data-document-music/);
 assert.doesNotMatch(scene,/frameEstate|gothenburg-estate/);
 console.log("Shared Labs navigation and Sweden scene passed");
 

@@ -13,21 +13,20 @@ const bundle = read("assets/js/app.1780406240914.js");
 /* Contact, footer and orbit-only markup contracts. */
 {
     const footer = home.match(/<nav class="stilledev-site-footer-nav"[\s\S]*?<\/nav>/)?.[0] || "";
-    assert.deepEqual([...footer.matchAll(/>([^<>]+)<\/a>/g)].map(match => match[1]), ["Studio", "Labs", "Legal"]);
+    assert.deepEqual([...footer.matchAll(/>([^<>]+)<\/a>/g)].map(match => match[1]), ["Home", "Labs", "Legal"]);
     assert(!home.includes("Save contact") && !home.includes("stilledev.vcf") && !exists("assets/meta/stilledev.vcf"));
     assert(home.includes('data-copy-text="info@stilledev.se"') && home.includes('href="mailto:info@stilledev.se"'),
         "Copy email and direct email remain available");
     for (const file of ["index.html", "assets/js/stilledev-launch-tools.js", "assets/css/stilledev-launch-tools.css", "oliver-portfolio/public/studio/entry.js"]) {
         assert(!/selected-work|launch-projects/.test(read(file)), `${file} has no orphaned Projects dialog/trigger code`);
     }
-    for (const file of ["index.html", "assets/js/stilledev-atlas.js", "assets/css/stilledev-contact-links.css"]) {
+    for (const file of ["index.html", "assets/js/stilledev-core.js", "assets/css/stilledev-contact-links.css"]) {
         assert(!/atlas-hint|atlas-planner|Remote project|Tap to drop a pin|Drag to orbit\s*<span|data-pin-mode/.test(read(file)),
             `${file} has no globe hints or Remote project UI`);
     }
-    assert.equal((home.match(/button type="button" aria-label="[^"]+" data-turn=/g) || []).length, 3,
-        "West, centre and east turn controls remain");
-    assert(/id="studio-earth"[^>]+Drag to orbit or use the globe controls/.test(home));
-    assert(home.includes('stilledev-atlas.js?v=11') && home.includes('stilledev-contact-links.css?v=31'));
+    assert(!home.includes("studio-earth") && !home.includes("data-turn="));
+    assert(home.includes("stille-core.webp") && home.includes('data-plan-call'));
+    assert(home.includes('stilledev-core.js?v=1') && home.includes('stilledev-contact-links.css?v=32'));
     assert(home.includes('stilledev-scene-labels.css?v=2') && home.includes('window._CACHE_="1780406240914"') && home.includes('.js?v=argent-15'));
 }
 

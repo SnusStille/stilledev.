@@ -1,333 +1,183 @@
+// Neon Ferry. Each surface follows the same transport, including the 3D scenes.
 (() => {
-
-    const oliverProfile = document.body.dataset.musicTrack === "oliver";
-    const usePlaylist = !oliverProfile;
-
-    const SONGS = [{ title: "Blinding Lights", src: "/assets/music/Blinding%20Lights.mp3" }];
-
-    const TARGET_VOLUME = 0.25;
-    const singleSrc = SONGS[0].src;
+    if (window.StilledevMusic) return;
     const audio = new Audio();
     audio.preload = "none";
-    audio.volume = 0;
-
-    // Every page load is a fresh audio element, so "smooth" between documents
-    // means: fade the volume down before navigating away and back up on arrival.
-    let fadeToken = 0;
-    let arriving = false;
-    try {
-        arriving = sessionStorage.getItem("stilledev.music-handoff") === "1";
-        sessionStorage.removeItem("stilledev.music-handoff");
-    } catch {}
-
-    function fadeVolume(to, duration = 600, done) {
-        const token = ++fadeToken;
-        const from = audio.volume;
-        if (!duration) {
-            audio.volume = to;
-            done?.();
-            return;
-        }
-        const start = performance.now();
-        const step = now => {
-            if (token !== fadeToken) return;
-            const t = Math.min(1, (now - start) / duration);
-            audio.volume = from + (to - from) * (t * t * (3 - 2 * t));
-            if (t < 1) requestAnimationFrame(step);
-            else done?.();
-        };
-        requestAnimationFrame(step);
-    }
-
-    const preferences = window.StilledevPreferences;
-    const basePositionKey = oliverProfile ? "stilledev.oliver-music-position" : "stilledev.music-position";
+    audio.loop = true;
+    audio.src = "/assets/music/neon-ferry.mp3";
+    const prefs = window.StilledevPreferences;
+    const positionKey = "stilledev.music-position:neon-ferry";
     const muteKey = "stilledev.session-muted";
+    const handoffKey = "stilledev.music-handoff";
+    const reduced = matchMedia("(prefers-reduced-motion: reduce)");
     const environments = new Set(document.body.classList.contains("privacy-page") ? ["contact"] : []);
-    let context;
-    let filter;
-    let seekTime;
-    let suspendedForNavigation = false;
-    let speechDucked = false;
-    let currentSrc = singleSrc;
-
-    // --- Playlist state (main site only) ---
-    let order = [];
-    let position = 0;
-    let consecutiveErrors = 0;
-
-    function shuffled(list) {
-        const copy = [...list];
-        for (let i = copy.length - 1; i > 0; i--) {
-            const j = Math.floor(Math.random() * (i + 1));
-            [copy[i], copy[j]] = [copy[j], copy[i]];
-        }
-        return copy;
-    }
-
-    function currentSong() {
-        return SONGS[order[position]];
-    }
-
-    function positionKeyFor(src) {
-        return usePlaylist ? `${basePositionKey}:${src}` : basePositionKey;
-    }
-
-    function saved(key) {
-        try {
-            return sessionStorage.getItem(key);
-        } catch {
-            return null;
-        }
-    }
-
+    const read = key => { try { return sessionStorage.getItem(key); } catch { return null; } };
     function store(key, value) {
         try {
             if (value === null) sessionStorage.removeItem(key);
             else sessionStorage.setItem(key, value);
+        } catch { /* Still usable without storage. */ }
+    }
+    const arriving = read(handoffKey) === "1";
+    store(handoffKey, null);
+    let muted = read(muteKey) === "1" || prefs?.readMuted() === true;
+    let context, filter, gain, source, ducked = false, requested = false, playing = false;
+    let animation = 0, pendingPause, generation = 0;
+    const surface = document.body.dataset.audioSurface;
+    const level = () => ducked ? .031 : .18;
+    const cutoff = () => environments.has("project") ? 5200 : environments.has("contact") ? 3400 : 17500;
+    function ramp(to, seconds) {
+        if (!gain) { audio.volume = to; return; }
+        const now = context.currentTime, p = gain.gain;
+        if (p.cancelAndHoldAtTime) p.cancelAndHoldAtTime(now);
+        else { p.cancelScheduledValues(now); p.setValueAtTime(p.value, now); }
+        p.linearRampToValueAtTime(to, now + seconds);
+    }
+    function route() {
+        if (context) return;
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!Ctx) return;
+        try {
+            context = new Ctx();
+            filter = context.createBiquadFilter();
+            filter.frequency.value = cutoff();
+            filter.Q.value = 0;
+            gain = context.createGain();
+            gain.gain.value = 0;
+            filter.connect(gain).connect(context.destination);
+            source = context.createMediaElementSource(audio);
+            source.connect(filter);
+            audio.volume = 1;
         } catch {
-            // Storage can be disabled. Audio still works in this document.
+            context?.close().catch(()=>{});
+            context = gain = filter = undefined;
         }
     }
-
-    function isMuted() {
-        return saved(muteKey) === "1" || preferences?.readMuted() === true;
-    }
-
-    function restorePosition(src) {
-        const value = Number(saved(positionKeyFor(src)));
-        seekTime = preferences?.remembersAudio() && value > 0 ? value : undefined;
-        if (seekTime !== undefined && Number.isFinite(audio.duration)) {
-            audio.currentTime = seekTime % audio.duration;
-            seekTime = undefined;
-        }
-    }
-
-    function cutoff() {
-        return environments.has("project") ? 500 : environments.has("contact") ? 1350 : 16000;
-    }
-
-    function applyEnvironment() {
-        if (!filter) return;
-        const now = context.currentTime;
-        const parameter = filter.frequency;
-        // The original project transition swept logarithmically between 16 kHz and 500 Hz over 500 ms.
-        if (parameter.cancelAndHoldAtTime) parameter.cancelAndHoldAtTime(now);
-        else {
-            const current = parameter.value;
-            parameter.cancelScheduledValues(now);
-            parameter.setValueAtTime(current, now);
-        }
-        parameter.exponentialRampToValueAtTime(cutoff(), now + 0.5);
-    }
-
     function setEnvironment(name, active) {
         if (environments.has(name) === active) return;
         if (active) environments.add(name);
         else environments.delete(name);
-        applyEnvironment();
+        if (filter) filter.frequency.setTargetAtTime(cutoff(), context.currentTime, .14);
     }
-
-    const desiredVolume = () => speechDucked ? TARGET_VOLUME * 0.18 : TARGET_VOLUME;
-
-    // Temporary speech ducking is deliberately memory-only: it neither mutes
-    // nor changes the visitor's saved audio preference, and never starts audio.
-    function setDucked(active) {
-        const next = Boolean(active);
-        if (speechDucked === next) return;
-        speechDucked = next;
-        if (!audio.paused) fadeVolume(desiredVolume(), next ? 160 : 450);
+    function setDucked(on) {
+        ducked = !!on;
+        if (requested && playing) ramp(level(), ducked ? .14 : .38);
     }
-
-    function update(playing) {
-        window.AppState?.set?.("Global/audioEnabled", playing);
-        document.querySelectorAll("[data-document-music]").forEach(control => {
-            control.setAttribute("aria-pressed", String(playing));
+    // This is the actual syncopated kick pattern. The quiet bridges have no kick.
+    const beats = [[0,1.75,2.5],[0,1.5,2.75,3.5],[0,.75,2.5,3.25],[0,1.75,2.5,3.75]];
+    const pickup = [0,1.5], verse = [0,2.5];
+    function pulse() {
+        if (!playing || reduced.matches || document.hidden || muted || audio.paused) return 0;
+        const beat = audio.currentTime / .625;
+        const bar = Math.floor(beat / 4) % 40;
+        if (bar < 2 || (bar >= 16 && bar < 20) || bar >= 38) return 0;
+        const pattern = [3,15,23,35,37].includes(bar) ? pickup :
+            ((bar >= 4 && bar < 12) || (bar >= 24 && bar < 36)) ? beats[bar%4] : verse;
+        const phase = beat % 4;
+        let i = pattern.length - 1;
+        while (i && phase < pattern[i]) i--;
+        return Math.exp(-7 * (phase - pattern[i])) * (i ? .8 : 1);
+    }
+    function animate() {
+        animation = 0;
+        if (!playing || reduced.matches || document.hidden) return;
+        const wave = document.querySelector("[data-sound-wave]");
+        if (!wave) return;
+        const phase = audio.currentTime * Math.PI / .625;
+        const strength = pulse();
+        for (let i=0; i<wave.children.length; i++) {
+            const amp = .22 + .44 * Math.abs(Math.sin(phase*1.5+i*1.26)) + .34*strength;
+            wave.children[i].style.transform = "scaleY(" + amp.toFixed(2) + ")";
+        }
+        animation = requestAnimationFrame(animate);
+    }
+    function update(on) {
+        playing = on;
+        window.AppState?.set?.("Global/audioEnabled", on);
+        document.querySelectorAll("[data-document-music],[data-portfolio-sound]").forEach(b => {
+            b.setAttribute("aria-pressed", String(on));
         });
+        window.dispatchEvent(new CustomEvent("stilledev-music-state", {detail:on}));
+        cancelAnimationFrame(animation);
+        animate();
     }
-
+    function remember() {
+        if (prefs?.remembersAudio() && audio.currentTime > 0) store(positionKey, audio.currentTime);
+    }
+    function restore() {
+        const last = Number(read(positionKey));
+        if (prefs?.remembersAudio() && last > 0 && last < 100) audio.currentTime = last;
+    }
+    audio.addEventListener("loadedmetadata", restore, {once:true});
+    function blockedByVideo() {
+        return [...document.querySelectorAll("video[controls]")].some(v=>!v.paused && !v.ended && !v.muted && v.volume>0);
+    }
     async function play() {
-        if (!context) {
-            const AudioContext = window.AudioContext || window.webkitAudioContext;
-            if (AudioContext) {
-                try {
-                    context = new AudioContext();
-                    const nextFilter = context.createBiquadFilter();
-                    nextFilter.type = "lowpass";
-                    nextFilter.frequency.value = cutoff();
-                    nextFilter.Q.value = 0;
-                    nextFilter.connect(context.destination);
-                    context.createMediaElementSource(audio).connect(nextFilter);
-                    filter = nextFilter;
-                } catch {
-                    if (context) void context.close().catch(() => {});
-                    context = undefined;
-                }
-            }
-        }
-        if (context && context.state !== "running") void context.resume().catch(() => {});
-        if (arriving && filter) {
-            // Opening up the low-pass gives the new page its own little reveal.
-            arriving = false;
-            const now = context.currentTime;
-            const parameter = filter.frequency;
-            parameter.cancelScheduledValues(now);
-            parameter.setValueAtTime(900, now);
-            parameter.exponentialRampToValueAtTime(cutoff(), now + 1.2);
-        }
-        audio.volume = 0;
+        if (muted || requested || document.hidden || blockedByVideo()) return;
+        const attempt = ++generation;
+        requested = true;
+        clearTimeout(pendingPause);
+        route();
+        if (context?.state !== "running" && context) context.resume().catch(()=>{});
+        if (!gain) audio.volume = level();
         try {
             await audio.play();
-            fadeVolume(desiredVolume(), speechDucked ? 160 : 900);
+            if (attempt !== generation) return;
+            if (context && context.state !== "running") await context.resume();
+            if (attempt !== generation) return;
+            ramp(level(), .54);
+            update(true);
         } catch {
-            // A newer track may already be playing (e.g. after skipping a
-            // missing file). Only report stopped if nothing is playing.
-            if (audio.paused) update(false);
+            if (attempt === generation) { requested = false; audio.pause(); update(false); }
         }
     }
-
-    function toggle() {
-        if (audio.paused) return play();
-
-        store(muteKey, "1");
-        preferences?.setMuted(true);
-        fadeVolume(0, 220, () => audio.pause());
-    }
-
-    function rememberPosition() {
-        if (preferences?.remembersAudio() && Number.isFinite(audio.currentTime) && audio.currentTime > 0) {
-            store(positionKeyFor(currentSrc), String(audio.currentTime));
-        }
-    }
-
-    function loadTrack(nextPosition, { autoplay = false } = {}) {
-        if (!usePlaylist) return;
-        rememberPosition();
-        position = ((nextPosition % order.length) + order.length) % order.length;
-        const song = currentSong();
-        currentSrc = song.src;
-        audio.src = song.src;
-        restorePosition(song.src);
-        if (autoplay) void play();
-    }
-
-    if (usePlaylist) {
-        order = shuffled(SONGS.map((_, index) => index));
-        position = Math.floor(Math.random() * order.length);
-        // One track on the list means it loops: let the element do the repeat
-        // so the seam is gapless instead of a reloaded source.
-        audio.loop = order.length === 1;
-        currentSrc = currentSong().src;
-        audio.src = currentSrc;
-        restorePosition(currentSrc);
-    } else {
-        audio.loop = true;
-        audio.src = singleSrc;
-        restorePosition(singleSrc);
-    }
-
-    audio.addEventListener("loadedmetadata", () => {
-        if (seekTime !== undefined && Number.isFinite(audio.duration)) {
-            audio.currentTime = seekTime % audio.duration;
-            seekTime = undefined;
-        }
-    });
-    audio.addEventListener("playing", () => {
-        consecutiveErrors = 0;
-        store(muteKey, null);
-        preferences?.setMuted(false);
-        update(true);
-    });
-    audio.addEventListener("pause", () => update(false));
-    audio.addEventListener("ended", () => {
-        if (usePlaylist) loadTrack(position + 1, { autoplay: true });
-    });
-    audio.addEventListener("error", () => {
-        if (usePlaylist && !isMuted()) {
-            consecutiveErrors += 1;
-            // Allow a full cycle through the list before giving up, so a
-            // playable track is always reached even if it is last in order.
-            if (consecutiveErrors <= order.length) {
-                loadTrack(position + 1, { autoplay: true });
-                return;
-            }
-        }
+    function stop(instant) {
+        ++generation;
+        requested = false;
+        clearTimeout(pendingPause);
+        remember();
         update(false);
-    });
-    window.addEventListener("stilledev-audio-preference", () => {
-        if (!preferences?.remembersAudio()) {
-            store(basePositionKey, null);
-            SONGS.forEach(song => store(positionKeyFor(song.src), null));
-            seekTime = undefined;
-        }
-    });
-    let navigating = false;
-    window.addEventListener("pagehide", () => {
-        rememberPosition();
-        suspendedForNavigation = !audio.paused;
-        audio.pause();
-    });
-    window.addEventListener("pageshow", ({ persisted }) => {
-        if (!persisted) return;
-        navigating = false;
-        restorePosition(currentSrc);
-        if (suspendedForNavigation && saved(muteKey) !== "1" && preferences?.readMuted() !== true) void play();
-        suspendedForNavigation = false;
-    });
-    // Fade the music out, then let the browser navigate: the next page picks
-    // the handoff up and fades back in.
-    function handoff(url) {
-        if (navigating) return;
-        navigating = true;
-        rememberPosition();
-        try {
-            sessionStorage.setItem("stilledev.music-handoff", "1");
-        } catch {}
-        let sent = false;
-        const navigate = () => {
-            if (sent) return;
-            sent = true;
-            clearTimeout(deadline);
-            location.assign(url);
-        };
-        // The deadline covers a stalled animation without starting a second navigation.
-        const deadline = setTimeout(navigate, 420);
-        fadeVolume(0, 260, navigate);
+        if (instant) { audio.pause(); ramp(0,0); }
+        else { ramp(0,.15); pendingPause = setTimeout(()=>audio.pause(),165); }
     }
-
-    document.addEventListener("click", event => {
-        if (event.defaultPrevented || event.button !== 0 ||
-            event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-        const link = event.target.closest?.("a[href]");
-        if (!link || link.hasAttribute("download") || (link.target && link.target !== "_self")) return;
-        let url;
-        try {
-            url = new URL(link.href, location.href);
-        } catch {
-            return;
-        }
-        if (url.origin !== location.origin) return;
-        if (url.pathname === location.pathname && url.search === location.search) return;
-        // Only true document navigations. In-scene routes such as /?contact=1
-        // and the policy overlay must keep their own handlers.
-        const pages = ["/", "/oliver-stille", "/oliver-stille/basic", "/privacy/read", "/work"];
-        if (url.search || !pages.includes(url.pathname.replace(/\.html$/, ""))) return;
-        if (audio.paused) return;
-        event.preventDefault();
-        event.stopPropagation();
-        handoff(url.href);
-    }, true);
-
-    document.addEventListener("click", event => {
-        if (event.isTrusted && !event.target.closest("[data-document-music]") &&
-            audio.paused && saved(muteKey) !== "1" && preferences?.readMuted() !== true) void play();
-    }, { once: true });
-    document.addEventListener("click", event => {
-        if (event.target.closest("[data-document-music]")) void toggle();
-    });
-    // The media clock also follows seeking and background-tab suspension.
-    function pulse() {
-        if(audio.paused || audio.muted || audio.volume<.01) return 0;
-        return Math.exp(-5*((audio.currentTime*2.4)%2));
+    function toggle() {
+        muted = requested;
+        prefs?.setMuted(muted);
+        store(muteKey, muted ? "1" : null);
+        if (muted) stop(false);
+        else return play();
     }
-    window.StilledevMusic = { toggle, setEnvironment, setDucked, pulse };
+    audio.addEventListener("pause", ()=>{ if (audio.paused && requested) {requested=false;update(false);} });
+    let suspended = false;
+    function visibility() {
+        if (document.hidden || blockedByVideo()) {
+            if (requested) { suspended=true; stop(true); }
+        } else if (suspended) { suspended=false; void play(); }
+    }
+    document.addEventListener("visibilitychange",visibility);
+    for(const type of ["play","pause","ended","volumechange"]) {
+        document.addEventListener(type, ev=>{if(ev.target instanceof HTMLVideoElement) visibility();},true);
+    }
+    window.addEventListener("pagehide",()=>{
+        if (suspended || requested) store(handoffKey,"1");
+        suspended ||= requested;
+        stop(true);
+    });
+    window.addEventListener("pageshow",e=>{ if(e.persisted){ restore();visibility(); } });
+    window.addEventListener("stilledev-audio-preference",()=>{
+        if (!prefs?.remembersAudio()) store(positionKey,null);
+    });
+    reduced.addEventListener?.("change",()=>{cancelAnimationFrame(animation);animate();});
+    // A direct visit to the workspace stays quiet until Sound is selected.
+    const optedIn = () => arriving || (prefs?.remembersAudio() && prefs.readMuted() === false);
+    document.addEventListener("click", event => {
+        if (event.target.closest?.("[data-document-music]")) { void toggle(); return; }
+        // Browsers can defer Web Audio across a navigation until the next gesture.
+        if (event.isTrusted && requested && context && context.state !== "running")
+            context.resume().catch(()=>{});
+        if (!event.isTrusted || muted || requested || event.target.closest?.("[data-portfolio-sound], video[controls], [aria-label='Toggle Audio' i]")) return;
+        if (!surface || optedIn()) void play();
+    });
+    window.StilledevMusic = { toggle, setEnvironment, setDucked, pulse, play, isPlaying:()=>playing };
+    if (optedIn() && !muted) void play();
 })();
