@@ -77,6 +77,7 @@ async function handle(req,res,action) {
   };
   try {
     if(req.method==="POST" && ["webhook","stripe-live"].includes(action)){
+      if(action==="webhook" && process.env.VERCEL_ENV==="production") return fail(404,"Unavailable.");
       const signature=header(req,"stripe-signature");
       if(!signature||Number(header(req,"content-length"))>512000)return fail(400,"Invalid event.");
       let raw;

@@ -5,8 +5,7 @@ const escape = (value) =>
     .replaceAll("<", "&lt;")
     .replaceAll(">", "&gt;");
 const labels = {
-  messages: "Replies",
-  builds: "Site builds",
+  credits: "Credits",
   price: "Monthly SEK",
   annual: "Annual SEK",
   save: "Save revisions",

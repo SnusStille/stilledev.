@@ -357,6 +357,11 @@
             if (email) email.hidden = true;
             status.textContent = form.dataset.mode === "ai" ? "BudAI is thinking…" : "Sending…";
 
+            const signal = detail => {
+                if (!ai) window.dispatchEvent(new CustomEvent("stilledev-signal", { detail }));
+            };
+            signal("sending");
+            let confirmed=false;
             let answered=false;
             try {
                 requestId ||= crypto.randomUUID();
@@ -374,7 +379,9 @@
                 const result = await response.json();
                 status.textContent = response.ok ? result.reply : result.error;
                 answered=ai && response.ok;
-                if (response.ok && !ai && Object.entries(payload).every(([key,value])=>form.elements.namedItem(key).value===value)) {
+                confirmed = !ai && response.ok && typeof result.reply === "string" && !!result.reply.trim() && !result.error;
+                if (confirmed) status.textContent = "Signal received. " + result.reply;
+                if (confirmed && Object.entries(payload).every(([key,value])=>form.elements.namedItem(key).value===value)) {
                     requestId = "";
                     form.reset();
                     service.dispatchEvent(new Event("change"));
@@ -386,6 +393,7 @@
                 showFallback(form, payload, status);
                 answered=ai;
             } finally {
+                signal(confirmed ? "sent" : "");
                 if(answered){
                     answeredQuestion=payload.message;
                     replyTools.hidden=false;

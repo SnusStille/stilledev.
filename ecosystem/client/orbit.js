@@ -33,30 +33,35 @@ function wire(canvas) {
     if (!rect.width) return;
     w = rect.width;
     h = rect.height;
-    scale = Math.min(2, devicePixelRatio);
+    scale = Math.min(2, devicePixelRatio, Math.sqrt(420000 / (w*h)));
     canvas.width = Math.round(w * scale);
     canvas.height = Math.round(h * scale);
     ctx.setTransform(scale, 0, 0, scale, 0, 0);
   }
   function render(t) {
     frame = 0;
-    if (!live || document.hidden || !w) return;
-    if (!reduce.matches) frame = requestAnimationFrame(render);
-    if (t - last < 1000 / (w < 600 ? 22 : 30) && !reduce.matches) return;
+    if (!live || document.hidden || !w || modal?.open) return;
+    // Keep a single still frame behind the travelling surface.
+    const still = reduce.matches || navigator.connection?.saveData || document.documentElement.hasAttribute("data-flight");
+    if (!still) frame = requestAnimationFrame(render);
+    if (t - last < 1000 / (w < 600 ? 22 : 30) && !still) return;
     last = t;
-    const time = reduce.matches ? 1.5 : (t - start) / 1000;
+    const time = reduce.matches ? 1.5 : Math.max(0, (t - start) / 1000);
     px += (mx - px) * 0.045;
     py += (my - py) * 0.045;
     ctx.clearRect(0, 0, w, h);
     const r =
       Math.min(w * 0.28, h * 0.34) * (1+.025*(window.StilledevMusic?.pulse()||0)) *
       (reduce.matches ? 1 : 1 - 0.26 * Math.exp(-time * 3));
-    const n = w > 650 ? 136 : 96,
-      m = w > 650 ? 78 : 60;
+    const n = w > 650 ? 112 : 80,
+      m = w > 650 ? 56 : 44;
     ctx.save();
     ctx.translate(w / 2, h * 0.49);
     ctx.rotate(-0.27 + px * 0.23);
     ctx.globalCompositeOperation = "lighter";
+    const tilt = 0.55 + 0.18 * Math.cos(time * 0.63) + py * 0.35,
+      ct = Math.cos(tilt),
+      st = Math.sin(tilt);
     for (let i = 0; i < n; i++) {
       const a = (tau * i) / n,
         phase = a * 3 + time * 0.72;
@@ -68,9 +73,7 @@ function wire(canvas) {
       const ca = Math.cos(turn),
         sa = Math.sin(turn);
       const path = new Path2D();
-      const tilt = 0.55 + 0.18 * Math.cos(time * 0.63) + py * 0.35,
-        ct = Math.cos(tilt),
-        st = Math.sin(tilt);
+      ctx.fillStyle = "rgba(185,255,248," + (0.12 + 0.46 * light) + ")";
       let x, y, z;
       for (let j = 0; j <= m; j++) {
         const b = (tau * j) / m,
@@ -102,7 +105,6 @@ function wire(canvas) {
         if (!j) path.moveTo(X, Y);
         else path.lineTo(X, Y);
         if ((i * 3 + j) % 7 === 0) {
-          ctx.fillStyle = "rgba(185,255,248," + (0.12 + 0.46 * light) + ")";
           ctx.fillRect(X, Y, 1.1, 1.1);
         }
       }
@@ -138,6 +140,10 @@ function wire(canvas) {
     play();
   }).observe(canvas);
   document.addEventListener("visibilitychange", play);
+  const modal = document.getElementById("modal");
+  const observer = new MutationObserver(play);
+  if (modal) observer.observe(modal, {attributes:true, attributeFilter:["open"]});
+  observer.observe(document.documentElement, {attributes:true, attributeFilter:["data-flight"]});
   reduce.addEventListener("change", play);
   return (state, running) => {
     mode = state;

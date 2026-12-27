@@ -1528,3 +1528,50 @@ main.active #finish {display:none}
   #studio-links {max-height:calc(100dvh - 92px);overflow-y:auto;overscroll-behavior:contain}
 }
 #studio-links :is(button,a):focus-visible, .workspace-nav button:focus-visible {outline:1px solid #affced;outline-offset:-3px}
+
+/* The orbit and the credit ledger use the same material accents. */
+#environment::before {
+  background:radial-gradient(ellipse closest-side,#306f786b,#12304254 58%,transparent 100%);
+}
+#environment::after {border-color:#a1ffed29;box-shadow:0 0 42px #98fff408}
+#meter {
+  min-height:36px;border:0;background:transparent;color:var(--ice);
+  padding:0 6px;font:400 12px/1.35 Inter,sans-serif;letter-spacing:0;
+  font-variant-numeric:tabular-nums;white-space:normal;
+}
+#meter:hover {text-decoration:underline;text-underline-offset:4px}
+#meter[data-low], #panel #error:not(:empty) {color:#ffd29b}
+.credit-wallet {margin:16px 0 18px;font:400 13px/1.5 Inter,sans-serif;color:#c3d6dc}
+.credit-wallet>div {display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:4px 16px}
+.credit-wallet b {color:#cafff1;font-size:17px;font-variant-numeric:tabular-nums}
+.credit-wallet progress {display:block;appearance:none;width:100%;height:4px;border:0;border-radius:4px;background:#22383f;margin:10px 0;overflow:hidden}
+.credit-wallet progress::-webkit-progress-bar {background:transparent}
+.credit-wallet progress::-webkit-progress-value {background:linear-gradient(90deg,#85aaff,#97f7dd)}
+.credit-wallet progress::-moz-progress-bar {background:linear-gradient(90deg,#85aaff,#97f7dd)}
+#panel .plan-credit {color:var(--tint);font:580 15px/1.55 Inter,sans-serif}
+#panel .plan-options .card {overflow:hidden;isolation:isolate}
+#panel .plan-options .card::after {
+  content:"";position:absolute;inset:0;pointer-events:none;z-index:-1;
+  background:radial-gradient(ellipse at 50% 20%,color-mix(in srgb,var(--tint) 15%,transparent),transparent 58%);
+}
+#panel .plan-options .card:is(:focus-within,:hover) {border-color:var(--tint)}
+#panel .plan-options .card .plan-object {filter:drop-shadow(0 4px 10px color-mix(in srgb,var(--tint) 25%,transparent))}
+#composer:focus-within {box-shadow:0 0 0 1px #98f3e75c,0 16px 56px #05131e66}
+@media (prefers-reduced-motion:no-preference) {
+  #panel .plan-options .card {animation:bud-enter .46s var(--studio-ease) backwards;transition:translate .26s var(--studio-ease),border-color .3s}
+  #panel .plan-options .card:nth-child(2){animation-delay:45ms}
+  #panel .plan-options .card:nth-child(3){animation-delay:90ms}
+  #panel .plan-options .card:nth-child(4){animation-delay:135ms}
+  #panel .credit-wallet progress {animation:bud-charge .62s var(--studio-ease) backwards;transform-origin:left}
+  #panel .test-receipt,.project-start,.message .busy {animation:bud-enter .32s var(--studio-ease) both}
+  .message .busy::before {content:"";display:inline-block;width:8px;aspect-ratio:1;border-radius:50%;background:#a9fff1;margin-right:12px;animation:bud-wave 1.4s ease-out infinite}
+  @keyframes bud-wave {from{box-shadow:0 0 0 0 #81eed388}to{box-shadow:0 0 0 10px #81eed300}}
+  @keyframes bud-charge {from{transform:scaleX(0)}}
+  @keyframes bud-enter {from{opacity:0;transform:perspective(950px) rotateY(-7deg) translateY(10px)}}
+  @media(hover:hover) {#panel .plan-options .card:hover {translate:0 -4px}}
+}
+@media(max-width:760px) {
+  #meter {font-size:10px;max-width:90px;padding:0 2px}
+  .credit-wallet {font-size:12px}
+  #panel .plan-options .card[data-match]{order:initial}
+}

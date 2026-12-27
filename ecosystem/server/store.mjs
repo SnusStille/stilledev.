@@ -80,8 +80,7 @@ export const plans = {
   Free: {
     price: 0,
     annual: 0,
-    messages: 20,
-    builds: 2,
+    credits: 40,
     files: false,
     save: false,
     export: false,
@@ -91,8 +90,7 @@ export const plans = {
   Plus: {
     price: 149,
     annual: null,
-    messages: 250,
-    builds: 15,
+    credits: 400,
     files: true,
     save: true,
     export: true,
@@ -102,8 +100,7 @@ export const plans = {
   Pro: {
     price: 399,
     annual: null,
-    messages: 700,
-    builds: 45,
+    credits: 1150,
     files: true,
     save: true,
     export: true,
@@ -113,8 +110,7 @@ export const plans = {
   Business: {
     price: null,
     annual: null,
-    messages: 1000,
-    builds: 60,
+    credits: 1600,
     files: true,
     save: true,
     export: true,
@@ -157,7 +153,7 @@ export const defaults = {
     checkout: false,
     registration: true,
   },
-  guest: { messages: 5, builds: 1 },
+  guest: { credits: 15 },
   prompts: roles,
   partner: {
     code: "STILLE15",
@@ -186,8 +182,7 @@ export function checkConfig(c) {
     throw Error();
   if (
     !num(c.costSEK) ||
-    !num(c.guest.messages) ||
-    !num(c.guest.builds) ||
+    !num(c.guest.credits, 11000000) ||
     Object.keys(defaults.features).some(
       (k) => typeof c.features[k] !== "boolean",
     )
@@ -215,8 +210,7 @@ export function checkConfig(c) {
     if (
       !Array.isArray(v.models) ||
       !v.models.length ||
-      !num(v.messages) ||
-      !num(v.builds) ||
+      !num(v.credits, 11000000) ||
       !num(v.context, 64000) ||
       v.context < 4000 ||
       !v.models.every((m) => Object.hasOwn(c.models, m)) ||

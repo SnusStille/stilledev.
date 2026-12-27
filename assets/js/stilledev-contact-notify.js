@@ -98,6 +98,10 @@
             return;
         }
 
+        var signal = function (detail) {
+            window.dispatchEvent(new CustomEvent("stilledev-signal", { detail: detail }));
+        };
+        signal("sending");
         busy = true;
         button.disabled = true;
         setMessage("Sending…", "quiet");
@@ -131,6 +135,7 @@
                 });
             })
             .then(function (body) {
+                signal("sent");
                 remember("answered");
                 form.setAttribute("data-complete", "");
                 offerCalendar();
@@ -147,6 +152,7 @@
             })
             .catch(function (error) {
                 window.clearTimeout(timer);
+                signal("");
                 busy = false;
                 button.disabled = false;
                 setMessage(

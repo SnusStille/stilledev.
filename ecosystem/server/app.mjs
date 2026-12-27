@@ -1,3 +1,4 @@
+import { allowance, balance, creditConfig, rates } from "./credits.mjs";
 import { readFileSync, existsSync } from "node:fs";
 import {
   randomUUID,
@@ -84,7 +85,7 @@ function safePlan(store, uid) {
   const b = store.get("billing", uid);
   return b?.status === "active" && b.end > Date.now() ? b.tier : "Free";
 }
-export async function createApp(store = open()) {
+export async function createApp(store = open(), generate = infer) {
   if (!store.hosted && process.env.VERCEL_ENV === "production") throw Error("Development only");
   const assets = new Map();
   if (!store.hosted) {
@@ -161,7 +162,7 @@ export async function createApp(store = open()) {
         (process.env.ECO_ORIGIN &&
           host === new URL(process.env.ECO_ORIGIN).host);
       requireThat(store.hosted || allowed, 403, "Private preview only.");
-      const settings = () => store.get("settings", "config") || store.baseConfig || defaults;
+      const settings = () => creditConfig(store.get("settings", "config") || store.baseConfig || defaults);
       const config = settings();
       if (path === "api/webhook" && req.method === "POST") {
         const gateway = stripe();
@@ -267,9 +268,9 @@ export async function createApp(store = open()) {
         ownerSession() || (!store.hosted && valid && session.admin && uid === session.id);
       const guest = !user;
       const live=store.hosted && commercialConfig();
-      const links=store.hosted && !live?.selling && !store.get("billing",uid)?.subscription && owner && testLinks();
-      const prices=live?.selling ? structuredClone(config.plans) : config.plans;
-      if(live?.selling)for(const k of ["Plus","Pro"]){
+      const links=store.hosted && process.env.VERCEL_ENV!=="production" && !live?.selling && !store.get("billing",uid)?.subscription && owner && testLinks();
+      const prices=live ? structuredClone(config.plans) : config.plans;
+      if(live)for(const k of ["Plus","Pro"]){
         prices[k].price=live.prices[k].sek;
         prices[k].annual=null;
       }
@@ -290,14 +291,7 @@ export async function createApp(store = open()) {
           unknown: 0,
           cost: 0,
         };
-      const limits = () =>
-        Object.fromEntries(
-          ["messages", "builds"].map((k) => [
-            k,
-            (guest ? config.guest : plan)[k] +
-              (store.get("credits", meter)?.[k] || 0),
-          ]),
-        );
+      const wallet = () => balance(guest ? config.guest : plan, store.get("credits", meter), usage(), period);
       const choices = () => plan.models.filter((k) => usable(config.models[k]));
       const thread = () => {
         const v = store.get(scope, clean(b.id, 60));
@@ -321,10 +315,10 @@ export async function createApp(store = open()) {
           googleAccount: !!user?.googleId,
           owner: !!owner,
           tier,
-          plan,
+          plan: prices[tier],
           plans: prices,
           usage: usage(),
-          limits: limits(),
+          credits: wallet(),
           guest,
           history,
           features: config.features,
@@ -387,19 +381,14 @@ export async function createApp(store = open()) {
         } else if (action === "admin/user") {
           const u = store.get("users", clean(b.uid, 64));
           requireThat(u);
-          requireThat(
-            [b.messages, b.builds].every(
-              (n) => Number.isSafeInteger(n) && n >= 0 && n <= 100000,
-            ),
-          );
+          requireThat(Number.isSafeInteger(b.credits) && b.credits >= 0 && b.credits <= 1100000);
           store.put("users", u.id, {
             ...u,
             disabled: !!b.disabled,
             beta: !!b.beta,
           });
           store.put("credits", u.id + "/" + day.slice(0, 7), {
-            messages: b.messages,
-            builds: b.builds,
+            credits: b.credits,
           });
         } else if (action === "admin/retry")
           await deliver(store, clean(b.id, 64));
@@ -414,7 +403,7 @@ export async function createApp(store = open()) {
             at,
             tier: safePlan(store, id),
             billing: store.get("billing", id),
-            credits: store.get("credits", id + "/" + day.slice(0, 7)),
+            credits: allowance(store.get("credits", id + "/" + day.slice(0, 7))),
           }));
         return done({
           config: settings(),
@@ -553,7 +542,7 @@ export async function createApp(store = open()) {
       }
       if(store.hosted && action==="checkout" && live?.selling){
         requireThat(user && b.period==="month" && b.renew===true && b.personal===true &&
-          b.live===true && b.tax===live.tax && ["Plus","Pro"].includes(b.tier) && b.total===prices[b.tier].price,
+          b.live===true && b.tax===live.tax && ["Plus","Pro"].includes(b.tier) && b.total===prices[b.tier].price && b.credits===prices[b.tier].credits,
           400,"Review the current subscription terms and price.");
         await rate("billing:"+uid,5);
         return done({url:await liveCheckout(store,user,live,b.tier)});
@@ -561,6 +550,7 @@ export async function createApp(store = open()) {
       if (action === "checkout" && store.hosted) {
         requireThat(user && links,403,"Owner test access required.");
         requireThat(b.live!==true && b.renew===true && b.period==="month" && ["Plus","Pro"].includes(b.tier) &&
+          b.total===prices[b.tier].price && b.credits===prices[b.tier].credits &&
           config.plans[b.tier].price===defaults.plans[b.tier].price,400,"Review the test subscription before continuing.");
         requireThat(!sandbox || sandbox.status==="canceled",409,"Manage the current sandbox subscription first.");
         await rate("billing:" + uid, 5);
@@ -572,6 +562,12 @@ export async function createApp(store = open()) {
           403,
           "Stripe test credentials are required.",
         );
+        if (action === "checkout") {
+          requireThat(["Plus", "Pro"].includes(b.tier) && ["month", "year"].includes(b.period) &&
+            b.live !== true && b.renew === true && b.credits === prices[b.tier].credits &&
+            b.total === prices[b.tier][b.period === "year" ? "annual" : "price"],
+            400, "Review the current test subscription.");
+        }
         await rate("billing:" + uid, 8);
         const url =
           action === "checkout"
@@ -703,7 +699,7 @@ export async function createApp(store = open()) {
         active.add("brief:" + t.id);
         let result;
         try {
-          result = await infer({
+          result = await generate({
             model,
             task: "brief",
             history: t.messages,
@@ -804,9 +800,9 @@ export async function createApp(store = open()) {
       const kind = mode === "build" ? "builds" : "messages";
       const quota = usage();
       requireThat(
-        service || quota[kind] < limits()[kind],
+        service || wallet().remaining >= rates[mode],
         402,
-        "Your free allowance has been used.",
+        "You don’t have enough credits for this request.",
       );
       requireThat(
         !active.has(uid) &&
@@ -866,7 +862,7 @@ export async function createApp(store = open()) {
             : "");
         let produced = false;
         const run = () =>
-          infer({
+          generate({
             model,
             task,
             history: t.messages,
@@ -901,7 +897,7 @@ export async function createApp(store = open()) {
           send({ using: model.id });
           result = await run();
         }
-        if (signal.aborted) throw Error();
+        if (signal.aborted || (mode === "build" ? !result.files : !result.text?.trim())) throw Error();
         if (mode === "scan" && t.messages.length === 0 && result.text) {
           const issues = t.report.checks.filter(
             (c) =>

@@ -5,6 +5,7 @@ precision highp float;
 layout(location=0) in vec2 uv;
 uniform vec2 aspect, tilt;
 uniform float time, kick, finish;
+uniform bool threads;
 uniform vec4 weights;
 out vec3 normal, position;
 out vec2 surface;
@@ -20,6 +21,23 @@ vec3 curve(float a) {
   return mat3(knot,build,autoPath)*weights.xyz+scanPath*weights.w;
 }
 void main() {
+  // The travelling filaments use vertex IDs, no second mesh or buffers.
+  if (threads) {
+    float u=float(gl_VertexID%112)/111.;
+    float row=float(gl_VertexID/112);
+    float h=(row-13.5)/13.5;
+    float angle=h*1.6+u*5.2+time*.36;
+    float x=(u-.5)*5.75;
+    float depth=sin(angle+h)*.34;
+    float y=(.29*h+.42*cos(angle)+.28*sin(x*.93+time*.31))*(1.+.35*weights.y);
+    y=mix(y,.69*h+.13*sin(time+x*3.),weights.y);
+    position=vec3(x,y,depth);
+    normal=vec3(0.,0.,1.);
+    surface=vec2(u,row);
+    gl_Position=vec4((position.xy+tilt*.18)*aspect,.69,1.-.14*depth);
+    gl_PointSize=1.35+2.7*pow(max(0.,cos(15.*u+row*.36-time*2.9)),18.);
+    return;
+  }
   float a=uv.x*tau, b=uv.y*tau;
   vec3 c=curve(a), t=normalize(curve(a+.001)-curve(a-.001));
   vec3 x=normalize(cross(t,vec3(.0,0.,1.))), y=cross(t,x);
@@ -46,6 +64,7 @@ precision highp float;
 in vec3 normal,position;
 in vec2 surface;
 uniform float time, kick, finish;
+uniform bool threads;
 uniform vec4 weights;
 out vec4 color;
 float line(float phase,float width) {
@@ -61,6 +80,13 @@ void main() {
   vec3 ice=mix(vec3(.47,.96,.89),vec3(.39,.68,1.),weights.z+.45*weights.w);
   vec3 shell=mix(ice,vec3(.95,.62,.35),clamp(finish,0.,1.));
   ice=mix(shell,vec3(.62,.54,.93),clamp(finish-1.,0.,1.));
+  if (threads) {
+    float trail=pow(max(0.,cos(surface.x*15.+surface.y*.36-time*2.9)),18.);
+    float edge=smoothstep(.0,.17,surface.x)*(1.-smoothstep(.83,1.,surface.x));
+    float glow=1.-smoothstep(.18,.5,length(gl_PointCoord-.5));
+    color=vec4(mix(ice,vec3(1.),.38*trail),glow*edge*(.34+.65*trail));
+    return;
+  }
   float band=surface.x*86.+sin(6.283*surface.y)*.45;
   float ribs=line(band,.109);
   float groove=line(surface.y*12.,.046);
@@ -77,7 +103,8 @@ void main() {
   c+=mix(ice,vec3(.95,.98,1.),.74)*sweep*(.53+.8*kick);
   c+=ice*kick*(.08+.39*f+.36*travelling);
   c+=mix(ice.bgr,vec3(.46,.22,.75),clamp(finish,0.,1.))*pow(1.-abs(n.z),3.)*.28;
-  c+=ice*travelling*(.12+ribs*.65);
+  float carrier=pow(max(0.,cos(surface.x*37.699-time*2.2+sin(surface.y*6.283))),16.);
+  c+=ice*(travelling*(.12+ribs*.65)+carrier*(.18+groove*.84+ribs*.7));
   c*=smoothstep(-1.3,.52,position.z)*.76+.31;
   c+=.07*vec3(.03,.38,.55);
   color=vec4(pow(c,vec3(.83)),1.);
@@ -118,7 +145,7 @@ export function sculpture(canvas) {
     gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint16Array(indices),gl.STATIC_DRAW);
     gl.enable(gl.DEPTH_TEST);
     triangles=indices.length;
-    locations=Object.fromEntries(["time","weights","aspect","tilt","finish","kick"].map(k=>[k,gl.getUniformLocation(program,k)]));
+    locations=Object.fromEntries(["threads","time","weights","aspect","tilt","finish","kick"].map(k=>[k,gl.getUniformLocation(program,k)]));
   }
   setup();
   const button=document.getElementById("finish");
@@ -139,10 +166,11 @@ export function sculpture(canvas) {
   }
   function draw(now){
     frame=0;
-    if(document.hidden||!active||!near||gl.isContextLost()||!canvasRatio)return;
+    if(document.hidden||!active||!near||document.querySelector("#modal[open]")||gl.isContextLost()||!canvasRatio)return;
     const still=reduced.matches||navigator.connection?.saveData;
-    if(!still)frame=requestAnimationFrame(draw);
-    if(!still&&now-previous<1000/(lite?24:32)-1)return;
+    const moving = !still && !document.documentElement.hasAttribute("data-flight");
+    if(moving)frame=requestAnimationFrame(draw);
+    if(moving&&now-previous<1000/(lite?24:32)-1)return;
     const dt=Math.min(.09,Math.max(0,(now-previous)/1000));
     previous=now;
     if(!still)clock+=dt;
@@ -158,7 +186,15 @@ export function sculpture(canvas) {
     gl.uniform1f(locations.finish,display);
     gl.uniform1f(locations.time,clock);
     gl.uniform4fv(locations.weights,weights);
+    gl.uniform1i(locations.threads,0);
     gl.drawElements(gl.TRIANGLES,triangles,gl.UNSIGNED_SHORT,0);
+    gl.enable(gl.BLEND);
+    gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
+    gl.depthMask(false);
+    gl.uniform1i(locations.threads,1);
+    gl.drawArrays(gl.POINTS,lite?560:0,112*(lite?18:28));
+    gl.depthMask(true);
+    gl.disable(gl.BLEND);
   }
   function wake(){
     cancelAnimationFrame(frame);previous=0;frame=requestAnimationFrame(draw);
@@ -175,6 +211,10 @@ export function sculpture(canvas) {
   }
   canvas.addEventListener("webglcontextlost",e=>{e.preventDefault();cancelAnimationFrame(frame)});
   canvas.addEventListener("webglcontextrestored",()=>{setup();resize()});
+  const modal=document.getElementById("modal");
+  const observer = new MutationObserver(wake);
+  if (modal) observer.observe(modal,{attributes:true,attributeFilter:["open"]});
+  observer.observe(document.documentElement,{attributes:true,attributeFilter:["data-flight"]});
   new ResizeObserver(resize).observe(canvas);
   new IntersectionObserver(([entry])=>{near=entry.isIntersecting;wake()}).observe(canvas);
   document.addEventListener("visibilitychange",wake);

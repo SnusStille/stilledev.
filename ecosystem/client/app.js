@@ -83,7 +83,7 @@ const $main = $("main"),
   panel = $("#panel"),
   notice = $("#notice");
 const links = $("#studio-links");
-const spin = orbit($("canvas"));
+const spin = orbit($("#environment canvas"));
 let mode = "chat",
   state,
   thread,
@@ -204,14 +204,22 @@ async function sync() {
   model = m.value;
   meter();
 }
+const count = n => n.toLocaleString("en-GB");
+function wallet() {
+  const { remaining, total, reset, rates } = state.credits;
+  const date = new Date(reset).toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" });
+  return '<div class="credit-wallet"><div><b>'+count(remaining)+' / '+count(total)+' credits</b>'+
+    '<span>'+(state.guest ? "Guest" : esc(state.tier))+' · Resets '+date+' at 00:00 UTC</span></div>'+
+    '<progress aria-label="Credits remaining" value="'+remaining+'" max="'+Math.max(1,total)+'"></progress>'+
+    '<div><span>Chat reply · '+rates.chat+' credit</span><span>Website draft · '+rates.build+' credits</span></div></div>';
+}
 function meter() {
-  const k = mode === "build" ? "builds" : "messages";
-  $("#meter").textContent = service()
-    ? "Free"
-    : Math.max(0, state.limits[k] - state.usage[k]) +
-      " " +
-      (k === "builds" ? "builds" : "replies") +
-      " left";
+  const { remaining, rates } = state.credits;
+  const cost = rates[mode];
+  const meter = $("#meter");
+  meter.textContent = service() ? "Free" : count(remaining)+" credits · "+cost+" per "+(mode==="build"?"draft":"reply");
+  meter.toggleAttribute("data-low", !service() && remaining < cost);
+  meter.title = "View plans and credits";
   const source = $("#source");
   if (source) source.textContent = state.models.find((x) => x.key === model)?.name || "No model enabled";
 }
@@ -385,11 +393,11 @@ function drawThread() {
   feed.scrollTop = feed.scrollHeight;
 }
 async function ask(prompt) {
+  if (Date.parse(state.credits.reset) <= Date.now()) await sync();
   if (!model) throw Error("No AI model is configured.");
   if (
     !service() &&
-    state.usage[mode === "build" ? "builds" : "messages"] >=
-      state.limits[mode === "build" ? "builds" : "messages"]
+    state.credits.remaining < state.credits.rates[mode]
   )
     return plans();
   const current = thread;
@@ -762,18 +770,18 @@ function startProject(){
 }
 function suggestPlan(){
   const dial=$("#draftCount"), n=Number(dial.value);
-  const pick=Object.keys(state.plans).find(k=>state.plans[k].builds>=n)||"Business";
-  $("#draftChoice").textContent=n+(n===1?" draft":" drafts")+" · "+pick;
+  const pick=Object.keys(state.plans).find(k=>state.plans[k].credits>=n)||"Business";
+  $("#draftChoice").textContent=count(n)+" credits · "+pick;
   dial.style.setProperty("--fill",100*(n-1)/(Number(dial.max)-1)+"%");
   all("[data-plan]").forEach(card=>card.toggleAttribute("data-match",card.dataset.plan===pick));
 }
 function plans(period = "month") {
   choice="";
-  const annual=period==="year", max=state.plans.Pro.builds+1;
+  const annual=period==="year", max=state.plans.Pro.credits+1;
   modal("Find your plan",
-    '<div class="plan-tuner"><div><label for="draftCount">Website drafts per month</label>'+
+    wallet()+'<div class="plan-tuner"><div><label for="draftCount">Monthly credit budget</label>'+
     '<output id="draftChoice" for="draftCount" aria-live="polite"></output></div>'+
-    '<input type="range" min="1" max="'+max+'" id="draftCount" value="'+Math.min(max,Math.max(1,(state.usage?.builds||0)+1))+'"/></div>'+
+    '<input type="range" min="1" max="'+max+'" id="draftCount" value="'+Math.min(max,Math.max(1,state.credits.used+state.credits.rates.build))+'"/></div>'+
     (state.plans.Plus.annual || state.plans.Pro.annual
       ? '<div class="row">'+button("period","Monthly","month",annual?"":"outline")+
       button("period","Annual","year",annual?"outline":"")+'</div>':"")+
@@ -781,7 +789,7 @@ function plans(period = "month") {
     Object.entries(state.plans).map(([name,p],i)=>{
       const price=annual?p.annual:p.price;
       const title=["Explore an idea","Build a first version","Iterate on projects","Plan with Oliver"][i];
-      const features=[p.messages+" replies",p.builds+" website drafts",(p.context/1000).toLocaleString("en")+"k characters of context",p.save&&"Save versions",p.export&&"Export code",p.files&&"Upload files"].filter(Boolean);
+      const features=[(p.context/1000).toLocaleString("en")+"k characters of context",p.save&&"Save versions",p.export&&"Export code",p.files&&"Upload files"].filter(Boolean);
       const hasTest=state.sandbox&&state.sandbox.status!=="canceled";
       const label=state.live?"Review plan":state.payments&&(!hosted||!annual)?"Test checkout":"Compare with Free";
       const cta=name==="Business"?button("quote","Request a quote","","plan-contact"):
@@ -792,9 +800,9 @@ function plans(period = "month") {
         price?button("buy",label,name+":"+period,"pill"):"<small>Not offered yet</small>";
       return '<div class="card" data-plan="'+name+'"><div class="plan-label">'+name+'<span>Best fit</span></div>'+planShape(i)+
         '<strong>'+(price===null?"Let’s talk":price+' kr <small>/ '+(annual?'year':'month')+'</small>')+'</strong>'+
-        '<div class="plan-use">'+title+'</div><ul>'+features.map(f=>'<li>'+f+'</li>').join("")+'</ul>'+cta+'</div>';
+        '<div class="plan-credit">'+count(p.credits)+' credits / month</div><div class="plan-use">'+title+'</div><ul>'+features.map(f=>'<li>'+f+'</li>').join("")+'</ul>'+cta+'</div>';
     }).join("")+'</div><p>'+(state.live?"Personal plans renew monthly until cancelled. Companies receive individual quotes.":state.payments?"Sandbox only. No real money is charged.":"Free is available today. Paid plans show example prices in SEK.")+
-    ' Limits reset on the first of each month (UTC). <a href="/legal/purchase">Purchase terms</a></p>',true);
+    ' Account credits reset on the first of each month (UTC). Unused credits do not roll over. <a href="/legal/purchase">Purchase terms</a></p>',true);
   $("#draftCount").oninput=suggestPlan;
   suggestPlan();
 }
@@ -809,7 +817,7 @@ function sandboxReceipt(pending=false){
     button("refresh-billing","Refresh status","","outline")+'</div>';
 }
 function billingStatus(pending){
-  if(state.sandbox || (!state.live && pending)) return sandboxReceipt(pending);
+  if(state.sandbox || (hosted && !state.live && pending && !state.billing)) return sandboxReceipt(pending);
   const b=state.billing;
   if(!b && !pending)return "<p>No subscription</p>";
   const labels={canceled:"Subscription cancelled",review:"Payment under review",incomplete:"Waiting for payment",incomplete_expired:"Checkout expired",past_due:"Payment overdue",unpaid:"Payment required",paused:"Subscription paused"};
@@ -831,7 +839,7 @@ function account(register = false, pending=false) {
         " · BudAI " +
         esc(state.tier) +
         "</p>" +
-        billingStatus(pending) +
+        wallet() + billingStatus(pending) +
         (state.billing
           ? button("portal", "Manage billing ↗", "", "outline")
           : "") +
@@ -967,12 +975,24 @@ function switchTool(next) {
     if (box.value) drafts.set(mode, box.value);
     else drafts.delete(mode);
   }
+  if (mode !== next && new URLSearchParams(location.search).get("mode") !== next)
+    history.pushState(null, "", "/ecosystem/?mode=" + next);
   change(next);
   box.value = drafts.get(next) || "";
   drafts.delete(next);
   box.dispatchEvent(new Event("input"));
   workspace.scrollTop = 0;
 }
+
+window.addEventListener("popstate", () => {
+  const next = new URLSearchParams(location.search).get("mode");
+  if (!state || !Object.hasOwn(products,next)) return;
+  if (abort || $(".send").disabled) {
+    history.replaceState(null, "", "/ecosystem/?mode=" + mode);
+    return;
+  }
+  switchTool(next);
+});
 
 function historyList() {
   modal(
@@ -1004,7 +1024,7 @@ function checkoutReview() {
   if (!state.payments || (hosted && period!=="month")) {
     const base=state.plans.Free;
     return modal("Free and "+tier, '<p>Monthly allowances for a registered account.</p><div class="compare-plan">'+
-      [["Replies",base.messages,p.messages],["Website drafts",base.builds,p.builds],["Saved versions",base.save,p.save],["File uploads",base.files,p.files],["ZIP export",base.export,p.export]].map(([key,l,r],i)=>
+      [["Credits",base.credits,p.credits],["Saved versions",base.save,p.save],["File uploads",base.files,p.files],["ZIP export",base.export,p.export]].map(([key,l,r],i)=>
         (i===0?'<div><b>Per month</b><b>Free</b><b>'+tier+'</b></div>':"")+
         '<div><span>'+key+'</span>'+[l,r].map(v=>'<span>'+(typeof v==="boolean"?(v?"Yes":"No"):esc(v))+'</span>').join("")+'</div>').join("")+
       '</div><p>'+tier+' is not available for purchase yet. You can continue on Free.</p>'+
@@ -1013,7 +1033,7 @@ function checkoutReview() {
   if(state.live){
     return modal("BudAI "+tier,
       '<div class="test-receipt"><small>Personal subscription</small><strong>'+money(p.price)+' / month</strong>'+
-      '<p>'+(state.tax==="inclusive"?"VAT included.":"Exempt from VAT.")+' '+p.messages+' replies and '+p.builds+' website drafts per month.</p></div>'+
+      '<p>'+(state.tax==="inclusive"?"VAT included.":"Exempt from VAT.")+' '+count(p.credits)+' credits per month.</p></div>'+
       (state.guest ? button("register","Create account or sign in","","pill"):
       '<form data-form="pay"><p>Pay '+money(p.price)+' today and every month until you cancel. Cancel in your account to stop the next renewal. You keep access through the paid period. <a href="/legal/purchase" target="_blank" rel="noopener">Purchase terms</a></p>'+
       check("personal","I am buying as a private individual.",true)+check("renew","I accept the purchase terms and monthly renewal.",true)+
@@ -1023,7 +1043,7 @@ function checkoutReview() {
   modal("Review BudAI "+tier,
     '<div class="test-receipt"><small>Stripe sandbox · '+(period==="month"?"Monthly":"Annual")+'</small>'+
       '<strong>'+money(period==="month"?p.price:p.annual)+' / '+period+'</strong>'+
-      '<p>'+p.messages+' replies and '+p.builds+' website drafts each month. No VAT is added. No real money changes hands.</p></div>'+
+      '<p>'+count(p.credits)+' credits each month. No VAT is added. No real money changes hands.</p></div>'+
       (state.guest?button("register","Create account or sign in","","pill"):
         '<form data-form="pay">'+
         (hosted?'':'<details><summary>Partner reference</summary>'+input("ref","Reference","text","","maxlength=28")+'</details>')+
@@ -1114,12 +1134,11 @@ function admin(data = ops, page = "overview") {
             x.id +
             '">' +
             input(
-              "messages",
-              "Extra messages this month",
+              "credits",
+              "Extra credits this month",
               "number",
-              x.credits?.messages || 0,
+              x.credits || 0,
             ) +
-            input("builds", "Extra builds", "number", x.credits?.builds || 0) +
             check("disabled", "Suspend account").replace(
               'checkbox"',
               'checkbox" ' + (x.disabled ? "checked" : ""),
@@ -1228,7 +1247,7 @@ async function act(a, id, el) {
   if (a === "info")
     return modal(
       "About BudAI",
-      "<p>BudAI is an independent Stilledev product for exploring ideas, creating working prototypes and getting help with projects. It can make mistakes; review generated work before using it.</p><p>Guest history expires after a day. Account history stays private until you delete it. Uploaded files are processed for one answer. A submitted enquiry is kept separately for up to 90 days. Never include passwords, confidential material or sensitive personal information. The owner dashboard has no private chat viewer.</p><p>Scan can check one public page and up to four same-site links. A report is stored for one hour, or with a conversation if you ask for help. Read the Legal pages for details about service providers and data processing.</p><p>Your usage resets " +
+      "<p>BudAI is an independent Stilledev product for exploring ideas, creating working prototypes and getting help with projects. It can make mistakes; review generated work before using it.</p><p>Guest history expires after a day. Account history stays private until you delete it. Uploaded files are processed for one answer. A submitted enquiry is kept separately for up to 90 days. Never include passwords, confidential material or sensitive personal information. The owner dashboard has no private chat viewer.</p><p>Scan can check one public page and up to four same-site links. A report is stored for one hour, or with a conversation if you ask for help. Read the Legal pages for details about service providers and data processing.</p><p>Your credits reset " +
         (state.guest ? "daily" : "monthly") +
         ' at midnight UTC.</p><a href="/legal/privacy">Privacy policy ↗</a>' +
         button("new", "Start over"),
@@ -1458,7 +1477,7 @@ async function submit(f) {
   if (action === "pay") {
     const [tier, period] = choice.split(":");
     location.assign(
-      (await request("checkout", { tier, period, ref: b.ref, renew:b.renew==="on", live:!!state.live, personal:b.personal==="on", total:state.plans[tier].price, tax:state.tax })).url,
+      (await request("checkout", { tier, period, ref: b.ref, renew:b.renew==="on", live:!!state.live, personal:b.personal==="on", total:state.plans[tier][period==="year"?"annual":"price"], credits:state.plans[tier].credits, tax:state.tax })).url,
     );
     return;
   }
@@ -1469,7 +1488,7 @@ async function submit(f) {
   }
   if (["partner", "settings", "user"].includes(action)) {
     if (action === "settings") b.config = updated(f, ops.config);
-    for (const key of ["eligible", "refund", "messages", "builds"])
+    for (const key of ["eligible", "refund", "credits"])
       if (key in b) b[key] = Number(b[key]);
     const result = await request("admin/" + action, b);
     await sync();
@@ -1599,6 +1618,7 @@ async function init() {
   if (params.has("billing")) {
     const pending=params.get("billing")==="return" && state.payments;
     account(false,pending);
+    if (params.get("billing")==="cancel") $("#error").textContent="Checkout cancelled. Your plan is unchanged.";
     if(pending&&!state.guest){
       for(const wait of [1300,2600,4200]){
         if(state.sandbox?.status==="active"||state.billing?.status==="active") break;

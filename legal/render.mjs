@@ -321,6 +321,8 @@ ${reviewMode ? '<meta name="robots" content="noindex, nofollow">\n<meta name="go
 <link rel="canonical" href="${origin + legalPath(lang, doc.slug)}">
 ${printable ? `<style>${styles}</style>` : `
 <meta name="robots" content="noindex">
+<link rel="stylesheet" href="/assets/css/stilledev-transitions.css?v=5">
+<script defer src="/assets/js/stilledev-page-transition.js?v=6"></script>
 <link rel="icon" href="/assets/meta/stilledev-icon.svg?v=8" type="image/svg+xml">
 <link rel="stylesheet" href="/assets/css/stilledev-scene-nav.css?v=2">
 <link rel="stylesheet" href="/assets/css/stilledev-preferences.css">

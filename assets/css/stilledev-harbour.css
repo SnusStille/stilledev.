@@ -229,3 +229,49 @@ body.studio-basic-mode .studio-atlas .atlas-controls .launch-chip:not([hidden]),
     @keyframes sky-drift {to {transform:rotate(-2deg) translateX(4%);opacity:.42}}
     @keyframes tide-ripple {to {transform:translate(1%,6%) scale(1.14,.86);opacity:.16}}
 }
+
+/* The Signal — a travelling wave, suspended above the river. */
+.studio-atlas .stille-core .core-orbit {
+    inset:4%;border:1px solid #abeaff26;box-shadow:none;background:none;
+    transform:translateZ(-32px) rotateZ(-31deg) rotateX(49deg) scale(1.21);
+}
+.stille-core .core-orbit::before {opacity:.48}
+.stille-core .tide-orbit {transform:rotateZ(-31deg) rotateX(77deg) scale(1.16)}
+.studio-atlas .stille-core img {transform:translateZ(6px) scale(1.01);filter:drop-shadow(0 21px 20px #00091066)}
+.studio-atlas .stille-core canvas {transform:translateZ(20px) scale(1.25)}
+.signal-light {
+    position:absolute;inset:30%;border-radius:50%;transform:translateZ(18px);
+    background:radial-gradient(circle,#fff 0%,#ebffff 5%,#96fff7ad 13%,#53e4e53b 36%,transparent 69%);
+    mix-blend-mode:screen;
+}
+.signal-light::before,.signal-light::after,.signal-mini::after {
+    content:"";position:absolute;inset:15%;border-radius:50%;opacity:0;
+    border:1px solid #aeffe6;box-shadow:0 0 17px #68efffcc,inset 0 0 12px #68efff66;
+}
+.signal-light::after {border:none;box-shadow:none;background:url(/assets/meta/stilledev.svg) center/contain no-repeat}
+.stilledev-conversation[data-mode="private"] .channel-portrait,.signal-mini {display:none}
+.stilledev-conversation[data-mode="private"] .signal-mini {
+    display:block;position:relative;width:58px;aspect-ratio:1;flex:none;
+    background:url(/assets/meta/signal.webp) center/contain no-repeat;
+}
+.stilledev-conversation[data-mode="private"] {--accent:#acfeed;background:radial-gradient(ellipse at 90% -25%,#194359,transparent 58%),#081317}
+[data-signal="sent"] .signal-mini {background-image:url(/assets/meta/stilledev.svg)}
+[data-signal="listen"] .signal-mini {filter:drop-shadow(0 0 11px #7ce8f8a6)}
+@media(prefers-reduced-motion:no-preference) {
+    [data-tide] .stille-core img {animation:signal-hover 9s ease-in-out infinite alternate}
+    [data-tide] .signal-light {animation:signal-breathe 3s ease-in-out infinite alternate}
+    [data-signal="listen"] .signal-mini {animation:signal-listen 1.3s ease-out both}
+    [data-signal="listen"] .signal-mini::after {animation:signal-gather 1.15s ease-out both;border-style:dotted;border-width:2px}
+    [data-signal="sending"] :is(.signal-light,.signal-mini)::before,
+    [data-signal="sending"] .signal-mini::after {animation:signal-send 1.1s ease-out infinite}
+    [data-signal="sent"] .signal-light::before,[data-signal="sent"] .signal-mini::after {animation:signal-send 1.5s ease-out both}
+    [data-signal="sent"] .signal-light::after {animation:signal-received 2.3s ease-in-out both}
+    .stille-core[data-signal="sent"] img {animation:signal-release 2.3s ease-in-out both}
+}
+@keyframes signal-hover {from{translate:0 -1%;rotate:-4deg}to{translate:0 1.5%;rotate:5deg}}
+@keyframes signal-breathe {from{scale:.86;opacity:.73}to{scale:1.26;opacity:1}}
+@keyframes signal-listen {50%{rotate:-18deg;scale:1.15}}
+@keyframes signal-gather {from{scale:2;opacity:0}45%{opacity:1}to{scale:.35;opacity:0}}
+@keyframes signal-send {from{scale:.1;opacity:0}22%{opacity:1}to{scale:3.5;opacity:0}}
+@keyframes signal-received {0%,100%{opacity:0;scale:.35}35%,72%{opacity:1;scale:1.65}}
+@keyframes signal-release {35%,72%{opacity:.08;scale:1.15}}

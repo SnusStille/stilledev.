@@ -168,7 +168,7 @@ onBeforeUnmount(() => {
 .label,.actions,.stages,.playback{display:flex;align-items:center;gap:18px;font:400 12px/1.4 var(--mono);letter-spacing:.08em;text-transform:uppercase}
 .label{color:var(--mist);gap:12px}
 .label i{display:block;width:6px;height:6px;background:var(--mist);border-radius:50%;box-shadow:0 0 0 4px #a4ffea22,0 0 16px #91ffdc}
-h1{font:var(--font-weight-bold) clamp(60px,8.35vw,158px)/.93 var(--font-studio);letter-spacing:-.05em;margin:24px 0}
+h1{font:var(--font-weight-bold) clamp(44px,6.35vw,136px)/.93 var(--font-studio);letter-spacing:-.05em;margin:24px 0}
 h1 span,.stages button[aria-pressed=true],button:hover{color:var(--mist)}
 .lead,.process p{font:var(--font-weight-light) clamp(16px,1.3vw,22px)/1.55 var(--font-studio);color:#c0d0d5;max-width:39ch;text-wrap:pretty}
 .actions{margin-top:30px;flex-wrap:wrap;gap:12px 24px}
@@ -195,7 +195,7 @@ button,.start{background:none;border:0;color:inherit;cursor:pointer;font:inherit
  .studio-hero{grid-template-columns:1fr;padding:94px 6vw 28px}
  .instrument{grid-row:1;width:min(64vw,30vh);justify-self:center}
  .playback{right:-9vw;bottom:5%}
- h1{font-size:clamp(50px,14vw,82px);margin:14px 0}
+ h1{font-size:clamp(34px,12.6vw,82px);margin:14px 0}
  .label{margin-top:14px;font-size:10px}
  .lead{max-width:50ch}
  .actions{margin-top:18px;font-size:11px;gap:12px}
