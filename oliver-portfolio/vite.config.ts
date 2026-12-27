@@ -3,21 +3,7 @@ import { defineConfig } from "vite";
 import vue from "@vitejs/plugin-vue";
 import glsl from "vite-plugin-glsl";
 
-// Include the landing renderer's actual loading shader. Resolve Hydra's
-// compile-time includes here so Labs never has to boot the landing engine.
-const sources = readFileSync(new URL("../assets/shaders/compiled.vs", import.meta.url), "utf8").split("{@}");
-function shader(name:string):string {
-  const index=sources.indexOf(name);
-  if (index<0 || !sources[index+1]) throw new Error("Missing studio shader "+name);
-  return sources[index+1]!;
-}
-const loader=shader("LoaderBGShader.glsl").split("#!SHADER: Fragment")[1]!
-  .replace(/#require\(([^)]+)\)/g, (_,name:string)=>shader(name))
-  .replace(/#test Device.mobile[\s\S]*?#endtest/g, "")
-  .replace(/#test !Device.mobile|#endtest/g, "");
-
 export default defineConfig({
-  define: { __LANDING_LOADER__:JSON.stringify(loader) },
   base: "/oliver-profile/",
   plugins: [
     vue(),

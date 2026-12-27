@@ -52,20 +52,23 @@
             default: return [.95*sin(a)+.16*b,1.8*u-.9,.53*cos(a)+b*.42];
         }
     }
-    let previous = location.href, raf = 0, canvas, ctx, ghost, lastCard, lastOrigin;
+    let previous = location.href, raf = 0, expiry = 0, canvas, ctx, ghost, lastCard, lastOrigin;
     let lastIndex = window.navigation?.currentEntry?.index;
     let interrupted = false;
     const blocked = () => document.hidden || reduced.matches || navigator.connection?.saveData ||
         root.hasAttribute("data-prelaunch-veil") || root.hasAttribute("data-prelaunch-hold");
     function clear() {
+        clearTimeout(expiry);
         cancelAnimationFrame(raf);
         raf = 0;
         ghost?.remove();
         ghost = null;
+        canvas?.getAnimations().forEach(animation => animation.cancel());
         canvas?.remove();
         root.removeAttribute("data-flight");
     }
     function expand(card, back) {
+        if (!document.body || back) return;
         ghost = document.createElement("img");
         ghost.src = card.src;
         ghost.alt = "";
@@ -75,24 +78,27 @@
         const h = w*box.height/box.width;
         const dx = box.x+box.width/2-innerWidth/2;
         const dy = box.y+box.height/2-innerHeight/2;
-        ghost.width = w;
-        ghost.height = h;
+        ghost.style.width = w+"px";
+        ghost.style.height = h+"px";
         document.body.append(ghost);
         ghost.animate([
             {transform:"translate(-50%, -50%) translate("+dx+"px,"+dy+"px) scale("+box.width/w+")",opacity:1,borderRadius:"26px"},
             {opacity:.94,offset:.46},
             {transform:"translate(-50%, -50%) perspective(900px) rotateX(7deg) scale(1.13)",opacity:0,borderRadius:0}
-        ], {duration:705, easing:"cubic-bezier(.27,.04,.16,1)", direction:back?"reverse":"normal",fill:"both"});
+        ], {duration:520, easing:"cubic-bezier(.27,.04,.16,1)", fill:"both"});
     }
-    function travel(from, to, back = false, small = false) {
+    function travel(from, to, back = false, small = false, stage = "local") {
         const overlap = !!raf;
         clear();
-        if (blocked() || !document.body || !tint[to] || !tint[from]) return;
+        if (blocked() || !Element.prototype.animate || !tint[to] || !tint[from]) return;
         const short = small || (from === "legal" && to === "legal");
         const lite = compact.matches || navigator.deviceMemory <= 2 || navigator.hardwareConcurrency <= 2 || interrupted;
-        const duration = short ? 390 : lite ? 740 : 930;
-        const origin = lastOrigin && performance.now()-lastOrigin.time<850 ? lastOrigin : null;
-        if (lastCard && !short && ((origin && origin.card) || (back && to==="labs" && lastCard.path===location.pathname))) expand(lastCard,back);
+        const leaving = stage === "exit";
+        const entering = stage === "entry";
+        const duration = leaving ? 1050 : short ? 255 : entering ? (lite ? 440 : 590) : lite ? 460 : 610;
+        const origin = lastOrigin && performance.now()-lastOrigin.time<350 ? lastOrigin : null;
+        if (lastCard && !short && origin?.card && !back && !leaving) expand(lastCard,back);
+        lastCard = null;
         lastOrigin = null;
         canvas ||= document.createElement("canvas");
         ctx ||= canvas.getContext("2d",{alpha:true});
@@ -100,12 +106,15 @@
         canvas.className = "stille-flight";
         canvas.setAttribute("aria-hidden","true");
         root.dataset.flight = to;
-        document.body.append(canvas);
-        const scale = min(devicePixelRatio,1.5,Math.sqrt((lite?340000:820000)/(innerWidth*innerHeight)));
+        // This script runs in the head. Draw before the incoming document
+        // has any visible content, even on a cold load with slow modules.
+        (document.body || root).append(canvas);
+        expiry = setTimeout(clear, duration + 900);
+        const scale = min(devicePixelRatio,1.5,Math.sqrt((lite?260000:630000)/(innerWidth*innerHeight)));
         const w = canvas.width = Math.round(innerWidth*scale);
         const h = canvas.height = Math.round(innerHeight*scale);
         const size = min(w,h)*.42;
-        const rows = lite ? 12 : 22, cols = lite ? 28 : 52;
+        const rows = lite ? 10 : 18, cols = lite ? 24 : 44;
         const nodes = [];
         for (let i=0; i<=rows; i++) for (let j=0; j<=cols; j++) {
             const u=j/cols, v=i/rows;
@@ -129,22 +138,34 @@
         brush.fillRect(0,0,wash.width,wash.height);
         const focal = to==="contact" ? (compact.matches ? [.5,.32] : [.7,.49]) :
             to==="intelligence" ? [.5,.26] : [.5,.5];
-        let began, last, late=0;
+        // On arrival opacity only decreases. The compositor keeps dissolving
+        // the surface while a heavy WebGL scene compiles on the main thread.
+        const level = short ? .19 : overlap ? .58 : entering ? 1 : .76;
+        const fade = canvas.animate(leaving ? [
+            {opacity:0}, {opacity:.96,offset:.21}, {opacity:.94,offset:.7}, {opacity:0}
+        ] : [{opacity:level}, {opacity:level*.78,offset:.24}, {opacity:0}],
+            {duration,fill:"forwards",easing:"linear"});
+        // Use the animation clock for BOTH geometry and opacity. Startup
+        // compilation may hold the first composition for several frames.
+        fade.onfinish = () => { if (fade.playState === "finished") clear(); };
+        let last, late=0;
         function draw(now) {
-            began ??= now;
-            const t = min(1,(now-began)/duration);
-            if (t>=1 || blocked()) { clear(); return; }
-            if (last && now-last>52 && ++late>=3) interrupted = true;
+            const t = min(1,max(0,(fade.currentTime || 0)/duration));
+            if (blocked()) { clear(); return; }
+            if (t>=1) return;
+            if (last && now-last>48 && ++late>=2) interrupted = true;
+            if (late >= 3 && !leaving) return; // Finish the compositor fade without more raster work.
             last = now;
-            const p = ease(t), light = sin(Math.PI*t)**1.25;
+            const phase = leaving ? .4*min(1,t*3) : entering ? .4+.6*t : t;
+            const p = ease(phase), light = .55+.45*sin(Math.PI*phase);
             const f = back ? 1-p : p;
             const cx = w*mix(origin?.x??.5,focal[0],p);
             const cy = h*mix(origin?.y??.5,focal[1],p);
             const turn = (.5-f)*(short ? .24 : 1.55);
             const roll = mix(from==="contact"?-.54:.17,to==="contact"?-.54:to==="legal" ? .06 : -.31,p);
             const cr = cos(roll), sr = sin(roll), ca = cos(turn), sa = sin(turn);
-            ctx.clearRect(0,0,w,h);
-            ctx.globalAlpha = light*(short ? .12 : overlap ? .52 : .86);
+            if (short) ctx.clearRect(0,0,w,h);
+            ctx.globalAlpha = short ? .42 : 1;
             ctx.drawImage(wash,0,0,w,h);
             ctx.globalAlpha = light*(short ? .32 : 1);
             const lens = short ? 3.6 : 5.2-4.25*f;
@@ -186,15 +207,15 @@
             }
             raf = requestAnimationFrame(draw);
         }
-        raf = requestAnimationFrame(draw);
+        draw(performance.now());
     }
-    function route(href, back) {
+    function route(href, back, stage = "local") {
         const before = new URL(previous), next = new URL(href);
         previous = href;
         if (next.origin !== location.origin || before.origin !== next.origin) return;
         const from = destination(before), to = destination(next);
         if (before.pathname === next.pathname && from===to) return;
-        travel(from,to,back, next.pathname===before.pathname && next.pathname.startsWith("/ecosystem"));
+        travel(from,to,back, next.pathname===before.pathname && next.pathname.startsWith("/ecosystem"), stage);
     }
     function sync() {
         const index = window.navigation?.currentEntry?.index;
@@ -207,55 +228,67 @@
     for (const name of ["popstate","hashchange","route-change","stilledev-project-change","stilledev-legal-content"])
         window.addEventListener(name,sync);
     window.addEventListener("stilledev-scene-ready",() => {
-        let open = window.StilledevContact?.isOpen();
-        let project;
+        let open = !!window.StilledevContact?.isOpen();
+        let project = window.AppState?.get?.("Work/project");
+        const recent = () => lastOrigin && performance.now()-lastOrigin.time<250;
         window.AppState?.bind("ViewController/contact",value => {
-            if (!!value===!!open) return;
+            if (!!value===open) return;
             open = !!value;
-            if (destination(location.href)!=="legal" && !raf) travel(open?"home":"contact",open?"contact":"home",!open);
+            if (recent() && !raf) travel(open?"home":"contact",open?"contact":"home",!open);
         });
         window.AppState?.bind("Work/project",data => {
             if (!!data===!!project) return;
             project = data;
-            if (!raf) travel(data?"gallery":destination(previous),data?destination("/work/"+data.perma):"gallery",!data);
+            if (recent() && !raf) travel(data?"gallery":destination(previous),data?destination("/work/"+data.perma):"gallery",!data);
         });
     });
     document.addEventListener("click",event => {
         if (event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
         const link = event.target.closest?.("a,button");
-        if (!link || link.target==="_blank" || link.hasAttribute("download")) return;
+        if (!link || (link.target && link.target !== "_self") || link.hasAttribute("download")) return;
         const img = link.querySelector(".preview-card-image");
         const box = (img||link).getBoundingClientRect();
         lastOrigin = {x:(box.x+box.width/2)/innerWidth,y:(box.y+box.height/2)/innerHeight,time:performance.now(),card:!!img};
         if (img?.naturalWidth && box.width) lastCard={box,src:img.currentSrc,path:location.pathname};
     },true);
-    let arrived = false;
-    function arrive() {
-        if (arrived || !document.body) return;
-        const nav = window.navigation;
-        const activation = nav?.activation;
-        if (activation?.navigationType==="reload" || performance.getEntriesByType("navigation")[0]?.type==="reload") return;
-        // A no-referrer policy can hide the source even within the same site.
-        // Leave it opaque. We can still animate a journey into the destination.
+    // Never hold a link, rewrite a URL or run a second animation at load.
+    // The browser decides if this is a document change or a router update.
+    function depart(url, back) {
+        const to = new URL(url, location.href);
+        if (to.origin !== location.origin || to.pathname === location.pathname ||
+            !/^\/(?:$|legal(?:\/|$)|work(?:\/|$)|oliver-stille(?:\/|$)|oliver-profile\/studio\/|ecosystem(?:\/|$))/.test(to.pathname)) return;
+        travel(destination(location.href),destination(to),back,false,"exit");
+    }
+    const nav = window.navigation;
+    if (nav) nav.addEventListener("navigate", event => {
+        if (event.destination.sameDocument || event.downloadRequest != null || event.formData ||
+            event.navigationType==="reload" || event.defaultPrevented) return;
+        depart(event.destination.url,event.destination.index>=0 && event.destination.index<lastIndex);
+        event.signal.addEventListener("abort",clear,{once:true});
+    });
+    else window.addEventListener("click",event => {
+        const a = event.target.closest?.("a[href]");
+        if (!a || event.defaultPrevented || event.button || event.metaKey || event.ctrlKey ||
+            event.shiftKey || event.altKey || a.hasAttribute("download") || (a.target && a.target!=="_self")) return;
+        depart(a.href,false);
+    });
+    window.addEventListener("pagehide",clear);
+    window.addEventListener("pageshow",event => {
+        if (event.persisted) { clear(); previous = location.href; lastIndex = nav?.currentEntry?.index; }
+    });
+    document.addEventListener("visibilitychange",()=>{ if (document.hidden) clear(); });
+    reduced.addEventListener("change",clear);
+    const activation = nav?.activation;
+    const type = performance.getEntriesByType("navigation")[0]?.type;
+    if (type !== "reload" && activation?.navigationType !== "reload" && document.readyState === "loading") {
         const index = activation?.entry?.index;
         const prior = activation?.from || nav?.entries().find(item=>item.index===index-1);
         const source = prior?.url || document.referrer;
-        if (!source && !prior) return;
-        arrived = true;
-        lastIndex = index;
         if (source) {
             previous = source;
-            route(location.href,prior?.index>index);
-        } else {
-            travel("home",destination(location.href),prior.index>index);
+            route(location.href, prior?.index>index, "entry");
+        } else if (prior) {
+            travel("home",destination(location.href),prior.index>index,false,"entry");
         }
     }
-    window.addEventListener("pageswap",() => { arrived=false; clear(); });
-    window.addEventListener("pagereveal",arrive);
-    window.addEventListener("pageshow",event => { if (event.persisted) arrive(); });
-    // Cold documents can fire pagereveal while deferred scripts are loading.
-    arrive();
-    window.addEventListener("pagehide",() => { arrived=false; clear(); });
-    document.addEventListener("visibilitychange",()=>{ if (document.hidden) clear(); });
-    reduced.addEventListener("change",clear);
 })();

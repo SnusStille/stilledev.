@@ -148,7 +148,7 @@ onBeforeUnmount(() => {
 <template>
   <section class="directions" id="style-studio" ref="section" aria-labelledby="direction-title">
     <div class="copy">
-      <small>#2　/　{{ german ? 'Stil wählen' : 'Art direction' }}</small>
+      <small>02　/　{{ german ? 'Stil wählen' : 'Art direction' }}</small>
       <h2 id="direction-title">{{ german ? "Dein Stil" : "Find your look" }}<span>.</span></h2>
       <div class="options" role="group" :aria-label="german ? 'Stilrichtung' : 'Design direction'">
         <button v-for="(sample,i) in directions" :key="sample.id" type="button" :aria-pressed="selected === i" @click="selectDirection(i)">
@@ -186,7 +186,7 @@ onBeforeUnmount(() => {
                 <div class="object"><i v-for="n in 35" :key="n" :style="{ '--n': n }"></i></div>
                 <div class="mast">{{ panel.caption }}<i></i></div>
                 <strong>{{ panel.title }}<sup>✳</sup></strong>
-                <div class="mini">{{ panel.sub }}<span>01 — 03</span></div>
+                <div class="mini">{{ panel.sub }}<span>0{{ directions.findIndex(d => d.id === panel.id)+1 }} — 03</span></div>
               </div>
             </div>
           </div>

@@ -9,16 +9,16 @@
     <meta name="referrer" content="no-referrer" />
     <meta name="robots" content="noindex,nofollow" />
     <meta name="theme-color" content="#060d12" />
-    <link rel="stylesheet" href="/assets/css/stilledev-transitions.css?v=5">
-<script defer src="/assets/js/stilledev-page-transition.js?v=6"></script>
+    <link rel="stylesheet" href="/assets/css/stilledev-transitions.css?v=6">
+<script src="/assets/js/stilledev-page-transition.js?v=7"></script>
 <link rel="icon" href="/assets/meta/stilledev-icon.svg" />
     <title>BudAI — Stilledev</title>
     <link rel="stylesheet" href="/oliver-profile/studio/atmosphere.css" />
-    <link rel="stylesheet" href="/ecosystem/style.css?v=5" />
+    <link rel="stylesheet" href="/ecosystem/style.css?v=6" />
     <script src="/assets/js/stilledev-preferences.js" defer></script>
     <script src="/assets/js/stilledev-music.js?v=8" defer></script>
-    <script type="module" src="/ecosystem/app.js?v=5"></script>
-    <link rel="stylesheet" href="/assets/css/stilledev-menu.css?v=1">
+    <script type="module" src="/ecosystem/app.js?v=6"></script>
+    <link rel="stylesheet" href="/assets/css/stilledev-menu.css?v=2">
     <script defer src="/assets/js/stilledev-menu.js?v=1"></script>
   </head>
   <body data-audio-surface="workspace">
@@ -32,14 +32,15 @@
           <a href="/"><i data-icon="bud"></i>Home</a>
           <a href="/oliver-stille"><i data-icon="layers"></i>Labs</a>
           <hr>
-          <button data-go="chat"><i data-icon="bud"></i>BudAI</button>
-          <button data-go="custom"><i data-icon="code"></i>Custom Development</button>
-          <button data-go="quick"><i data-icon="settings"></i>Quick Fixes</button>
-          <a href="/oliver-stille/project/launch-check"><i data-icon="next"></i>Launch Check</a>
+          <button data-project="01" data-go="chat"><i data-icon="bud"></i>BudAI</button>
+          <button data-project="02" data-go="custom"><i data-icon="code"></i>Custom Development</button>
+          <button data-project="03" data-go="quick"><i data-icon="settings"></i>Quick Fixes</button>
+          <a data-project="04" href="/oliver-stille/project/launch-check"><i data-icon="next"></i>Launch Check</a>
+          <a data-project="05" href="/oliver-stille/project/stillemaklarna">StilleMäklarna</a>
           <hr>
           <button data-do="plans"><i data-icon="layers"></i>Plans</button>
           <button type="button" data-document-music aria-label="Toggle music" title="THANK GOD · Travis Scott" aria-pressed="false"><span data-sound-wave aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>Music<span class="music-state" aria-hidden="true"></span></button>
-          <a href="/#contact"><i data-icon="next"></i>Contact</a>
+          <a href="/?contact=1"><i data-icon="next"></i>Contact</a>
         </nav>
       </div>
       <div class="account">
@@ -63,21 +64,9 @@
         aria-label="Conversation history"
         title="History"
       ></button>
-      <button
-        data-do="build"
-        data-icon="code"
-        aria-label="Website builder"
-        title="Website builder"
-      ></button>
-      <button
-        data-do="plans"
-        data-icon="layers"
-        aria-label="View subscription plans"
-        title="Plans"
-      ></button>
       <span></span
       ><button
-        data-do="ops"
+        data-do="ops" hidden
         data-icon="settings"
         title="Playground admin"
         aria-label="Playground admin"
@@ -90,7 +79,7 @@
       ></button>
     </aside>
     <main id="main">
-      <div id="environment"><canvas aria-hidden="true"></canvas></div>
+      <div id="environment"><div class="orbit-depth" aria-hidden="true"></div><canvas aria-hidden="true"></canvas></div>
       <button id="finish" type="button" aria-label="Change sculpture finish" title="Change sculpture finish" hidden><span aria-live="polite"></span></button>
       <section id="workspace">
         <div id="intro">
@@ -124,9 +113,6 @@
                 accept=".txt,.md,.css,.js,.html,.json,.png,.webp,.jpg,.jpeg"
                 hidden
               />
-              <button id="build" type="button" data-do="build">
-                <i data-icon="code"></i> Build
-              </button>
               <select aria-label="Model" id="model"></select>
               <button type="button" data-do="plans" id="meter" aria-live="polite"></button
               ><button
@@ -160,7 +146,7 @@
       <span class="workspace-footer-copyright">© 2026 Stilledev. All rights reserved.</span>
       <button
         class="mobile"
-        data-do="ops"
+        data-do="ops" hidden
         data-icon="settings"
         aria-label="Playground admin"
       ></button>

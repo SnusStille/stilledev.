@@ -58,7 +58,7 @@
         pending = setTimeout(() => {
             ready = true;
             update();
-        }, reduced.matches ? 0 : 680);
+        }, reduced.matches ? 0 : 140);
     }
     function neutral() {
         cancelAnimationFrame(tilt);

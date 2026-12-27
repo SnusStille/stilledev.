@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { projectNumber } from "../../../content/projects";
 import Link from "../../../components/Link.vue";
 import Notch from "../../../components/Notch.vue";
 import ArrowRightLong from "../../../components/icons/ArrowRightLong.vue";
@@ -78,7 +79,7 @@ onUnmounted(() => {
     <div class="preview-card-content">
       <div class="preview-card-copys">
         <h3 class="preview-card-title">{{ props.preview.title }}</h3>
-        <p class="preview-card-description">{{ props.preview.description }}</p>
+        <p class="preview-card-description">{{ projectNumber(props.preview.slug) }}　/　{{ props.preview.description }}</p>
       </div>
     </div>
   </Link>

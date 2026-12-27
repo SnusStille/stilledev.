@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { projectNumber } from "../../../content/projects";
 import ArrowRight from "../../../components/icons/ArrowRight.vue";
 import { t } from "../../../i18n/utils/translate";
 
@@ -13,7 +14,7 @@ const { project } = defineProps<{
   <div class="next-project children-unclickable" data-hoversound="hover">
     <img :src="project.thumbnail" :alt="project.title" class="next-project-image" loading="lazy" decoding="async" />
     <div class="next-project-content">
-      <p class="next-project-prefix">{{ t("next-project") }}:</p>
+      <p class="next-project-prefix">{{ projectNumber(project.slug) }}　/　{{ t("next-project") }}</p>
       <h3 class="next-project-title">{{ project.title }}</h3>
     </div>
     <ArrowRight class="next-project-arrow" />

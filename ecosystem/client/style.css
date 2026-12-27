@@ -351,19 +351,10 @@ textarea {
   font-size: 13px;
   border-radius: 32px;
 }
-#build,
 .attach,
 #model {
   border: 1px solid var(--edge);
   color: #ccdbdf;
-}
-#build {
-  gap: 7px;
-  padding: 8px 14px;
-}
-#build[aria-pressed="true"] {
-  color: var(--ice);
-  border-color: #a5f2e366;
 }
 #model {
   padding: 7px 10px;
@@ -919,14 +910,6 @@ main.results #workspace {
     padding: 8px 5px;
     max-width: 85px;
   }
-  #build {
-    padding: 8px;
-    font-size: 12px;
-    gap: 4px;
-  }
-  #build svg {
-    width: 15px;
-  }
   .attach {
     width: 33px;
     height: 33px;
@@ -1054,12 +1037,6 @@ main.results #workspace {
 @media (max-width: 375px) {
   #model {
     max-width: 62px;
-  }
-  #build {
-    padding: 7px;
-  }
-  #build svg {
-    display: none;
   }
   #meter {
     max-width: 50px;
@@ -1575,3 +1552,112 @@ main.active #finish {display:none}
   .credit-wallet {font-size:12px}
   #panel .plan-options .card[data-match]{order:initial}
 }
+
+/* The studio light is confined to the sculpture, behind the text and tools. */
+#environment .orbit-depth {
+  position:absolute;left:50%;top:48%;width:min(88vw,1000px);height:92%;
+  translate:-50% -50%;pointer-events:none;
+  background:radial-gradient(ellipse at 38% 52%,#00988733,transparent 44%),
+    radial-gradient(ellipse at 64% 40%,#4c6eca33,transparent 42%);
+}
+.orbit-depth::before,.orbit-depth::after {
+  content:"";position:absolute;inset:23% 16%;border-radius:100%;
+  border:1px solid #9ed9fd27;transform:rotate(12deg);
+  mask-image:linear-gradient(90deg,black,transparent 42%,transparent 55%,black)
+}
+.orbit-depth::after {inset:12% 25%;transform:rotate(-25deg);border-color:#64e3c536}
+#composer {background:linear-gradient(120deg,#10252c,#0b1720 76%);border-color:#98d8da52;box-shadow:0 20px 60px #01070c66,inset 0 1px #cffbff08;
+  transition:border-color .22s,box-shadow .3s}
+#composer:focus-within {box-shadow:0 16px 54px #001a2170,0 0 0 3px #8df9e70d;border-color:#94e6d9a1}
+#meter {display:flex;align-items:center;gap:8px;max-width:none;text-align:left}
+#meter::before {content:"";flex:none;width:8px;height:8px;rotate:45deg;border:1px solid currentColor;
+  border-radius:3px;background:#a5f2e324;box-shadow:0 0 12px #a5f2e344}
+#suggest button {background:#0b191ebd}
+#suggest button svg {flex:none}
+#rail button:is(:hover,:focus-visible) {background:#9dfde813;color:#c3fff4}
+@media(min-width:761px) {
+  #rail {background:#0a1a1f99;border:1px solid #b6ecff14;padding:6px;border-radius:32px;
+    left:max(14px,2.1vw);bottom:auto;top:calc(50% + 15px);transform:translateY(-50%)}
+  #rail span {flex:none;height:1px;background:#b6ecff22;width:24px;margin:3px auto}
+  #rail button:first-child {margin:0;background:#a5f2e318}
+}
+@media(max-width:520px) {
+  #meter {font-size:11px;gap:5px;max-width:138px;min-width:0}
+  #meter::before {width:6px;height:6px}
+  .orbit-depth::before {inset:23% 4%}
+  .orbit-depth::after {inset:14% 12%}
+}
+
+/* Owner workspace */
+dialog:has(.ops-layout) {width:min(985px,96vw);border:1px solid #8fc7c436;border-radius:26px;
+  background:radial-gradient(ellipse at 85% 0%,#132930,transparent 59%),#081318}
+#panel:has(.ops-layout) {padding:0}
+#panel:has(.ops-layout)>.line {margin:0;padding:19px 28px;border-bottom:1px solid #b8fffc17;justify-content:space-between}
+#panel:has(.ops-layout) h2 {font-size:23px;letter-spacing:-.035em;display:flex;align-items:center;gap:11px}
+#panel:has(.ops-layout) h2::before {content:"";width:31px;height:31px;background:url(/assets/meta/stilledev.svg) center/contain no-repeat}
+.ops-layout {display:grid;grid-template-columns:182px minmax(0,1fr);min-height:min(480px,65dvh)}
+.ops-tabs {align-items:stretch;flex-direction:column;gap:5px;border-right:1px solid #b8fffc17;
+  margin:0;padding:25px 12px;overflow:visible}
+.ops-tabs button {display:flex;gap:11px;text-align:left;justify-content:flex-start;padding:12px 14px;border-radius:13px;font-size:14px}
+.ops-tabs button.selected {background:#1b393a;color:#acffe9}
+.ops-tabs button svg,.ops-metrics svg {width:17px;height:17px;flex:none}
+.ops-content {min-width:0;padding:26px clamp(18px,3vw,34px) 28px}
+.ops-content h3 {margin:0 0 18px;font-size:26px;letter-spacing:-.045em;font-weight:450}
+.ops-usage {position:relative;isolation:isolate;display:flex;align-items:center;gap:clamp(16px,2.5vw,32px);overflow:hidden;
+  padding:24px;border-radius:21px;border:1px solid #94eed832;background:radial-gradient(ellipse at 90% 30%,#303f688c,transparent 63%),linear-gradient(120deg,#143a3b,#11212d)}
+.ops-usage::before,.ops-usage::after {content:"";width:90%;height:100%;position:absolute;
+  right:-30%;border-radius:100%;border:1px solid #93f4ff33;rotate:-20deg;z-index:-1}
+.ops-usage::after {rotate:19deg;right:-33%;border-color:#9bd7ff26}
+.ops-orb {position:relative;flex:none;display:grid;place-items:center;width:clamp(90px,9vw,108px);aspect-ratio:1;border-radius:50%;
+  background:conic-gradient(#9af5d9 var(--chat),#97adff 0)}
+.ops-orb[data-empty=true] {background:#91dace2b}
+.ops-orb::before {content:"";position:absolute;inset:7px;border-radius:inherit;background:#10252c;box-shadow:0 0 18px #65ebd12b}
+.ops-orb svg {position:relative;width:49%;height:49%;color:#befef1;stroke-width:1.1}
+.ops-usage small,.ops-metrics small {font-size:13px;color:#b5cfce;letter-spacing:.01em}
+.ops-usage strong {display:block;font-weight:420;font-size:clamp(34px,4vw,47px);letter-spacing:-.06em;line-height:1.15;margin:3px 0 9px;overflow-wrap:anywhere}
+.ops-split,.ops-split span {display:flex;align-items:center;flex-wrap:wrap;gap:7px;font-size:12px;color:#bfd6d8}
+.ops-split {gap:6px 16px}
+.ops-split span::before {content:"";width:7px;height:7px;border-radius:50%;background:#9af5d9}
+.ops-split span+span::before {background:#97adff}
+.ops-split b {color:#ebffff;font-weight:550}
+.ops-status {margin-left:auto;display:grid;justify-items:end;gap:12px}
+.ops-status span {font:12px Inter,sans-serif;background:#06151d66;border:1px solid #b8dffa40;border-radius:26px;padding:8px 12px}
+.ops-status small {font-size:11px}
+.ops-metrics {grid-template-columns:repeat(3,minmax(0,1fr));margin:12px 0 19px}
+.ops-metrics button {display:block;min-width:0;text-align:left;white-space:normal;
+  background:#13242c99;padding:16px;border:1px solid #99eff125;border-radius:17px}
+.ops-metrics button:hover {background:#1a313b;border-color:#9de9df55}
+.ops-metrics small {display:flex;align-items:center;justify-content:space-between;gap:3px}
+.ops-metrics strong {font-size:clamp(18px,2vw,26px);font-variant-numeric:tabular-nums}
+.ops-content details {border-bottom:1px solid #b8fffc1c}
+#panel .ops-content summary {font-size:14px;padding:14px 0;color:#e3f7f6;overflow-wrap:anywhere}
+#panel .ops-content details[open] summary {color:var(--ice)}
+.ops-content .setting-grid {gap:10px 20px}
+.ops-content .setting-grid label {min-width:0}
+#panel .ops-content input[type=search] {margin:0 0 10px;border-radius:14px}
+#panel:has(.ops-layout)>#error:not(:empty) {padding:0 24px 20px}
+@media(max-width:850px) {
+  .ops-layout {grid-template-columns:minmax(0,1fr);display:block;min-height:0}
+  .ops-tabs {flex-direction:row;overflow-x:auto;border:0;border-bottom:1px solid #b8fffc17;
+    padding:9px 14px;scrollbar-width:none;position:sticky;top:0;background:#0a171e;z-index:2}
+  .ops-tabs button {gap:7px;padding:11px;font-size:13px}
+}
+@media(max-width:640px) {
+  .ops-content {padding:18px 14px 20px}
+  .ops-content h3 {font-size:22px;margin-bottom:12px}
+  .ops-usage {display:grid;grid-template-columns:auto minmax(0,1fr);gap:13px;padding:16px}
+  .ops-status {grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;margin:0}
+  .ops-metrics {grid-template-columns:1fr;gap:6px}
+  .ops-metrics button {display:flex;align-items:center;justify-content:space-between;padding:11px 15px}
+  .ops-metrics strong {margin:0}
+  .ops-metrics svg {display:none}
+  .ops-orb {width:76px}
+  .ops-content .setting-grid {grid-template-columns:1fr}
+  #panel:has(.ops-layout)>.line {padding:13px 15px}
+}
+@media(max-width:640px) {
+  .ops-tabs {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;padding:7px;position:static}
+  .ops-tabs button {min-width:0;justify-content:center;min-height:40px;padding:6px 1px;gap:4px;font-size:12px}
+  .ops-tabs button svg {width:14px;height:14px}
+}
+@media(max-width:365px) { .ops-tabs button svg {display:none} }

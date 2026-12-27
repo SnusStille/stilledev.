@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { projectNumber } from "../../../content/projects";
 import Layout from "../../../components/Layout.vue";
 import HostingLink from "./HostingLink.vue";
 import LaunchCheck from "./LaunchCheck.vue";
@@ -59,7 +60,7 @@ onMounted(loadPreviews);
           :aria-current="preview.slug === projectId ? 'page' : undefined"
           data-sound="click"
         >
-          {{ preview.title }}
+          {{ projectNumber(preview.slug) }}　{{ preview.title }}
         </Link>
       </nav>
     </div>

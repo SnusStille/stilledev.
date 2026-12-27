@@ -48,3 +48,5 @@
 .labs-mark {border-radius:24px;padding:0 10px 0 7px;background:#071317e8;box-shadow:0 3px 20px #0002,inset 0 0 0 1px #bffff526;color-scheme:dark}
 .labs-mark #studio-links {left:0;max-width:calc(100vw - 2 * var(--space-outer, 20px))}
 .labs-mark #studio-switch {gap:6px;font-size:17px}
+#studio-links [data-project]::before {content:attr(data-project);font:11px/1 nbarchitekt,monospace;font-variant-numeric:tabular-nums;color:#8ce5d6;min-width:16px}
+#studio-links [data-project] :is(i,svg) {display:none}

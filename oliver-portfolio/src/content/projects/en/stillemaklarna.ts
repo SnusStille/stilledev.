@@ -5,7 +5,7 @@ export default {
   theme: "dark",
   tags: ["next", "react"],
   live: "https://stillemaklarna.vercel.app/",
-  description: "An interactive website concept for Julia Stille, a real estate agent in Helsingborg. The preview pairs a scroll-driven film with a presentation of Julia and her contact details.",
+  description: "05　/　An interactive website concept for Julia Stille, a real estate agent in Helsingborg. The preview pairs a scroll-driven film with a presentation of Julia and her contact details.",
   components: [
     {
       type: "media",

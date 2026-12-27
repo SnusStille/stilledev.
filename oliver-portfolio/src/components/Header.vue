@@ -68,13 +68,14 @@ const classNames = computed(() => {
           <a href="/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 12 3l9 8v10H3zM9 21v-7h6v7"/></svg>Home</a>
           <a href="/oliver-stille" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m2 8 10-5 10 5-10 5zM2 12l10 5 10-5M2 16l10 5 10-5"/></svg>Labs</a>
           <hr>
-          <a href="/ecosystem/?mode=chat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 8C8-1 0 8 7 13s13 5 13 0-5-7-10-4-7 10-2 11 8-4 8-10-6-10-9-5-1 11 6 14"/></svg>BudAI</a>
-          <a href="/ecosystem/?mode=custom"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 7-5 5 5 5m10-10 5 5-5 5M14 4l-4 16"/></svg>Custom Development</a>
-          <a href="/ecosystem/?mode=quick"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2 4 14h7l-1 8 10-12h-7z"/></svg>Quick Fixes</a>
-          <a href="/oliver-stille/project/launch-check"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg>Launch Check</a>
+          <a data-project="01" href="/ecosystem/?mode=chat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 8C8-1 0 8 7 13s13 5 13 0-5-7-10-4-7 10-2 11 8-4 8-10-6-10-9-5-1 11 6 14"/></svg>BudAI</a>
+          <a data-project="02" href="/ecosystem/?mode=custom"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 7-5 5 5 5m10-10 5 5-5 5M14 4l-4 16"/></svg>Custom Development</a>
+          <a data-project="03" href="/ecosystem/?mode=quick"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2 4 14h7l-1 8 10-12h-7z"/></svg>Quick Fixes</a>
+          <a data-project="04" href="/oliver-stille/project/launch-check"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg>Launch Check</a>
+          <a data-project="05" href="/oliver-stille/project/stillemaklarna">StilleMäklarna</a>
           <hr>
           <button type="button" data-portfolio-sound @click="toggleSounds" aria-label="Toggle music" title="THANK GOD · Travis Scott" :aria-pressed="soundsEnabled"><span data-sound-wave aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>Music<span class="music-state" aria-hidden="true"></span></button>
-          <a href="/#contact"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v14H3zM3 5l9 8 9-8"/></svg>Contact</a>
+          <a href="/?contact=1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v14H3zM3 5l9 8 9-8"/></svg>Contact</a>
         </nav>
       </div>
       <ButtonRound

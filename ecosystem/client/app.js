@@ -83,6 +83,16 @@ const $main = $("main"),
   panel = $("#panel"),
   notice = $("#notice");
 const links = $("#studio-links");
+const distinct = (rows, key) => {
+  const seen = new Set();
+  return rows.filter(row => {
+    const id = row[key];
+    if (!id) return true;
+    if (seen.has(id)) return false;
+    seen.add(id);
+    return true;
+  });
+};
 const spin = orbit($("#environment canvas"));
 let mode = "chat",
   state,
@@ -117,14 +127,14 @@ const products = {
     ["A bakery in Malmö", "A design portfolio", "A jazz festival"],
   ],
   automate: [
-    "BudAI　/　Automate",
+    "01　/　BudAI Automate",
     "Less repetition. <em>More possibilities.</em>",
     "What do you do over and over? Let’s find a simpler way.",
     "Every week I have to…",
     ["Follow up leads", "Sort email", "Connect Discord"],
   ],
   scan: [
-    "BudAI　/　Scan",
+    "01　/　BudAI Scan",
     "Discover <em>what’s missing.</em>",
     "A free check of one public page. No account needed.",
     "https://your-website.se",
@@ -264,9 +274,9 @@ function change(next, t = null) {
   $("#suggest").innerHTML = active
     ? ""
     : examples
-        .map((v, i) => button("example", icon("next") + esc(v), i))
+        .map((v, i) => button("example", icon(["flow","code","bud"][i] || "next") + esc(v), i))
         .join("");
-  if (!active && mode==="chat") $("#suggest").insertAdjacentHTML("afterbegin",button("prompt",icon("next")+"Shape my prompt","","clock")+button("start-project",icon("next")+"Start a project"));
+  if (!active && mode==="chat") $("#suggest").insertAdjacentHTML("afterbegin",button("prompt",icon("settings")+"Shape my prompt","","clock")+button("start-project",icon("layers")+"Start a project"));
   if (!active && mode==="automate") $("#suggest").insertAdjacentHTML("afterbegin",button("clock",icon("next")+"Estimate time saved","","clock"));
   if (!active && ["build","custom"].includes(mode)) $("#suggest").insertAdjacentHTML("beforeend",button("host",icon("next")+"Hosting · HostHuset"));
   $("#extra").innerHTML = scanning
@@ -276,8 +286,6 @@ function change(next, t = null) {
         true,
       )
     : "";
-  $("#build").hidden = service();
-  $("#build").setAttribute("aria-pressed", mode === "build");
   $(".attach").hidden = service();
   $("#model").hidden = scanning || state.models.length < 2;
   $("#extra").hidden = false;
@@ -975,8 +983,10 @@ function switchTool(next) {
     if (box.value) drafts.set(mode, box.value);
     else drafts.delete(mode);
   }
-  if (mode !== next && new URLSearchParams(location.search).get("mode") !== next)
+  if (mode !== next && new URLSearchParams(location.search).get("mode") !== next) {
     history.pushState(null, "", "/ecosystem/?mode=" + next);
+    if (!window.navigation) window.dispatchEvent(new Event("route-change"));
+  }
   change(next);
   box.value = drafts.get(next) || "";
   drafts.delete(next);
@@ -999,7 +1009,7 @@ function historyList() {
     "Conversations",
     '<div id="matches"></div>',
   );
-  $("#matches").innerHTML = state.history
+  $("#matches").innerHTML = distinct(state.history,"id")
         .map(
           (v) =>
             '<div class="listitem">' +
@@ -1053,15 +1063,20 @@ function checkoutReview() {
         button("plans","Back to plans","","outline"));
 }
 function admin(data = ops, page = "overview") {
-  ops = data;
-  const tabs = [
-    "overview",
-    "users",
-    "settings",
-    "partner",
-    "requests",
-    "activity",
-  ];
+  // Keep distinct requests from the same person. Only a repeated record ID
+  // is a duplicate, and no underlying usage or billing rows are changed.
+  data = ops = { ...data, accounts:distinct(data.accounts,"id"),
+    leads:distinct(data.leads,"id"), partner:distinct(data.partner,"reference") };
+  const tabs = {
+    overview:["Overview","layers"], users:["Accounts","bud"], requests:["Requests","flow"],
+    activity:["Activity","history"], partner:["Partners","next"], settings:["Settings","settings"],
+  };
+  if (!Object.hasOwn(tabs,page)) return;
+  const messages = data.usage.reduce((n,x) => n + (x.messages || 0), 0);
+  const builds = data.usage.reduce((n,x) => n + (x.builds || 0), 0);
+  const chatCredits = messages * state.credits.rates.chat;
+  const buildCredits = builds * state.credits.rates.build;
+  const spent = chatCredits + buildCredits;
   const cost = data.usage.reduce((a, x) => a + x.cost, 0);
   const mrr = data.accounts
     .filter((a) => a.tier !== "Free" && a.billing?.amount != null)
@@ -1080,7 +1095,7 @@ function admin(data = ops, page = "overview") {
       data.usage.reduce((s, x) => s + x.input + x.output, 0),
       "Tokens · model calls",
     ],
-    [data.usage.reduce((s, x) => s + x.builds, 0), "Builds"],
+    [builds, "Builds"],
     [money(cost), "AI cost · known rates"],
     [money(data.config.costSEK), "Monthly expenses"],
     [data.accounts.filter((a) => a.billing?.cancels).length, "Cancelling"],
@@ -1112,13 +1127,24 @@ function admin(data = ops, page = "overview") {
     ? new Date(at).toLocaleString("en-GB",{dateStyle:"medium",timeStyle:"short"}) : "";
   let html = "";
   if (page === "overview") {
-    const highlights = [0,8,4,5];
-    html = '<div class="ops-metrics">' + highlights.map(i=>{
+    const pay = state.live ? "Sales enabled" : state.payments ? "Test checkout" : "Sales paused";
+    const highlights = [0,8,5];
+    const share = spent ? 100*chatCredits/spent : 0;
+    html = `<section class="ops-usage" aria-label="Recorded credit usage">
+      <div class="ops-orb" style="--chat:${share}%" data-empty="${!spent}" aria-hidden="true">${icon("bud")}</div>
+      <div><small>Credits used</small><strong>${count(spent)}</strong>
+        <div class="ops-split"><span>Chat <b>${count(chatCredits)}</b></span><span>Build <b>${count(buildCredits)}</b></span></div>
+      </div>
+      <div class="ops-status"><span>${pay}</span><small>All recorded usage</small></div>
+    </section>
+    <div class="ops-metrics">${highlights.map(i=>{
       const [v,k] = metrics[i];
-      return '<div><small>'+esc(k)+'</small><strong>'+esc(v)+'</strong></div>';
-    }).join("") + '</div><details><summary>Usage, costs and referrals</summary>'+
-      facts(metrics.filter((_,i)=>!highlights.includes(i)).map(([v,k])=>[k,v]))+
-      '</details><p>Test sales and MRR exclude live revenue. AI cost estimates exclude hardware, interrupted requests and unpriced models.</p>';
+      const section = i===0 ? "users" : i===8 ? "requests" : "activity";
+      return button("admin",'<small>'+esc(k)+icon("next")+'</small><strong>'+esc(v)+'</strong>',section);
+    }).join("")}</div>
+    <details><summary>Usage, costs and referrals</summary>`+
+      facts([["Chat replies",count(messages)],...metrics.filter((_,i)=>!highlights.includes(i)).map(([v,k])=>[k,v])])+
+      '<p>Test sales and monthly recurring revenue exclude live payments. AI estimates exclude hardware, interrupted requests and unpriced models.</p></details>';
   }
   if (page === "settings") html = controls(data.config);
   if (page === "users")
@@ -1129,9 +1155,9 @@ function admin(data = ops, page = "overview") {
             "<details><summary>" +
             esc(x.email) +
             " · " +
-            x.tier +
+            esc(x.tier) +
             '</summary><form data-form="user"><input type="hidden" name="uid" value="' +
-            x.id +
+            esc(x.id) +
             '">' +
             input(
               "credits",
@@ -1200,16 +1226,29 @@ function admin(data = ops, page = "overview") {
       '<button class="pill">Record manually</button></form>' +
       list("Referrals",data.partner,x=>facts([["Reference",x.reference],["Status",x.status],
         ["Kind",x.kind],["Expiry",x.expiry],["Amount",money(x.amount/100)]]));
+  const lookup = {users:"Search by email or plan",requests:"Search requests",settings:"Find a setting"};
+  const search = lookup[page] && html.includes("<details>")
+    ? '<input type="search" autocomplete="off" id="ops-find" aria-label="'+lookup[page]+'" placeholder="'+lookup[page]+'"><p id="ops-empty" role="status" hidden>No matches.</p>' : "";
   modal(
     "Playground",
-    '<nav aria-label="Manage Playground" class="ops-tabs">' +
-      tabs.map((k) => button("admin", k, k, page===k ? "selected" : "")).join("") +
-      '</nav><div class="ops-content">' + html + '</div>',
+    '<div class="ops-layout"><nav aria-label="Manage Playground" class="ops-tabs">' +
+      Object.entries(tabs).map(([k,[label,glyph]]) =>
+        button("admin",icon(glyph)+label,k,page===k ? "selected" : "")).join("") +
+      '</nav><div class="ops-content"><h3>'+tabs[page][0]+'</h3>' + search + html + '</div></div>',
     true,
   );
-  const current = panel.querySelector(".ops-tabs .selected");
+  const field = $("#ops-find");
+  if (field) {
+    const rows = all(".ops-content details").map(el => [el,el.textContent.toLowerCase()]);
+    field.addEventListener("input", () => {
+      const term = field.value.trim().toLowerCase();
+      for (const [el,copy] of rows) el.hidden = !copy.includes(term);
+      $("#ops-empty").hidden = rows.some(([el]) => !el.hidden);
+    });
+  }
+  const current = $(".ops-tabs .selected");
   current.setAttribute("aria-current","page");
-  current.parentElement.scrollLeft = current.offsetLeft - 16;
+  current.parentElement.scrollLeft = current.offsetLeft - current.parentElement.offsetLeft - 8;
   current.focus({preventScroll:true});
 }
 async function act(a, id, el) {
@@ -1253,7 +1292,6 @@ async function act(a, id, el) {
         button("new", "Start over"),
     );
   if (a === "new") return change(mode);
-  if (a === "build") return switchTool(mode === "build" ? "chat" : "build");
   if (a === "show") return $main.classList.remove("showchat");
   if (a === "backchat") return $main.classList.add("showchat");
   if (a === "attach") {

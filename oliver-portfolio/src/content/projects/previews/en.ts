@@ -4,22 +4,22 @@ const existing = [{
   title: "BudAI",
   slug: "budai",
   thumbnail: "/assets/meta/budai-social.jpg?v=2",
-  description: "#1　/　An independent Stilledev product",
+  description: "An independent Stilledev product",
 }, {
   title: "Custom Development",
   slug: "custom-websites",
   thumbnail: "/oliver-profile/studio/loom.jpg",
-  description: "#2　/　Websites, apps, games, software and digital projects — made for your idea",
+  description: "Websites, apps, games, software and digital projects — made for your idea",
 }, {
   title: "Quick Fixes",
   slug: "quick-fixes",
   thumbnail: "/oliver-profile/studio/pulse.jpg",
-  description: "#3　/　Small, practical IT help",
+  description: "Small, practical IT help",
 }, {
   title: "Launch Check",
   slug: "launch-check",
   thumbnail: "/oliver-profile/studio/launch.jpg",
-  description: "#4　/　Make a plan for your website, store or app launch",
+  description: "Make a plan for your website, store or app launch",
 }, {
   title: "StilleMäklarna",
   slug: "stillemaklarna",

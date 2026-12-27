@@ -2,6 +2,11 @@ import type { Locale } from "../../i18n/types";
 
 export const projectIds = ["budai", "custom-websites", "quick-fixes", "launch-check", "stillemaklarna"] as const;
 
+export function projectNumber(slug: string): string {
+  const index = projectIds.findIndex(id => id === slug);
+  return index < 0 ? "" : String(index + 1).padStart(2, "0");
+}
+
 function simplifyModules(glob: Record<string, any>) {
   const result: Record<string, any> = {};
   for (const [path, mod] of Object.entries(glob)) {

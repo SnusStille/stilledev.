@@ -4,6 +4,8 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
+    <link vite-ignore rel="preload" as="script" href="/assets/js/stilledev-loader.js?v=1">
+    <link vite-ignore rel="stylesheet" href="/assets/css/stilledev-loader.css?v=1">
     <title>Labs — Stilledev</title>
     <meta name="description" content="Stilledev. — light, motion and creative code. The experimental studio of Stilledev EF in Gothenburg, Sweden." />
     <link rel="canonical" href="https://stilledev.se/oliver-stille" />
@@ -21,10 +23,10 @@
     <link vite-ignore rel="icon" type="image/svg+xml" href="/assets/meta/stilledev-icon.svg?v=8" />
     <meta name="theme-color" content="#080f14" />
     <!-- Original portfolio by David Heckhoff · https://david-hckh.com -->
-    <link vite-ignore rel="stylesheet" href="/assets/css/stilledev-transitions.css?v=5" />
+    <link vite-ignore rel="stylesheet" href="/assets/css/stilledev-transitions.css?v=6" />
     <link vite-ignore rel="stylesheet" href="/assets/css/stilledev-site-footer.css?v=5" />
     <link vite-ignore rel="stylesheet" href="/assets/css/stilledev-prelaunch.css?v=32" />
-    <script vite-ignore defer src="/assets/js/stilledev-page-transition.js?v=6"></script>
+    <script vite-ignore src="/assets/js/stilledev-page-transition.js?v=7"></script>
     <script vite-ignore src="/assets/js/stilledev-preferences.js"></script>
     <script vite-ignore defer src="/assets/js/stilledev-music.js?v=8"></script>
     <script vite-ignore defer src="/assets/js/stilledev-clipboard.js?v=1"></script>
@@ -57,10 +59,12 @@
       }
     </script>
     <link vite-ignore rel="stylesheet" href="/oliver-profile/studio/atmosphere.css?v=2" />
-    <link vite-ignore rel="stylesheet" href="/assets/css/stilledev-menu.css?v=1">
+    <link vite-ignore rel="stylesheet" href="/assets/css/stilledev-menu.css?v=2">
     <script vite-ignore defer src="/assets/js/stilledev-menu.js?v=1"></script>
   </head>
   <body class="is-loading" data-stilledev-labs-document data-audio-surface="labs">
+    <div id="studio-dawn" role="progressbar" aria-label="Loading Labs" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100"></div>
+    <script vite-ignore src="/assets/js/stilledev-loader.js?v=1"></script>
     <noscript><meta http-equiv="refresh" content="0;url=/oliver-stille/basic" /></noscript>
     <!-- The one footer, static so it is present before the scene boots and
          identical to the one the plain HTML pages render. -->
@@ -75,11 +79,6 @@
     </div>
 
     <div id="app"></div>
-    <div class="preloader" style="position:fixed;inset:0;background:#000;z-index:2147483645" role="progressbar"
-         aria-label="Loading Labs" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
-      <canvas width="840" height="840" aria-hidden="true"></canvas>
-      <pre aria-hidden="true"></pre><span>0</span>
-    </div>
     <script type="module" src="./src/main.ts"></script>
 </body>
 </html>

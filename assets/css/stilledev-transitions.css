@@ -12,9 +12,6 @@
 @media (prefers-reduced-motion:no-preference) {
     /* The projected surface owns the cross-document camera. A second pair
        of full-viewport browser snapshots doubled paint cost on software GPUs. */
-    :root[data-flight="labs"] .home-wrapper:not(.home-wrapper-out) .projects-title,
-    :root[data-flight="intelligence"] #intro {animation:studio-arrive var(--studio-arrival) var(--studio-ease) both}
-    @keyframes studio-arrive {from{opacity:0;transform:perspective(1100px) translateZ(-105px)}}
     @keyframes studio-layers {from{opacity:.12;transform:perspective(970px) rotateY(-7deg) translateX(4%)}}
     .legal-article {animation:studio-layers 390ms var(--studio-ease) backwards;transform-origin:20% center}
     .legal-header--doc {transition:border-color .26s,box-shadow .3s}

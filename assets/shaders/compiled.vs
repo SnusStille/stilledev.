@@ -3862,52 +3862,70 @@ varying vec2 vUv;
 
 #require(contrast.glsl)
 
-// Two wave fronts at different distances. The fan of fine lines on the
-// underside follows the same phase as the wide green aurora.
-vec3 northernSky(vec2 p,float t,float depth) {
-    float x=p.x+uDrift*.07/depth;
-    float phase=x*4.3+depth*2.7+t*.18+uPassage*4.;
-    float bend=sin(phase)+.35*sin(phase*1.83-t*.34);
-    float y=p.y+.058*bend+.105*sin(x*2.6-t*.15+depth)-.18*x;
-    float fan=.035+.045*(.5+.5*cos(phase*1.45+t*.19));
-    float rays=.79+.13*sin(118.*x+9.*bend)+.075*sin(247.*x+12.*bend);
-    float glow=exp(-abs(y)*mix(29.,8.,smoothstep(0.,.04,y)))*rays;
-    float strands=pow(.5+.5*cos(39.*y/fan+3.*bend),6.);
-    strands*=1.-smoothstep(.001,.008,abs(fwidth(y)));
-    float light=glow*.67+exp(-abs(y)*61.)*.58+strands*exp(-abs(y)*24.)*.57;
-    vec3 ice=mix(vec3(.075,.57,.53),vec3(.17,.28,.66),smoothstep(-.45,.36,x));
-    ice+=vec3(.48,.37,.20)*exp(-abs(bend+.65)*6.);
-    return ice*light;
+// Polar light projected behind the metal, in the existing composite pass.
+// The two folds share a vanishing point behind the mark, but drift at
+// different depths. Feather subpixel details on a low-resolution buffer.
+vec3 lightFold(vec2 p, float t, float farLayer) {
+    float x = p.x + uDrift * mix(.052,.026,farLayer);
+    float phase = t*.16 + 3.2*uPassage;
+    float wave = 4.65*x - phase + 1.65*farLayer;
+    float fold = sin(wave + .58*sin(2.07*wave+.38*t));
+    float altitude = .19*x + .094*fold + .09*cos(2.6*x + phase*.7) + .05 + .078*farLayer;
+    float y = p.y - altitude;
+    float fan = .065+.052*cos(3.2*x-phase-1.6*farLayer);
+    float rib = .5+.5*cos(107.*x+7.*fold+.4*t);
+    float curtain = (.54 + .23*rib + .12*cos(226.*x+fold*13.)) *
+        exp(-abs(y)*mix(33.,6.5,smoothstep(-.02,.08,y)));
+    float s = (y + .04*fold) / (fan+.065);
+    float filaments = .5+.5*cos(45.*s-2.*fold+.38*t);
+    filaments *= filaments;
+    filaments *= filaments;
+    filaments *= 1.-smoothstep(.017,.068,fwidth(s));
+    float centre = abs(y+.04*fold);
+    float light = .61*curtain + exp(-64.*centre)*.55 +
+        exp(-16.*centre)*(.40*filaments+.12);
+    float band = smoothstep(-.58,.65,x+.11*fold);
+    vec3 silk = mix(vec3(.045,.76,.62),vec3(.27,.29,.88),band);
+    silk += vec3(.16,.29,.26)*exp(-abs(x-.17)*5.);
+    silk += vec3(.28,.11,.08)*smoothstep(.54,.91,x);
+    return silk*light;
 }
 void main() {
     vec3 color=adjustContrast(texture2D(tDiffuse,vUv).rgb,uContrast.x,uContrast.y);
     color+=texture2D(tVolumetricBlur,vUv).rgb*uVolumetricStrength;
     vec2 p=(vUv-.5)*vec2(resolution.x/resolution.y,1.);
     float t=uSkyTime;
-    vec2 q=vec2(p.x,p.y-.065-.13*(uPassage-.25));
-    vec3 sky=northernSky(q,t,1.)*.53+northernSky(q+vec2(.14,-.024),t,1.7)*.30;
-    // A grazing point of light crossing the aurora at a second depth.
-    vec2 track=p-vec2(uDrift*.036,.28-uPassage*.14);
-    float phase=fract(.113*t+.23);
-    float trail=(phase-.5)*1.95-track.x;
-    float altitude=abs(track.y+.28*track.x*track.x-.12*track.x);
-    float glint=exp(-abs(trail)*83.-altitude*125.);
-    float dust=exp(-abs(trail)*7.-altitude*310.)*smoothstep(-.004,.012,trail);
-    sky+=vec3(.69,.94,1.)*(glint+.51*dust)*smoothstep(.0,.13,phase)*(1.-smoothstep(.8,1.,phase));
+    vec2 q=p+vec2(0.,.035-.18*uPassage);
     float r=length(p);
-    sky+=vec3(.045,.15,.17)*exp(-abs(r-.161)*17.);
-    // Sparse drifting ice, in the same pass, including low-tier devices.
-    vec2 st=(p+vec2(uDrift*.015,t*.003+uPassage*.28))*38.;
+    vec3 sky=vec3(.003,.011,.029) + lightFold(q,t,0.)*.83 + lightFold(q,t,1.)*.44;
+    // A long thin luminous orbit curves round the hero, dissolving at the sides.
+    vec2 o=mat2(.93358,-.35837,.35837,.93358)*p;
+    vec2 ellipse=o*vec2(1.,2.55+.18*sin(t*.27));
+    float radius=.516+.024*sin(t*.23+uPassage*4.);
+    float edge=abs(length(ellipse)-radius);
+    float width=max(.00065,fwidth(length(ellipse)));
+    float fade=smoothstep(.04,.44,abs(o.x));
+    float arc=1.-smoothstep(.0,1.3*width,edge);
+    sky+=mix(vec3(.24,.91,.92),vec3(.41,.44,1.),smoothstep(-.5,.4,o.x))*fade*(.30*arc+.13*exp(-edge*44.));
+    float a=t*.34+2.7;
+    vec2 d=o-radius*vec2(cos(a),sin(a)/(2.55+.18*sin(t*.27)));
+    float spark=exp(-length(d)*84.)+.60*exp(-length(d*vec2(31.,960.)))+.45*exp(-length(d*vec2(920.,50.)));
+    sky+=vec3(.68,1.,1.)*spark;
+    // The soft corona is behind the emblem, never over the lettering.
+    sky+=vec3(.043,.16,.22)*exp(-abs(r-.15)*14.);
+    vec2 st=(p+vec2(uDrift*.012,t*.0018+uPassage*.28))*32.;
     vec2 cell=floor(st);
     vec3 h=fract(cell.xyx*vec3(.1031,.103,.0973));
     h+=dot(h,h.yzx+33.33);
     vec3 star=fract((h.xxy+h.yzz)*h.zyx);
-    float d=length(fract(st)-.1-.8*star.xy);
-    sky+=vec3(.58,.88,.95)*step(.81,star.z)*(1.-smoothstep(.0,.075,d))*(.64+.3*cos(t*1.2+star.x*31.));
-    float empty=1.-smoothstep(.025,.24,max(color.r,max(color.g,color.b)));
-    color+=empty*(.27+.73*smoothstep(.12,.28,r))*sky;
+    float dist=length(fract(st)-.1-.8*star.xy);
+    sky+=vec3(.63,.90,1.)*step(.80,star.z)*(1.-smoothstep(.0,.072,dist))*(.60+.34*cos(t*1.1+star.x*31.));
+    float empty=1.-smoothstep(.025,.25,max(color.r,max(color.g,color.b)));
+    float floorLight=mix(.38,1.,smoothstep(-.45,-.08,p.y));
+    color+=empty*(.23+.77*smoothstep(.10,.24,r))*sky*floorLight;
     gl_FragColor=vec4(color,1.);
-}{@}HomeLogoShader.glsl{@}#!ATTRIBUTES
+}
+{@}HomeLogoShader.glsl{@}#!ATTRIBUTES
 
 #!UNIFORMS
 uniform sampler2D tMap;
