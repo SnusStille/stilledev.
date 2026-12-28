@@ -33,7 +33,7 @@
         }
         type.append(line);
     }
-    let ready = false, visible = false, track, tilt, star;
+    let ready = false, pending = 0, visible = false, track, tilt, star;
     let consent = document.querySelector(".cookie-panel");
     let room = true;
     const atTop = () => (track?.scrollTop || 0) <= 8 && window.scrollY <= 8;
@@ -53,10 +53,12 @@
         }
     }
     function start() {
-        if (ready || !window.StilledevContact || (window.StilledevLoader && !window.StilledevLoader.done)) return;
+        if (pending || ready) return;
         track = document.querySelector(".FXScroll");
-        ready = true;
-        update();
+        pending = setTimeout(() => {
+            ready = true;
+            update();
+        }, reduced.matches ? 0 : 140);
     }
     function neutral() {
         cancelAnimationFrame(tilt);
@@ -95,8 +97,7 @@
     window.addEventListener("pageshow", update);
     window.addEventListener("resize", fit, { passive: true });
     window.addEventListener("stilledev-scene-ready", start, { once: true });
-    window.addEventListener("stilledev-interactive", start, {once:true});
-    start();
+    if (window.StilledevContact) start();
 
     window.addEventListener("pointermove", e => {
         if (!visible || reduced.matches || e.pointerType !== "mouse" || document.querySelector("dialog[open]")) return;
