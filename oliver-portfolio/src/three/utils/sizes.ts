@@ -1,6 +1,7 @@
 import EventEmitter from "../../utils/EventEmitter";
 
-const maxCanvasPixels = 1600 * 900;
+const smallGPU = navigator.hardwareConcurrency <= 4 || matchMedia("(pointer: coarse)").matches;
+const maxCanvasPixels = smallGPU ? 1152 * 720 : 1600 * 900;
 
 class ThreeSizes extends EventEmitter<{
   resize: { width: number; height: number; pixelRatio: number };
@@ -15,6 +16,7 @@ class ThreeSizes extends EventEmitter<{
     this.canvas = _canvas;
     this.observer = new ResizeObserver(this.resize.bind(this));
     this.observer.observe(this.canvas);
+    this.resize();
   }
 
   resize() {

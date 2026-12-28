@@ -233,12 +233,12 @@ body.studio-basic-mode .studio-atlas .atlas-controls .launch-chip:not([hidden]),
 /* The Signal — a travelling wave, suspended above the river. */
 .studio-atlas .stille-core .core-orbit {
     inset:4%;border:1px solid #abeaff26;box-shadow:none;background:none;
-    transform:translateZ(-32px) rotateZ(-31deg) rotateX(49deg) scale(1.21);
+    transform:translateZ(-24px) rotateZ(-24deg);
 }
 .stille-core .core-orbit::before {opacity:.48}
-.stille-core .tide-orbit {transform:rotateZ(-31deg) rotateX(77deg) scale(1.16)}
-.studio-atlas .stille-core img {transform:translateZ(6px) scale(1.01);filter:drop-shadow(0 21px 20px #00091066)}
-.studio-atlas .stille-core canvas {transform:translateZ(20px) scale(1.25)}
+.stille-core .tide-orbit {transform:rotateZ(-32deg) rotateX(73deg) scale(1.08)}
+.studio-atlas .stille-core img {transform:translateZ(6px);filter:none}
+.studio-atlas .stille-core canvas {transform:translateZ(6px)}
 .signal-light {
     position:absolute;inset:30%;border-radius:50%;transform:translateZ(18px);
     background:radial-gradient(circle,#fff 0%,#ebffff 5%,#96fff7ad 13%,#53e4e53b 36%,transparent 69%);
@@ -252,13 +252,13 @@ body.studio-basic-mode .studio-atlas .atlas-controls .launch-chip:not([hidden]),
 .stilledev-conversation[data-mode="private"] .channel-portrait,.signal-mini {display:none}
 .stilledev-conversation[data-mode="private"] .signal-mini {
     display:block;position:relative;width:58px;aspect-ratio:1;flex:none;
-    background:url(/assets/meta/signal.webp) center/contain no-repeat;
+    background:url(/assets/meta/signal.webp?v=2) center/contain no-repeat;
 }
 .stilledev-conversation[data-mode="private"] {--accent:#acfeed;background:radial-gradient(ellipse at 90% -25%,#194359,transparent 58%),#081317}
 [data-signal="sent"] .signal-mini {background-image:url(/assets/meta/stilledev.svg)}
 [data-signal="listen"] .signal-mini {filter:drop-shadow(0 0 11px #7ce8f8a6)}
 @media(prefers-reduced-motion:no-preference) {
-    [data-tide] .stille-core img {animation:signal-hover 9s ease-in-out infinite alternate}
+    [data-tide] .stille-core :is(img,canvas) {animation:signal-hover 11s ease-in-out infinite alternate}
     [data-tide] .signal-light {animation:signal-breathe 3s ease-in-out infinite alternate}
     [data-signal="listen"] .signal-mini {animation:signal-listen 1.3s ease-out both}
     [data-signal="listen"] .signal-mini::after {animation:signal-gather 1.15s ease-out both;border-style:dotted;border-width:2px}
@@ -266,12 +266,49 @@ body.studio-basic-mode .studio-atlas .atlas-controls .launch-chip:not([hidden]),
     [data-signal="sending"] .signal-mini::after {animation:signal-send 1.1s ease-out infinite}
     [data-signal="sent"] .signal-light::before,[data-signal="sent"] .signal-mini::after {animation:signal-send 1.5s ease-out both}
     [data-signal="sent"] .signal-light::after {animation:signal-received 2.3s ease-in-out both}
-    .stille-core[data-signal="sent"] img {animation:signal-release 2.3s ease-in-out both}
+    .stille-core[data-signal="listen"] .signal-light::before {animation:signal-gather 1s ease-out both}
 }
-@keyframes signal-hover {from{translate:0 -1%;rotate:-4deg}to{translate:0 1.5%;rotate:5deg}}
+@keyframes signal-hover {from{rotate:-2deg}to{rotate:3deg}}
 @keyframes signal-breathe {from{scale:.86;opacity:.73}to{scale:1.26;opacity:1}}
 @keyframes signal-listen {50%{rotate:-18deg;scale:1.15}}
 @keyframes signal-gather {from{scale:2;opacity:0}45%{opacity:1}to{scale:.35;opacity:0}}
 @keyframes signal-send {from{scale:.1;opacity:0}22%{opacity:1}to{scale:3.5;opacity:0}}
 @keyframes signal-received {0%,100%{opacity:0;scale:.35}35%,72%{opacity:1;scale:1.65}}
-@keyframes signal-release {35%,72%{opacity:.08;scale:1.15}}
+
+/* The framing ring stays still while the silver cable follows the eye. */
+.studio-atlas .stille-core {
+    background:radial-gradient(closest-side,#76fff72b,#44cbd31a 43%,#3651be14 72%,transparent);
+}
+.studio-atlas .stille-core .core-orbit::after {border-top-color:#a1e8ed75;border-bottom-color:#b3cae462}
+.studio-atlas .stille-core .core-orbit::before {opacity:.72}
+.studio-address .studio-origin::before {
+    display:inline-block;width:28px;height:12px;margin:0;
+    background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 12'%3E%3Cpath d='M0 6h7l3-4 4 9 4-10 3 5h7' fill='none' stroke='%239fffe0'/%3E%3C/svg%3E") center/contain no-repeat;
+}
+#stilledev-contact-directory .contact-socials {gap:8px;margin-left:0}
+#stilledev-contact-directory .contact-socials a {
+    border:1px solid #91dcec38;border-radius:50%;background:#a4faff08;
+    box-sizing:border-box;
+}
+#stilledev-contact-directory .contact-socials a:is(:hover,:focus-visible) {
+    background:#abffee1f;border-color:#a6f7dd;
+}
+#stilledev-contact-directory > a[data-labs-entry]::after {
+    content:"";display:inline-block;width:10px;height:10px;margin-left:6px;
+    background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M1 11 11 1M2 1h9v9' stroke='%23b1f8ea' fill='none'/%3E%3C/svg%3E") center/contain no-repeat;
+}
+@media(min-width:951px) and (min-height:621px) {
+    .studio-address h2 {font-size:clamp(70px,min(7.5vw,13.7vh),148px)}
+    .studio-address {margin-bottom:clamp(9px,1.8vh,22px)}
+    .studio-address .studio-reach > a {font-size:clamp(18px,1.72vw,30px)}
+    #stilledev-contact-directory:not([hidden]) {row-gap:clamp(8px,1.65vh,20px)}
+    #stilledev-contact-directory .contact-socials a {height:42px;width:42px}
+    .studio-atlas {left:71%;width:min(51vw,71dvh)}
+}
+@media(max-width:365px),(max-height:510px) {
+    .studio-address .studio-origin::before {display:none}
+    #stilledev-contact-directory .contact-socials {gap:3px}
+}
+body.stilledev-contact-open:not(.studio-basic-mode,.stilledev-policy-open) .studio-horizon {
+    mask-image:linear-gradient(to bottom,transparent,#000 min(58px,9vh));
+}

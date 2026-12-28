@@ -35,34 +35,41 @@
             pointer = 0;
         }
     }
+    // Project the same centreline as scripts/art/signal.py just once. A
+    // short highlight follows the fold instead of scattering a particle field.
+    let curve;
+    function project() {
+        return Array.from({length: 720}, (_, i) => {
+            const a = i*tau/720, r = .738+.294*Math.cos(3*a);
+            const x = r*Math.cos(2*a), z = .365*Math.sin(3*a);
+            const y = r*Math.sin(2*a)*Math.cos(.18) + z*Math.sin(.18);
+            return [.5 + (x*Math.cos(.36)-y*Math.sin(.36))/2.76,
+                    .5 - (x*Math.sin(.36)+y*Math.cos(.36))/2.76, z];
+        });
+    }
     function render(now) {
         frame = 0;
-        const t = (now - start) / 1450;
+        const t = (now - start) / 980;
         if (!active || t >= 1) return stop();
         frame = requestAnimationFrame(render);
-        if (now - last < 24) return;
+        if (now - last < 15) return;
         slow = last && now - last > 70 ? slow + 1 : 0;
         if (slow >= 5) { sync(); return; }
         last = now;
         const size = canvas.width;
         const response = core.dataset.signal === "sent";
-        const ease = 1 - (1 - t) ** 3;
-        ctx.clearRect(0, 0, size, size);
-        ctx.save();
-        ctx.translate(size / 2, size / 2);
-        ctx.rotate(-.54);
-        const count = size > 520 ? 420 : 190;
-        ctx.globalAlpha = Math.sin(Math.PI * t) ** .65;
-        for (let i = 0; i < count; ++i) {
-            const a = i * 2.4 + t * (1 + i % 4 * .2);
-            const seed = i % 29 / 29;
-            const r = response ? .44 * ease : .46 - ease * (.37 - .33 * seed);
-            const h = Math.sin(a) * .15 * r + (i % 2 - .5) * (1 - seed) * (response ? .9 * ease : .52 * (1 - ease));
-            const dot = size * (.0011 + .0021 * seed);
-            ctx.fillStyle = i % 6 ? "#90f9ff" : "#ffffff";
-            ctx.fillRect(Math.cos(a) * r * size, h * size, dot, dot);
+        const length = size > 520 ? 96 : 56;
+        const head = Math.floor((response ? 1-t : t)*curve.length);
+        const intensity = Math.min(1, t*8, (1-t)*5);
+        ctx.clearRect(0,0,size,size);
+        ctx.fillStyle = response ? "#aeffde" : "#dcffff";
+        for (let i=0; i<length; i++) {
+            const [px,py,z] = curve[(head+(response?i:-i)+720)%720];
+            const glow = (1-i/length)**2;
+            ctx.globalAlpha = intensity*glow*(.68+z*.8);
+            const d = size*(.0028+.003*glow);
+            ctx.fillRect(px*size-d/2,py*size-d/2,d,d);
         }
-        ctx.restore();
     }
     function play() {
         if (!active) return;
@@ -71,6 +78,7 @@
         const n = Math.min(768, Math.round(core.clientWidth * Math.min(devicePixelRatio, 1.5)));
         if (!n) return;
         if (canvas.width !== n) canvas.width = canvas.height = n;
+        curve ||= project();
         canvas.hidden = false;
         start = performance.now();
         last = 0;
@@ -82,8 +90,8 @@
         y = 2 * event.clientY / innerHeight - 1;
         if (!pointer) pointer = requestAnimationFrame(() => {
             pointer = 0;
-            shell.style.setProperty("--tide-yaw", x * 14 + "deg");
-            shell.style.setProperty("--tide-pitch", -y * 10 + "deg");
+            shell.style.setProperty("--tide-yaw", x * 8 + "deg");
+            shell.style.setProperty("--tide-pitch", -y * 6 + "deg");
             horizon?.style.setProperty("--tide-drift", -x * 13 + "px");
             horizon?.style.setProperty("--tide-lift", -y * 6 + "px");
         });
@@ -107,12 +115,14 @@
         clearTimeout(reset);
         for (const el of [core, dialog]) if (el) el.dataset.signal = value;
         if (value) play();
+        else if (frame) stop();
         if (value === "sent" || value === "listen") reset = setTimeout(() => phase(""), value === "sent" ? 2400 : 1400);
     }
     window.addEventListener("stilledev-signal", e => phase(e.detail));
-    document.addEventListener("input", e => {
+    // Focus is sufficient. Never observe a keystroke or restart on every edit.
+    document.addEventListener("focusin", e => {
         if (e.target.matches(".contact-notify-input, form[data-mode=private] :is(input,textarea)") &&
-            core.dataset.signal !== "sending") phase("listen");
+            !["sending","sent"].includes(core.dataset.signal)) phase("listen");
     });
     const observer = new MutationObserver(sync);
     observer.observe(document.body, { attributes: true, attributeFilter: ["class"] });

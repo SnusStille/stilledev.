@@ -1,49 +1,19 @@
 <script setup lang="ts">
-import { projectId, projectVisible, recentProjectId } from "../../../composables/useRouteObserver";
-import { isTransitioning } from "../../../composables/useProjectTransition";
-import { ref, watch } from "vue";
+import { projectVisible, recentProjectId } from "../../../composables/useRouteObserver";
+import { computed } from "vue";
 import { projectModules } from "../../../content/projects";
 import ProjectContent from "./ProjectContent.vue";
 import Footer from "../../../components/Footer.vue";
 import { locale } from "../../../i18n/store";
-import { lenis } from "../../../composables/useScroll";
+
 
 import type { Locale } from "../../../i18n/types";
 
-const loading = ref(true);
-const content = ref(null);
-const error = ref<Error | null>(null);
-
-const fetchProject = async (project: string | undefined) => {
-  try {
-    const module = await projectModules[locale.value as Locale][project as string].default;
-    content.value = module;
-    loading.value = false;
-  } catch (err) {
-    error.value = new Error(`Failed to fetch project ${project}`);
-  } finally {
-    loading.value = false;
-  }
-};
-
-watch(
-  [recentProjectId, locale],
-  () => {
-    if (recentProjectId.value) {
-      fetchProject(recentProjectId.value);
-    }
-  },
-  { immediate: true },
-);
-
-watch(
-  [projectId, isTransitioning, locale],
-  () => {
-    if (!projectId.value || isTransitioning.value) return;
-    lenis.value?.scrollTo(0, { immediate: true });
-  },
-  { immediate: true },
-);
+// Project modules are eager imports. Resolve them in the same Vue render
+// as the route so a rapid switch can never paint the previous project.
+const content = computed(() => recentProjectId.value
+  ? projectModules[locale.value as Locale]?.[recentProjectId.value]?.default
+  : null);
 </script>
 
 <template>
@@ -52,7 +22,6 @@ watch(
     :class="[
       'project',
       recentProjectId !== null && `project-${recentProjectId}`,
-      isTransitioning && `project-transitioning`,
       projectVisible && `project-visible`,
     ]"
   >
@@ -80,7 +49,6 @@ watch(
     justify-content: space-around;
     width: 100%;
     opacity: 0;
-    transition: opacity 0.4s ease-out;
 
     &-visible {
       opacity: 1;

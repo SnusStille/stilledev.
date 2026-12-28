@@ -38,24 +38,77 @@
         const n = Math.round(Math.min(1,Math.max(0,value))*100);
         if (!Number.isFinite(n) || n<=last || done) return;
         last=n;
+        if (started) arm();
         digits.textContent = n+"%";
         el.setAttribute("aria-valuenow",n);
         arc.setAttribute("stroke-dashoffset",String(100-n));
     }
-    function finish() {
+    let timer, parked = false, started = false, release, removal;
+    function remove() {
+        clearTimeout(removal);
+        el.remove();
+        release?.();
+        release = null;
+    }
+    function finish(success = true) {
         if (done) return;
-        set(1);
-        done=true;
-        clearTimeout(safety);
+        done = true;
+        clearTimeout(timer);
+        if (success) {
+            digits.textContent = "100%";
+            el.setAttribute("aria-valuenow","100");
+            arc.setAttribute("stroke-dashoffset","0");
+        }
+        document.body.classList.remove("is-loading");
+        release = window.StilledevMotion?.ready();
         el.classList.add("dawn-ready");
         el.setAttribute("aria-hidden","true");
-        setTimeout(()=>el.remove(),reduced.matches?0:490);
+        window.dispatchEvent(new Event("stilledev-interactive"));
+        if (!success || reduced.matches || el.hidden || document.hidden) return remove();
+        el.addEventListener("transitionend", e => {
+            if (e.target===el && e.propertyName==="opacity") remove();
+        });
+        removal = setTimeout(remove, 490);
     }
-    const safety = setTimeout(finish,18000);
-    window.StilledevLoader={set,finish};
-    set(0);
-    if (labs) {
-        if (location.pathname.startsWith("/oliver-stille/project/")) el.hidden=true;
-    } else if (document.body.classList.contains("studio-basic-mode")) finish();
-    window.addEventListener("pagehide",finish,{once:true});
+    function fail() {
+        if (done) return;
+        if (labs) {
+            const id = location.pathname.match(/^\/oliver-stille\/project\/([a-z0-9-]+)\/?$/)?.[1];
+            location.replace("/oliver-stille/basic" + (id ? "#"+id : ""));
+        } else {
+            window.studioBasicView?.();
+        }
+        finish(false);
+    }
+    // A stalled request is not successful completion. Restart the watchdog
+    // only on actual progress and never count time in the background.
+    function arm() {
+        clearTimeout(timer);
+        if (!document.hidden && !parked && !done) timer = setTimeout(fail,15000);
+    }
+    function begin() {
+        if (done || started) return;
+        started = true;
+        parked = false;
+        el.hidden = false;
+        window.StilledevMotion?.loading();
+        set(0);
+    }
+    window.StilledevLoader = {
+        set, begin, finish, fail,
+        park() { clearTimeout(timer); parked = true; },
+        get done() { return done; }
+    };
+    if (labs && location.pathname.startsWith("/oliver-stille/project/")) {
+        el.hidden=true;
+        document.body.classList.remove("is-loading");
+        arm(); // A direct project still needs its application bundle.
+    } else begin();
+    if (document.body.classList.contains("studio-basic-mode")) finish(false);
+    window.addEventListener("error", event => {
+        if (event.target?.matches?.('script[type="module"],script[src*="/js/app."]')) fail();
+    }, true);
+    document.addEventListener("visibilitychange",arm);
+    window.addEventListener("pagehide",()=>{clearTimeout(timer);if(done)remove();});
+    window.addEventListener("pageshow",event=>{if(event.persisted)arm();});
 })();

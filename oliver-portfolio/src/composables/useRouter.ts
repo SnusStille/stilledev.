@@ -1,8 +1,9 @@
 export const useRouter = () => {
   const push = (path: string) => {
     if (typeof window !== "undefined") {
-      // The intercepted pushState in useRoute.ts will automatically trigger path updates
+      if (path === location.pathname + location.search + location.hash) return;
       window.history.pushState(null, "", path);
+      window.dispatchEvent(new Event("route-change"));
     }
   };
 
@@ -10,6 +11,7 @@ export const useRouter = () => {
     if (typeof window !== "undefined") {
       // The intercepted replaceState in useRoute.ts will automatically trigger path updates
       window.history.replaceState(null, "", path);
+      window.dispatchEvent(new Event("route-change"));
     }
   };
 

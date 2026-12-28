@@ -31,6 +31,14 @@ float hull(vec2 q,float aa) {
     float sail = max(max(-q.x-.001,q.x-.019+.39*q.y),max(-q.y,q.y-.05));
     return cut(min(keel,min(jib,sail)),aa);
 }
+// The seven lights of the Plough share the sky plane and cursor parallax.
+// Use distances in sky space so the hairlines stay one pixel wide.
+float pairLight(vec2 p, vec2 a, vec2 b, float aa) {
+    vec2 d=b-a;
+    vec2 q=p-a-d*clamp(dot(p-a,d)/dot(d,d),0.,1.);
+    return .28*cut(length(q)-.00046,aa)+cut(length(p-a)-.0018,aa)
+        + .42*exp(-length(p-a)*275.);
+}
 void main() {
     float t = uClock * .33;
     vec2 p = (vUv-.5)*vec2(uRatio,1.);
@@ -75,6 +83,16 @@ void main() {
     float pix = max(fwidth(sky.y),.00065);
     float lit=cut(length(moon)-.027,pix)*(1.-cut(length(moon-vec2(.011,.007))-.025,pix));
     col+=vec3(.64,.96,.96)*(1.-smoothstep(.0,.8,uHarbour))*(lit+.17*exp(-length(moon)*16.));
+    vec2 north=sky-vec2(uRatio<.94 ? -.08*uRatio : -.37*uRatio, uRatio<.94 ? .319 : .305);
+    if(abs(north.x)<.139 && abs(north.y)<.085 && uHarbour<.8) {
+        vec2 a=vec2(-.106,.013), b=vec2(-.068,.034), c=vec2(-.032,.029);
+        vec2 d=vec2(.004,.006), e=vec2(.021,-.039), f=vec2(.078,-.041), g=vec2(.102,.017);
+        float seven = pairLight(north,a,b,pix)+pairLight(north,b,c,pix)+pairLight(north,c,d,pix)
+            +pairLight(north,d,e,pix)+pairLight(north,e,f,pix)+pairLight(north,f,g,pix)
+            +pairLight(north,g,d,pix);
+        float wave = exp(-24.*abs(north.x-.18*sin(t*1.6)));
+        col += vec3(.53,.85,1.)*seven*(.77+.5*wave)*(1.-smoothstep(.0,.8,uHarbour));
+    }
     float meteor = fract(t*.157);
     vec2 tail = sky - vec2(.155*uRatio-.68*meteor,.46-.38*meteor);
     float dash=exp(-abs(tail.y-.56*tail.x)*901.)*exp(-abs(tail.x)*22.)*step(0.,tail.x);

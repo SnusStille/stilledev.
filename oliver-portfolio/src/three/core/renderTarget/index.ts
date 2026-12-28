@@ -27,6 +27,7 @@ const render = () => {
 
 const destroy = () => {
   threeSizes.off("resize", resize);
+  instance.dispose();
 };
 
 const resize = () => {

@@ -928,11 +928,6 @@ html[data-prelaunch-veil="true"] :is(.studio-atlas,.studio-horizon,.studio-code)
 @media(max-height:460px){
     .studio-address p {display:none}
 }
-@media(prefers-reduced-motion:no-preference) {
-    .studio-address,.studio-atlas {animation:atlas-in .75s cubic-bezier(.15,.55,.3,1) both}
-    @keyframes atlas-in {from {opacity:0;translate:0 12px}to{opacity:1;translate:0 0}}
-}
-
 /* Quick contact actions share one quiet line beneath the email address. */
 .studio-reach { display:grid; justify-items:start; gap:7px; }
 .studio-address .contact-quick {

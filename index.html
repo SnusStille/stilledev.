@@ -1,13 +1,13 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-studio-loader>
 <head>
     <meta charset="UTF-8">
     <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <base href="/">
     <link href="https://stilledev.se" rel="canonical">
-    <link rel="preload" as="script" href="/assets/js/stilledev-loader.js?v=1">
-    <link rel="stylesheet" href="/assets/css/stilledev-loader.css?v=1">
+    <link rel="preload" as="script" href="/assets/js/stilledev-loader.js?v=2">
+    <link rel="stylesheet" href="/assets/css/stilledev-loader.css?v=2">
     <title>Stilledev</title>
     <meta name="description" content="Oliver Stille builds custom websites, software and AI solutions through Stilledev EF in Gothenburg, Sweden. Designed around your business.">
     <meta property="og:url" content="https://stilledev.se">
@@ -58,7 +58,9 @@
                 relief.fetchPriority = "high";
                 relief.loading = "eager";
             }
-            window.StilledevLoader?.finish();
+            // The HTML view is authoritative after a stalled GL startup.
+            window.Render?.pause?.();
+            window.StilledevLoader?.finish(false);
             document.body.classList.add("studio-basic-mode", "stilledev-contact-open");
             document.getElementById("stilledev-contact-directory").hidden = false;
             document.querySelector(".studio-basic-bar").hidden = false;
@@ -91,10 +93,10 @@
         })();
     </script>
     <link rel="stylesheet" href="/assets/css/stilledev-preferences.css?v=2">
-    <link rel="stylesheet" href="/assets/css/stilledev-contact-links.css?v=34">
+    <link rel="stylesheet" href="/assets/css/stilledev-contact-links.css?v=35">
     <link rel="stylesheet" href="/assets/css/stilledev-scene-labels.css?v=2">
     <script src="/assets/js/stilledev-preferences.js?v=2"></script>
-    <script>!function(){window._ENV_='production';window._CMS_="%CMS%";window._UNSUPPORTED_PAGE_=window.StilledevPolicyEntry?window.StilledevLegalFallback+location.hash:"/unsupported.html";try{eval("let obj = {}; obj?.prop")}catch(e){window.studioBasicView();return}window._CACHE_="1780406240914",window.UIL_STATIC_PATH="assets/data/uil.1780406240914.json?v=10";var p,s="assets/js/app."+window._CACHE_+".js?v=argent-16",h=document.head,e=document.createElement("link");e.href=s,e.rel="preload",e.as="script",h.appendChild(e),(e=document.createElement("script")).src=s,e.async=!0,h.appendChild(e)}();</script>
+    <script>!function(){window._ENV_='production';window._CMS_="%CMS%";window._UNSUPPORTED_PAGE_=window.StilledevPolicyEntry?window.StilledevLegalFallback+location.hash:"/unsupported.html";try{eval("let obj = {}; obj?.prop")}catch(e){window.studioBasicView();return}window._CACHE_="1780406240914",window.UIL_STATIC_PATH="assets/data/uil.1780406240914.json?v=10";var p,s="assets/js/app."+window._CACHE_+".js?v=argent-17",h=document.head,e=document.createElement("link");e.href=s,e.rel="preload",e.as="script",h.appendChild(e),(e=document.createElement("script")).src=s,e.async=!0,e.onerror=window.studioBasicView,h.appendChild(e)}();</script>
     <style>
     .stilledev-signature, .stilledev-cookie-settings {
         position: fixed;
@@ -147,12 +149,12 @@
     </style>
     <link rel="stylesheet" href="/assets/css/stilledev-intro.css?v=1">
     <link rel="stylesheet" href="/assets/css/stilledev-conversation.css?v=8">
-    <link rel="stylesheet" href="/assets/css/stilledev-transitions.css?v=6">
+    <link rel="stylesheet" href="/assets/css/stilledev-transitions.css?v=7">
     <link rel="stylesheet" href="/assets/css/stilledev-site-footer.css?v=4">
     <link rel="stylesheet" href="/assets/css/stilledev-gate.css?v=5">
     <link rel="stylesheet" href="/assets/css/stilledev-prelaunch.css?v=32">
     <link rel="stylesheet" href="/assets/css/stilledev-launch-tools.css?v=2">
-    <script src="/assets/js/stilledev-page-transition.js?v=7"></script>
+    <script src="/assets/js/stilledev-page-transition.js?v=8"></script>
     <link rel="stylesheet" href="/assets/css/stilledev-policy-scene.css?v=19">
     <script type="application/ld+json">
     {
@@ -210,13 +212,13 @@
       ]
     }
     </script>
-    <script defer src="/assets/js/stilledev-home-intro.js?v=6"></script>
-    <script defer src="/assets/js/stilledev-chrome-reveal.js?v=1"></script>
-    <link rel="stylesheet" href="/assets/css/stilledev-harbour.css?v=4">
+    <script defer src="/assets/js/stilledev-home-intro.js?v=7"></script>
+    <script defer src="/assets/js/stilledev-chrome-reveal.js?v=2"></script>
+    <link rel="stylesheet" href="/assets/css/stilledev-harbour.css?v=5">
 </head>
 <body data-cookie-notice>
     <div id="studio-dawn" role="progressbar" aria-label="Loading Stilledev" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100"></div>
-    <script src="/assets/js/stilledev-loader.js?v=1"></script>
+    <script src="/assets/js/stilledev-loader.js?v=2" onerror="document.getElementById('studio-dawn')?.remove();document.documentElement.dataset.motion='idle'"></script>
     <noscript><main style="max-width:44rem;margin:15vh auto;padding:2rem;font-family:Helvetica,Arial,sans-serif;color:#eef5f1">
         <h1>Stilledev — websites, software &amp; AI by Oliver Stille</h1>
         <p>Independent digital studio in Gothenburg, Sweden. Custom websites, software and AI solutions designed around your business.</p>
@@ -241,10 +243,10 @@
         <div class="tide-water"></div>
     </div>
     <div class="studio-atlas">
-        <div class="stille-core" role="img" aria-label="The Signal, waves of silver around a point of light">
+        <div class="stille-core" role="img" aria-label="The Signal, a continuous silver knot around a point of light">
             <div class="core-orbit" aria-hidden="true"></div>
             <div class="tide-orbit" aria-hidden="true"><div class="tide-comet"></div></div>
-            <img src="/assets/meta/signal.webp?v=1" loading="lazy" decoding="async" alt="" width="896" height="896">
+            <img src="/assets/meta/signal.webp?v=2" loading="lazy" decoding="async" alt="" width="832" height="832">
             <canvas hidden aria-hidden="true"></canvas>
             <span class="signal-light" aria-hidden="true"></span>
         </div>
@@ -339,7 +341,7 @@
     <script defer src="/assets/js/stilledev-legal-search.js?v=1"></script>
     <script defer src="/assets/js/stilledev-prelaunch.js?v=44"></script>
     <script defer src="/assets/js/stilledev-contact-notify.js?v=5"></script>
-    <script defer src="/assets/js/stilledev-core.js?v=5"></script>
+    <script defer src="/assets/js/stilledev-core.js?v=6"></script>
     <script defer src="/assets/js/stilledev-river.js?v=2"></script>
     <script defer src="/assets/js/stilledev-studio-time.js?v=5"></script>
     <script defer src="/assets/js/stilledev-presence.js?v=3"></script>

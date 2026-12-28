@@ -25,6 +25,8 @@
 #studio-dawn .dawn-info b {font-weight:400}
 #studio-dawn .dawn-info span {color:#bdfdf3;letter-spacing:0;border-left:1px solid #96cbd450;padding-left:15px;min-width:5ch}
 @media (prefers-reduced-motion:no-preference) {
+    #studio-dawn .dawn-orbit {animation:dawn-origin .42s cubic-bezier(.16,.72,.24,1) backwards}
+    @keyframes dawn-origin {from {translate:calc(var(--source-x,50vw) - 50vw) calc(var(--source-y,50vh) - 50vh);scale:.72}}
     #studio-dawn .dawn-arc {transition:stroke-dashoffset .2s ease-out}
     #studio-dawn .dawn-rays {animation:dawn-rise 6s ease-in-out infinite alternate;transform-origin:center}
     #studio-dawn .dawn-plane {animation:dawn-align 5s ease-in-out alternate infinite}

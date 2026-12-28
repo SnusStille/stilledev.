@@ -14,7 +14,7 @@ for (const file of ["index.html","oliver-portfolio/index.html","ecosystem/client
 function exercise({motion=true,cores=6,missing=false,slow=false}={}) {
   const events={}, queue=new Map(), listeners=[], stats={draws:0,contexts:0};
   let callback, now=0,id=0;
-  const still="/assets/meta/signal.webp?v=1";
+  const still="/assets/meta/signal.webp?v=2";
   const image={src:still,naturalWidth:768,complete:false,style:{},addEventListener:(k,fn)=>{events[k]=fn;}};
   const ctx={clearRect(){},translate(){},rotate(){},scale(){},save(){},restore(){},fillRect(){stats.draws++;}};
   const canvas={hidden:true,getContext(){stats.contexts++;return missing?null:ctx;}};
@@ -47,8 +47,9 @@ function exercise({motion=true,cores=6,missing=false,slow=false}={}) {
     assert.equal(stats.draws,0);assert.equal(queue.size,0);assert.equal(canvas.hidden,true);
     return;
   }
+  assert.equal(events.input,undefined);
   assert.equal(canvas.width,768);assert(moving.has("data-tide"));
-  assert.equal(stats.draws,420);
+  assert.equal(stats.draws,96);
   if(slow) {
     for(let i=1;i<=5;i++)tick(330+i*80);
     assert.equal(image.src,still);assert.equal(moving.size,0);
@@ -60,10 +61,10 @@ function exercise({motion=true,cores=6,missing=false,slow=false}={}) {
   tick(1500);
   assert.equal(queue.size,0);
   assert.equal(canvas.hidden,true);
-  tick(2500);events["stilledev-signal"]({detail:"listen"});tick(2600);
-  assert.equal(stats.draws,840);
+  tick(2500);events.focusin({target:{matches:()=>true}});tick(2600);
+  assert.equal(stats.draws,192);
   tick(4200);events.pointerdown({target:{},clientX:375,clientY:375});tick(4430);
-  assert.equal(stats.draws,1260);
+  assert.equal(stats.draws,288);
   callback([{isIntersecting:false}]);events["stilledev-signal"]({detail:"sent"});
   assert.equal(moving.size,0);
   assert.equal(queue.size,0);

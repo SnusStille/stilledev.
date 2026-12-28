@@ -13,10 +13,13 @@ type ResourceType = Texture | GLTF;
 
 class Resources extends EventEmitter<{
   ready: void;
+  failed: void;
   progress: number;
 }> {
   toLoad = sources.length;
   isReady = false;
+  private started = false;
+  private failed = false;
   loaded = 0;
   items: Record<string, any> = {};
 
@@ -37,23 +40,30 @@ class Resources extends EventEmitter<{
   }
 
   startLoading() {
-    if (this.isReady) return;
+    if (this.started) return;
+    this.started = true;
+    const onError = () => {
+      if (this.failed) return;
+      this.failed = true;
+      this.emit("failed");
+    };
 
     for (const source of sources) {
       if (source.type === "gltfModel") {
         this.loaders.gltfLoader.load(source.path, (file) => {
           this.sourceLoaded(source, file);
-        });
+        }, undefined, onError);
       } else if (source.type === "texture") {
         this.loaders.textureLoader.load(source.path, (file: Texture) => {
           file.colorSpace = SRGBColorSpace;
           this.sourceLoaded(source, file);
-        });
+        }, undefined, onError);
       }
     }
   }
 
   sourceLoaded(source: { name: string; type: string; path: string }, file: ResourceType) {
+    if (this.failed) return;
     this.items[source.name] = file;
 
     this.loaded++;

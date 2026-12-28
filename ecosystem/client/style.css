@@ -639,8 +639,16 @@ dialog::backdrop {
   background: #02090dd9;
   backdrop-filter: blur(7px);
 }
-dialog[open] {
-  animation: in 0.28s ease;
+@media (prefers-reduced-motion:no-preference) {
+  dialog[open] { animation:in .24s var(--studio-ease) }
+  #modal[open]:has(.ops-layout,.plan-options) { animation:bud-enter .32s var(--studio-ease) }
+}
+#modal:has(.ops-layout,.plan-options) #modalHeading::before {
+  content:"";display:inline-block;vertical-align:.09em;
+  width:.68em;height:.68em;margin-right:.32em;
+  border-radius:50%;border:1px solid #90ffee63;
+  background:radial-gradient(circle,#fff 5%,#abfffa 14%,#38d3cf50 25%,transparent 60%),
+    repeating-conic-gradient(#7aede888 0deg 2deg,transparent 3deg 20deg);
 }
 #panel {
   padding: clamp(20px, 3vw, 38px);
@@ -1535,10 +1543,7 @@ main.active #finish {display:none}
 #panel .plan-options .card .plan-object {filter:drop-shadow(0 4px 10px color-mix(in srgb,var(--tint) 25%,transparent))}
 #composer:focus-within {box-shadow:0 0 0 1px #98f3e75c,0 16px 56px #05131e66}
 @media (prefers-reduced-motion:no-preference) {
-  #panel .plan-options .card {animation:bud-enter .46s var(--studio-ease) backwards;transition:translate .26s var(--studio-ease),border-color .3s}
-  #panel .plan-options .card:nth-child(2){animation-delay:45ms}
-  #panel .plan-options .card:nth-child(3){animation-delay:90ms}
-  #panel .plan-options .card:nth-child(4){animation-delay:135ms}
+  #panel .plan-options .card {transition:translate .26s var(--studio-ease),border-color .3s}
   #panel .credit-wallet progress {animation:bud-charge .62s var(--studio-ease) backwards;transform-origin:left}
   #panel .test-receipt,.project-start,.message .busy {animation:bud-enter .32s var(--studio-ease) both}
   .message .busy::before {content:"";display:inline-block;width:8px;aspect-ratio:1;border-radius:50%;background:#a9fff1;margin-right:12px;animation:bud-wave 1.4s ease-out infinite}

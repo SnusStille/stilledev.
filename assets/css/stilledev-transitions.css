@@ -12,11 +12,9 @@
 @media (prefers-reduced-motion:no-preference) {
     /* The projected surface owns the cross-document camera. A second pair
        of full-viewport browser snapshots doubled paint cost on software GPUs. */
-    @keyframes studio-layers {from{opacity:.12;transform:perspective(970px) rotateY(-7deg) translateX(4%)}}
-    .legal-article {animation:studio-layers 390ms var(--studio-ease) backwards;transform-origin:20% center}
     .legal-header--doc {transition:border-color .26s,box-shadow .3s}
     .legal-header--doc:hover {border-color:#9ceddc55;box-shadow:0 12px 35px #001c2920}
-    #studio-links:not([hidden]),.studio-sky .art,.studio-hero .instrument {animation:studio-assemble 525ms var(--studio-ease) both}
+    #studio-links:not([hidden]) {animation:studio-assemble 525ms var(--studio-ease) both}
     #studio-links:not([hidden]) {animation-duration:200ms;transform-origin:12% 0}
     @keyframes studio-assemble {from{opacity:.15;transform:perspective(820px) rotateX(-9deg) translateY(-9px) scale(.93)}}
     :is(.studio-mark,.studio-sky,.stilledev-conversation,.legal-main,.contact-directory,.workspace-nav,#controls,#panel,.project-index) :is(button,a,select) {
@@ -27,8 +25,7 @@
         :is(.studio-sky,.contact-directory,#controls,.plan-options) :is(button,.start):hover {translate:0 -2px}
     }
     :is(.studio-mark,.studio-sky,.stilledev-conversation,.legal-main,.contact-directory,#controls,#panel) :is(button,a):active {translate:0 1px}
-    .stilledev-home-intro[data-visible] .intro-type {animation:studio-type .85s var(--studio-ease) both}
-    @keyframes studio-type {from{opacity:0;translate:0 14px;letter-spacing:.025em}}
+
 }
 :is(.studio-mark,.studio-sky,#controls,#panel,.legal-main,.stilledev-conversation) :is(a,button,input,select,textarea):focus-visible {
     outline:2px solid currentColor;outline-offset:3px

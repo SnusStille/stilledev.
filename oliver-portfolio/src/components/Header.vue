@@ -1,6 +1,6 @@
 <script setup lang="ts">
 
-import { computed, nextTick, ref, watch } from "vue";
+import { computed, ref } from "vue";
 import { t } from "../i18n/utils/translate";
 import { useHeaderTheme } from "../composables/useHeaderTheme";
 
@@ -9,8 +9,6 @@ import ButtonRound from "./ButtonRound.vue";
 import ArrowRight from "./icons/ArrowRight.vue";
 import { useRouter } from "../composables/useRouter";
 import { soundsEnabled, toggleSounds } from "../features/sounds/composables/useHowler";
-import { lenis } from "../composables/useScroll";
-import { isTransitioning } from "../composables/useProjectTransition";
 
 const studioIcon = "/assets/meta/stilledev-icon.svg";
 const router = useRouter();
@@ -33,17 +31,9 @@ const { isDarkTheme } = useHeaderTheme({
 
 const handleBackClick = () => {
   // Never depend on browser history: the project may have been opened directly.
-  // The route observer applies pushState on the next microtask; scrolling before
-  // that update can target the fixed project overlay instead of Work.
   if (projectId.value === null) return;
   router.push("/oliver-stille");
 };
-
-watch([projectId, isTransitioning], async ([nextProjectId, moving]) => {
-  if (nextProjectId !== null || moving) return;
-  await nextTick();
-  window.requestAnimationFrame(() => lenis.value?.scrollTo(0, { immediate: true }));
-});
 
 const classNames = computed(() => {
   return {

@@ -1,8 +1,7 @@
 import gsap from "gsap";
 import Lenis from "lenis";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { ref, onMounted, onUnmounted, watch } from "vue";
-import { isTransitioning } from "./useProjectTransition";
+import { ref, onMounted, onUnmounted } from "vue";
 
 export const lenis = ref<Lenis | null>(null);
 export const projectLenis = ref<Lenis | null>(null);
@@ -44,17 +43,9 @@ export const useScroll = () => {
     createNewLenis();
   });
 
-  watch(isTransitioning, (newIsTransitioning) => {
-    if (newIsTransitioning) {
-      lenis.value?.stop();
-      ScrollTrigger.clearScrollMemory();
-    } else {
-      lenis.value?.start();
-      ScrollTrigger.update();
-    }
-  });
-
   onUnmounted(() => {
     gsap.ticker.remove(tick);
+    lenis.value?.destroy();
+    lenis.value = null;
   });
 };

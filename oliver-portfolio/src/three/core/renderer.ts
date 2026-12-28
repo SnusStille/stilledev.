@@ -13,6 +13,7 @@ import type { Camera, Object3D, Scene } from "three";
 let instance: WebGLRenderer | null = null;
 let canvas: HTMLCanvasElement | null = null;
 let visible = true;
+let presented = false;
 let isActive = false;
 
 const emptyVector = new Vector3();
@@ -59,6 +60,11 @@ const tick = () => {
   const color = sceneWeights.contact > 0.001 ? colors.beigeDark : colors.beigeLight;
   instance.setClearColor(color);
   instance.render(scene.instance, camera.instance);
+  if (!presented && threeSizes.width && threeSizes.height) {
+    presented = true;
+    document.body.classList.remove("is-loading");
+    window.StilledevLoader?.finish();
+  }
 };
 
 const compile = async () => {
@@ -111,6 +117,8 @@ const compileScene = async (camera: Camera, sceneToCompile: Scene) => {
 const destroy = () => {
   if (!instance) return;
   instance.dispose();
+  presented = false;
+  canvas = null;
   threeSizes.off("resize", resize);
   gsap.ticker.remove(tick);
   instance = null;

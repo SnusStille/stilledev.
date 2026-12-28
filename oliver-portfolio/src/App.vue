@@ -10,11 +10,10 @@ import Project from "./features/projects/components/Project.vue";
 import { useProjectTransition } from "./composables/useProjectTransition";
 import { useScroll } from "./composables/useScroll";
 import { projectVisible, projectId } from "./composables/useRouteObserver";
-import ProjectBackground from "./features/projects/components/ProjectBackground.vue";
 import { useClickSound } from "./features/sounds/composables/useClickSounds";
 //import { useHoverSound } from "./features/sounds/composables/useHoverSounds";
 
-const { isTransitioning } = useProjectTransition();
+useProjectTransition();
 
 useTranslations();
 const studioOpened=usePreloader(projectId);
@@ -35,12 +34,10 @@ useClickSound();
   </div>
 
   <!-- overlay page -->
-  <ProjectBackground />
   <div
     class="project-wrapper"
     :class="{
       'project-wrapper-visible': projectVisible,
-      'project-wrapper-transitioning': isTransitioning,
     }"
   >
     <div class="project-content">

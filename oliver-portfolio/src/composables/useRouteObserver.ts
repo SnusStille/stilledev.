@@ -1,5 +1,4 @@
 import { ref, computed, onMounted, onUnmounted } from "vue";
-import { isTransitioning } from "./useProjectTransition";
 import { projectIds } from "../content/projects";
 
 // -----------------------------------------------------------------------------
@@ -20,7 +19,7 @@ export const projectId = computed(() => {
 });
 
 export const projectVisible = computed(() => {
-  return projectId.value !== null && !isTransitioning.value;
+  return projectId.value !== null;
 });
 
 export const recentProject = ref<string | null>(null);
@@ -33,36 +32,6 @@ export const recentProjectId = computed(() => {
 });
 
 // -----------------------------------------------------------------------------
-// HISTORY PATCH (safe & minimal)
-// -----------------------------------------------------------------------------
-
-let historyPatched = false;
-
-function patchHistory() {
-  if (historyPatched || typeof window === "undefined") return;
-  historyPatched = true;
-
-  const wrap = (key: "pushState" | "replaceState") => {
-    const original = history[key];
-    history[key] = function (...args) {
-      // @ts-ignore
-      original.apply(this, args);
-
-      // IMPORTANT FIX: delay events to avoid reactivity collisions
-      queueMicrotask(() => {
-        window.dispatchEvent(new Event("route-change"));
-      });
-    };
-  };
-
-  wrap("pushState");
-  wrap("replaceState");
-}
-
-// -----------------------------------------------------------------------------
-// COMPOSABLE
-// -----------------------------------------------------------------------------
-
 export function useRouteObserver() {
   const update = () => {
     const newPath = window.location.pathname;
@@ -71,7 +40,6 @@ export function useRouteObserver() {
     }
   };
   onMounted(() => {
-    patchHistory();
     update();
 
     window.addEventListener("popstate", update);

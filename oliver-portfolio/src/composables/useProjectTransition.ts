@@ -1,57 +1,45 @@
-import { nextTick, ref, watch } from "vue";
+import { nextTick, onUnmounted, ref, watch } from "vue";
 import { projectId } from "./useRouteObserver";
+import { lenis } from "./useScroll";
 
-export const ROUTE_TRANSITION_DURATION = 220;
+// The shared surface owns the visual transition. Layout, focus and scroll
+// commit together without a CSS timer or a lock on Lenis.
 export const isTransitioning = ref(false);
-
-let timeout: ReturnType<typeof setTimeout> | null = null;
-
 export const useProjectTransition = () => {
-  const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+  const positions = new Map<string, number>();
+  const key = () => (window as Window & {navigation?: {currentEntry?: {key: string}}})
+    .navigation?.currentEntry?.key || location.pathname;
+  let current = key();
   let studioY = 0;
   let opener: HTMLElement | null = null;
-  watch(projectId, (newId, oldId) => {
-    if (timeout) {
-      clearTimeout(timeout);
-      timeout = null;
-    }
+  let traversal = false;
+  const onPop = () => { traversal = true; queueMicrotask(() => { traversal = false; }); };
+  window.addEventListener("popstate", onPop);
+  onUnmounted(() => window.removeEventListener("popstate", onPop));
 
-    const entering = oldId === null && newId !== null;
-    const leaving = oldId !== null && newId === null;
-
-    if (entering) {
+  watch(projectId, (id, oldId, invalidate) => {
+    const back = traversal;
+    positions.set(current, window.scrollY);
+    current = key();
+    if (oldId === null) {
       studioY = window.scrollY;
       opener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     }
-    function finish() {
-      isTransitioning.value = false;
-      nextTick(() => {
-        if (projectId.value !== newId) return;
-        if (leaving) {
-          window.scrollTo({ top: studioY, behavior: "instant" });
-          opener?.focus({ preventScroll: true });
-        } else {
-          const heading = document.querySelector<HTMLElement>(".project-visible h1");
-          if (heading) {
-            heading.tabIndex = -1;
-            heading.focus({ preventScroll: true });
-          }
-        }
-      });
-    }
-    // Switching between project pages does not need an overlay transition.
-    // Importantly, it must also release any lock held by a superseded timer.
-    if (reduced.matches || (!entering && !leaving)) {
-      finish();
-      return;
-    }
-
+    const y = (back ? positions.get(current) : undefined) ?? (id ? 0 : studioY);
+    let stale = false;
+    invalidate(() => { stale = true; });
     isTransitioning.value = true;
-    timeout = setTimeout(() => {
-      finish();
-      timeout = null;
-    }, ROUTE_TRANSITION_DURATION);
-  });
+    nextTick(() => {
+      if (stale) return;
+      isTransitioning.value = false;
+      const heading = document.querySelector<HTMLElement>(".project-visible h1");
+      if (heading) heading.tabIndex = -1;
+      (id ? heading : opener)?.focus({ preventScroll: true });
+      lenis.value?.resize();
+      if (lenis.value) lenis.value.scrollTo(y, { immediate: true, force: true });
+      else window.scrollTo({ top:y, behavior:"instant" });
+    });
+  }, { flush: "sync" });
 
   return { isTransitioning };
 };

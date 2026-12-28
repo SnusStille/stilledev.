@@ -1,3 +1,4 @@
+import { fallback } from "../composables/usePreloader";
 import { camera } from "./core/camera";
 import { renderer } from "./core/renderer";
 import { objects } from "./objects";
@@ -13,12 +14,17 @@ const start = () => {
   resources.off("ready", start);
   if (!canvas || initialized) return;
   initialized = true;
-  threeSizes.init(canvas);
-  camera.init();
-  renderTarget.init();
-  renderer.init(canvas);
-  objects.init();
-  raycast.init();
+  try {
+    threeSizes.init(canvas);
+    camera.init();
+    renderTarget.init();
+    renderer.init(canvas);
+    objects.init();
+    raycast.init();
+  } catch (error) {
+    console.error("Labs initialisation failed", error);
+    fallback();
+  }
 };
 
 const init = (_canvas: HTMLCanvasElement) => {

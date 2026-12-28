@@ -13,6 +13,7 @@ import type { ProjectPreview } from "../../../content/types";
 
 const tlRef = ref<gsap.core.Timeline | null>(null);
 const wrapperRef = ref<HTMLDivElement | null>(null);
+const missing = ref(false);
 const imageRef = ref<HTMLImageElement | null>(null);
 
 const props = defineProps<{
@@ -20,7 +21,7 @@ const props = defineProps<{
 }>();
 
 onMounted(async () => {
-  if (!wrapperRef.value || ScrollTrigger.isInViewport(wrapperRef.value)) {
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches || !wrapperRef.value || ScrollTrigger.isInViewport(wrapperRef.value)) {
     return;
   }
 
@@ -56,7 +57,10 @@ onUnmounted(() => {
     <div class="preview-card-top" ref="wrapperRef">
       <div class="preview-card-image-wrapper">
         <div class="preview-card-image-container">
+          <span class="preview-card-plate" aria-hidden="true">{{ projectNumber(props.preview.slug) }}</span>
           <img
+            v-if="!missing"
+            @error="missing = true"
             :src="props.preview.thumbnail"
             :alt="props.preview.title"
             class="preview-card-image"
@@ -185,7 +189,21 @@ onUnmounted(() => {
     }
   }
 
+  // Reserve the same composition before decode and on a missing thumbnail.
+  &-plate {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    font-size: clamp(32px, 5vw, 78px);
+    letter-spacing: -.06em;
+    color: #b6e4de;
+    background: radial-gradient(ellipse at 50% 115%, #237071, #0c202a 62%, #071319);
+  }
+
   &-image {
+    position: relative;
+    display: block;
     width: 100%;
     height: 100%;
     object-fit: cover;

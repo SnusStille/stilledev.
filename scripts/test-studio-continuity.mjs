@@ -38,7 +38,7 @@ for (const file of ["dist/index.html","dist/oliver-profile/index.html","dist/oli
 }
 
 // A slow frame must never replay the effect over the destination.
-const listeners={}, root={dataset:{},hasAttribute:()=>false,append(){this.attached=true;},removeAttribute(){delete this.dataset.flight;}};
+const listeners={}, root={dataset:{},animate(){},hasAttribute:()=>false,append(){this.attached=true;},removeAttribute(){delete this.dataset.flight;}};
 let anim,raf;
 const noop=()=>{};
 const context=new Proxy({createRadialGradient:()=>({addColorStop:noop})},{get:(target,key)=>target[key]||noop});
@@ -63,3 +63,51 @@ assert(!root.attached);
 listeners.pageshow({persisted:true});
 assert(!root.attached);
 console.log("Studio continuity passed · project numbering, navigation, first paint, fade and history restoration");
+
+// Both the app and history may report one commit. A superseded flight must
+// never cancel the current one and a loader must own the viewport alone.
+sandbox.location = new URL("/ecosystem/?mode=chat",here);
+listeners["route-change"]();
+const stale = anim;
+listeners["stilledev-project-change"]();
+assert.equal(anim, stale, "one projection per committed URL");
+sandbox.location = new URL("/ecosystem/?mode=build",here);
+listeners["route-change"]();
+assert.notEqual(anim, stale);
+stale.playState = "finished";
+stale.onfinish();
+assert.equal(root.dataset.flight, "intelligence");
+sandbox.StilledevMotion.loading();
+assert(!root.attached);
+sandbox.location = new URL("/oliver-stille",here);
+listeners.popstate();
+assert(!root.attached);
+assert.equal(root.dataset.motion, "navigating");
+const release = sandbox.StilledevMotion.ready();
+assert.equal(root.dataset.motion, "entering");
+release();
+assert.equal(root.dataset.motion, "idle");
+listeners.pagehide();
+assert(!root.attached);
+console.log("Transition replacement, deduplication and loader ownership passed.");
+
+// Hydra defines its own Element class. Capability detection must use an
+// actual DOM node, and repeated signals about the same view are idempotent.
+sandbox.Element = function HydraElement() {};
+sandbox.location = new URL("/",here);
+sandbox.document.querySelector = () => null;
+sandbox.document.body = { classList:{contains:()=>false}, append:node=>root.append(node) };
+listeners["stilledev-contact-change"]({detail:true});
+assert.equal(root.dataset.flight, "contact");
+const opening = anim;
+listeners["stilledev-contact-change"]({detail:true});
+assert.equal(anim, opening);
+listeners["stilledev-contact-change"]({detail:false});
+assert.equal(root.dataset.flight, "home");
+listeners.pagehide();
+assert(!root.attached);
+let projectChanged;
+sandbox.AppState = { get:()=>undefined, bind:(name, fn)=>{if(name==="Work/project") projectChanged=fn;} };
+listeners["stilledev-scene-ready"]();
+projectChanged(null);
+assert(!root.attached, "clearing an empty project before Contact cannot open a gallery flight");

@@ -79,7 +79,6 @@ watchEffect((onInvalidate) => {
   if (
     projectsLoaded.value &&
     threeInitialized.value &&
-    //(projectId.value === null || isTransitioning.value) &&
     !preloaderVisible.value
   ) {
     animations.init();
@@ -111,13 +110,7 @@ watch(
 </script>
 
 <template>
-  <div
-    :class="[
-      'home-wrapper',
-      typeof projectId === 'string' && isTransitioning && `home-wrapper-out`,
-      typeof projectId !== 'string' && isTransitioning && `home-wrapper-in`,
-    ]"
-  >
+  <div class="home-wrapper">
     <ScrollIcon />
     <Layout>
       <div class="intro-wrapper" ref="introRef">
@@ -167,36 +160,6 @@ watch(
 }
 
 .home {
-  &-wrapper {
-    transform-origin: center center;
-
-    &-out {
-      animation: home-wrapper-out var(--transition-route-duration) var(--transition-route-ease);
-    }
-
-    &-in {
-      animation: home-wrapper-in var(--transition-route-duration) var(--transition-route-ease);
-    }
-
-    @keyframes home-wrapper-out {
-      0% {
-        transform: scale(1);
-      }
-      100% {
-        transform: scale(0.95);
-      }
-    }
-
-    @keyframes home-wrapper-in {
-      0% {
-        transform: scale(0.95);
-      }
-      100% {
-        transform: scale(1);
-      }
-    }
-  }
-
   &-contact {
     position: relative;
     isolation: isolate;
