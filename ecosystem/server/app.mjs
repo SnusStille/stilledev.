@@ -268,6 +268,8 @@ export async function createApp(store = open(), generate = infer) {
         ownerSession() || (!store.hosted && valid && session.admin && uid === session.id);
       const guest = !user;
       const live=store.hosted && commercialConfig();
+      // Preview access never authorizes a purchase, even with live credentials.
+      if(live && !store.publicRelease) live.selling=false;
       const links=store.hosted && process.env.VERCEL_ENV!=="production" && !live?.selling && !store.get("billing",uid)?.subscription && owner && testLinks();
       const prices=live ? structuredClone(config.plans) : config.plans;
       if(live)for(const k of ["Plus","Pro"]){
@@ -548,6 +550,7 @@ export async function createApp(store = open(), generate = infer) {
         return done({url:await liveCheckout(store,user,live,b.tier)});
       }
       if (action === "checkout" && store.hosted) {
+        requireThat(process.env.VERCEL_ENV!=="production",403,"New subscriptions are currently closed.");
         requireThat(user && links,403,"Owner test access required.");
         requireThat(b.live!==true && b.renew===true && b.period==="month" && ["Plus","Pro"].includes(b.tier) &&
           b.total===prices[b.tier].price && b.credits===prices[b.tier].credits &&

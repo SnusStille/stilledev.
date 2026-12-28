@@ -5,7 +5,7 @@ import { receiveTest } from "./sandbox.mjs";
 import { createApp } from "./app.mjs";
 import { defaults } from "./store.mjs";
 import { db } from "../../lib/supabase.mjs";
-import { open as access, slot } from "../../lib/studio.mjs";
+import { workspaceAccess, slot } from "../../lib/studio.mjs";
 import { header, cookie, origin, clientIp } from "../../lib/request.mjs";
 import { verifySession } from "../../lib/session.mjs";
 import { COOKIE } from "../../lib/release.mjs";
@@ -91,8 +91,10 @@ async function handle(req,res,action) {
     if(req.method!=="POST" || !allowed.has(action)) return fail(404,"Unavailable.");
     const base=origin(req);
     if (!base.startsWith("https://") || header(req,"origin")!==base ||
-        !/^application\/json\b/.test(header(req,"content-type")||"") || !(await access(req)))
+        !/^application\/json\b/.test(header(req,"content-type")||""))
       return fail(403,"Open Stilledev in Devmode to use this workspace before launch.");
+    const access=await workspaceAccess(req);
+    if(!access) return fail(403,"Open Stilledev in Devmode to use this workspace before launch.");
     const admin_view=action.startsWith("admin/");
     if (admin_view && !(verifySession(cookie(req,COOKIE.session))?.role==="owner" &&
       cookie(req,COOKIE.devmode)==="1" && cookie(req,COOKIE.preview)!=="1"))
@@ -114,6 +116,7 @@ async function handle(req,res,action) {
     });
     const data=snapshot(records,sid,(key,n,t)=>key.startsWith("request:")?true:count(key,n,t),
       input=>db.insert("rpc/stille_eco_commit",input));
+    data.publicRelease=access==="public";
     // Resolve only the email from the verified ID token, never the request.
     data.googleAccount = async email => {
       const rows=await db.insert("rpc/stille_eco_load",{sid,action:"login",mail:email,item:"",report:"",admin_view:false});

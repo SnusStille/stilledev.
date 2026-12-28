@@ -825,10 +825,10 @@ function sandboxReceipt(pending=false){
     button("refresh-billing","Refresh status","","outline")+'</div>';
 }
 function billingStatus(pending){
-  if(state.sandbox || (hosted && !state.live && pending && !state.billing)) return sandboxReceipt(pending);
+  if(state.sandbox || (hosted && state.payments && !state.live && pending && !state.billing)) return sandboxReceipt(pending);
   const b=state.billing;
   if(!b && !pending)return "<p>No subscription</p>";
-  const labels={canceled:"Subscription cancelled",review:"Payment under review",incomplete:"Waiting for payment",incomplete_expired:"Checkout expired",past_due:"Payment overdue",unpaid:"Payment required",paused:"Subscription paused"};
+  const labels={pending:"Waiting for a verified payment",canceled:"Subscription cancelled",review:"Payment under review",incomplete:"Waiting for payment",incomplete_expired:"Checkout expired",past_due:"Payment overdue",unpaid:"Payment required",paused:"Subscription paused"};
   const active=b?.status==="active"&&b.end>Date.now()&&b.tier!=="Free";
   const title=active?"BudAI "+esc(b.tier):pending&&!b?.subscription?"Waiting for Stripe confirmation":labels[b?.status]||"Checking your payment";
   const date=active?new Date(b.end).toLocaleDateString("en-GB",{dateStyle:"medium"}):"";
@@ -1659,7 +1659,7 @@ async function init() {
     if (params.get("billing")==="cancel") $("#error").textContent="Checkout cancelled. Your plan is unchanged.";
     if(pending&&!state.guest){
       for(const wait of [1300,2600,4200]){
-        if(state.sandbox?.status==="active"||state.billing?.status==="active") break;
+        if(state.sandbox?.status==="active"||(state.billing?.status==="active" && state.tier!=="Free")) break;
         await new Promise(resolve=>setTimeout(resolve,wait));
         if(!dialog.open||!$(".test-receipt"))break;
         await sync();

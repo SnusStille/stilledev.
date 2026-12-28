@@ -145,23 +145,26 @@ export async function liveCheckout(store, user, cfg, tier, now = Date.now()) {
   ).data[0];
   if (existing) {
     if (
-      existing.livemode &&
-      existing.mode === "subscription" &&
-      existing.client_reference_id === user.id &&
-      existing.customer === customer &&
-      existing.metadata?.app === "budai" &&
+      !existing.livemode ||
+      existing.mode !== "subscription" ||
+      existing.client_reference_id !== user.id ||
+      existing.customer !== customer ||
+      existing.metadata?.app !== "budai"
+    ) throw Object.assign(Error("Another checkout is open."), { status: 409 });
+    if (
       existing.metadata.price === price.id &&
       existing.metadata.tax === cfg.tax &&
+      existing.currency === "sek" &&
+      existing.amount_total === expected.sek * 100 &&
       existing.url
-    )
-      return existing.url;
-    throw Object.assign(
-      Error("Finish or close the previous checkout before switching plans."),
-      { status: 409 },
-    );
+    ) return existing.url;
+    // Back from Stripe leaves the old URL payable. Invalidate it before
+    // issuing another offer, and fail closed if payment won the race.
+    const closed = await api.checkout.sessions.expire(existing.id);
+    if (closed.status !== "expired" || closed.id !== existing.id) throw Error();
   }
-  // The key covers both tiers to coalesce two simultaneous checkout attempts.
-  const key = "budai-order-" + user.id + "-" + Math.floor(now / 1800000);
+  // Share a key across concurrent tiers, but never replay the expired URL.
+  const key = "budai-order-" + user.id + "-" + (existing?.id || Math.floor(now / 1800000));
   const suffix = [...createHash("sha256").update(key).digest().subarray(0, 8)]
     .map((n) => String.fromCharCode(97 + (n % 26)))
     .join("");
@@ -283,6 +286,7 @@ export async function receiveLive(
       expand: ["latest_invoice"],
     });
     if (
+      sub.id !== target ||
       sub.customer !== customer ||
       !sub.livemode ||
       sub.metadata?.app !== "budai" ||
@@ -295,6 +299,7 @@ export async function receiveLive(
       end = item?.current_period_end * 1000;
     const tier = plans.find((k) => valid(item?.price, prices[k]));
     const stopped = ["canceled", "incomplete_expired"].includes(sub.status);
+    if (stopped && !old?.data.subscription && old?.data) return 200;
     const hold = risk || !!old?.data.hold;
     const paid =
       !hold &&
@@ -305,6 +310,7 @@ export async function receiveLive(
       sub.status === "active" &&
       invoice?.livemode === true &&
       invoice.customer === customer &&
+      invoice.parent?.subscription_details?.subscription === target &&
       invoice.status === "paid" &&
       invoice.currency === "sek" &&
       invoice.amount_paid === prices[tier].sek * 100;
@@ -314,7 +320,7 @@ export async function receiveLive(
       {
         subscription: stopped ? null : target,
         hold: !stopped && hold,
-        status: hold && !stopped ? "review" : sub.status,
+        status: hold && !stopped ? "review" : sub.status === "active" && !paid ? "pending" : sub.status,
         tier: paid ? tier : "Free",
         cancels: sub.cancel_at_period_end,
         end: paid ? end : null,

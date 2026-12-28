@@ -222,6 +222,7 @@ test("Production path uses validated monthly prices and a single customer, never
         },
         latest_invoice: {
           id: invoice,
+          parent: { subscription_details: { subscription: sub } },
           status: "paid",
           customer: cust,
           currency: "sek",
@@ -247,6 +248,24 @@ test("Production path uses validated monthly prices and a single customer, never
     liveCheckout(io, u, { ...cfg, selling: false }, "Plus"),
   );
   await liveCheckout(io, u, cfg, "Plus");
+  const open = {
+    ...issued, id: "cs_previous", livemode: true, currency: "sek",
+    amount_total: 11000, url: "https://example.test/previous",
+  };
+  api.checkout.sessions.list = async () => ({ data: [open] });
+  assert.equal(await liveCheckout(io, u, cfg, "Plus"), open.url);
+  open.metadata = { ...open.metadata, price: prices.Pro.id };
+  let expired;
+  api.checkout.sessions.expire = async id => {
+    expired = id;
+    return { id, status: "expired" };
+  };
+  assert.equal(await liveCheckout(io, u, cfg, "Plus"), "https://example.test/");
+  assert.equal(expired, open.id);
+  open.client_reference_id = "another-user";
+  expired = null;
+  await assert.rejects(() => liveCheckout(io, u, cfg, "Plus"), { status: 409 });
+  assert.equal(expired, null);
   assert.equal(issued.mode, "subscription");
   assert.equal(issued.customer, cust);
   assert.match(issued.subscription_data.invoice_settings.footer, /undantagen/);
@@ -267,6 +286,18 @@ test("Production path uses validated monthly prices and a single customer, never
     await send("live", "invoice.paid", { subscription: sub }, true),
     200,
   );
+  assert.equal(io.get("billing", uid).tier, "Plus");
+  const original = api.subscriptions.retrieve;
+  api.subscriptions.retrieve = async () => {
+    const current = await original();
+    current.latest_invoice.parent.subscription_details.subscription = "sub_other";
+    return current;
+  };
+  await send("unrelated", "invoice.paid", { subscription: sub }, true);
+  assert.equal(io.get("billing", uid).tier, "Free");
+  assert.equal(io.get("billing", uid).status, "pending");
+  api.subscriptions.retrieve = original;
+  await send("recovered", "invoice.paid", { subscription: sub }, true);
   assert.equal(io.get("billing", uid).tier, "Plus");
   assert.equal(
     await send("risk", "charge.refunded", { amount_refunded: 11000 }, true),
