@@ -23,7 +23,7 @@ assert(particleShader.indexOf("pos = mix(pos, halo, orbit);") < particleShader.i
 assert(particleShader.includes("mix(1.0, .46, orbit)") && particleShader.includes("color=vec3(.96,.982,1.)"),
     "Hoop retains its fine point scale and neutral silver glints");
 assert(particleShader.includes("pos = mix(pos, basePos, pow(random.z, 200.0));"), "Historic particle anchors remain intact");
-assert(bundle.includes('assets/shaders/compiled.vs?v=argent-10'), "The updated shader is cache-busted with the app");
+assert(bundle.includes('assets/shaders/compiled.vs?v=argent-11'), "The updated shader is cache-busted with the app");
 assert(!shaders.includes("{@}StudioGrains.glsl{@}"), "No duplicate chamber particle simulation remains");
 
 for(const key of ["2_About","8_ParticleTest","18_TreeScene"]) {

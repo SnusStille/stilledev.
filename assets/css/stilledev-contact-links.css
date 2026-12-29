@@ -805,21 +805,26 @@ html[data-prelaunch-veil="true"] .contact-directory--scene { visibility: hidden;
 }
 
 /* West coast atlas. Keep the scene navigation and footer in their own layers. */
-.studio-atlas,.studio-horizon,.studio-code {display:none}
-body.stilledev-contact-open:not(.stilledev-policy-open) :is(.studio-atlas,.studio-horizon,.studio-code) {
+.studio-atlas,.studio-horizon {display:none}
+body.stilledev-contact-open:not(.stilledev-policy-open) :is(.studio-atlas,.studio-horizon) {
     display:block;
     position:fixed;
     z-index:999996;
 }
-html[data-prelaunch-veil="true"] :is(.studio-atlas,.studio-horizon,.studio-code) {visibility:hidden}
+html[data-prelaunch-veil="true"] :is(.studio-atlas,.studio-horizon) {visibility:hidden}
+/* The GL pass paints the landing sky. Smaller screens need a darker
+   reading area below the emblem. Basic mode uses the same shader at rest. */
 .studio-horizon {
     pointer-events:none;
     inset:0;
-    background:
-        radial-gradient(ellipse at 68% 48%,#377e9140,transparent 58%),
-        radial-gradient(ellipse at 12% 105%,#30325070,transparent 45%),
-        linear-gradient(90deg,#03090ed9,#03081195);
-    mask-image:linear-gradient(180deg,transparent 0,black 24%,black 94%,transparent 100%);
+    --shade:linear-gradient(90deg, #020a10dc 2%, #020a10b3 33%, transparent 65%);
+    background:var(--shade);
+}
+@media (max-width:700px) and (orientation:portrait) {
+    .studio-horizon {--shade:linear-gradient(transparent 24%, #020a10cf 62%, #020a10eb)}
+}
+.studio-basic-mode .studio-horizon {
+    background:var(--shade), #040910 url(/assets/meta/polar.webp) center / cover no-repeat;
 }
 .studio-atlas {
     width:min(52vw,76vh);
@@ -849,8 +854,6 @@ html[data-prelaunch-veil="true"] :is(.studio-atlas,.studio-horizon,.studio-code)
     cursor:pointer;
 }
 .atlas-controls button:is(:hover,:focus-visible) {color:white;text-shadow:0 0 12px #9ae5ed}
-.studio-code {bottom:10vh;right:4vw;opacity:.76;pointer-events:none}
-.studio-code img {display:block;border-radius:4px}
 #stilledev-contact-directory:not([hidden]) {
     top:51%;
     bottom:auto;
@@ -887,9 +890,6 @@ html[data-prelaunch-veil="true"] :is(.studio-atlas,.studio-horizon,.studio-code)
 @media(min-width:701px) and (max-width:950px){
     #stilledev-contact-directory:not([hidden]) {left:5vw;width:39vw}
     .studio-atlas {left:72%}
-}
-@media(max-width:950px),(max-height:640px){
-    body.stilledev-contact-open:not(.stilledev-policy-open) .studio-code {display:none}
 }
 @media(max-width:700px) and (orientation:portrait){
     #stilledev-contact-directory:not([hidden]) {
@@ -957,24 +957,10 @@ html[data-prelaunch-veil="true"] :is(.studio-atlas,.studio-horizon,.studio-code)
     .studio-address .contact-studio-hours { display:none; }
 }
 @media (max-height:460px) and (orientation:landscape) {
-    .studio-address .contact-quick,.studio-address .contact-studio-time { display:none; }
+    .studio-address .contact-studio-time { display:none; }
 }
 @media print { .contact-quick { display:none!important; } }
 
-/* The studio and its outpost on the globe share one horizon. */
-.studio-horizon {
-  background:
-    radial-gradient(ellipse at 68% 47%,#19455975,transparent 56%),
-    radial-gradient(ellipse at 3% 96%,#2136696b,transparent 51%),
-    linear-gradient(113deg,#02090ff7 16%,#030f19fa 58%,#010b16de);
-  mask-image:linear-gradient(180deg,transparent 0,black 21%,black 95%,transparent 100%);
-}
-.studio-horizon::after {
-  content:"";position:absolute;inset:0;
-  background:repeating-radial-gradient(ellipse at 73% 45%,transparent 0 48px,#8ef9ff0e 49px,transparent 50px 80px);
-  mask-image:linear-gradient(90deg,transparent 10%,black 62%,transparent);
-  transform:skewY(-7deg)
-}
 .studio-address h2 {
   width:fit-content;
   letter-spacing:-.054em;
@@ -996,13 +982,13 @@ html[data-prelaunch-veil="true"] :is(.studio-atlas,.studio-horizon,.studio-code)
 }
 .studio-address .studio-reach > a:is(:hover,:focus-visible)::after {transform:scaleX(.78)}
 .studio-address .contact-quick {position:relative}
-.studio-address .contact-quick button[data-copy-text]:not([hidden]) {
+.studio-address .contact-quick button:is([data-copy-text],#open-studio-share):not([hidden]) {
   justify-content:center;
   height:38px;width:38px;color:#bce6e3;
   background:linear-gradient(150deg,#bcf9ff16,#8ae3e205);border:1px solid #c1e5de38;
   border-radius:50%;transition:background .28s,transform .28s;
 }
-.studio-address .contact-quick button[data-copy-text]:is(:focus-visible,:hover) {
+.studio-address .contact-quick button:is([data-copy-text],#open-studio-share):is(:focus-visible,:hover) {
   background:#96ffea28;transform:translateY(-2px);border-color:#baffed99
 }
 .studio-address .contact-quick [data-copy-feedback] {
@@ -1036,29 +1022,10 @@ html[data-prelaunch-veil="true"] :is(.studio-atlas,.studio-horizon,.studio-code)
 }
 @media (max-height:620px) {
   .studio-address .studio-reach > a{font-size:15px}
-  .studio-address .contact-quick button[data-copy-text]:not([hidden]) {width:31px;height:31px}
+  .studio-address .contact-quick button:is([data-copy-text],#open-studio-share):not([hidden]) {width:31px;height:31px}
   .studio-address {gap:4px}
 }
 @media (forced-colors:active) { .studio-address h2 {color:CanvasText} }
-/* Keep the GL navigation unobscured. Fade into the same night colour as
-   GlobalComposite, with one stationary sky behind the orbiting objects. */
-body.stilledev-contact-open:not(.stilledev-policy-open) .studio-horizon {
-  top:clamp(96px,15vh,150px);
-  background:
-    radial-gradient(ellipse at 70% 48%,#133445 0%,#091d2d 30%,transparent 62%),
-    radial-gradient(ellipse at 0% 88%,#14324888,transparent 58%),#03090f;
-  mask-image:none;
-}
-.studio-horizon::before {
-  content:"";position:absolute;inset:0;
-  background:url('/assets/images/orbit-field.svg') repeat center/760px 510px;
-  opacity:.65;
-  mask-image:linear-gradient(180deg,transparent,#000 22%,#000 85%,transparent);
-}
-.studio-horizon::after {
-  inset:auto 0 100%;height:28px;
-  background:linear-gradient(transparent,#03090f);transform:none;mask-image:none;
-}
 .studio-origin {display:flex;align-items:center;gap:12px}
 .studio-address .studio-origin::before {display:none}
 
@@ -1068,13 +1035,10 @@ body.stilledev-contact-open:not(.stilledev-policy-open) .studio-horizon {
 .studio-atlas {top:51%;width:min(54vw,75dvh)}
 .atlas-controls {top:96%;gap:8px;white-space:nowrap}
 .atlas-controls button:is(:hover,:focus-visible) {background:#a7e4ff12;color:white}
-.studio-code {bottom:7vh;right:3.3vw}
-.studio-code img {width:50px;height:50px}
 @media (max-width:950px),(max-height:620px) {
   .atlas-controls {gap:3px}
 }
 @media (max-width:700px) and (orientation:portrait) {
-  .studio-horizon::after {height:12px}
   body {--studio-bottom:max(60px,calc(env(safe-area-inset-bottom) + 52px))}
   .studio-atlas {
     --nav:max(82px,calc(env(safe-area-inset-top) + 56px));
@@ -1094,7 +1058,6 @@ body.stilledev-contact-open:not(.stilledev-policy-open) .studio-horizon {
   .studio-address {gap:7px;margin-bottom:3px}
 }
 @media (max-width:620px) {
-  body.stilledev-contact-open:not(.stilledev-policy-open) .studio-horizon {top:max(78px,calc(env(safe-area-inset-top) + 64px))}
 }
 @media (max-height:700px) and (orientation:portrait) {
   .studio-address h2 {font-size:36px}
@@ -1120,7 +1083,6 @@ html[data-prelaunch-locked] .studio-basic-bar button {display:none}
   min-height:44px;background:transparent;border:0;color:#affded;cursor:pointer;
   font:12px nbarchitekt,monospace;
 }
-body.studio-basic-mode.stilledev-contact-open .studio-horizon {top:0}
 /* Keep the original open, typewritten list. Only the four project links
    use forward DOM order so Tab follows the same sequence as the cards. */
 .ChatDOM .studio-tasks:has(> .studio-intent) {
@@ -1187,3 +1149,31 @@ body.studio-basic-mode.stilledev-contact-open .studio-horizon {top:0}
  transform:rotate(36deg);box-shadow:0 0 24px #a0f4ff11}
 .studio-atlas .atlas-controls {width:max-content;max-width:96vw;left:50%;right:auto;transform:translateX(-50%)}
 .studio-atlas .atlas-controls button:focus-visible {outline:2px solid white;outline-offset:3px}
+
+.studio-address .contact-quick {gap:7px;flex-wrap:nowrap}
+@media (max-width:855px) {
+    .studio-address .studio-reach {gap:9px}
+    .studio-address .studio-reach > a span {display:none}
+}
+#studio-share {
+    position:fixed;inset:0;margin:auto;padding:32px 22px 24px;box-sizing:border-box;
+    background:linear-gradient(145deg,#102834,#040b12);color:#eafffa;
+    width:min(360px,92vw);max-height:92dvh;overflow:auto;text-align:center;
+    border:1px solid #bcfcff47;border-radius:26px;font:14px/1.4 nbarchitekt,monospace;
+    pointer-events:auto;overscroll-behavior:contain;
+}
+#studio-share::backdrop {background:#010810e6}
+#studio-share h2 {margin:0 0 20px;font:inherit;font-size:19px}
+#studio-share img {display:block;margin:auto;width:min(64vw,46dvh,216px);height:auto;border-radius:10px}
+#studio-share button {
+    background:#bcffeb10;color:inherit;font:inherit;min-height:44px;
+    padding:0 16px;border:1px solid #abeaf555;border-radius:28px;cursor:pointer;
+}
+#studio-share form button {position:absolute;right:9px;top:9px;border:none;font:24px/1 sans-serif;width:44px;padding:0}
+#studio-share button:is(:hover,:focus-visible) {background:#acfeea;color:#031215}
+#studio-share [role=status]:not(:empty) {display:block;color:#a6f6e1;margin-top:12px}
+@media (max-height:460px) and (orientation:landscape) {
+    .studio-address .studio-reach > a {font-size:clamp(11px,2.4vw,15px)}
+    .studio-address .studio-reach {gap:5px}
+    .studio-address .contact-quick {gap:4px}
+}

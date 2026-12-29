@@ -15,8 +15,6 @@
         for(const swatch of swatches) swatch.setAttribute("aria-pressed",String(swatch===button));
         find(".night-editions span").textContent="0"+(1+swatches.indexOf(button))+" / "+palette;
         scene.src=asset(palette+"-small");
-        document.querySelector(".studio-horizon").dataset.ink=palette;
-        document.querySelector(".river-lights").style.setProperty("--river-image","url("+scene.src+")");
     }
     for(const button of swatches) button.onclick=()=>setInk(button);
     const moon='<svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M20 15a9 9 0 0 1-11-11A9 9 0 1 0 20 15Z"/><path d="M17 3v6m-3-3h6m0 4v2m-1-1h2"/></svg>';

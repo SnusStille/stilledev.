@@ -22,5 +22,33 @@
         } catch {
             feedback.textContent = value;
         }
+    }, { capture: true });
+})();
+
+(() => {
+    const trigger = document.querySelector("#open-studio-share");
+    const dialog = document.querySelector("#studio-share");
+    if (!trigger || !dialog?.showModal) return;
+    const native = dialog.querySelector("[data-share-native]");
+    const status = dialog.querySelector("[role=status]");
+    trigger.hidden = false;
+    trigger.onclick = () => {
+        status.textContent = "";
+        dialog.showModal();
+    };
+    if (navigator.share) {
+        native.hidden = false;
+        native.onclick = async () => {
+            try {
+                await navigator.share({ title: "Stilledev", url: "https://stilledev.se/" });
+            } catch (error) {
+                if (error.name !== "AbortError") status.textContent = "https://stilledev.se/";
+            }
+        };
+    }
+    for (const type of ["pointerdown", "click", "keydown", "wheel", "touchstart", "touchmove"])
+        dialog.addEventListener(type, event => event.stopPropagation());
+    window.addEventListener("stilledev-contact-change", e => {
+        if (!e.detail && dialog.open) dialog.close();
     });
 })();

@@ -1,4 +1,4 @@
-import { timeStudy, compare } from "./insights.js";
+import { timeStudy, compare, planEstimate, bandDemo } from "./insights.js";
 const hosted = typeof __STILLE_HOSTED__ !== "undefined" && __STILLE_HOSTED__;
 import { controls, updated } from "./settings.js";
 import { orbit } from "./orbit.js";
@@ -277,6 +277,7 @@ function change(next, t = null) {
         .map((v, i) => button("example", icon(["flow","code","bud"][i] || "next") + esc(v), i))
         .join("");
   if (!active && mode==="chat") $("#suggest").insertAdjacentHTML("afterbegin",button("prompt",icon("settings")+"Shape my prompt","","clock")+button("start-project",icon("layers")+"Start a project"));
+  if (!active && mode==="build") $("#suggest").insertAdjacentHTML("afterbegin",button("demo",icon("bud")+"Try a live example","","clock"));
   if (!active && mode==="automate") $("#suggest").insertAdjacentHTML("afterbegin",button("clock",icon("next")+"Estimate time saved","","clock"));
   if (!active && ["build","custom"].includes(mode)) $("#suggest").insertAdjacentHTML("beforeend",button("host",icon("next")+"Hosting · HostHuset"));
   $("#extra").innerHTML = scanning
@@ -617,6 +618,53 @@ function showFiles(source) {
   editor.hidden = false;
   renderEditor();
 }
+function isolatedFrame(files) {
+  const frame = document.createElement("iframe");
+  frame.title = "Isolated website preview";
+  frame.setAttribute("sandbox", "");
+  frame.referrerPolicy = "no-referrer";
+  const html = DOMPurify.sanitize(files["index.html"], {
+    ALLOWED_TAGS: [
+      "main",
+      "section",
+      "article",
+      "aside",
+      "footer",
+      "header",
+      "span",
+      "strong",
+      "h1",
+      "h2",
+      "h3",
+      "h4",
+      "h5",
+      "nav",
+      "p",
+      "em",
+      "div",
+      "i",
+      "b",
+      "a",
+      "ul",
+      "li",
+      "ol",
+      "br",
+      "hr",
+      "small",
+      "details",
+      "summary",
+      "button",
+    ],
+    ALLOWED_ATTR: ["class", "id", "aria-label", "href"],
+  });
+  const css = files["style.css"].replaceAll("<", "\\3c ");
+  frame.srcdoc =
+    "<!doctype html><meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; style-src 'unsafe-inline'; form-action 'none'; base-uri 'none'\"><meta name=\"viewport\" content=\"width=device-width\"><style>" +
+    css +
+    "</style>" +
+    html.replace(/ href="(?!#[a-zA-Z0-9_-]*")[^"]*"/gi, "");
+  return frame;
+}
 function renderEditor() {
   const previous = thread.versions.at(-2);
   if (!previous && view==="compare") view="preview";
@@ -662,53 +710,6 @@ function renderEditor() {
     };
     $(".surface").append(code);
     return;
-  }
-  function isolatedFrame(files) {
-    const frame = document.createElement("iframe");
-    frame.title = "Isolated website preview";
-    frame.setAttribute("sandbox", "");
-    frame.referrerPolicy = "no-referrer";
-    const html = DOMPurify.sanitize(files["index.html"], {
-      ALLOWED_TAGS: [
-        "main",
-        "section",
-        "article",
-        "aside",
-        "footer",
-        "header",
-        "span",
-        "strong",
-        "h1",
-        "h2",
-        "h3",
-        "h4",
-        "h5",
-        "nav",
-        "p",
-        "em",
-        "div",
-        "i",
-        "b",
-        "a",
-        "ul",
-        "li",
-        "ol",
-        "br",
-        "hr",
-        "small",
-        "details",
-        "summary",
-        "button",
-      ],
-      ALLOWED_ATTR: ["class", "id", "aria-label", "href"],
-    });
-    const css = files["style.css"].replaceAll("<", "\\3c ");
-    frame.srcdoc =
-      "<!doctype html><meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; style-src 'unsafe-inline'; form-action 'none'; base-uri 'none'\"><meta name=\"viewport\" content=\"width=device-width\"><style>" +
-      css +
-      "</style>" +
-      html.replace(/ href="(?!#[a-zA-Z0-9_-]*")[^"]*"/gi, "");
-    return frame;
   }
   const frame=isolatedFrame(files), surface=$(".surface");
   const frames=[frame];
@@ -776,20 +777,24 @@ function startProject(){
   const samples={custom:"I’d like to take bookings from my phone.",automate:"I copy order details from emails into a spreadsheet every morning.",quick:"My domain works, but I’m not receiving emails.",chat:"I have an idea for a local food guide."};
   $(".project-start").onchange=()=>{$("#project-note").placeholder=samples[fields($(".project-start")).route]};
 }
-function suggestPlan(){
+function suggestPlan(estimate){
   const dial=$("#draftCount"), n=Number(dial.value);
-  const pick=Object.keys(state.plans).find(k=>state.plans[k].credits>=n)||"Business";
-  $("#draftChoice").textContent=count(n)+" credits · "+pick;
-  dial.style.setProperty("--fill",100*(n-1)/(Number(dial.max)-1)+"%");
+  const pick=estimate ? estimate.match : Object.keys(state.plans).find(k=>state.plans[k].credits>=n);
+  $("#draftChoice").textContent=count(estimate?.credits ?? n)+" credits · "+(pick || "Ask for a quote");
+  dial.style.setProperty("--fill",100*n/Number(dial.max)+"%");
   all("[data-plan]").forEach(card=>card.toggleAttribute("data-match",card.dataset.plan===pick));
 }
 function plans(period = "month") {
   choice="";
-  const annual=period==="year", max=state.plans.Pro.credits+1;
+  const annual=period==="year", max=Math.max(...Object.values(state.plans).map(p=>p.credits));
   modal("Find your plan",
     wallet()+'<div class="plan-tuner"><div><label for="draftCount">Monthly credit budget</label>'+
     '<output id="draftChoice" for="draftCount" aria-live="polite"></output></div>'+
-    '<input type="range" min="1" max="'+max+'" id="draftCount" value="'+Math.min(max,Math.max(1,state.credits.used+state.credits.rates.build))+'"/></div>'+
+    '<input type="range" min="0" max="'+max+'" id="draftCount" value="'+Math.min(max,Math.max(1,state.credits.used+state.credits.rates.build))+'"/></div>'+
+    '<details class="plan-estimate"><summary>Estimate credits by activity</summary><div>'+
+    '<label>Chat replies per month<input type="number" id="chat-count" min="0" max="99999" value="0" inputmode="numeric"></label>'+
+    '<label>Website drafts per month<input type="number" id="build-count" min="0" max="99999" value="0" inputmode="numeric"></label>'+
+    '<output aria-live="polite" for="chat-count build-count"></output></div></details>'+
     (state.plans.Plus.annual || state.plans.Pro.annual
       ? '<div class="row">'+button("period","Monthly","month",annual?"":"outline")+
       button("period","Annual","year",annual?"outline":"")+'</div>':"")+
@@ -811,7 +816,26 @@ function plans(period = "month") {
         '<div class="plan-credit">'+count(p.credits)+' credits / month</div><div class="plan-use">'+title+'</div><ul>'+features.map(f=>'<li>'+f+'</li>').join("")+'</ul>'+cta+'</div>';
     }).join("")+'</div><p>'+(state.live?"Personal plans renew monthly until cancelled. Companies receive individual quotes.":state.payments?"Sandbox only. No real money is charged.":"Free is available today. Paid plans show example prices in SEK.")+
     ' Account credits reset on the first of each month (UTC). Unused credits do not roll over. <a href="/legal/purchase">Purchase terms</a></p>',true);
-  $("#draftCount").oninput=suggestPlan;
+  const dial=$("#draftCount"), replies=$("#chat-count"), drafts=$("#build-count");
+  const result=$(".plan-estimate output");
+  $(".plan-estimate").oninput=()=>{
+    if (!replies.validity.valid || !drafts.validity.valid) {
+      $("#draftChoice").textContent="Check your entries";
+      all("[data-plan]").forEach(card=>card.removeAttribute("data-match"));
+      result.textContent="Use whole numbers from 0 to 99,999.";
+      return;
+    }
+    const estimate=planEstimate(state.plans,state.credits.rates,+replies.value,+drafts.value);
+    dial.value=Math.min(max,estimate.credits);
+    suggestPlan(estimate);
+    const spare=estimate.match && state.plans[estimate.match].credits-estimate.credits;
+    result.textContent=estimate.match ? estimate.match+" · "+count(spare)+" credits left" : "Above the listed plans. Request a quote.";
+  };
+  dial.oninput=()=>{
+    replies.value=drafts.value="0";
+    result.textContent="";
+    suggestPlan();
+  };
   suggestPlan();
 }
 function sandboxReceipt(pending=false){
@@ -1282,6 +1306,7 @@ async function act(a, id, el) {
     input("audience","Who is it for?","text","",'required maxlength="220" placeholder="Independent hairdressers"')+
     '<label>First result<select name="output"><option>A short action plan</option><option>A working code example</option><option>A project brief</option><option>A list of risks and ways to test them</option></select></label>'+
     '<button class="pill">Use draft</button></form>');
+  if (a === "demo") return bandDemo(modal,box,dialog,isolatedFrame);
   if (a === "clock") return timeStudy(modal,box,dialog);
   if (a === "info")
     return modal(

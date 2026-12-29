@@ -4,7 +4,6 @@
     const core = document.querySelector(".stille-core");
     if (!core) return;
     const shell = core.parentElement;
-    const horizon = document.querySelector(".studio-horizon");
     const directory = document.getElementById("stilledev-contact-directory");
     const dialog = document.querySelector("#stilledev-conversation");
     const image = core.querySelector("img");
@@ -27,7 +26,7 @@
             !document.documentElement.hasAttribute("data-flight") && !document.querySelector("dialog[open]");
         if (active === on) return;
         active = on;
-        for (const layer of [shell, horizon]) layer?.toggleAttribute("data-tide", on);
+        shell.toggleAttribute("data-tide", on);
         if (on) play();
         else {
             stop();
@@ -92,8 +91,6 @@
             pointer = 0;
             shell.style.setProperty("--tide-yaw", x * 8 + "deg");
             shell.style.setProperty("--tide-pitch", -y * 6 + "deg");
-            horizon?.style.setProperty("--tide-drift", -x * 13 + "px");
-            horizon?.style.setProperty("--tide-lift", -y * 6 + "px");
         });
     }
     window.addEventListener("pointermove", track, { passive: true });

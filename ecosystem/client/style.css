@@ -1666,3 +1666,16 @@ dialog:has(.ops-layout) {width:min(985px,96vw);border:1px solid #8fc7c436;border
   .ops-tabs button svg {width:14px;height:14px}
 }
 @media(max-width:365px) { .ops-tabs button svg {display:none} }
+
+#panel .plan-estimate {margin:0 0 18px;font-size:14px}
+#panel .plan-estimate summary {width:fit-content;color:var(--ice);cursor:pointer;padding:7px 0}
+#panel .plan-estimate > div {display:flex;flex-wrap:wrap;gap:14px;align-items:center;padding:10px 0}
+#panel .plan-estimate label {flex:1 1 165px;min-width:0;margin:0}
+#panel .plan-estimate input {padding:9px 12px;width:100%;margin-top:5px}
+#panel .plan-estimate output {flex:1 1 190px;color:var(--ice)}
+.band-options {display:flex;gap:10px;margin:6px 0 16px}
+#panel .band-options button {border-radius:24px;padding:10px 16px;border:1px solid #fff2}
+#panel .band-options button::before {content:"";display:inline-block;border-radius:50%;width:11px;height:11px;background:var(--ink);margin-right:8px}
+#panel .band-options [aria-pressed=true] {border-color:var(--ink);color:var(--ink)}
+.band-preview iframe {width:100%;display:block;height:clamp(300px,49dvh,520px);border:0;border-radius:16px}
+#panel .band-demo p {font-size:14px}

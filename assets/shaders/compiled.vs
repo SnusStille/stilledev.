@@ -3849,25 +3849,12 @@ void main() {
     
     gl_FragColor = color;
     //gl_FragColor.a *= uAlpha;
-}{@}HomeComposite.fs{@}uniform sampler2D tDiffuse;
-uniform float uRGBStrength;
-uniform float uVolumetricStrength;
-uniform vec2 uContrast;
-uniform sampler2D tVolumetricBlur;
-
-uniform float uPassage;
-uniform float uDrift;
-uniform float uSkyTime;
-varying vec2 vUv;
-
-#require(contrast.glsl)
-
-// Polar light projected behind the metal, in the existing composite pass.
+}{@}studioSky.glsl{@}// Polar light projected behind the metal, in the existing composite pass.
 // The two folds share a vanishing point behind the mark, but drift at
 // different depths. Feather subpixel details on a low-resolution buffer.
-vec3 lightFold(vec2 p, float t, float farLayer) {
-    float x = p.x + uDrift * mix(.052,.026,farLayer);
-    float phase = t*.16 + 3.2*uPassage;
+vec3 lightFold(vec2 p, float t, float farLayer, float drift, float passage) {
+    float x = p.x + drift * mix(.052,.026,farLayer);
+    float phase = t*.16 + 3.2*passage;
     float wave = 4.65*x - phase + 1.65*farLayer;
     float fold = sin(wave + .58*sin(2.07*wave+.38*t));
     float altitude = .19*x + .094*fold + .09*cos(2.6*x + phase*.7) + .05 + .078*farLayer;
@@ -3890,18 +3877,14 @@ vec3 lightFold(vec2 p, float t, float farLayer) {
     silk += vec3(.28,.11,.08)*smoothstep(.54,.91,x);
     return silk*light;
 }
-void main() {
-    vec3 color=adjustContrast(texture2D(tDiffuse,vUv).rgb,uContrast.x,uContrast.y);
-    color+=texture2D(tVolumetricBlur,vUv).rgb*uVolumetricStrength;
-    vec2 p=(vUv-.5)*vec2(resolution.x/resolution.y,1.);
-    float t=uSkyTime;
-    vec2 q=p+vec2(0.,.035-.18*uPassage);
+vec3 studioSky(vec2 p, float t, float drift, float passage) {
+    vec2 q=p+vec2(0.,.035-.18*passage);
     float r=length(p);
-    vec3 sky=vec3(.003,.011,.029) + lightFold(q,t,0.)*.83 + lightFold(q,t,1.)*.44;
+    vec3 sky=vec3(.003,.011,.029) + lightFold(q,t,0.,drift,passage)*.83 + lightFold(q,t,1.,drift,passage)*.44;
     // A long thin luminous orbit curves round the hero, dissolving at the sides.
     vec2 o=mat2(.93358,-.35837,.35837,.93358)*p;
     vec2 ellipse=o*vec2(1.,2.55+.18*sin(t*.27));
-    float radius=.516+.024*sin(t*.23+uPassage*4.);
+    float radius=.516+.024*sin(t*.23+passage*4.);
     float edge=abs(length(ellipse)-radius);
     float width=max(.00065,fwidth(length(ellipse)));
     float fade=smoothstep(.04,.44,abs(o.x));
@@ -3913,16 +3896,37 @@ void main() {
     sky+=vec3(.68,1.,1.)*spark;
     // The soft corona is behind the emblem, never over the lettering.
     sky+=vec3(.043,.16,.22)*exp(-abs(r-.15)*14.);
-    vec2 st=(p+vec2(uDrift*.012,t*.0018+uPassage*.28))*32.;
+    vec2 st=(p+vec2(drift*.012,t*.0018+passage*.28))*32.;
     vec2 cell=floor(st);
     vec3 h=fract(cell.xyx*vec3(.1031,.103,.0973));
     h+=dot(h,h.yzx+33.33);
     vec3 star=fract((h.xxy+h.yzz)*h.zyx);
     float dist=length(fract(st)-.1-.8*star.xy);
     sky+=vec3(.63,.90,1.)*step(.80,star.z)*(1.-smoothstep(.0,.072,dist))*(.60+.34*cos(t*1.1+star.x*31.));
-    float empty=1.-smoothstep(.025,.25,max(color.r,max(color.g,color.b)));
     float floorLight=mix(.38,1.,smoothstep(-.45,-.08,p.y));
-    color+=empty*(.23+.77*smoothstep(.10,.24,r))*sky*floorLight;
+    return (.23+.77*smoothstep(.10,.24,r))*sky*floorLight;
+}
+{@}HomeComposite.fs{@}uniform sampler2D tDiffuse;
+uniform float uRGBStrength;
+uniform float uVolumetricStrength;
+uniform vec2 uContrast;
+uniform sampler2D tVolumetricBlur;
+
+uniform float uPassage;
+uniform float uDrift;
+uniform float uSkyTime;
+varying vec2 vUv;
+
+#require(contrast.glsl)
+
+#require(studioSky.glsl)
+
+void main() {
+    vec3 color=adjustContrast(texture2D(tDiffuse,vUv).rgb,uContrast.x,uContrast.y);
+    color+=texture2D(tVolumetricBlur,vUv).rgb*uVolumetricStrength;
+    vec2 p=(vUv-.5)*vec2(resolution.x/resolution.y,1.);
+    float empty=1.-smoothstep(.025,.25,max(color.r,max(color.g,color.b)));
+    color+=empty*studioSky(p,uSkyTime,uDrift,uPassage);
     gl_FragColor=vec4(color,1.);
 }
 {@}HomeLogoShader.glsl{@}#!ATTRIBUTES
@@ -5280,6 +5284,8 @@ uniform float uVolumetricStrength;
 uniform vec2 uContrast;
 uniform float uScroll;
 uniform float uContact;
+uniform float uStudioSkyTime;
+#require(studioSky.glsl)
 uniform float uScrollDelta;
 uniform vec2 uMouse;
 uniform vec3 uFrostCorner;
@@ -5365,8 +5371,13 @@ void main() {
     vec2 gradientUV = squareUV;
     float cornerNoise = 0.7 * mix(1.6, 1.5, uMobile) * smoothstep(uGradient.x, uGradient.y * 0.9, length(gradientUV-0.5));;
     color = blendAdd(color, gradient, (0.05 + pow(cornerNoise * gNoise, 2.0))*(1.-.83*uContact));
-    // Match the DOM reading surface all the way up to the shared GL controls.
-    color=mix(color,vec3(.012,.036,.061)+vec3(.012,.042,.053)*(1.-vUv.y),.85*uContact);
+    // Keep the landing sky across the whole viewport, even if Contact was
+    // opened from a different world. The DOM supplies only a legibility fade.
+    if (uContact > .001) {
+        vec2 p=(vUv-.5)*vec2(resolution.x/resolution.y,1.);
+        vec3 contactSky=vec3(.012,.029,.042)+studioSky(p,uStudioSkyTime,0.,0.);
+        color=mix(color,contactSky,smoothstep(0.,.94,uContact));
+    }
 
     // Work Stuff
     vec3 cornerColor = mix(vec3(0.15, 0.11, 0.25), mix(uUIColor, vec3(0.1), 0.8), uUIBlend * 0.9);

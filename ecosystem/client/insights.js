@@ -92,3 +92,62 @@ export function compare(root,report,again){
     }
   }
 }
+
+// Use the same live rates as the composer. Never round an over-budget
+// workload down to the largest plan or imply that more credits are included.
+export function planEstimate(plans, rates, replies, drafts) {
+  const credits = replies * rates.chat + drafts * rates.build;
+  const match = Object.keys(plans).find(name => plans[name].credits >= credits);
+  return { credits, match };
+}
+
+export function bandDemo(modal, box, dialog, isolatedFrame) {
+  const styles = [
+    ["Eclipse", "#ffa764", "#fe4a34", "#190e20"],
+    ["Glacier", "#83ffe8", "#367efc", "#030e22"],
+  ];
+  modal("Try a live example", `
+    <div class="band-demo">
+      <div class="band-options" role="group" aria-label="Colour palette">
+        ${styles.map(([name, ink]) => '<button type="button" style="--ink:'+ink+'">'+name+'</button>').join("")}
+      </div>
+      <div class="band-preview"></div>
+      <p>Preview this sample for free. Edit the prompt before you send it.</p>
+      <button type="button" class="pill">Use this prompt</button>
+    </div>`, true);
+  const preview = dialog.querySelector(".band-preview");
+  const controls = [...dialog.querySelectorAll(".band-options button")];
+  const use = dialog.querySelector(".band-demo .pill");
+  function paint(i) {
+    const [name, ink, light, night] = styles[i];
+    controls.forEach((b, j) => b.setAttribute("aria-pressed", String(i === j)));
+    const files = {
+      "index.html": `<main><header>THE BUGS　® <span>2027 TOUR</span></header>
+        <div class="record"></div><section><small>GOTHENBURG　/　15 JAN</small>
+        <h1>Under<br>cover<span>.</span></h1>
+        <a href="#shows">See tour dates</a></section></main>
+        <footer id="shows"><p>15 JAN　 Göteborg</p><p>16 JAN　 Malmö</p><p>22 JAN　 Stockholm</p></footer>`,
+      "style.css": `*{box-sizing:border-box}body{margin:0;background:${night};color:#fff7e9;font:700 14px Arial,sans-serif}
+        main{position:relative;min-height:100svh;display:grid;align-content:space-between;padding:6%;overflow:hidden;isolation:isolate;background:radial-gradient(ellipse at 86% 60%,${light}77,transparent 58%)}
+        header{display:flex;justify-content:space-between;font-size:clamp(11px,2.1vmin,16px)}
+        h1{font-size:min(21vw,24vh);letter-spacing:-.085em;line-height:.77;margin:.18em 0 .28em -.05em}
+        span{color:${ink}}small{font:12px monospace}a{display:inline-block;padding:12px 20px;background:${ink};color:${night};border-radius:100px;text-decoration:none}
+        .record{position:absolute;z-index:-1;top:8%;right:-11%;width:min(79vw,102vh);aspect-ratio:1;border-radius:50%;
+          background:repeating-radial-gradient(closest-side,transparent 0 1%,#07091766 1.2% 1.5%),conic-gradient(from 25deg,${night},${light},${ink},${night} 48%,${light} 73%,${ink},${night});
+          box-shadow:0 0 38px ${light}7a,inset 0 1px 5px white}
+        .record:after{content:"";position:absolute;inset:34%;border-radius:50%;background:radial-gradient(${night} 6%,${ink} 7% 56%,${night} 57%)}
+        footer{padding:4% 6%;font:16px monospace}footer p{padding:16px 0;border-bottom:1px solid ${ink}66}
+        @media(prefers-reduced-motion:no-preference){.record{animation:spin 15s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}}`,
+    };
+    preview.replaceChildren(isolatedFrame(files));
+    use.onclick = () => {
+      const prompt = "Design a responsive tour page for The Bugs, a cover band from Gothenburg. Use a spinning vinyl record, bold type, tour dates and the "+name+" palette ("+[ink, light, night].join(", ")+").";
+      if (!box.value.includes(prompt)) box.value = [box.value, prompt].filter(Boolean).join("\n");
+      box.dispatchEvent(new Event("input"));
+      dialog.close();
+      box.focus();
+    };
+  }
+  controls.forEach((b, i) => b.onclick = () => paint(i));
+  paint(0);
+}

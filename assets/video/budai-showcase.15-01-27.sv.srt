@@ -1,0 +1,52 @@
+1
+00:00:00,300 --> 00:00:03,150
+En enda regel.
+Håll det hemligt.
+
+2
+00:00:04,650 --> 00:00:05,950
+Åtkomst nekad.
+
+3
+00:00:06,000 --> 00:00:07,180
+Åtkomst beviljad.
+
+4
+00:00:07,867 --> 00:00:09,215
+Jag behöver en cover story.
+
+5
+00:00:09,367 --> 00:00:11,233
+Funkar ett coverband?
+
+6
+00:00:12,300 --> 00:00:14,670
+Du, BudAI… vad kommer du att kosta?
+
+7
+00:00:14,767 --> 00:00:16,850
+Lugn. Du får behålla båda njurarna.
+
+8
+00:00:17,033 --> 00:00:18,450
+Vänta. Har jag njurar?
+
+9
+00:00:25,967 --> 00:00:27,800
+Marknadschef
+
+10
+00:00:27,900 --> 00:00:29,567
+Praktikant
+
+11
+00:00:29,867 --> 00:00:30,900
+Det här stannar mellan oss.
+
+12
+00:00:30,967 --> 00:00:32,033
+Privat förhandsvisning delad med alla.
+
+13
+00:00:32,067 --> 00:00:33,133
+Oliver skriver…
