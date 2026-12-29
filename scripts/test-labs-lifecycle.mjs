@@ -43,3 +43,54 @@ function harness(ready, missingGPU = false) {
   assert(!h.calls.includes("objects:init"));
 }
 console.log('Labs 3D startup and teardown lifecycle passed.');
+
+// Exercise Vue's entry points against the actual shared dial. Mocking the
+// loader here missed the broken begin/park calls on both Labs entry routes.
+const preloader = ts.transpileModule(readFileSync('oliver-portfolio/src/composables/usePreloader.ts', 'utf8'),
+  {compilerOptions: {module: ts.ModuleKind.CommonJS}}).outputText;
+function openLabs(id = null) {
+  const events = {}, timers = new Map(), redirects = [], exports = {};
+  const classes = new Set(['is-loading']);
+  const dial = {
+    classList: new Set(), querySelector: () => ({style:{}, setAttribute(){}}),
+    setAttribute(key, value) { this[key] = value; }, remove() { this.removed = true; },
+  };
+  const path = '/oliver-stille';
+  const location = {pathname: id ? path + '/project/' + id : path, replace: url => redirects.push(url)};
+  const document = {getElementById: () => dial, body: {hasAttribute: () => true,
+    classList: {add: name => classes.add(name), remove: name => classes.delete(name), contains: name => classes.has(name)}}};
+  const vue = {ref: value => ({value}), onMounted: fn => fn(), watch: (_, fn) => {events.route = fn;}};
+  const on = (event, fn) => { events[event] = fn; };
+  const resources = {on, once:on, startLoading() { this.started = true; }};
+  const scope = {
+    exports, document, location, window: {addEventListener:on}, matchMedia: () => ({matches:true}),
+    setTimeout(fn, delay) { if (!delay) fn(); else timers.set(fn, delay); return fn; },
+    clearTimeout: fn => timers.delete(fn), require: name => name === 'vue' ? vue : {resources}
+  };
+  vm.runInNewContext(readFileSync('assets/js/stilledev-loader.js', 'utf8'), scope);
+  vm.runInNewContext(preloader, scope);
+  exports.usePreloader({value:id});
+  return {dial, events, resources, redirects, timers, classes, location, loader:scope.window.StilledevLoader};
+}
+{
+  const h = openLabs();
+  assert(h.resources.started);
+  h.events.progress(.8); h.events.progress(.2);
+  assert.equal(h.dial['aria-valuenow'], 80);
+  h.events.progress(1); h.events.ready();
+  assert.equal(h.dial['aria-valuenow'], 99, 'wait for renderer');
+  h.loader.finish();
+  assert(h.loader.done && h.dial.removed && !h.classes.has('is-loading'));
+  assert.equal(h.timers.size, 0);
+}
+{
+  const h = openLabs('budai');
+  assert(h.dial.hidden && !h.resources.started && !h.classes.has('is-loading'));
+  assert.equal(h.timers.size, 0);
+  h.location.pathname = '/oliver-stille';
+  h.events.route(null);
+  assert(!h.dial.hidden && h.resources.started);
+  h.events.failed();
+  assert.deepEqual(h.redirects, ['/oliver-stille/basic']);
+}
+console.log('Labs loader, first frame, direct links and HTML fallback passed.');
