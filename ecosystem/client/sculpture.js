@@ -156,6 +156,7 @@ export function sculpture(canvas) {
     button.addEventListener("click",()=>{
       finish=(finish+1)%finishes.length;
       const name=finishes[finish];
+      document.body.dataset.finish=name.toLowerCase();
       button.querySelector("span").textContent=name;
       button.setAttribute("aria-label","Change sculpture finish · "+name);
       button.toggleAttribute("data-show",true);

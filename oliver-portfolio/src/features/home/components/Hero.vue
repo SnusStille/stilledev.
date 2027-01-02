@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ref, watch } from "vue";
+import ProjectGallery from "./ProjectGallery.vue";
 import StudioClock from "./StudioClock.vue";
 import { patterns } from "../../../three/objects/room/tide";
 import { terminal, pattern, art, openScreen, editorOpen, paused, offset, saveTide, code } from "../../../three/objects/room/terminal";
@@ -55,6 +56,7 @@ const arc = stars.map(point => point.join(",")).join(" ");
             </svg>Gothenburg &nbsp; / &nbsp; Sweden
           </button>
           <h1 class="hero-title">Stilledev<span class="hero-title-dot">.</span></h1>
+          <ProjectGallery />
           <div class="screen-shortcuts">
             <button type="button" @click="openScreen(true)" aria-haspopup="dialog">Open art monitor</button>
             <button type="button" @click="openScreen(false)" aria-haspopup="dialog">Open code monitor</button>

@@ -1,3 +1,4 @@
+import { createPlayground } from "./playground.js";
 import { timeStudy, compare, planEstimate, bandDemo } from "./insights.js";
 const hosted = typeof __STILLE_HOSTED__ !== "undefined" && __STILLE_HOSTED__;
 import { controls, updated } from "./settings.js";
@@ -295,7 +296,7 @@ function change(next, t = null) {
     if (control.dataset.go === (mode==="build" ? "chat" : mode)) control.setAttribute("aria-current","page");
     else control.removeAttribute("aria-current");
   }
-  all(".workspace-nav button").forEach((x) =>
+  all(".workspace-nav button[data-go]").forEach((x) =>
     x.setAttribute(
       "aria-pressed",
       x.dataset.go === mode,
@@ -1028,12 +1029,40 @@ window.addEventListener("popstate", () => {
   switchTool(next);
 });
 
+const openPlayground = createPlayground({
+  dialog, modal, isolatedFrame,
+  downloadZip(source, label) {
+    const bytes = Object.fromEntries(Object.entries(source).map(([name,value]) => [name, strToU8(value)]));
+    download("BudAI-" + label + ".zip", zipSync(bytes), "application/zip");
+  },
+  prepare(prompt) {
+    if (!state || abort || $(".send").disabled) return problem(Error("Wait for BudAI to be ready."));
+    if (mode !== "build" && (attachment || (thread && box.value))) {
+      return problem(Error("Finish your current message or remove its attachment first."));
+    }
+    const previous = mode === "build" ? box.value : drafts.get("build") || "";
+    const text = previous.includes(prompt) ? previous : [previous, prompt].filter(Boolean).join("\n");
+    if (text.length > box.maxLength) return problem(Error("Shorten your existing Build draft first."));
+    if (mode !== "build") switchTool("build");
+    dialog.close();
+    if (thread) $main.classList.add("showchat");
+    box.value = text;
+    box.dispatchEvent(new Event("input"));
+    box.focus();
+    message("Draft ready. Review your prompt before sending.");
+  },
+});
+
 function historyList() {
   modal(
     "Conversations",
-    '<div id="matches"></div>',
+    '<input type="search" id="searchHistory" placeholder="Search by title or tool" aria-label="Search conversations"><div id="matches"></div>',
   );
-  $("#matches").innerHTML = distinct(state.history,"id")
+  const items = distinct(state.history,"id");
+  function filterHistory() {
+    const query = $("#searchHistory").value.trim().toLowerCase();
+    $("#matches").innerHTML = items
+        .filter(x => [x.title, x.mode || "BudAI"].join(" ").toLowerCase().includes(query))
         .map(
           (v) =>
             '<div class="listitem">' +
@@ -1042,7 +1071,11 @@ function historyList() {
             button("delete", "Delete", v.id) +
             "</div>",
         )
-        .join("") || "<p>No conversations yet.</p>";
+        .join("") || (items.length ? "<p>No matching conversations.</p>" : "<p>No conversations yet.</p>");
+  }
+  $("#searchHistory").hidden = !items.length;
+  $("#searchHistory").oninput = filterHistory;
+  filterHistory();
 }
 function businessQuote(){
   modal("Request a quote",
@@ -1283,6 +1316,7 @@ async function act(a, id, el) {
     return;
   }
   if (abort) throw Error("Stop the current response first.");
+  if (a === "playground") return openPlayground();
   if (a === "ops" && hosted && !state.owner) throw Error("Sign in as the site owner and enable Devmode first.");
   if(a==="google"){
     el.disabled=true;
@@ -1354,11 +1388,13 @@ async function act(a, id, el) {
     };
     const sample = (examples[mode] || products[mode][4])[+id];
     // These are draft starters. Keep any details the customer has typed.
-    if (mode === "quick" || mode === "custom") {
+    if (examples[mode]) {
       const current = box.value.trim();
       const last = examples[mode].find(t=>current === t || current.startsWith(t+"\n"));
       const details = last ? current.slice(last.length).trim() : current;
-      box.value = sample + (details ? "\n"+details : "");
+      const next = sample + (details ? "\n"+details : "");
+      if (next.length > box.maxLength) throw Error("Shorten your message to make room for this starter.");
+      box.value = next;
     } else box.value = sample;
     box.dispatchEvent(new Event("input"));
     box.focus();
@@ -1654,6 +1690,7 @@ panel.onsubmit = (e) => {
 async function init() {
   const params = new URLSearchParams(location.search);
   const starter=location.hash==="#start";
+  const playground=location.hash==="#playground";
   const launch=location.hash.match(/^#launch=(Website|Store|App)-([0-5])$/);
   let authError;
   if(params.has("code")||params.has("error")){
@@ -1669,6 +1706,7 @@ async function init() {
   );
   if(authError){account();problem(authError);}
   if(starter && !authError)startProject();
+  if(playground && !authError)openPlayground();
   if(launch && !authError){
     const type=launch[1].toLowerCase();
     const step=["the main action for a new visitor","mobile layout and keyboard access",

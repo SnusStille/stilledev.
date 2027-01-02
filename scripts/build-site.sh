@@ -140,7 +140,7 @@ node scripts/test-visits.mjs
 # stylesheet mentioned, and a comment that said it did.
 node scripts/test-gate-visible.mjs
 
-node --test ecosystem/tests/orders.test.mjs
+node --test ecosystem/tests/orders.test.mjs ecosystem/tests/playground.test.mjs
 node scripts/test-admin-actions.mjs
 
 node scripts/test-admin-routes.mjs

@@ -39,6 +39,9 @@ watch(projectId, () => {
       <a v-if="ecosystem && projectId && studioModes[projectId]" :href="'/ecosystem/?mode='+studioModes[projectId]" class="project-hero-button">
         <Button renderAs="div" variant="accent" class="children-unclickable" data-hoversound="hover">Open BudAI <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 13L13 3M4 3H13V12"/></svg></Button>
       </a>
+      <a v-if="ecosystem && projectId === 'budai'" href="/ecosystem/?mode=build#playground" class="project-hero-button">
+        <Button renderAs="div" variant="border" class="children-unclickable" data-hoversound="hover">Playground <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 13L13 3M4 3H13V12"/></svg></Button>
+      </a>
       <Link v-if="content.live" :href="content.live" external class="project-hero-button">
         <Button renderAs="div" variant="accent" class="children-unclickable" data-hoversound="hover">{{
           t("live-view")
