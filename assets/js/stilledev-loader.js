@@ -8,51 +8,47 @@
     let parked = project;
     let safety;
     el.hidden = parked;
-    // The projected orbit passes behind the lens, then crosses its near rim.
-    // Reuse the same geometry for both halves, with no second WebGL context.
-    let rings = "";
-    for (let i = -5; i <= 5; i++) {
-        rings += `<ellipse cx="240" cy="135" rx="${206 + i * 4}" ry="${55 + i * 2.8}"
-            stroke-width="${i === 0 ? 1.1 : .55}" opacity="${i === 0 ? 1 : .5 - Math.abs(i) * .067}"/>`;
-    }
+    // Rings live on distinct tilted planes and pass in front of and behind
+    // the seal. The loader never creates a second WebGL renderer.
     const label = labs ? "Stilledev Labs" : "Stilledev";
+    let dust = "";
+    for (let i=0; i<114; i++) {
+        const a=i*2.39996, radius=127+(i%17)*10;
+        const x=300+radius*Math.cos(a),y=300+radius*Math.sin(a);
+        const size=.32+(i%8)*.098;
+        dust+='<circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="'+size.toFixed(2)+'" opacity="'+(.25+i%5*.12).toFixed(2)+'"/>';
+    }
     el.innerHTML = `
       <div class="dawn-light" aria-hidden="true"></div>
       <div class="dawn-stage" aria-hidden="true">
-        <svg class="dawn-flight" viewBox="0 0 480 270" fill="none">
-          <defs>
-            <linearGradient id="dawn-spectrum">
-              <stop stop-color="#4ee5eb"/><stop offset=".21" stop-color="#edfffa"/>
-              <stop offset=".49" stop-color="#5aebff"/><stop offset=".74" stop-color="#98b9ff"/>
-              <stop offset="1" stop-color="#cdc8ff"/>
-            </linearGradient>
-            <g id="dawn-bands" stroke="url(#dawn-spectrum)">${rings}</g>
-          </defs>
-          <use href="#dawn-bands"/>
-          <ellipse cx="240" cy="135" rx="183" ry="43" stroke="#d4ffff99" stroke-dasharray=".6 6" stroke-width="1.4"/>
-          <circle cx="446" cy="135" r="2.1" fill="#fff"/>
-        </svg>
-        <div class="dawn-dial">
-          <div class="dawn-lens">
-            <div class="dawn-metal"><img alt="" src="/assets/meta/stilledev.svg" width="128" height="128"></div>
+        <svg class="dawn-stars" viewBox="0 0 600 600" fill="#d2fffa">${dust}</svg>
+        <div class="dawn-depth">
+          <div class="dawn-dial">
+            <svg viewBox="0 0 240 240" fill="none">
+              <defs>
+                <linearGradient id="dawn-spectrum" x2="1" y2="1">
+                  <stop stop-color="#f8ffff"/><stop offset=".33" stop-color="#58ffe2"/>
+                  <stop offset=".65" stop-color="#57cfff"/><stop offset="1" stop-color="#d5cdff"/>
+                </linearGradient>
+              </defs>
+              <circle cx="120" cy="120" r="118" pathLength="100" stroke="#bce3ff77" stroke-width="3" stroke-dasharray=".1 .9"/>
+              <circle cx="120" cy="120" r="110" stroke="#a9eaff3d"/>
+              <circle class="dawn-arc" cx="120" cy="120" r="110" stroke="url(#dawn-spectrum)" stroke-width="2.2" stroke-linecap="round" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100" transform="rotate(-90 120 120)"/>
+            </svg>
+            <div class="dawn-spark"></div>
           </div>
-          <svg viewBox="0 0 240 240" fill="none">
-            <circle cx="120" cy="120" r="115" pathLength="100" stroke="#bce3ff87" stroke-width="4" stroke-dasharray=".095 .905"/>
-            <circle cx="120" cy="120" r="115" pathLength="100" stroke="#d4ffff" stroke-width="8" stroke-dasharray=".15 9.85" transform="rotate(-90 120 120)"/>
-            <circle cx="120" cy="120" r="107" stroke="#bfeaff45"/>
-            <circle class="dawn-arc" cx="120" cy="120" r="107" stroke="url(#dawn-spectrum)" stroke-width="2.1" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100" transform="rotate(-90 120 120)"/>
-          </svg>
-          <div class="dawn-spark"></div>
+          <div class="dawn-seal">
+            <img alt="" loading="lazy" src="/assets/meta/objects/seal.webp" width="660" height="660">
+          </div>
+          <div class="dawn-plane"><div class="dawn-orbit"></div></div>
+          <div class="dawn-plane twin"><div class="dawn-orbit"></div></div>
         </div>
-        <svg class="dawn-flight dawn-near" viewBox="0 0 480 270" fill="none">
-          <use href="#dawn-bands"/>
-          <path d="M34 135a206 55 0 0 0 412 0" pathLength="100" stroke="white" stroke-linecap="round" stroke-width="2.7" stroke-dasharray=".25 100"/>
-        </svg>
       </div>
       <div class="dawn-caption" aria-hidden="true">
         <strong>${label}<i>.</i></strong>
-        <div><span>Loading</span><b>0%</b></div>
+        <div><span>Loading</span><em></em><b>0%</b></div>
       </div>`;
+    const bar = el.querySelector("em");
     const digits = el.querySelector("b");
     const arc = el.querySelector(".dawn-arc");
     const spark = el.querySelector(".dawn-spark");
@@ -61,6 +57,7 @@
     function paint(n) {
         if (parked || n <= last || done) return;
         last = n;
+        bar.style.setProperty?.("--loaded", n + "%");
         digits.textContent = n + "%";
         if (n === 100) el.querySelector(".dawn-caption span").textContent = "Ready";
         el.setAttribute("aria-valuenow", n);

@@ -186,6 +186,21 @@ function overviewList(lang, read) {
     <p class="legal-index-footnote">${t.indexNote}</p>`;
 }
 
+function shortcuts(lang, read) {
+    const links = [
+        ["purchase", "prices", "Prices & payment", "Priser och betalning", "M4 5h16v14H4zM4 10h16M8 15h3"],
+        ["refunds", "withdrawal-right", "Right of withdrawal", "Ångerrätt", "M8 4 3 9l5 5M3 9h11a5.5 5.5 0 0 1 0 11H9"],
+        ["privacy", "your-rights", "Your personal data", "Dina personuppgifter", "M12 2 4 5v6q0 7 8 11 8-4 8-11V5zM9 12l2 2 4-5"],
+    ];
+    return `<nav class="legal-shortcuts" aria-label="${lang === "sv" ? "Genvägar" : "Quick links"}">
+      ${links.map(([slug, id, en, sv, path]) => `<a href="${legalPath(lang, slug, read)}#${id}">
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"><path d="${path}"/></svg>
+        ${lang === "sv" ? sv : en}
+        <span aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 13 13 3M4 3h9v9"/></svg></span>
+      </a>`).join("")}
+    </nav>`;
+}
+
 // A still base, pivoting beam and two independently suspended pans. Search
 // uses the seven lights in the bezel in the same order as the policy list.
 function engraving() {
@@ -232,14 +247,16 @@ function documentBody(doc, lang, read, printable) {
             </div>
             <h1 id="stilledev-policy-title" tabindex="-1">${titleWithMark(t.heading)}</h1>
             <p class="legal-subtitle">${t.subtitle}</p>
-            ${printable || read ? introduction : `<div class="legal-prism" aria-hidden="true">
+            ${printable ? introduction : `<div class="legal-prism" aria-hidden="true">
                 ${engraving()}
             </div>
-            <details class="legal-about">
+            ${read ? "" : `<details class="legal-about">
                 <summary>${detailsLabel}</summary>
                 ${introduction}
-            </details>`}
+            </details>`}`}
         </header>
+        ${printable ? "" : shortcuts(lang, read)}
+        ${read && !printable ? introduction : ""}
         ${overviewList(lang, read)}
         ${legalSections(doc, lang, parsed.filter(section => section.id !== "preamble"), printable)}`;
     }
@@ -326,7 +343,7 @@ ${printable ? `<style>${styles}</style>` : `
 <link rel="icon" href="/assets/meta/stilledev-icon.svg?v=8" type="image/svg+xml">
 <link rel="stylesheet" href="/assets/css/stilledev-scene-nav.css?v=2">
 <link rel="stylesheet" href="/assets/css/stilledev-preferences.css">
-<link rel="stylesheet" href="/assets/css/stilledev-policy-scene.css?v=20">
+<link rel="stylesheet" href="/assets/css/stilledev-policy-scene.css?v=21">
 <script src="/assets/js/stilledev-preferences.js?v=2"></script>
 <script defer src="/assets/js/stilledev-music.js?v=8"></script>
 <script defer src="/assets/js/stilledev-clipboard.js"></script>

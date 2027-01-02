@@ -1,3 +1,4 @@
+import { orderEvent, invoiceConfig } from "./orders.mjs";
 // Production Checkout. No sandbox credentials or sample prices are accepted here.
 import Stripe from "stripe";
 import { createHash } from "node:crypto";
@@ -242,6 +243,9 @@ export async function receiveLive(
     return 400;
   }
   if (!event.livemode || !event.data.object.livemode) return 400;
+  if (event.type.startsWith("invoice.") && event.data.object.metadata?.stille_order) {
+    return orderEvent(event.data.object, io, cfg?.orderConfig || invoiceConfig());
+  }
   // Return a retryable failure if Stripe sent a real event during key rotation.
   if (!cfg) return 503;
   const { api, prices } = cfg;

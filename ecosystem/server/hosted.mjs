@@ -1,3 +1,4 @@
+export { manageOrder } from "./orders.mjs";
 import { createHash } from "node:crypto";
 import { EventEmitter } from "node:events";
 import { receiveLive } from "./commercial.mjs";

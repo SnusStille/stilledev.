@@ -65,6 +65,9 @@
         const feedback=node("small");
         card.append(node("small",customer.name+" · "+customer.email),node("h3",p.title),phase,next,
             button("Save project",()=>run("project",{id:p.id,phase:phase.value,next:next.value},()=>{feedback.textContent="Saved.";}),"primary"),feedback);
+        card.append(button("New order",()=>window.dispatchEvent(new CustomEvent("stilledev-order",{
+            detail:{project_id:p.id,title:p.title,customer_name:customer.name,customer_email:customer.email}
+        }))));
         return card;
     }
     function list(msg="") {

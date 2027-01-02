@@ -223,6 +223,13 @@ async function handler(request) {
             const body = await readBody(request);
             const action = String(body.action || "");
 
+            if (action.startsWith("order-")) {
+                if (!header(request,"origin") || header(request,"origin") !== origin(request) ||
+                    !/^application\/json\b/i.test(header(request,"content-type")||"")) return json(403,{error:"origin"});
+                const { manageOrder } = await import("../../ecosystem/runtime.mjs");
+                const {status,data}=await manageOrder(body);
+                return json(status,data);
+            }
             if (action.startsWith("crm-")) {
                 if (!header(request,"origin") || header(request,"origin") !== origin(request)) return json(403,{error:"origin"});
                 const {status,data}=await manageContact(body);

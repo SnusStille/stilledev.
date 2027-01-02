@@ -1934,6 +1934,7 @@
         { id: "backup", label: "Back up everything as JSON", run: function () { exportAll(); } },
         { id: "mark-all", label: "Mark every address as notified", run: function () { $("[data-mark-all]").click(); } },
         { id: "grant", label: "Grant Devmode to somebody", run: function () { goTo("#devmode"); var f = $("#grant-email"); if (f) f.focus(); } },
+        { id: "go-orders", label: "Orders and invoices", run: function () { goTo("#orders"); } },
         { id: "go-overview", label: "Go to Overview", run: function () { goTo("#overview"); } },
         { id: "go-visitors", label: "Go to Visitors", run: function () { goTo("#visitors"); } },
         { id: "go-messages", label: "Go to Messages", run: function () { goTo("#messages"); } },

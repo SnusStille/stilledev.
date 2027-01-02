@@ -1,6 +1,6 @@
 // One relief in all three scenes. The chamber casts it from silver particles.
 // Build one centered, non-indexed mesh with a circular rim and bevelled faces.
-import { Shape, Path, ExtrudeGeometry } from "../oliver-portfolio/node_modules/three/build/three.module.js";
+import { Shape, Path, ExtrudeGeometry, TorusGeometry, SphereGeometry } from "../oliver-portfolio/node_modules/three/build/three.module.js";
 import { readFileSync, writeFileSync } from "node:fs";
 
 const radius = .122, stretch = .76, cap = Math.atan(.56), stroke = .048;
@@ -45,9 +45,23 @@ for (const [part,depth,edge] of [[shape,.044,bevel],[hoop,.02,.004]]) {
     mesh.normal.push(...normal.array);
     for(let i=0;i<position.count;i++) mesh.uv.push(.5+position.getX(i)*1.32,.5+position.getY(i)*1.32);
 }
+// Only the screen version carries a second, gimballed rail. Keep the
+// underlying silhouette unchanged for print, favicons and the masks.
+function addRailPart(geometry) {
+    const { position, normal, uv } = geometry.toNonIndexed().attributes;
+    mesh.position.push(...position.array);
+    mesh.normal.push(...normal.array);
+    mesh.uv.push(...uv.array);
+}
+const railRadius = .391;
+addRailPart(new TorusGeometry(railRadius, .0034, 8, 144));
+for (const [phase, size] of [[0,.013],[.126,.005],[Math.PI,.0075]]) {
+    addRailPart(new SphereGeometry(size, 16, 10).translate(
+        railRadius*Math.cos(phase), railRadius*Math.sin(phase), 0));
+}
 const outer=ring+rim;
-mesh.boundingBox={min:{x:-outer,y:-outer,z:-.027},max:{x:outer,y:outer,z:.027}};
-mesh.boundingSphere={center:{x:0,y:0,z:0},radius:.35};
+mesh.boundingBox={min:{x:-.41,y:-.41,z:-.41},max:{x:.41,y:.41,z:.41}};
+mesh.boundingSphere={center:{x:0,y:0,z:0},radius:.41};
 const file="assets/geometry/home/orbit-s.json";
 writeFileSync("dist/"+file,JSON.stringify(mesh,(_,n)=>typeof n==="number"?+n.toFixed(6):n));
 

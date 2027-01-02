@@ -9,7 +9,7 @@
 <title>Stilledev · Admin</title>
 <link rel="icon" type="image/png" sizes="32x32" href="/assets/meta/favicon-32x32.png?v=8">
 <link rel="stylesheet" href="/assets/css/stilledev-prelaunch.css?v=27">
-<link rel="stylesheet" href="/assets/css/stilledev-admin.css?v=11">
+<link rel="stylesheet" href="/assets/css/stilledev-admin.css?v=12">
 </head>
 <body class="admin" data-admin>
 <div class="admin-shell">
@@ -20,7 +20,8 @@
     <nav class="admin-head-nav" data-head-nav aria-label="Sections">
       <span class="admin-head-count" data-head-count hidden>opens in <b data-head-count-value>—</b></span>
       <button class="admin-head-kbd" type="button" data-palette-open aria-label="Open the command palette"><kbd>K</kbd></button>
-      <a class="admin-quiet-link" href="/" target="_blank" rel="noopener">View site ↗</a>
+      <a class="admin-quiet-link" href="/" target="_blank" rel="noopener">View site</a>
+      <a class="admin-quiet-link" href="/ecosystem/?console=1">Playground</a>
       <span class="admin-status" data-status><span class="admin-dot" aria-hidden="true"></span><span data-status-text>locked</span></span>
       <button class="admin-btn admin-btn--tiny" type="button" data-devmode-quick hidden>Devmode</button>
       <button class="admin-btn admin-btn--quiet" type="button" data-signout hidden>Sign out</button>
@@ -37,8 +38,7 @@
       <p class="admin-gate-eyebrow">Owner access</p>
       <h1 class="admin-gate-title">Sign in</h1>
       <p class="admin-gate-copy">
-        One key, held in the deploy's environment and never in this page. It
-        opens a session for thirty days, and signing out ends it immediately.
+        Manage client work, invoices and your studio.
       </p>
 
       <form class="admin-form" data-login autocomplete="off">
@@ -62,14 +62,14 @@
   <div class="admin-body" data-panel hidden>
 
     <nav class="admin-sections" aria-label="Admin views">
-      <a class="admin-quiet-link" href="#overview" data-spy="overview"><i>00</i>Overview</a>
-      <a class="admin-quiet-link" href="#visitors" data-spy="visitors"><i>01</i>Visitors</a>
-      <a class="admin-quiet-link" href="#messages" data-spy="messages"><i>02</i>Messages</a>
-      <a class="admin-quiet-link" href="#devmode" data-spy="devmode"><i>03</i>Devmode</a>
-      <a class="admin-quiet-link" href="#release-list" data-spy="release-list"><i>04</i>Release list</a>
-      <a class="admin-quiet-link" href="#activity" data-spy="activity"><i>05</i>Activity</a>
-      <a class="admin-quiet-link" href="#release" data-spy="release"><i>06</i>Release</a>
-      <a class="admin-quiet-link" href="/ecosystem/?console=1">Playground →</a>
+      <a class="admin-quiet-link" href="#overview" data-spy="overview"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z"/></svg>Overview</a>
+      <a class="admin-quiet-link" href="#orders" data-spy="orders"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 3h14v18l-3.5-2-3.5 2-3.5-2L5 21z M9 8h6 M9 12h4"/></svg>Orders</a>
+      <a class="admin-quiet-link" href="#messages" data-spy="messages"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 5h18v13H3z M3 6l9 7 9-7"/></svg>Clients</a>
+      <a class="admin-quiet-link" href="#visitors" data-spy="visitors"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 20v-6 M10 20V4 M16 20V8 M22 20v-9"/></svg>Visitors</a>
+      <a class="admin-quiet-link" href="#release" data-spy="release"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v10 M6 9l6-6 6 6 M4 14v6h16v-6"/></svg>Release</a>
+      <a class="admin-quiet-link" href="#release-list" data-spy="release-list"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 6h2 M9 6h12 M3 12h2 M9 12h12 M3 18h2 M9 18h12"/></svg>Waitlist</a>
+      <a class="admin-quiet-link" href="#devmode" data-spy="devmode"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M7 6l-5 6 5 6 M17 6l5 6-5 6 M14 3l-4 18"/></svg>Devmode</a>
+      <a class="admin-quiet-link" href="#activity" data-spy="activity"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 12h4l4-8 4 16 4-8h4"/></svg>Activity</a>
     </nav>
 
     <section class="admin-section" id="overview">
@@ -94,8 +94,14 @@
     <div class="admin-shortcuts">
       <a href="#messages">Open inbox <span>→</span></a>
       <a href="#visitors">View traffic <span>→</span></a>
-      <a href="#release">Manage release <span>→</span></a>
+      <a href="#orders">Manage orders <span>→</span></a>
     </div>
+    </section>
+
+    <section class="admin-section" id="orders" hidden>
+      <div class="order-head"><h2 class="admin-h">Orders</h2><button class="order-primary" type="button" data-new-order>+ New order</button></div>
+      <div data-order-status role="status" aria-live="polite"></div>
+      <div data-orders></div>
     </section>
 
     <!-- Visitors ---------------------------------------------------------
@@ -193,7 +199,7 @@
         <summary style="cursor:pointer;padding:1em 0">Original briefs　/　Development and IT support</summary>
         <div data-briefs style="white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.55"></div>
       </details>
-      <h3 class="admin-note">Earlier correspondence</h3>
+      <details class="earlier"><summary>Earlier correspondence</summary>
       <div class="admin-visit-empty" data-messages-empty hidden>
         <p class="admin-note" data-messages-empty-text></p>
         <code class="admin-sql" data-messages-sql hidden>supabase/presence.sql</code>
@@ -205,6 +211,7 @@
           <tbody></tbody>
         </table>
       </div>
+      </details>
     </section>
 
     <!-- Devmode --------------------------------------------------------- -->
@@ -383,7 +390,8 @@
   </footer>
 </div>
 
-<script src="/assets/js/stilledev-admin.js?v=18" defer></script>
-<script defer src="/assets/js/stilledev-clients.js?v=1"></script>
+<script src="/assets/js/stilledev-admin.js?v=19" defer></script>
+<script defer src="/assets/js/stilledev-clients.js?v=2"></script>
+<script defer src="/assets/js/stilledev-orders.js?v=1"></script>
 </body>
 </html>

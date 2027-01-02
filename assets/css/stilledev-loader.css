@@ -1,5 +1,5 @@
 #studio-dawn:not([hidden]) {
-    --dial:min(57vw,37dvh,348px);
+    --dial:min(54vw,39dvh,372px);
     position:fixed;inset:0;z-index:1000010;display:grid;place-items:center;
     overflow:hidden;pointer-events:none;isolation:isolate;color:#f2fffc;
     background:#040b11;font:400 12px/1 nbarchitekt,monospace;
@@ -7,75 +7,90 @@
 #studio-dawn[hidden],.studio-basic-mode #studio-dawn,html:is([data-prelaunch-veil],[data-prelaunch-hold]) #studio-dawn {display:none!important}
 #studio-dawn .dawn-light {
     position:absolute;inset:-4%;z-index:-1;
-    background:radial-gradient(ellipse at 50% 42%,#04101b9c,transparent 58%),
-      linear-gradient(180deg,#01061077,transparent 42%,#01070bf0 85%),
+    background:radial-gradient(ellipse at 50% 43%,#051522c9,transparent 58%),
+      linear-gradient(180deg,#01061099,transparent 39%,#01070bf7 80%),
       #040910 url(/assets/meta/polar.webp) center / cover no-repeat;
 }
 #studio-dawn .dawn-stage {
     position:absolute;top:43%;translate:0 -50%;width:var(--dial);height:var(--dial);
-    display:grid;place-items:center;
+    perspective:calc(var(--dial)*4);
 }
-#studio-dawn .dawn-flight {
-    position:absolute;left:-50%;width:200%;max-width:none;top:-6.25%;height:112.5%;
-    rotate:-17deg;overflow:visible;
-}
-#studio-dawn .dawn-flight circle,#studio-dawn .dawn-near path {filter:drop-shadow(0 0 4px #b1faff)}
-#studio-dawn .dawn-near {
-    clip-path:inset(50% 0 0);
-    mask-image:radial-gradient(ellipse 20% 29% at center,transparent 55%,#000 85%);
-}
+#studio-dawn .dawn-stars {position:absolute;width:250%;height:250%;inset:-75%;max-width:none;mask-image:radial-gradient(#000 39%,transparent 71%)}
+#studio-dawn .dawn-depth {position:absolute;inset:0;transform-style:preserve-3d}
 #studio-dawn .dawn-dial {
-    position:absolute;inset:0;display:grid;place-items:center;border-radius:50%;
-    background:radial-gradient(closest-side,#040d16 65%,#071b28e8 89%,transparent);
-    box-shadow:0 0 95px #56e9ff21;
+    position:absolute;inset:0;border-radius:50%;
+    background:radial-gradient(closest-side,#040d16 52%,#0d2f3ac4 77%,#00111d88 91%,transparent 92%);
+    box-shadow:0 0 80px #79efff24,inset 0 0 36px #85dfff30;
 }
 #studio-dawn .dawn-dial svg,#studio-dawn .dawn-spark {position:absolute;inset:0;width:100%;height:100%}
 #studio-dawn .dawn-spark::before {
-    content:"";position:absolute;left:50%;top:5.42%;translate:-50% -50%;
-    width:3%;aspect-ratio:1;border-radius:100%;background:#fff;
-    box-shadow:0 0 6px 2px #adfff4,0 0 24px 9px #48fbe986;
+    content:"";position:absolute;left:50%;top:4.17%;translate:-50% -50%;
+    width:2.6%;aspect-ratio:1;border-radius:100%;background:#fff;
+    box-shadow:0 0 5px 2px #adfff4,0 0 20px 8px #48fbe986;
 }
-#studio-dawn .dawn-lens {
-    position:absolute;inset:9%;border-radius:50%;display:grid;place-items:center;
-    background:radial-gradient(ellipse 72% 54% at 32% 5%,#edffff50,transparent),
-      radial-gradient(ellipse 62% 35% at 71% 100%,#507cff66,transparent),
-      radial-gradient(closest-side at 53% 52%,#03101a,#071c29 72%,#072e40 95%,#3e94a9);
-    box-shadow:inset 1px 2px 2px #dbffff99,inset -2px -3px 6px #87dbff66,
-      inset 3px -6px 25px #67fff832,0 0 0 2px #071a2c,0 0 0 3px #8ae5ff61,0 0 22px #82deff4d;
+#studio-dawn .dawn-seal {
+    position:absolute;inset:9%;transform:translateZ(calc(var(--dial)*.074));
+    filter:drop-shadow(0 9px 5px #000a) drop-shadow(0 0 16px #71e9fc46);
 }
-#studio-dawn .dawn-metal {
-    position:relative;width:76%;filter:drop-shadow(0 4px 0 #346278) drop-shadow(0 6px 6px #000b) drop-shadow(0 0 16px #71e9fc42);
+#studio-dawn .dawn-seal img {display:block;width:100%;height:auto}
+#studio-dawn .dawn-seal::after {
+    content:"";position:absolute;inset:0;mask:url(/assets/meta/objects/seal.webp) center/contain no-repeat;
+    background:linear-gradient(112deg,transparent 35%,#9bbfee66 43%,white 48%,#89e4ff 49%,#328a9780 53%,transparent 62%) 100% / 350% 100%;
 }
-#studio-dawn .dawn-metal img {display:block;width:100%;height:auto}
-#studio-dawn .dawn-metal::after {
-    content:"";position:absolute;inset:0;mask:url(/assets/meta/stilledev.svg) center/contain no-repeat;
-    background:linear-gradient(112deg,transparent 35%,#9bbfee 43%,white 48%,#89e4ff 49%,#328a9780 53%,transparent 62%) 100% / 350% 100%;
+#studio-dawn .dawn-plane {
+    position:absolute;inset:-28%;transform-style:preserve-3d;
+    transform:rotateZ(-24deg) rotateX(68deg);color:#89fff0;
+}
+#studio-dawn .dawn-plane.twin {inset:-17%;transform:rotateZ(39deg) rotateX(66deg);color:#afbbff}
+#studio-dawn .dawn-orbit {
+    position:absolute;inset:0;border-radius:50%;border:1.6px solid currentColor;
+    border-bottom-color:#dbffff80;border-left-color:#ceeeff50;
+    box-shadow:0 0 10px currentColor,inset 0 0 8px color-mix(in srgb,currentColor 42%,transparent);
+    transform-style:preserve-3d;
+}
+#studio-dawn .dawn-orbit::after {
+    content:"";position:absolute;inset:-3%;border-radius:50%;
+    border:1px dashed currentColor;opacity:.34;
+}
+#studio-dawn .dawn-orbit::before {
+    content:"";position:absolute;left:100%;top:50%;width:3.1%;aspect-ratio:1;
+    transform:translate(-50%,-50%) rotateX(-68deg);border-radius:50%;
+    background:radial-gradient(circle at 30% 20%,white 8%,currentColor 30%,#042734 72%,#ccffff);
+    box-shadow:0 0 16px currentColor;
 }
 #studio-dawn .dawn-caption {
-    position:absolute;top:calc(43% + var(--dial)*.68);display:grid;justify-items:center;gap:clamp(10px,2vh,20px);
+    position:absolute;top:calc(43% + var(--dial)*.72);display:grid;justify-items:center;gap:clamp(10px,2vh,20px);
 }
-#studio-dawn strong {font:400 clamp(24px,min(7.7vw,5dvh),48px)/1 nbarchitekt,monospace;letter-spacing:-.052em}
-#studio-dawn i {font-style:normal;color:#a6f6e1}
+#studio-dawn strong {font:400 clamp(27px,min(8.7vw,5.6dvh),58px)/1 nbarchitekt,monospace;letter-spacing:-.045em}
+#studio-dawn i {font-style:normal;color:#a6f6e1;text-shadow:0 0 17px #76eedb}
 #studio-dawn .dawn-caption div {
-    display:flex;align-items:center;gap:13px;font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:#b9d1db;
+    display:flex;align-items:center;gap:12px;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#b9d1db;
 }
-#studio-dawn .dawn-caption div::after {content:"";order:1;width:42px;height:1px;background:linear-gradient(90deg,#aee6ee38,#a8fff7)}
-#studio-dawn b {font-weight:400;color:#adffed;order:2;min-width:4ch;letter-spacing:.04em}
+#studio-dawn em {
+    width:clamp(77px,12vw,125px);height:6px;mask:repeating-linear-gradient(90deg,black 0 2px,transparent 2px 4px);
+    background:linear-gradient(90deg,#6aeeda,#d3fcff var(--loaded,0%),#3d515d var(--loaded,0%));
+}
+#studio-dawn b {font-weight:400;color:#adffed;min-width:4ch;letter-spacing:.04em}
 #studio-dawn.dawn-ready {opacity:0}
 @media (prefers-reduced-motion:no-preference) {
     #studio-dawn {transition:opacity .5s ease-in}
-    #studio-dawn .dawn-light {animation:dawn-drift 8s ease-in-out alternate infinite}
-    #studio-dawn .dawn-flight {animation:dawn-pitch 5s ease-in-out infinite alternate}
-    #studio-dawn .dawn-near path {animation:dawn-pass 2.8s ease-in-out infinite}
-    #studio-dawn .dawn-metal {animation:dawn-turn .76s cubic-bezier(.15,.82,.16,1)}
-    #studio-dawn .dawn-metal::after {animation:dawn-shine 2.6s ease-in-out infinite}
+    #studio-dawn .dawn-light {animation:dawn-drift 9s ease-in-out alternate infinite}
+    #studio-dawn .dawn-depth {animation:dawn-launch 1.2s cubic-bezier(.14,.72,.24,1) both}
+    #studio-dawn .dawn-plane {animation:dawn-pitch 5s ease-in-out infinite alternate}
+    #studio-dawn .dawn-plane.twin {animation-direction:alternate-reverse;animation-duration:6s}
+    #studio-dawn .dawn-orbit {animation:dawn-spin 5.2s linear infinite}
+    #studio-dawn .dawn-orbit::before {animation:dawn-counter 5.2s linear infinite}
+    #studio-dawn .twin .dawn-orbit,#studio-dawn .twin .dawn-orbit::before {animation-direction:reverse;animation-delay:-2.3s}
+    #studio-dawn .dawn-stars {animation:dawn-spin 80s linear infinite}
+    #studio-dawn .dawn-seal::after {animation:dawn-shine 2.8s ease-in-out infinite}
     #studio-dawn .dawn-arc {transition:stroke-dashoffset .2s ease-out}
     #studio-dawn .dawn-spark {transition:transform .2s ease-out}
-    #studio-dawn.dawn-ready .dawn-stage {transition:transform .54s cubic-bezier(.48,0,.76,.44);transform:scale(2.35)}
+    #studio-dawn.dawn-ready .dawn-stage {transition:transform .54s cubic-bezier(.48,0,.76,.44);transform:scale(1.62)}
     #studio-dawn.dawn-ready .dawn-caption {transition:opacity .18s;opacity:0}
-    @keyframes dawn-pass {from{stroke-dashoffset:0}to{stroke-dashoffset:-100}}
-    @keyframes dawn-pitch {to{rotate:12deg;transform:scaleY(.75)}}
+    @keyframes dawn-spin {to{rotate:1turn}}
+    @keyframes dawn-counter {from{transform:translate(-50%,-50%) rotateZ(0deg) rotateX(-68deg)}to{transform:translate(-50%,-50%) rotateZ(-360deg) rotateX(-68deg)}}
+    @keyframes dawn-pitch {to{rotate:-16deg}}
     @keyframes dawn-shine {0%,15%{background-position:100%}78%,100%{background-position:0}}
-    @keyframes dawn-turn {from{transform:perspective(600px) rotateY(-76deg) scale(.71);opacity:.2}}
+    @keyframes dawn-launch {from{transform:rotateY(-65deg) rotateZ(-32deg) translateZ(calc(var(--dial)*-2))}to{transform:rotateY(0deg)}}
     @keyframes dawn-drift {to{transform:translate(1%,2%) scale(1.08) rotate(-2deg)}}
 }

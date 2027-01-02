@@ -2640,6 +2640,23 @@ void main() {
     vec3 pos = position * orient;
     // The mesh owns the whole transform, including on touch screens.
     vec3 turnedNormal = normal * orient;
+    // Spin the satellite bearings about the ring axis, then rock the whole
+    // assembly. The rail and its normals must stay in the same frame.
+    if (length(position.xy) > .365) {
+        float t=time*uBadgeMotion;
+        float spin=t*.58+.33;
+        float cant=.72+.32*sin(t*.71)+.08*uBadgePulse;
+        float tilt=-.42+.18*sin(t*.42);
+        mat2 axle=mat2(cos(spin),sin(spin),-sin(spin),cos(spin));
+        mat2 bank=mat2(cos(cant),sin(cant),-sin(cant),cos(cant));
+        mat2 pitch=mat2(cos(tilt),sin(tilt),-sin(tilt),cos(tilt));
+        pos.xy=axle*position.xy;
+        pos.yz=bank*pos.yz;
+        pos.xy=pitch*pos.xy;
+        turnedNormal.xy=axle*normal.xy;
+        turnedNormal.yz=bank*turnedNormal.yz;
+        turnedNormal.xy=pitch*turnedNormal.xy;
+    }
     vPos = pos;
     vWorldPos = vec3(modelMatrix * vec4(pos, 1.0));
     vNormal = normalMatrix * turnedNormal;
@@ -2662,6 +2679,11 @@ void main() {
     float lip=smoothstep(.327,.333,length(vPos.xy));
     float gleam=pow(max(0.,dot(normalize(vPos.xy+vec2(.0001)),vec2(cos(clock*.62),sin(clock*.62)))),36.);
     metal+=lip*gleam*vec3(.31,.41,.42)*(.55+uBadgePulse);
+    if (length(vPos)>.365) {
+        float frost=pow(1.-clamp(abs(dot(normalize(vNormal),normalize(vViewDir))),0.,1.),2.);
+        vec3 tint=mix(vec3(.29,.98,.90),vec3(.59,.66,1.),smoothstep(-.32,.32,vPos.x));
+        metal=metal*mix(tint,vec3(1.),.35)+tint*(.15+.62*frost+.32*uBadgePulse);
+    }
     #drawbuffer Color gl_FragColor = vec4(metal,uAlpha);
     #drawbuffer Refraction gl_FragColor = vec4(0.);
 }{@}ChatBGShader.glsl{@}#!ATTRIBUTES
@@ -3969,6 +3991,23 @@ void main() {
     vec3 pos = position * orient;
     // The mesh owns the whole transform, including on touch screens.
     vec3 turnedNormal = normal * orient;
+    // Spin the satellite bearings about the ring axis, then rock the whole
+    // assembly. The rail and its normals must stay in the same frame.
+    if (length(position.xy) > .365) {
+        float t=time*uBadgeMotion;
+        float spin=t*.58+.33;
+        float cant=.72+.32*sin(t*.71)+.08*uBadgePulse;
+        float tilt=-.42+.18*sin(t*.42);
+        mat2 axle=mat2(cos(spin),sin(spin),-sin(spin),cos(spin));
+        mat2 bank=mat2(cos(cant),sin(cant),-sin(cant),cos(cant));
+        mat2 pitch=mat2(cos(tilt),sin(tilt),-sin(tilt),cos(tilt));
+        pos.xy=axle*position.xy;
+        pos.yz=bank*pos.yz;
+        pos.xy=pitch*pos.xy;
+        turnedNormal.xy=axle*normal.xy;
+        turnedNormal.yz=bank*turnedNormal.yz;
+        turnedNormal.xy=pitch*turnedNormal.xy;
+    }
     vPos = pos;
     vWorldPos = vec3(modelMatrix * vec4(pos, 1.0));
     vNormal = normalMatrix * turnedNormal;
@@ -3991,6 +4030,11 @@ void main() {
     float lip=smoothstep(.327,.333,length(vPos.xy));
     float gleam=pow(max(0.,dot(normalize(vPos.xy+vec2(.0001)),vec2(cos(clock*.62),sin(clock*.62)))),36.);
     metal+=lip*gleam*vec3(.31,.41,.42)*(.55+uBadgePulse);
+    if (length(vPos)>.365) {
+        float frost=pow(1.-clamp(abs(dot(normalize(vNormal),normalize(vViewDir))),0.,1.),2.);
+        vec3 tint=mix(vec3(.29,.98,.90),vec3(.59,.66,1.),smoothstep(-.32,.32,vPos.x));
+        metal=metal*mix(tint,vec3(1.),.35)+tint*(.15+.62*frost+.32*uBadgePulse);
+    }
     gl_FragColor = vec4(metal*mix(.24,1.,uVisible),uAlpha);
 }{@}HomeVideoShader.glsl{@}#!ATTRIBUTES
 
