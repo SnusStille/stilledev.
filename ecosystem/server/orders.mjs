@@ -356,9 +356,17 @@ async function handle(body, io, cfg) {
   if (body.action === "order-list") {
     const offset =
       Number.isSafeInteger(body.offset) && body.offset > 0 ? body.offset : 0;
-    const filter = statuses.includes(body.filter)
-      ? "&status=eq." + body.filter
-      : "";
+    // Apply date windows before pagination. Use a single instant for both edges.
+    const at = Date.now();
+    const since = new Date(at).toISOString();
+    const until = new Date(at + 7 * 86400000).toISOString();
+    const due = body.filter === "overdue" || body.filter === "due_soon";
+    const filter = due
+      ? "&status=eq.open&remaining=gt.0" + (body.filter === "overdue"
+          ? "&due_at=lt." + since
+          : "&due_at=gte." + since + "&due_at=lt." + until)
+      : statuses.includes(body.filter) ? "&status=eq." + body.filter : "";
+    const orderBy = due ? "due_at.asc,number.desc" : "created_at.desc,number.desc";
     const term = typeof body.search === "string" ? body.search.trim() : "";
     if (term && !/^[\p{L}\p{N} @+.-]{1,80}$/u.test(term))
       reject("Search by name, number or email.");
@@ -377,7 +385,7 @@ async function handle(body, io, cfg) {
         : "";
     const rows = await io.select(
       table,
-      "?select=*&order=created_at.desc,number.desc&limit=26&offset=" +
+      "?select=*&order=" + orderBy + "&limit=26&offset=" +
         offset +
         filter +
         search,

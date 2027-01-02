@@ -15,6 +15,8 @@ let canvas: HTMLCanvasElement | null = null;
 let visible = true;
 let presented = false;
 let isActive = false;
+let covered = false;
+let needsFrame = true;
 
 const emptyVector = new Vector3();
 
@@ -40,6 +42,7 @@ const getInstance = () => {
 const resize = () => {
   if (!instance) return;
   instance.setDrawingBufferSize(threeSizes.width, threeSizes.height, threeSizes.pixelRatio);
+  needsFrame = true;
 };
 
 const tick = () => {
@@ -53,6 +56,10 @@ const tick = () => {
   if (!instance || !shouldBeVisible || document.hidden) return;
 
   soundscape.tick(gsap.ticker.time);
+  // Preserve the last frame under the blurred gallery. A resize clears the
+  // drawing buffer, so paint once at the new size even with the dialog open.
+  if (covered && presented && !needsFrame) return;
+  needsFrame = false;
   if (sceneWeights.about > 0.001) {
     renderTarget.render();
   }
@@ -69,6 +76,10 @@ const tick = () => {
 
 const compile = async () => {
   await Promise.all([compileScene(camera.instance, scene.instance), compileScene(camera.instance, renderTarget.scene)]);
+};
+
+const setCovered = (value: boolean) => {
+  covered = value;
 };
 
 const setIsActive = (value: boolean) => {
@@ -118,6 +129,7 @@ const destroy = () => {
   if (!instance) return;
   instance.dispose();
   presented = false;
+  covered = false;
   canvas = null;
   threeSizes.off("resize", resize);
   gsap.ticker.remove(tick);
@@ -125,4 +137,4 @@ const destroy = () => {
   visible = true;
 };
 
-export const renderer = { init, destroy, getInstance, compile, setIsActive };
+export const renderer = { init, destroy, getInstance, compile, setIsActive, setCovered };

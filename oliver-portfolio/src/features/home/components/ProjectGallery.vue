@@ -4,6 +4,7 @@ import { projectIds, projectNumber } from "../../../content/projects";
 import { locale } from "../../../i18n/store";
 import { projectVisible } from "../../../composables/useRouteObserver";
 import Link from "../../../components/Link.vue";
+import { renderer } from "../../../three/core/renderer";
 import { raycast } from "../../../three/utils/raycast";
 
 const viewer = ref<HTMLDialogElement>();
@@ -11,6 +12,12 @@ const shown = ref(false);
 const index = ref(0);
 const german = computed(() => locale.value === "de");
 const tr = (en: string, de: string) => german.value ? de : en;
+const templates = ref(false);
+const designs = computed(() => [
+  {name:"Orbit", type:tr("Sound studio","Tonstudio"), color:"#83fbd9"},
+  {name:"Dune", type:tr("Ceramics","Keramik"), color:"#ed9165"},
+  {name:"Summit", type:tr("Trail guide","Wanderführer"), color:"#ffd368"}
+]);
 const items = computed(() => ({
   budai: {
     title: "BudAI", color: "#8df5dc", type: tr("AI assistant","KI-Assistent"),
@@ -43,19 +50,23 @@ const active = computed(() => items.value[slug.value]);
 const detail = computed(() => "/oliver-stille/project/" + slug.value);
 const object = (id: string) => "/assets/meta/objects/"+id+".webp";
 function move(by: number) {
+  if (templates.value) return;
   index.value = (index.value + by + projectIds.length) % projectIds.length;
 }
 function open() {
   const panel = viewer.value;
   if (!panel) return;
+  templates.value = false;
   shown.value = true;
   panel.showModal();
   panel.scrollTop = 0;
+  renderer.setCovered(true);
   raycast.setActive(false);
 }
 function release() {
   if (!shown.value) return;
   shown.value = false;
+  renderer.setCovered(false);
   raycast.setActive(!projectVisible.value);
 }
 function close() { viewer.value?.close(); }
@@ -73,6 +84,11 @@ function swipe(e: PointerEvent) {
   const dx = e.clientX-start.x;
   if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(e.clientY-start.y)) move(dx<0 ? 1 : -1);
   start = undefined;
+}
+function clearLight(e: PointerEvent) {
+  const stage = e.currentTarget as HTMLElement;
+  stage.style.removeProperty("--pitch");
+  stage.style.removeProperty("--yaw");
 }
 function light(e: PointerEvent) {
   if (motion.matches || e.pointerType !== "mouse") return;
@@ -94,16 +110,41 @@ function light(e: PointerEvent) {
   </div>
   <Teleport to="body">
     <dialog ref="viewer" class="lab-gallery" aria-label="Stilledev Labs" data-lenis-prevent
-      :style="{ '--gem': active.color }" @close="release" @click.stop @click.self="close" @wheel.stop @touchmove.stop
+      :style="{ '--gem': templates ? '#8df5dc' : active.color }" @close="release" @click.stop @click.self="close" @wheel.stop @touchmove.stop
       @keydown.left.prevent="move(-1)" @keydown.right.prevent="move(1)">
       <div v-if="shown" class="shell">
         <div class="top">
           <span><img :src="'/assets/meta/stilledev-icon.svg'" alt="" width="31" height="31">Stilledev Labs</span>
+          <div class="gallery-mode" role="group" :aria-label="tr('Explore Labs','Labs entdecken')">
+            <button type="button" :aria-pressed="!templates" @click="templates=false">{{ tr("Projects","Projekte") }}</button>
+            <button type="button" :aria-pressed="templates" @click="templates=true">{{ tr("Templates","Vorlagen") }}</button>
+          </div>
           <button type="button" autofocus :aria-label="tr('Close','Schließen')" @click="close">×</button>
         </div>
+        <div v-if="templates" class="templates">
+          <small>BudAI　/　Playground</small>
+          <h2>{{ tr("Pick a starting point", "Vorlage wählen") }}<b>.</b></h2>
+          <p>{{ tr("Choose your colours, fonts and text in Playground. Download a working website for free.", "Texte und Farben im Playground bearbeiten und die Website kostenlos herunterladen.") }}</p>
+          <div class="designs">
+            <a v-for="kit in designs" :key="kit.name" :style="{'--accent':kit.color}"
+              :href="'/ecosystem/?mode=build#playground='+kit.name.toLowerCase()"
+              @pointermove="light"
+              @pointerleave="clearLight">
+              <div class="print">
+                <img :src="'/oliver-profile/studio/templates/'+kit.name.toLowerCase()+'.jpg'" alt="" width="960" height="706">
+              </div>
+              <div class="caption">
+                <strong>{{ kit.name }}</strong>
+                <span>{{ kit.type }}</span>
+                <svg width="20" height="20" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.25" aria-hidden="true"><path d="M3 13 13 3M4 3h9v9"/></svg>
+              </div>
+            </a>
+          </div>
+        </div>
+        <template v-else>
         <div class="exhibit">
           <div class="stage" @pointerdown="grab" @pointermove="light" @pointerup="swipe"
-            @pointercancel="start=undefined" @pointerleave="($event.currentTarget as HTMLElement).removeAttribute('style')">
+            @pointercancel="start=undefined" @pointerleave="clearLight">
             <div class="axis" aria-hidden="true">
               <svg viewBox="0 0 400 400">
                 <circle cx="200" cy="200" r="187" fill="none" stroke="currentColor" stroke-opacity=".38" stroke-width="5" stroke-dasharray=".9 8.89"/>
@@ -132,6 +173,7 @@ function light(e: PointerEvent) {
           </button>
           <button type="button" :aria-label="tr('Next','Weiter')" @click="move(1)">→</button>
         </nav>
+        </template>
       </div>
     </dialog>
   </Teleport>
@@ -214,5 +256,44 @@ nav .pick {background:linear-gradient(136deg,#d4ffff0f,#0e132055);width:clamp(68
  .enter {justify-content:start;margin-top:8px}
  nav .pick {padding:0}
  .pick img {width:40px;height:40px}
+}
+.top .gallery-mode {display:flex;gap:3px;padding:3px;background:#020c1399;border:1px solid #d5fff825;border-radius:28px}
+.gallery-mode button {font:400 12px/1.2 var(--font-studio);border-radius:24px;width:auto;min-height:36px;padding:0 16px;border:0;background:transparent;color:#bfd0d2}
+.gallery-mode button[aria-pressed=true] {background:var(--gem);color:#082122}
+.top {display:grid;grid-template-columns:1fr auto 1fr}
+.top>button {justify-self:end}
+.templates {padding:clamp(20px,4vh,52px) 2% 16px;text-align:center}
+.templates h2 {margin:12px 0;font-size:clamp(30px,4vw,48px)}
+.templates p {margin:auto;max-width:65ch;font-size:14px}
+.designs {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(12px,1.8vw,22px);margin:clamp(21px,4vh,44px) 0 0;perspective:1150px}
+.designs a {display:block;border-radius:20px;position:relative;text-align:left;
+  background:linear-gradient(125deg,color-mix(in srgb,var(--accent) 12%,#08171f),#071019);
+  box-shadow:inset 0 1px #fff1,0 16px 27px #01081260;border:1px solid #c7ffff22;padding:9px}
+.designs a:is(:hover,:focus-visible) {filter:none;border-color:var(--accent);z-index:1}
+.print {border-radius:13px;overflow:hidden}
+.print img {width:100%;height:auto;display:block}
+.caption {padding:16px 8px 9px;display:grid;grid-template-columns:1fr auto;align-items:center;gap:5px}
+.caption strong {font:400 24px/1.05 var(--font-studio);letter-spacing:-.05em}
+.caption span {grid-row:2;color:#bfd0d5;font-size:12px}
+.caption svg {color:var(--accent);grid-column:2;grid-row:1/3}
+@media(prefers-reduced-motion:no-preference) and (hover:hover) {
+ .designs a {transform-style:preserve-3d;transition:transform .28s ease-out,border-color .2s}
+ .designs a:hover {transform:translateY(-7px) rotateX(calc(var(--pitch,0deg)*.45)) rotateY(calc(var(--yaw,0deg)*.45))}
+ .print {transform:translateZ(9px)}
+ .caption {transform:translateZ(16px)}
+}
+@media(max-width:720px) {
+ .top {grid-template-columns:1fr auto;row-gap:7px}
+ .top .gallery-mode {grid-column:1/-1;grid-row:2;width:fit-content;justify-self:center}
+ .gallery-mode button {min-height:35px}
+ .templates {padding:18px 0 0}
+ .templates h2 {font-size:clamp(20px,6.6vw,32px);margin:6px 0}
+ .templates p {min-height:0;font-size:12px;padding:0 8px}
+ .designs {grid-template-columns:1fr;margin-top:18px;gap:10px}
+ .designs a {display:grid;grid-template-columns:min(44%,204px) 1fr;align-items:center;padding:6px;border-radius:15px}
+ .caption {padding:10px 5px 10px 12px}
+ .caption strong {font-size:20px}
+ .caption span {font-size:11px}
+ .caption svg {width:16px}
 }
 </style>

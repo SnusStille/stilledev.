@@ -1564,3 +1564,16 @@
 #orders .order-tax input {width:19px;height:19px;min-height:0;accent-color:#9cfee4;flex:none}
 #orders [data-order-status] textarea {width:100%;height:11em}
 #orders :is(.order-sheet,.order-list) {min-width:0;overflow-wrap:anywhere}
+
+#orders .order-row .order-due {margin-top:.35rem;color:#cce9ec}
+.estimate-preview {
+  width:min(820px,96vw);height:min(91dvh,1060px);padding:0;margin:auto;
+  border:1px solid #99bfc455;border-radius:20px;overflow:hidden;background:#0b1821;
+}
+.estimate-preview[open] {display:flex;flex-direction:column}
+.estimate-preview::backdrop {background:#020a10da;backdrop-filter:blur(8px)}
+.estimate-preview>div {display:flex;justify-content:space-between;padding:12px}
+.estimate-preview button {font:600 14px/1.3 system-ui;background:#1a3039;color:#eff;border:0;border-radius:24px;padding:12px 18px;cursor:pointer}
+.estimate-preview button:last-child {color:#05201f;background:#a7f5de}
+.estimate-preview button:disabled {opacity:.55}
+.estimate-preview iframe {width:100%;flex:1;border:0;min-height:0;background:#fff}

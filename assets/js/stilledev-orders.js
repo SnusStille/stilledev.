@@ -142,8 +142,10 @@
         offset = 0;
         list();
       };
-      const state = select("Filter invoices", ["", ...states], filter);
+      const state = select("Filter invoices", ["", "overdue", "due_soon", ...states], filter);
+      state.options[2].textContent = "Due within 7 days";
       state.onchange = () => {
+        search = query.value.trim();
         filter = state.value;
         offset = 0;
         list();
@@ -175,6 +177,8 @@
           node("strong", o.title),
           node("small", o.customer_name + " · " + date(o.created_at)),
         );
+        if (o.status === "open" && o.due_at)
+          main.append(node("small", "Due " + date(o.due_at) + " · Remaining " + money(o.remaining ?? o.amount), "order-due"));
         item.append(
           node("small", "SD-" + o.number),
           main,
@@ -391,6 +395,57 @@
     view.replaceChildren(form);
     project.focus();
   }
+  // Render only the customer-facing fields in their own print document.
+  // Browser print then has no access to the rest of the admin UI as content.
+  function previewEstimate(order) {
+    const dialog = node("dialog", "", "estimate-preview");
+    dialog.setAttribute("aria-label", "Customer estimate");
+    const toolbar = node("div");
+    const frame = node("iframe");
+    frame.title = "Prisförslag SD-" + order.number;
+    const print = button("Print / Save PDF", () => frame.contentWindow.print());
+    print.disabled = true;
+    toolbar.append(button("Close", () => dialog.close()), print);
+    dialog.append(toolbar, frame);
+    document.body.append(dialog);
+    dialog.onclose = () => dialog.remove();
+    dialog.showModal();
+    const doc = frame.contentDocument;
+    doc.documentElement.lang = "sv";
+    doc.title = frame.title;
+    const css = doc.createElement("link");
+    css.rel = "stylesheet";
+    css.href = "/assets/css/stilledev-quote.css?v=1";
+    css.onload = () => { print.disabled = false; };
+    css.onerror = () => { print.textContent = "Reload to print"; };
+    doc.head.append(css);
+    const head = node("header");
+    const mark = node("img");
+    mark.src = "/assets/meta/stilledev-icon.svg";
+    mark.alt = "";
+    head.append(mark, node("strong","Stilledev EF"), node("span","SD-" + order.number));
+    const summary = node("section");
+    const issued = new Intl.DateTimeFormat("sv-SE", {timeZone:"Europe/Stockholm"}).format(new Date());
+    summary.append(node("small","Prisförslag · " + issued), node("h1",order.title), node("p","Till " + order.customer_name));
+    const table = node("table");
+    const tr = table.createTHead().insertRow();
+    for (const label of ["Beskrivning", "Antal", "À-pris", "Summa"]) tr.append(node("th",label));
+    const body = table.createTBody();
+    for (const line of order.lines) {
+      const row = body.insertRow();
+      for (const value of [line.description, line.quantity, money(line.unit), money(line.unit * line.quantity)])
+        row.insertCell().textContent = value;
+    }
+    const total = node("section", "", "sum");
+    total.append(node("span","Totalt"), node("strong",money(order.amount)));
+    const terms = node("footer");
+    terms.append(
+      node("strong","Preliminärt prisförslag"),
+      node("p","Ingen betalning krävs. Vid beställning gäller " + order.days + " dagars betalningsvillkor."),
+      node("p","Frågor om förslaget? Kontakta info@stilledev.se och ange SD-" + order.number + "."),
+    );
+    doc.body.append(head, summary, table, total, terms);
+  }
   function detail(o) {
     editing = false;
     create.hidden = false;
@@ -469,6 +524,7 @@
       actions.append(button("Edit draft", () => edit(o)));
       if (o.phase !== "cancelled")
         actions.append(
+          button("Preview estimate", () => previewEstimate(o)),
           button("Copy estimate", async () => {
             // Explicit allow-list. Keep notes, delivery status and Stripe identifiers private.
             const text = [
@@ -621,6 +677,7 @@
     location.hash = "orders";
   });
   function visible() {
+    if (section.hidden || panel.hidden) document.querySelector(".estimate-preview")?.close();
     if (panel.hidden) {
       epoch++;
       setBusy(false);

@@ -42,14 +42,81 @@ const palettes = [
 const textKeys = ["brand","title","intro","action"];
 const escape = text => text.replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;");
 
+const limits = {brand:32,title:72,intro:200,action:28};
+const sectionLimits = [42,180];
+
 export function starter(index=0) {
-  const { brand,title,intro,action,color,serif } = themes[index];
-  return { index,brand,title,intro,action,color,serif };
+  const { brand,title,intro,action,color,serif,sections } = themes[index];
+  return { index,brand,title,intro,action,color,serif,sections:sections.map(row=>[...row]) };
 }
+
+export function projectFile(draft) {
+  return JSON.stringify({format:"budai-playground", version:1, template:themes[draft.index].label,
+    brand:draft.brand, title:draft.title, intro:draft.intro, action:draft.action,
+    color:draft.color, serif:draft.serif, sections:draft.sections}, null, 2);
+}
+
+// Rebuild from known fields. Never render an imported stylesheet or HTML.
+export function readProject(text) {
+  if (typeof text!=="string" || text.length>16384) throw Error("Invalid project");
+  const source=JSON.parse(text);
+  const index=themes.findIndex(t=>t.label===source?.template);
+  if (index<0 || source.format!=="budai-playground" || source.version!==1 ||
+      !Number.isInteger(source.color) || !palettes[source.color] || typeof source.serif!=="boolean" ||
+      !Array.isArray(source.sections) || source.sections.length!==3) throw Error("Invalid project");
+  function check(value, max) {
+    if (typeof value!=="string" || value.length>max || value.includes("\0")) throw Error("Invalid project field");
+    return value;
+  }
+  const draft=starter(index);
+  for (const key of textKeys) draft[key]=check(source[key],limits[key]);
+  draft.color=source.color;
+  draft.serif=source.serif;
+  draft.sections=source.sections.map(row=>{
+    if (!Array.isArray(row) || row.length!==2) throw Error("Invalid section");
+    return row.map((field,i)=>check(field,sectionLimits[i]));
+  });
+  return draft;
+}
+
 function resolve(draft) {
-  const item = {...draft};
-  for (const key of textKeys) item[key] = draft[key].trim() || themes[draft.index][key];
+  const item = {...draft}, defaults=themes[draft.index];
+  for (const key of textKeys) item[key] = draft[key].trim() || defaults[key];
+  item.sections=draft.sections.map((row,i)=>row.map((v,j)=>v.trim()||defaults.sections[i][j]));
   return item;
+}
+
+// A design has its own undo stack. Group consecutive keystrokes in one input.
+export function projectHistory(initial) {
+  const past=[],future=[];
+  let current=initial,editing;
+  return {
+    get value(){ return current; },
+    get hasUndo(){ return past.length>0; },
+    get hasRedo(){ return future.length>0; },
+    endEdit(){editing=undefined;},
+    update(next,field){
+      if (!field || field!==editing) {
+        past.push(current);
+        if (past.length>40) past.shift();
+      }
+      future.length=0;
+      editing=field;
+      current=next;
+    },
+    undo(){
+      if (!past.length) return;
+      editing=undefined;
+      future.push(current);
+      current=past.pop();
+    },
+    redo(){
+      if (!future.length) return;
+      editing=undefined;
+      past.push(current);
+      current=future.pop();
+    }
+  };
 }
 
 const artStyles = [
@@ -90,7 +157,7 @@ body{background:#101622;color:#fff4db}
 ];
 
 export function siteFiles(draft) {
-  const item=resolve(draft), theme=themes[item.index];
+  const item=resolve(draft);
   const [,accent,shade]=palettes[item.color];
   const html=`<main id="top">
   <header><strong>${escape(item.brand)}</strong><a href="#more">Explore ↓</a></header>
@@ -99,8 +166,8 @@ export function siteFiles(draft) {
     <a class="go" href="#more">${escape(item.action)} ↓</a></section>
     <div class="art"><i></i></div>
   </div>
-  <aside id="more">${theme.sections.map(([title,text],i)=>`
-    <article><small>0${i+1}</small><h2>${title}</h2><p>${text}</p></article>`).join("")}
+  <aside id="more">${item.sections.map(([title,text],i)=>`
+    <article><small>0${i+1}</small><h2>${escape(title)}</h2><p>${escape(text)}</p></article>`).join("")}
   </aside>
   <footer><span>${escape(item.brand)}</span><a href="#top">Back to top ↑</a></footer>
 </main>`;
@@ -134,23 +201,37 @@ export function exportFiles(draft) {
 }
 export function designPrompt(draft) {
   const item=resolve(draft);
-  return `Build a responsive landing page for ${item.brand}. Headline: "${item.title}". Intro: "${item.intro}". Button: "${item.action}". Use ${item.serif?"editorial serif":"bold sans-serif"} headings, ${palettes[item.color].slice(1).join(" and ")} and this artwork: ${themes[item.index].art}. Add sections for ${themes[item.index].sections.map(s=>s[0]).join(", ")} and a back-to-top link.`;
+  return `Build a responsive landing page for ${item.brand}. Headline: "${item.title}". Intro: "${item.intro}". Button: "${item.action}". Use ${item.serif?"editorial serif":"bold sans-serif"} headings, ${palettes[item.color].slice(1).join(" and ")} and this artwork: ${themes[item.index].art}. Include the following sections and a back-to-top link.\n${item.sections.map(([title,text])=>title+" — "+text).join("\n")}`;
 }
 
-// Keep edits for this tab's current visit. Reopening or switching layouts
-// never overwrites a design that someone was working on.
-export function createPlayground({modal,dialog,isolatedFrame,downloadZip,prepare}) {
-  const designs=themes.map((_,i)=>starter(i));
-  let index=0,phone=false;
-  return function openPlayground(){
+// Reopening the dialog keeps drafts for the current visit. Only explicit
+// downloads persist the project. Choosing a file never triggers a network call.
+export function createPlayground({modal,dialog,isolatedFrame,downloadZip,download,prepare}) {
+  const designs=themes.map((_,i)=>projectHistory(starter(i)));
+  let index=0,phone=false,release;
+  return function openPlayground(template){
+    release?.();
+    const chosen=themes.findIndex(t=>t.label.toLowerCase()===template);
+    if(chosen>=0) index=chosen;
     modal("Playground",`
       <div class="sandbox-studio">
         <div class="stage-preview">
           <div class="stage-head">
-            <small><i></i>Live preview</small>
+            <small><i></i><span>Live preview</span></small>
             <div role="group" aria-label="Screen size"><button data-width="desktop">Desktop</button><button data-width="phone">Phone</button></div>
+            <button class="draft-expand" aria-label="Expand preview" title="Expand preview" aria-pressed="false">
+              <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 8V3h5m4 0h5v5m0 4v5h-5m-4 0H3v-5"/></svg>
+            </button>
           </div>
           <div class="draft-screen"></div>
+          <div class="draft-files">
+            <input type="file" accept=".json,application/json" hidden aria-label="Choose a Playground project">
+            <button data-file="open">Open project</button>
+            <button data-file="save">Save project</button>
+            <button data-file="undo" aria-label="Undo" title="Undo"><svg viewBox="0 0 20 20"><path d="M7 3 2 8l5 5M3 8h9a5 5 0 0 1 5 5v3"/></svg></button>
+            <button data-file="redo" aria-label="Redo" title="Redo"><svg viewBox="0 0 20 20"><path d="m13 3 5 5-5 5m4-5H8a5 5 0 0 0-5 5v3"/></svg></button>
+          </div>
+          <output class="draft-info" aria-live="polite"></output>
         </div>
         <div class="stage-tools">
           <div class="draft-kits" role="group" aria-label="Page design">
@@ -160,22 +241,41 @@ export function createPlayground({modal,dialog,isolatedFrame,downloadZip,prepare
             ${palettes.map(([name,color],i)=>'<button style="--tone:'+color+'" title="'+name+'" aria-label="'+name+'" data-swatch="'+i+'"></button>').join("")}
             <button type="button" class="draft-font"></button>
           </div>
+          <div class="draft-tabs" role="group" aria-label="Edit page content">
+            <button data-area="hero">Header</button>
+            <button data-area="sections">Sections</button>
+            <button class="draft-reset" title="Reset this template">Reset</button>
+          </div>
           <div class="draft-copy">
-            <label>Name<input name="brand" maxlength="32"></label>
-            <label>Headline<input name="title" maxlength="72"></label>
-            <label>Introduction<textarea name="intro" maxlength="200" rows="2"></textarea></label>
-            <label>Button<input name="action" maxlength="28"></label>
+            <div class="draft-main">
+              <label>Name<input name="brand" maxlength="${limits.brand}"></label>
+              <label>Headline<input name="title" maxlength="${limits.title}"></label>
+              <label>Introduction<textarea name="intro" maxlength="${limits.intro}" rows="2"></textarea></label>
+              <label>Button<input name="action" maxlength="${limits.action}"></label>
+            </div>
+            <div class="draft-sections" hidden>
+              <div role="group" aria-label="Select section">
+                ${themes[index].sections.map((_,i)=>'<button data-part="'+i+'">0'+(i+1)+'</button>').join("")}
+              </div>
+              <label>Section title<input name="section-title" maxlength="${sectionLimits[0]}"></label>
+              <label>Section text<textarea name="section-body" maxlength="${sectionLimits[1]}" rows="5"></textarea></label>
+            </div>
           </div>
           <div class="draft-actions">
             <button class="draft-download">Download ZIP ↓</button><button class="draft-continue">Use in Build →</button>
           </div>
-          <p>Preview and export for free. Build prepares a prompt for you to review before sending.</p>
+          <p>Save a project file to edit later. ZIP includes the website and project. Build prepares a prompt for review.</p>
         </div>
       </div>`,true);
     const root=dialog.querySelector(".sandbox-studio");
     const find=key=>root.querySelector(key);
     const screen=find(".draft-screen");
-    let frame, timer;
+    const info=find(".draft-info");
+    const fileInput=find('input[type=file]');
+    const expand=find(".draft-expand");
+    const active=()=>designs[index];
+    let frame, timer, sectionMode=false, part=0, expanded=false;
+
     function resize(){
       if(!frame || !screen.clientWidth) return;
       const width=phone ? 390 : 1120, height=phone ? 800 : 690;
@@ -187,46 +287,128 @@ export function createPlayground({modal,dialog,isolatedFrame,downloadZip,prepare
     }
     const observer=new ResizeObserver(resize);
     observer.observe(screen);
-    dialog.addEventListener("close",()=>{clearTimeout(timer);observer.disconnect();},{once:true});
+    release=()=>{
+      clearTimeout(timer);
+      observer.disconnect();
+      active().endEdit();
+      dialog.removeEventListener("close",release);
+      release=undefined;
+    };
+    dialog.addEventListener("close",release);
+
+    function historyButtons(){
+      find('[data-file=undo]').disabled=!active().hasUndo;
+      find('[data-file=redo]').disabled=!active().hasRedo;
+    }
     function render() {
       if(!root.isConnected) return;
       clearTimeout(timer);
-      const draft=designs[index];
-      frame=isolatedFrame(siteFiles(draft));
+      const draft=active().value;
+      const files=siteFiles(draft);
+      const details=sectionMode && !expanded;
+      // Focus the selected copy while editing. The full preview, exported
+      // website and Build handoff always use all three sections.
+      if(details) files["style.css"]+=`
+        header,.hero,footer{display:none}
+        aside{min-height:100svh;align-content:center;border:none}
+        article:nth-child(${part+1}){outline:2px solid currentColor;outline-offset:12px;border-radius:4px}
+        @media(max-width:620px){article:not(:nth-child(${part+1})){display:none}}`;
+      find(".stage-head small span").textContent=details?"Section "+(part+1):"Live preview";
+      frame=isolatedFrame(files);
       frame.title="Playground · "+themes[index].label;
       screen.replaceChildren(frame);
-      root.querySelectorAll("[data-swatch]").forEach(b=>b.setAttribute("aria-pressed", Number(b.dataset.swatch)===draft.color));
-      root.querySelectorAll("[data-kit]").forEach(b=>b.setAttribute("aria-pressed", Number(b.dataset.kit)===index));
-      root.querySelectorAll("[data-width]").forEach(b=>b.setAttribute("aria-pressed", (b.dataset.width==="phone")===phone));
+      const pressed={swatch:draft.color,kit:index,width:phone?"phone":"desktop",part,area:sectionMode?"sections":"hero"};
+      for (const [key,value] of Object.entries(pressed))
+        root.querySelectorAll("[data-"+key+"]").forEach(b=>b.setAttribute("aria-pressed",b.dataset[key]===String(value)));
       resize();
       find(".draft-font").textContent=draft.serif ? "Aa · Serif" : "Aa · Sans";
       find(".draft-font").setAttribute("aria-label",draft.serif?"Change headings to sans-serif":"Change headings to serif");
+      historyButtons();
     }
     function load(){
-      clearTimeout(timer);
-      for(const field of textKeys) {
-        const input=find('[name="'+field+'"]');
-        input.value=designs[index][field];
-        input.placeholder=themes[index][field];
-        input.oninput=()=>{
-          designs[index][field]=input.value;
+      active().endEdit();
+      find(".draft-main").hidden=sectionMode;
+      find(".draft-sections").hidden=!sectionMode;
+      const current=active().value;
+      const original=themes[index];
+      function bind(name,value,placeholder,apply){
+        const field=find('[name="'+name+'"]');
+        field.value=value;
+        field.placeholder=placeholder;
+        field.onblur=()=>active().endEdit();
+        field.oninput=()=>{
+          info.textContent="";
+          const next=structuredClone(active().value);
+          apply(next,field.value);
+          active().update(next,name);
+          historyButtons();
           clearTimeout(timer);
           timer=setTimeout(render,135);
         };
       }
+      for(const key of textKeys) bind(key,current[key],original[key],(draft,text)=>draft[key]=text);
+      ["section-title","section-body"].forEach((key,i)=>bind(key,current.sections[part][i],
+        original.sections[part][i],(draft,text)=>draft.sections[part][i]=text));
       render();
     }
+
+    fileInput.onchange=async()=>{
+      const file=fileInput.files[0];
+      if (!file) return;
+      fileInput.value="";
+      try {
+        if (file.size>16384) throw Error("File too large");
+        const draft=readProject(await file.text());
+        if (!dialog.open || !root.isConnected) return;
+        index=draft.index;
+        sectionMode=false;
+        active().update(draft);
+        load();
+        info.textContent="Opened "+themes[index].label+" locally. Undo restores the previous draft.";
+      } catch {
+        info.textContent="Choose a BudAI project JSON file (up to 16 KB). Unzip the website first if needed.";
+      }
+    };
     root.onclick=e=>{
       const button=e.target.closest("button");
       if(!button) return;
-      const {kit,swatch,width}=button.dataset;
-      if(kit!==undefined) { index=Number(kit);load();return; }
-      if(swatch!==undefined) designs[index].color=Number(swatch);
-      else if(width) phone=width==="phone";
-      else if(button.matches(".draft-font")) designs[index].serif=!designs[index].serif;
-      else if(button.matches(".draft-download")) return downloadZip(exportFiles(designs[index]),themes[index].label);
-      else if(button.matches(".draft-continue")) return prepare(designPrompt(designs[index]));
-      render();
+      const {kit,swatch,width,area,part:target,file}=button.dataset;
+      const draft=active().value;
+      const label=themes[index].label;
+      info.textContent="";
+      if(kit!==undefined) { index=Number(kit);part=0; }
+      else if(swatch!==undefined) {
+        if (Number(swatch)===draft.color) return;
+        active().update({...draft,color:Number(swatch)});
+      } else if(width) phone=width==="phone";
+      else if(area) sectionMode=area==="sections";
+      else if(target!==undefined) part=Number(target);
+      else if(file==="undo") active().undo();
+      else if(file==="redo") active().redo();
+      else if(file==="open") return fileInput.click();
+      else if(file==="save"){
+        download("BudAI-"+label+".json",projectFile(draft),"application/json");
+        info.textContent="Open this JSON file in Playground to keep editing.";
+        return;
+      } else if(button===expand){
+        expanded=!expanded;
+        const caption=expanded?"Back to editor":"Expand preview";
+        expand.setAttribute("aria-label",caption);
+        expand.title=caption;
+        expand.setAttribute("aria-pressed",expanded);
+        root.classList.toggle("expanded",expanded);
+        find(".stage-tools").hidden=expanded;
+        dialog.scrollTop=0;
+      } else if(button.matches(".draft-reset")){
+        active().update(starter(index));
+        info.textContent=label+" reset. Undo to bring back your changes.";
+      } else if(button.matches(".draft-font")) active().update({...draft,serif:!draft.serif});
+      else if(button.matches(".draft-download")){
+        downloadZip({...exportFiles(draft),"project.json":projectFile(draft)},label);
+        info.textContent="Open index.html to see the site or import project.json to edit it.";
+        return;
+      } else if(button.matches(".draft-continue")) return prepare(designPrompt(draft));
+      load();
     };
     load();
   };

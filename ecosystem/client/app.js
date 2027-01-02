@@ -1019,6 +1019,7 @@ function switchTool(next) {
   workspace.scrollTop = 0;
 }
 
+const playgroundRoute = () => location.hash.match(/^#playground(?:=(orbit|dune|summit))?$/);
 window.addEventListener("popstate", () => {
   const next = new URLSearchParams(location.search).get("mode");
   if (!state || !Object.hasOwn(products,next)) return;
@@ -1026,11 +1027,18 @@ window.addEventListener("popstate", () => {
     history.replaceState(null, "", "/ecosystem/?mode=" + mode);
     return;
   }
+  const kit = playgroundRoute();
+  if (kit && next===mode) {
+    history.replaceState(null, "", "/ecosystem/?mode=" + mode);
+    openPlayground(kit[1]);
+    return;
+  }
   switchTool(next);
 });
 
+let lastDesignPrompt;
 const openPlayground = createPlayground({
-  dialog, modal, isolatedFrame,
+  dialog, modal, isolatedFrame, download,
   downloadZip(source, label) {
     const bytes = Object.fromEntries(Object.entries(source).map(([name,value]) => [name, strToU8(value)]));
     download("BudAI-" + label + ".zip", zipSync(bytes), "application/zip");
@@ -1041,11 +1049,16 @@ const openPlayground = createPlayground({
       return problem(Error("Finish your current message or remove its attachment first."));
     }
     const previous = mode === "build" ? box.value : drafts.get("build") || "";
-    const text = previous.includes(prompt) ? previous : [previous, prompt].filter(Boolean).join("\n");
+    // Only replace an intact, unsent Playground block. Keep manual edits.
+    const text = previous.includes(prompt) ? previous :
+      lastDesignPrompt && previous.includes(lastDesignPrompt)
+        ? previous.replace(lastDesignPrompt, () => prompt)
+        : [previous, prompt].filter(Boolean).join("\n");
     if (text.length > box.maxLength) return problem(Error("Shorten your existing Build draft first."));
     if (mode !== "build") switchTool("build");
     dialog.close();
     if (thread) $main.classList.add("showchat");
+    lastDesignPrompt = prompt;
     box.value = text;
     box.dispatchEvent(new Event("input"));
     box.focus();
@@ -1690,7 +1703,7 @@ panel.onsubmit = (e) => {
 async function init() {
   const params = new URLSearchParams(location.search);
   const starter=location.hash==="#start";
-  const playground=location.hash==="#playground";
+  const playground=playgroundRoute();
   const launch=location.hash.match(/^#launch=(Website|Store|App)-([0-5])$/);
   let authError;
   if(params.has("code")||params.has("error")){
@@ -1706,7 +1719,7 @@ async function init() {
   );
   if(authError){account();problem(authError);}
   if(starter && !authError)startProject();
-  if(playground && !authError)openPlayground();
+  if(playground && !authError)openPlayground(playground[1]);
   if(launch && !authError){
     const type=launch[1].toLowerCase();
     const step=["the main action for a new visitor","mobile layout and keyboard access",

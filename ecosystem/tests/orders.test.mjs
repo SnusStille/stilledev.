@@ -265,3 +265,37 @@ test("Only a deliberate exemption for this order enables a draft with an unset V
     false,
   );
 });
+
+test("Invoice due windows apply to all pages and only open balances", async () => {
+  let params;
+  const io = {select: async (table, query) => {
+    assert.equal(table, "stille_orders");
+    params = new URLSearchParams(query);
+    return [];
+  }};
+  for (const filter of ["overdue","due_soon","paid"]) {
+    const before = Date.now();
+    const result = await manageOrder({action:"order-list",filter,offset:25,search:"SD-1087"},io,{});
+    assert.equal(result.status,200);
+    assert.equal(params.get("number"),"eq.1087");
+    assert.equal(params.get("offset"),"25");
+    if (filter === "paid") {
+      assert.equal(params.get("status"),"eq.paid");
+      assert.equal(params.has("due_at"),false);
+      continue;
+    }
+    assert.equal(params.get("order"),"due_at.asc,number.desc");
+    assert.equal(params.get("status"),"eq.open");
+    assert.equal(params.get("remaining"),"gt.0");
+    const [first, last] = params.getAll("due_at");
+    const at = Date.parse(first.split(/\.(.*)/s)[1]);
+    assert.ok(at >= before && at <= Date.now());
+    if (filter === "overdue") {
+      assert.match(first,/^lt\./);
+      assert.equal(last,undefined);
+    } else {
+      assert.match(first,/^gte\./);
+      assert.equal(last,"lt."+new Date(at+7*86400000).toISOString());
+    }
+  }
+});
