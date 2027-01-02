@@ -39,6 +39,7 @@ node scripts/build-conversation.mjs
 node scripts/build-legal.mjs
 mkdir -p dist/oliver-profile
 cp -R oliver-portfolio/dist/. dist/oliver-profile/
+node scripts/test-studio-cards.mjs
 
 node scripts/check-legal.mjs
 node scripts/test-legal-search.mjs

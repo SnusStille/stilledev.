@@ -41,8 +41,8 @@ const bundle = read("assets/js/app.1780406240914.js");
     for(const name of ["morning","day","afternoon",...inks,...inks.map(ink=>ink+"-small")]) {
         assert(exists("assets/harbour/"+name+".webp"), "Missing harbour artwork for "+name);
     }
-    assert(home.includes('stilledev-core.js?v=7') && home.includes('stilledev-contact-links.css?v=36'));
-    assert(home.includes('stilledev-scene-labels.css?v=2') && home.includes('window._CACHE_="1780406240914"') && home.includes('.js?v=argent-22'));
+    assert(home.includes('stilledev-core.js?v=7') && home.includes('stilledev-contact-links.css?v=37'));
+    assert(home.includes('stilledev-scene-labels.css?v=2') && home.includes('window._CACHE_="1780406240914"') && home.includes('.js?v=argent-23'));
 }
 
 /* Labs, basic Labs and BudAI all use the landing page's real NB Architekt weights. */

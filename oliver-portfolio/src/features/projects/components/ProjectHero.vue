@@ -15,7 +15,6 @@ const { content } = defineProps<{
 const ecosystem = import.meta.env.VITE_STILLE_ECOSYSTEM === "development"
 const studioModes: Record<string,string> = { budai:"chat" }
 const animationKey = ref(0);
-const canCopy = typeof navigator !== "undefined" && Boolean(navigator.clipboard?.writeText);
 
 // Force animation restart when projectId changes
 watch(projectId, () => {
@@ -27,7 +26,7 @@ watch(projectId, () => {
   <div class="project-hero grid">
     <div class="project-hero-top">
       <div class="project-hero-title-wrapper">
-        <h1 class="project-hero-title" :key="animationKey">
+        <h1 class="project-hero-title" :class="{ long: content.title.length > 10 }" :key="animationKey">
           {{ content.title }}
         </h1>
       </div>
@@ -55,16 +54,6 @@ watch(projectId, () => {
           t("source-code")
         }}</Button>
       </Link>
-      <div v-if="canCopy && projectId" :key="projectId" class="project-hero-share">
-        <button
-          type="button"
-          :data-copy-text="`https://stilledev.se/oliver-stille/project/${projectId}`"
-          :data-copy-done="t('project-link-copied')"
-        >
-          {{ t("copy-project-link") }}
-        </button>
-        <span data-copy-feedback role="status"></span>
-      </div>
     </div>
   </div>
 </template>
@@ -80,7 +69,7 @@ watch(projectId, () => {
   }
 
   &-button {
-    flex: 0.5;
+    flex: 0 1 auto;
 
     @include mixins.mq("md") {
       width: fit-content;
@@ -93,7 +82,7 @@ watch(projectId, () => {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    justify-content: center;
+    justify-content: flex-start;
     gap: var(--space-sm);
     margin-top: var(--space-md);
     width: 100%;
@@ -109,36 +98,6 @@ watch(projectId, () => {
 
     @include mixins.mq("lg") {
       grid-column: 2 / 6;
-    }
-  }
-
-  &-share {
-    position: relative;
-
-    button {
-      min-height: 44px;
-      padding: 0 14px;
-      border: 1px solid var(--color-grayscale-500);
-      border-radius: 100px;
-      background: transparent;
-      color: var(--color-text-400);
-      font: inherit;
-      font-size: var(--font-size-sm);
-      cursor: pointer;
-    }
-
-    button:is(:hover, :focus-visible) {
-      border-color: currentColor;
-      outline-offset: 4px;
-    }
-
-    [data-copy-feedback]:not(:empty) {
-      display: block;
-      max-width: min(340px, 70vw);
-      margin-top: 5px;
-      color: var(--color-text-300);
-      font-size: var(--font-size-xs);
-      overflow-wrap: anywhere;
     }
   }
 
@@ -181,7 +140,10 @@ watch(projectId, () => {
       }
     }
 
+    &.long { font-size: min(var(--font-size-title-xl), 10.6cqw); }
+
     &-wrapper {
+      container-type:inline-size;
       overflow: hidden;
     }
   }

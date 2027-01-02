@@ -3933,13 +3933,69 @@ float frost(vec2 p) {
     return mix(mix(frostHash(i),frostHash(i+vec2(1.,0.)),f.x),
                mix(frostHash(i+vec2(0.,1.)),frostHash(i+1.),f.x),f.y);
 }
+// Look through a tilted ring plane. Its near arc crosses the globe and
+// its far arc can fall in the shadow of the sphere.
+float fjordDust(float radius, float blur) {
+    float bands = smoothstep(1.20-blur,1.20+blur,radius)*(1.-smoothstep(1.95-blur,1.95+blur,radius));
+    float gap = smoothstep(.024-blur,.024+blur,abs(radius-1.68));
+    float ribs = .59+.12*sin(40.*radius)+.11*sin(92.*radius)*clamp(1.-blur*11.,0.,1.);
+    return bands*gap*ribs + .28*exp(-abs(radius-2.04)/max(.009,blur));
+}
+vec3 fjordBody(vec3 bg,vec2 v,float t,float aa) {
+    float r=length(v);
+    if(r>2.65) return bg;
+    vec2 p=mat2(.866,-.5,.5,.866)*v;
+    float tilt=.305+.047*sin(t*.17);
+    float side=sqrt(1.-tilt*tilt);
+    vec3 pole=vec3(0.,side,tilt);
+    vec3 sun=normalize(vec3(-.32,.86,.29));
+    vec3 ice=vec3(.39,1.,.91);
+    float lit=dot(p,sun.xy)/max(r,.02);
+    float edge=abs(r-1.);
+    vec3 color=bg+ice*exp(-edge*3.1)*(.13+.10*lit);
+    if(r<1.+aa){
+        vec3 normal=vec3(p,sqrt(max(0.,1.-r*r)));
+        float latitude=dot(pole,normal);
+        float light=max(0.,dot(normal,sun));
+        // Broad atmospheric belts and smaller eddies rotate in opposite directions.
+        vec2 uv=vec2(2.4*p.x+t*.035,latitude*13.);
+        float belt=latitude+.052*frost(uv)+.019*frost(uv*vec2(3.2,2.)-vec2(t*.28,0.));
+        float flow=.48+.20*sin(belt*28.)+.1*sin(belt*64.)+.22*frost(vec2(p.x*3.,belt*26.));
+        vec3 cloud=mix(vec3(.02,.24,.46),vec3(.65,1.,.83),flow);
+        float path=-latitude/dot(sun,pole);
+        float shadow=path>0. ? fjordDust(length(normal+sun*path),.055) : 0.;
+        vec3 face=vec3(.007,.03,.067)+cloud*(.055+1.24*light*(1.-shadow));
+        face+=mix(vec3(.03,.24,.42),ice,light)*pow(1.-normal.z,2.1);
+        color=mix(face,color,smoothstep(1.-aa,1.+aa,r));
+    }
+    color+=ice*(.37+.33*lit)*exp(-edge*min(69.,1.25/aa));
+    vec3 plane=vec3(p,-p.y*side/tilt);
+    float radius=length(plane);
+    if(radius>1.10 && radius<2.22 && (p.y<0. || r>1.-aa)){
+        float blur=aa*mix(.8,2.1,abs(p.y)/(radius*tilt));
+        float dust=fjordDust(radius,blur);
+        float shade=dot(plane,sun)<0. ? smoothstep(.92,1.1,length(cross(plane,sun))) : 1.;
+        float glint=exp(-abs(radius-1.54)*29.);
+        vec3 rock=mix(vec3(.35,.68,.94),vec3(.93,1.,.76),smoothstep(1.25,1.64,radius));
+        color=mix(color,rock*(.27+shade*(1.+.41*glint)),dust);
+    }
+    return color;
+}
 vec3 skyBody(vec3 bg,vec2 p,float t,float passage,vec3 w) {
     float weight=w.x+w.y;
-    if(weight<.001) return bg;
+    float visibility=1.-smoothstep(.12,.75,passage);
+    if(visibility<=0.) return bg;
     float aspect=resolution.x/resolution.y;
     float wide=smoothstep(.71,1.42,aspect);
     float rad=mix(.047,.116,wide);
     vec2 origin=vec2(-min(.32*aspect,.57),mix(.228,.153,wide)-.13*passage);
+    vec3 fjord=bg;
+    if(weight<.999){
+        float size=rad*mix(.68,.83,wide);
+        vec2 center=origin+vec2(.014*(1.-wide),mix(-.009,.022,wide));
+        fjord=fjordBody(bg,(p-center)/size,t,1.2/(size*resolution.y));
+        if(weight<.001) return mix(bg,fjord,visibility);
+    }
     vec2 v=(p-origin)/rad;
     float r=length(v);
     float aa=1.2/(rad*resolution.y);
@@ -3981,7 +4037,7 @@ vec3 skyBody(vec3 bg,vec2 p,float t,float passage,vec3 w) {
         float bead=exp(-length(delta)*11.)+.57*exp(-abs(delta.x)*2.7-abs(delta.y)*66.);
         body+=mix(vec3(.43,.88,1.),vec3(1.,.84,.56),warm)*bead*(.19+1.6*warm);
     }
-    return mix(bg,body,weight*(1.-smoothstep(.12,.75,passage)));
+    return mix(bg,mix(fjord,body,weight),visibility);
 }
 vec3 studioSky(vec2 p, float t, float drift, float passage) {
     vec2 q=p+vec2(0.,.035-.18*passage);

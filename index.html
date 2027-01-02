@@ -93,10 +93,10 @@
         })();
     </script>
     <link rel="stylesheet" href="/assets/css/stilledev-preferences.css?v=2">
-    <link rel="stylesheet" href="/assets/css/stilledev-contact-links.css?v=36">
+    <link rel="stylesheet" href="/assets/css/stilledev-contact-links.css?v=37">
     <link rel="stylesheet" href="/assets/css/stilledev-scene-labels.css?v=2">
     <script src="/assets/js/stilledev-preferences.js?v=2"></script>
-    <script>!function(){window._ENV_='production';window._CMS_="%CMS%";window._UNSUPPORTED_PAGE_=window.StilledevPolicyEntry?window.StilledevLegalFallback+location.hash:"/unsupported.html";try{eval("let obj = {}; obj?.prop")}catch(e){window.studioBasicView();return}window._CACHE_="1780406240914",window.UIL_STATIC_PATH="assets/data/uil.1780406240914.json?v=10";var p,s="assets/js/app."+window._CACHE_+".js?v=argent-22",h=document.head,e=document.createElement("link");e.href=s,e.rel="preload",e.as="script",h.appendChild(e),(e=document.createElement("script")).src=s,e.async=!0,e.onerror=window.studioBasicView,h.appendChild(e)}();</script>
+    <script>!function(){window._ENV_='production';window._CMS_="%CMS%";window._UNSUPPORTED_PAGE_=window.StilledevPolicyEntry?window.StilledevLegalFallback+location.hash:"/unsupported.html";try{eval("let obj = {}; obj?.prop")}catch(e){window.studioBasicView();return}window._CACHE_="1780406240914",window.UIL_STATIC_PATH="assets/data/uil.1780406240914.json?v=10";var p,s="assets/js/app."+window._CACHE_+".js?v=argent-23",h=document.head,e=document.createElement("link");e.href=s,e.rel="preload",e.as="script",h.appendChild(e),(e=document.createElement("script")).src=s,e.async=!0,e.onerror=window.studioBasicView,h.appendChild(e)}();</script>
     <style>
     .stilledev-signature, .stilledev-cookie-settings {
         position: fixed;
@@ -147,7 +147,8 @@
     .stilledev-footer-links a:hover, .stilledev-footer-links a:focus-visible { color: #fff; }
 
     </style>
-    <link rel="stylesheet" href="/assets/css/stilledev-intro.css?v=2">
+    <link rel="stylesheet" href="/assets/css/stilledev-card.css?v=1">
+    <link rel="stylesheet" href="/assets/css/stilledev-intro.css?v=3">
     <link rel="stylesheet" href="/assets/css/stilledev-conversation.css?v=8">
     <link rel="stylesheet" href="/assets/css/stilledev-transitions.css?v=7">
     <link rel="stylesheet" href="/assets/css/stilledev-site-footer.css?v=4">
@@ -213,7 +214,7 @@
     }
     </script>
     <script defer src="/assets/js/stilledev-sky.js?v=1"></script>
-    <script defer src="/assets/js/stilledev-home-intro.js?v=9"></script>
+    <script defer src="/assets/js/stilledev-home-intro.js?v=10"></script>
     <script defer src="/assets/js/stilledev-chrome-reveal.js?v=3"></script>
     <link rel="stylesheet" href="/assets/css/stilledev-harbour.css?v=6">
 </head>
@@ -288,7 +289,7 @@
                 <a href="mailto:info@stilledev.se?subject=Project%20inquiry">info@stilledev.se <span aria-hidden="true"><svg width="16" height="16" viewBox="0 0 16 16" stroke="currentColor" stroke-width="1.4" fill="none"><path d="M2 14L14 2M3 2H14V13"/></svg></span></a>
                 <div class="contact-quick">
                     <button type="button" data-copy-text="info@stilledev.se" data-copy-done="Email copied" hidden aria-label="Copy email" title="Copy email"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="3"/><path d="M15.5 5V4a2 2 0 0 0-2-2h-9A2.5 2.5 0 0 0 2 4.5v9a2 2 0 0 0 2 2h1"/></svg></button>
-                    <button id="open-studio-share" hidden type="button" aria-label="Share Stilledev" aria-haspopup="dialog" aria-controls="studio-share" title="Share Stilledev"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V2m-5 5 5-5 5 5M6 10H4v11h16V10h-2"/></svg></button>
+                    <button id="open-studio-share" hidden type="button" aria-label="Share Stilledev" aria-haspopup="dialog" title="Share Stilledev"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V2m-5 5 5-5 5 5M6 10H4v11h16V10h-2"/></svg></button>
                     <span data-copy-feedback role="status"></span>
                 </div>
             </div>
@@ -320,17 +321,6 @@
             <p class="contact-presence-reply" data-presence-reply hidden></p>
         </div>
     </nav>
-    <dialog id="studio-share" aria-labelledby="share-heading">
-        <form method="dialog"><button aria-label="Close">×</button></form>
-        <h2 id="share-heading">Share Stilledev.</h2>
-        <img src="/assets/meta/stilledev-qr.png" alt="Scan to open stilledev.se" width="216" height="216">
-        <p>stilledev.se</p>
-        <div>
-            <button type="button" data-copy-text="https://stilledev.se/" data-copy-done="Link copied" hidden>Copy link</button>
-            <button type="button" data-share-native hidden>Share</button>
-            <span data-copy-feedback role="status"></span>
-        </div>
-    </dialog>
     <div class="stilledev-home-intro" data-home-intro inert>
         <button type="button" class="sky-dial" hidden>
             <span class="sky-globe" aria-hidden="true"></span>
@@ -349,7 +339,7 @@
     <!-- stilledev-conversation-dialog -->
     <script defer src="/assets/js/stilledev-conversation.js?v=10"></script>
     <script defer src="/assets/js/stilledev-music.js?v=8"></script>
-    <script defer src="/assets/js/stilledev-clipboard.js?v=2"></script>
+    <script defer src="/assets/js/stilledev-clipboard.js?v=3"></script>
     <script defer src="/assets/js/stilledev-policy-scene.js?v=9"></script>
     <script defer src="/assets/js/stilledev-legal-reading.js?v=3"></script>
     <script defer src="/assets/js/stilledev-legal-progress.js?v=5"></script>

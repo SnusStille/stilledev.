@@ -74,4 +74,12 @@ useClickSound();
   height: 100%;
   overflow: hidden; /* ensure no scroll container */
 }
+
+// The room needs a fixed footer. Projects scroll like normal documents,
+// with the navigation after the final section so it cannot cover controls.
+[data-stilledev-labs-document]:has(.project-wrapper-visible) > .stilledev-site-footer {
+  position: relative;
+  background: #070f15;
+  padding-top: 12px;
+}
 </style>

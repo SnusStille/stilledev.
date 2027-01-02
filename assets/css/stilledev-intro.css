@@ -246,8 +246,9 @@ body:has([data-home-intro]) .cookie-panel button {
 /* The small light selector mirrors the material of the selected sky. */
 :root[data-sky="eclipse"] { --stellar:#ffbd8b; --glint:#ffdfca; --glow:#ffa763; }
 :root[data-sky="glacier"] { --stellar:#95cdff; --glint:#d7efff; --glow:#92deff; }
-#light-studies .print-share {gap:12px;border:1px solid #beeaff36;padding:0 16px}
-#light-studies .print-share svg {width:17px}
+#light-studies .print-links {display:flex;gap:8px;align-items:center}
+#light-studies .print-links button {gap:7px;border:1px solid #beeaff36;padding:0 13px}
+#light-studies .print-links svg {width:17px}
 #light-studies .print-save {background:var(--stellar,#abf4e3)}
 #light-studies .print-save:hover {background:var(--glint,#dcfff8)}
 #light-studies .print-controls [role=status] {overflow-wrap:anywhere;letter-spacing:0}

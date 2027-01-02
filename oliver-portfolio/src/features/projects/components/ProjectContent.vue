@@ -4,6 +4,7 @@ import Layout from "../../../components/Layout.vue";
 import HostingLink from "./HostingLink.vue";
 import LaunchCheck from "./LaunchCheck.vue";
 import StudioHero from "./StudioHero.vue";
+import ProjectShare from "./ProjectShare.vue";
 import ProjectHero from "./ProjectHero.vue";
 import ProjectComponent from "./ProjectComponent.vue";
 import Link from "../../../components/Link.vue";
@@ -57,6 +58,7 @@ onMounted(loadPreviews);
 
 <template>
   <Layout class="project-content">
+    <ProjectShare :id="projectId" :title="content.title" />
     <LaunchCheck v-if="projectId === 'launch-check'" />
     <StudioHero v-else-if="projectId === 'custom-websites' || projectId === 'quick-fixes'"
       :key="projectId" :quick="projectId === 'quick-fixes'" :content="content" />

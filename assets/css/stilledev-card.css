@@ -1,0 +1,86 @@
+@font-face {
+    font-family:CardInter;
+    src:url(/assets/fonts/inter/inter-latin-wght-normal.woff2) format("woff2");
+    font-weight:100 900;
+    font-display:swap;
+}
+#studio-share {
+    --ink:#96ffea;
+    box-sizing:border-box;
+    position:fixed;inset:0;margin:auto;padding:16px clamp(14px,3vw,34px) 8px;
+    color:#edf9ff;background:radial-gradient(ellipse at 70% 36%,#233241,#08131c 72%);
+    width:min(660px,94vw,calc(148dvh - 260px));min-width:min(94vw,360px);
+    max-height:94dvh;overflow:auto;overscroll-behavior:contain;
+    font:400 14px/1.3 CardInter,Arial,sans-serif;
+    text-transform:none;letter-spacing:normal;text-align:center;
+    border:1px solid #bcfcff47;border-radius:26px;
+    box-shadow:0 36px 80px #0009;pointer-events:auto;
+}
+#studio-share::backdrop {background:#010610df}
+#studio-share [hidden] {display:none}
+#studio-share button {
+    display:inline-flex;align-items:center;justify-content:center;gap:8px;
+    min-height:44px;background:transparent;color:inherit;
+    border:0;padding:0;cursor:pointer;font:inherit;letter-spacing:0;text-transform:none;
+    touch-action:manipulation;
+}
+#studio-share button:focus-visible {outline:2px solid var(--ink);outline-offset:3px}
+#studio-share button:disabled {opacity:.55;cursor:progress}
+#studio-share .card-title {display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+#studio-share h2 {font:400 15px/1.3 nbarchitekt,monospace;text-align:left;color:#e4faff;margin:0}
+#studio-share .card-close {font:300 28px/1 CardInter,Arial,sans-serif;width:44px;border-radius:50%;background:#c9ffff0b}
+#studio-share .card-view {
+    position:relative;display:block;width:100%;height:auto;aspect-ratio:5/3;perspective:980px;
+    border-radius:18px;background:linear-gradient(130deg,#d9faff0c,transparent);
+}
+#studio-share .card-rotor {
+    position:absolute;inset:0;display:block;transform-style:preserve-3d;
+    transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));
+}
+#studio-share .card-view[aria-pressed=true] .card-rotor {transform:rotateY(180deg)}
+#studio-share :is(.card-face,.card-back) {
+    position:absolute;inset:0;overflow:hidden;border-radius:18px;backface-visibility:hidden;
+    -webkit-backface-visibility:hidden;
+    box-shadow:0 14px 22px #0007,0 0 0 1px #d7ecff77,inset 0 1px #fff3;
+}
+#studio-share .card-face {transform:translateZ(1px)}
+#studio-share .card-back {
+    display:grid;place-items:center;transform:rotateY(180deg) translateZ(1px);
+    background:repeating-radial-gradient(circle at center,transparent 0 13px,#e6fcff13 14px 15px),#09141f;
+}
+#studio-share .card-back img {position:absolute;width:auto;height:91%;border-radius:8px;image-rendering:pixelated}
+#studio-share canvas {position:static;display:block;width:100%;height:100%;opacity:1;image-rendering:auto;pointer-events:none}
+#studio-share .card-flip {color:#b4c9d4;font-size:13px;margin:6px auto 10px}
+#studio-share .card-actions {display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:9px}
+#studio-share .card-actions button {
+    border:1px solid #d5faff41;border-radius:48px;
+    padding:0 clamp(11px,3vw,21px);font-size:14px;
+}
+#studio-share .card-actions .card-save {color:#041318;background:var(--ink);font-weight:550}
+#studio-share :is(.card-close,.card-flip,.card-actions button):is(:hover,:focus-visible):enabled {background:#ecfcff;color:#031218}
+#studio-share .card-flip:is(:hover,:focus-visible):enabled {background:transparent;color:var(--ink)}
+#studio-share .card-status {min-height:20px;margin-top:8px;font-size:13px;color:var(--ink);overflow-wrap:anywhere;user-select:text}
+@media (prefers-reduced-motion:no-preference) {
+    #studio-share[open] {animation:card-arrive .32s ease-out}
+    @keyframes card-arrive {from{opacity:0;transform:translateY(12px)}}
+    #studio-share .card-rotor {transition:transform .47s cubic-bezier(.22,.74,.28,1)}
+    #studio-share .card-face::after {
+        content:"";position:absolute;inset:0;pointer-events:none;
+        background:linear-gradient(110deg,transparent 23%,#a2fff212 41%,#fff4 50%,#a5a9ff1c 57%,transparent 73%);
+        background-size:260% 100%;background-position:var(--shine,-90%) center;
+        mix-blend-mode:screen;opacity:0;transition:opacity .25s;
+    }
+    #studio-share .card-view[style] .card-face::after {opacity:.62}
+}
+@media(max-width:440px){
+    #studio-share {padding-top:8px}
+    #studio-share .card-actions button {font-size:12px;padding:0 10px}
+    #studio-share h2 {font-size:13px}
+}
+@media(max-height:475px) and (min-width:630px){
+    #studio-share[open] {display:grid;grid-template-columns:1fr 165px;column-gap:18px;align-items:center;width:min(94vw,calc(142dvh + 70px));padding:6px 16px}
+    #studio-share .card-title {grid-column:1/-1;margin-bottom:2px}
+    #studio-share .card-actions {grid-area:2/2;flex-direction:column;gap:5px}
+    #studio-share .card-status {grid-area:3/2;align-self:center;margin:0}
+    #studio-share .card-flip {margin:0 auto}
+}

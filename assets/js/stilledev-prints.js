@@ -7,7 +7,7 @@ const studies = [
 ];
 const relief = new Image();
 relief.src = "/assets/meta/stilledev-relief.png";
-function draw(canvas, index, portrait, proof) {
+function draw(canvas, index, portrait, proof, planet) {
     const [, ice, ink, night] = studies[index];
     const factor = proof ? .25 : 1;
     const w = canvas.width = (portrait ? 1440 : 2560) * factor;
@@ -56,38 +56,13 @@ function draw(canvas, index, portrait, proof) {
         if (i%10===0) { c.lineWidth = 34; c.globalAlpha = .017; c.stroke(); }
     }
     c.restore();
-    // Keep the sun or the frozen planet above a phone's lock-screen centre.
-    if (index) {
-        c.save();
-        c.translate(portrait ? -386 : -788, portrait ? -756 : -286);
-        const radius = portrait ? 132 : 155;
-        glow(0,0,radius*3.5,ice+"45");
-        glow(0,0,radius*1.6,ice+"8a");
-        c.globalCompositeOperation="source-over";
-        const planet = c.createRadialGradient(-32,53,24,-22,27,radius*1.35);
-        if (index === 1) {
-            planet.addColorStop(0,"#0e0716"); planet.addColorStop(.8,"#2b1220");
-            planet.addColorStop(1,"#863728");
-        } else {
-            planet.addColorStop(0,"#0b172b"); planet.addColorStop(.54,"#1d4472");
-            planet.addColorStop(.85,"#83d0f9"); planet.addColorStop(1,"#efffff");
-        }
-        c.beginPath(); c.arc(0,0,radius,0,Math.PI*2);
-        c.fillStyle=planet; c.fill();
-        c.strokeStyle=ice; c.lineWidth=2; c.stroke();
-        c.globalCompositeOperation="lighter";
-        if (index === 1) {
-            glow(radius*.8,-radius*.6,97,"#ffab5ef1");
-            glow(radius*.8,-radius*.6,35,"#fff8eaff");
-        } else {
-            c.globalCompositeOperation="source-over";
-            c.clip();
-            for(let i=0;i<1000;i++){
-                glow((noise()-.5)*radius*2,(noise()-.5)*radius*2,noise()*40,"#bed2ff16");
-            }
-        }
-        c.restore();
-    }
+    // Use the exact same planet as the live sky, rendered once offline.
+    c.save();
+    c.globalCompositeOperation="source-over";
+    c.translate(portrait ? -345 : -765, portrait ? -756 : -286);
+    const size = (portrait ? 650 : 760) * (index ? 1 : 1.18);
+    c.drawImage(planet,-size/2,-size/2,size,size);
+    c.restore();
     // Two arcs of the same inclined orbit, passing behind and in front of the relief.
     function arc(start) {
         c.save();
@@ -127,7 +102,10 @@ export function openPrints() {
             </div>
             <div class="print-format" role="group" aria-label="Orientation"><button>Phone</button><button>Desktop</button></div>
             <button type="button" class="print-save" disabled>Download PNG <svg viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.5"><path d="M12 3v13m-5-5 5 5 5-5M4 16v5h16v-5"/></svg></button>
-            <button type="button" class="print-share">Copy scene link <svg viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.5"><path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-2 2M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l2-2"/></svg></button>
+            <div class="print-links">
+                <button type="button" class="print-share">Copy link</button>
+                <button type="button" data-sky-card aria-haspopup="dialog">Sky card <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="3" transform="rotate(-12 12 12)"/><path d="m6 11 7-1.5m-6 5 4-1M17 11v4m-2-2h4"/></svg></button>
+            </div>
             <small role="status"></small>
         </div>`;
     document.body.append(dialog);
@@ -136,14 +114,25 @@ export function openPrints() {
     const status = dialog.querySelector("[role=status]");
     const colors = [...dialog.querySelectorAll(".print-swatches button")];
     const sizes = [...dialog.querySelectorAll(".print-format button")];
-    let portrait = innerHeight>innerWidth, index = window.StilledevSky?.index ?? 0, loaded = false;
-    function refresh() {
+    let portrait = innerHeight>innerWidth, index = window.StilledevSky?.index ?? 0, version = 0, planet;
+    async function refresh() {
+        const revision = ++version;
+        save.disabled = true;
         colors.forEach((b,i) => b.setAttribute("aria-pressed", i===index));
         sizes.forEach((b,i) => b.setAttribute("aria-pressed", portrait===(i===0)));
-        if (!loaded) return;
+        status.textContent = "Loading artwork…";
+        const image = new Image();
+        image.src = "/assets/meta/skies/"+studies[index][0].toLowerCase()+".webp";
+        try { await Promise.all([image.decode(),relief.decode()]); }
+        catch {
+            if (version === revision) status.textContent = "Image unavailable. Select your sky to retry.";
+            return;
+        }
+        if (!dialog.open || version !== revision) return;
+        planet = image;
         canvas.setAttribute("aria-label", studies[index][0]+" · "+ (portrait ? "Phone" : "Desktop"));
         status.textContent = portrait ? "1440 × 3120" : "2560 × 1440";
-        draw(canvas, index, portrait, true);
+        draw(canvas, index, portrait, true, planet);
         save.disabled = false;
     }
     for (const type of ["pointerdown","pointerup","mousemove","mousedown","mouseup","click","keydown","keyup","wheel","touchmove"]) {
@@ -164,10 +153,11 @@ export function openPrints() {
     save.onclick = () => {
         save.disabled = true;
         const full = document.createElement("canvas");
-        draw(full,index,portrait,false);
+        const revision = version;
+        draw(full,index,portrait,false,planet);
         const title = "Stilledev-" + studies[index][0] + (portrait ? "-phone" : "-desktop");
         full.toBlob(blob => {
-            save.disabled = false;
+            if (revision === version) save.disabled = false;
             full.width = 0;
             if (!blob) { status.textContent = "Could not export. Try again."; return; }
             const a = document.createElement("a");
@@ -180,7 +170,4 @@ export function openPrints() {
     dialog.showModal();
     dialog.querySelector(".print-close").focus();
     refresh();
-    relief.decode().then(() => { loaded = true; if(dialog.open) refresh(); }).catch(() => {
-        status.textContent = "The image could not load. Reopen to retry.";
-    });
 }

@@ -26,29 +26,23 @@
 })();
 
 (() => {
-    const trigger = document.querySelector("#open-studio-share");
-    const dialog = document.querySelector("#studio-share");
-    if (!trigger || !dialog?.showModal) return;
-    const native = dialog.querySelector("[data-share-native]");
-    const status = dialog.querySelector("[role=status]");
-    trigger.hidden = false;
-    trigger.onclick = () => {
-        status.textContent = "";
-        dialog.showModal();
-    };
-    if (navigator.share) {
-        native.hidden = false;
-        native.onclick = async () => {
-            try {
-                await navigator.share({ title: "Stilledev", url: "https://stilledev.se/" });
-            } catch (error) {
-                if (error.name !== "AbortError") status.textContent = "https://stilledev.se/";
-            }
-        };
-    }
-    for (const type of ["pointerdown", "click", "keydown", "wheel", "touchstart", "touchmove"])
-        dialog.addEventListener(type, event => event.stopPropagation());
-    window.addEventListener("stilledev-contact-change", e => {
-        if (!e.detail && dialog.open) dialog.close();
-    });
+    const contact = document.querySelector("#open-studio-share");
+    if (typeof HTMLDialogElement === "undefined") return;
+    if (contact) contact.hidden = false;
+    let loading = false;
+    document.addEventListener("click", async event => {
+        const button = event.target.closest("#open-studio-share, [data-project-card], [data-sky-card]");
+        if (!button || loading) return;
+        loading = true;
+        try {
+            const { openCard } = await import("/assets/js/stilledev-card.js?v=1");
+            await openCard(button);
+        } catch {
+            // Keep a usable address even if the optional card module failed to load.
+            const status = button.parentElement.querySelector("[data-copy-feedback], [role=status]");
+            const sky = document.documentElement.dataset.sky || "fjord";
+            if (status) status.textContent = "https://www.stilledev.se/" +
+                (button.dataset.projectCard ? "oliver-stille/project/"+button.dataset.projectCard : "?sky="+sky);
+        } finally { loading = false; }
+    }, { capture: true });
 })();

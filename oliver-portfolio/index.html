@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
     <link vite-ignore rel="preload" as="script" href="/assets/js/stilledev-loader.js?v=7">
+    <link vite-ignore rel="stylesheet" href="/assets/css/stilledev-card.css?v=1">
     <link vite-ignore rel="stylesheet" href="/assets/css/stilledev-loader.css?v=7">
     <title>Labs — Stilledev</title>
     <meta name="description" content="Stilledev. — light, motion and creative code. The experimental studio of Stilledev EF in Gothenburg, Sweden." />
@@ -29,7 +30,7 @@
     <script vite-ignore src="/assets/js/stilledev-page-transition.js?v=8"></script>
     <script vite-ignore src="/assets/js/stilledev-preferences.js"></script>
     <script vite-ignore defer src="/assets/js/stilledev-music.js?v=8"></script>
-    <script vite-ignore defer src="/assets/js/stilledev-clipboard.js?v=1"></script>
+    <script vite-ignore defer src="/assets/js/stilledev-clipboard.js?v=3"></script>
     <script vite-ignore defer src="/assets/js/stilledev-prelaunch.js?v=44"></script>
       <script type="application/ld+json">
       {
@@ -66,6 +67,7 @@
     <div id="studio-dawn" role="progressbar" aria-label="Loading Labs" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100"></div>
     <script vite-ignore src="/assets/js/stilledev-loader.js?v=7" onerror="document.getElementById('studio-dawn')?.remove();document.documentElement.dataset.motion='idle'"></script>
     <noscript><meta http-equiv="refresh" content="0;url=/oliver-stille/basic" /></noscript>
+    <div id="app"></div>
     <!-- The one footer, static so it is present before the scene boots and
          identical to the one the plain HTML pages render. -->
     <div class="stilledev-site-footer" role="contentinfo" data-lenis-prevent>
@@ -78,7 +80,6 @@
       <span class="stilledev-site-footer-copyright">© 2026 Stilledev. All rights reserved.</span>
     </div>
 
-    <div id="app"></div>
     <script type="module" src="./src/main.ts"></script>
 </body>
 </html>

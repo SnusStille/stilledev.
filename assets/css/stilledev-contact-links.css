@@ -1155,23 +1155,6 @@ html[data-prelaunch-locked] .studio-basic-bar button {display:none}
     .studio-address .studio-reach {gap:9px}
     .studio-address .studio-reach > a span {display:none}
 }
-#studio-share {
-    position:fixed;inset:0;margin:auto;padding:32px 22px 24px;box-sizing:border-box;
-    background:linear-gradient(145deg,#102834,#040b12);color:#eafffa;
-    width:min(360px,92vw);max-height:92dvh;overflow:auto;text-align:center;
-    border:1px solid #bcfcff47;border-radius:26px;font:14px/1.4 nbarchitekt,monospace;
-    pointer-events:auto;overscroll-behavior:contain;
-}
-#studio-share::backdrop {background:#010810e6}
-#studio-share h2 {margin:0 0 20px;font:inherit;font-size:19px}
-#studio-share img {display:block;margin:auto;width:min(64vw,46dvh,216px);height:auto;border-radius:10px}
-#studio-share button {
-    background:#bcffeb10;color:inherit;font:inherit;min-height:44px;
-    padding:0 16px;border:1px solid #abeaf555;border-radius:28px;cursor:pointer;
-}
-#studio-share form button {position:absolute;right:9px;top:9px;border:none;font:24px/1 sans-serif;width:44px;padding:0}
-#studio-share button:is(:hover,:focus-visible) {background:#acfeea;color:#031215}
-#studio-share [role=status]:not(:empty) {display:block;color:#a6f6e1;margin-top:12px}
 @media (max-height:460px) and (orientation:landscape) {
     .studio-address .studio-reach > a {font-size:clamp(11px,2.4vw,15px)}
     .studio-address .studio-reach {gap:5px}

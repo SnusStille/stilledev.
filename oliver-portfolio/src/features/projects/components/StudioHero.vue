@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { locale } from "../../../i18n/store";
-import { t } from "../../../i18n/utils/translate";
 import type { ProjectContent } from "../../../content/types";
 
 const ecosystem = import.meta.env.VITE_STILLE_ECOSYSTEM === "development"
@@ -136,8 +135,6 @@ onBeforeUnmount(() => {
       <div class="actions">
         <a :href="quick ? '/oliver-profile/studio/quick-fixes.html' : '/oliver-profile/studio/brief.html'" class="start" data-hoversound="hover">{{ german ? "Mit BudAI starten" : "Start with BudAI" }} <span aria-hidden="true"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 13L13 3M4 3H13V12"/></svg></span></a>
         <a v-if="ecosystem" :href="quick ? '/ecosystem/?mode=quick' : '/ecosystem/?mode=custom'" class="start">Try in Playground <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 13L13 3M4 3H13V12"/></svg></a>
-        <button type="button" :data-copy-text="'https://stilledev.se/oliver-stille/project/' + (quick ? 'quick-fixes' : 'custom-websites')" :data-copy-done="t('project-link-copied')">{{ t("copy-project-link") }}</button>
-        <span data-copy-feedback role="status"></span>
       </div>
     </div>
     <div ref="instrument" class="instrument" :class="{ paused, controls, autoplayBlocked }">
@@ -171,14 +168,12 @@ onBeforeUnmount(() => {
 h1{font:var(--font-weight-bold) clamp(44px,6.35vw,136px)/.93 var(--font-studio);letter-spacing:-.05em;margin:24px 0}
 h1 span,.stages button[aria-pressed=true],button:hover{color:var(--mist)}
 .lead,.process p{font:var(--font-weight-light) clamp(16px,1.3vw,22px)/1.55 var(--font-studio);color:#c0d0d5;max-width:39ch;text-wrap:pretty}
-.actions{margin-top:30px;flex-wrap:wrap;gap:12px 24px}
+.actions{margin-top:30px;flex-wrap:wrap;gap:12px}
+ .actions .start + .start{background:#07141a9c;color:#c9fff5;border:1px solid #91eee460}
 button,.start{background:none;border:0;color:inherit;cursor:pointer;font:inherit;letter-spacing:inherit;text-transform:inherit;padding:0;min-height:44px}
 .start{display:flex;align-items:center;gap:24px;padding:12px 21px;border-radius:32px;text-decoration:none;background:linear-gradient(112deg,#bbf8df,#99dede);color:#06181d;box-shadow:0 10px 38px #61f1cf20}
 .start span{display:inline-flex;transition:transform .28s}
 .start:hover span{transform:translate(3px,-3px)}
-.actions button{color:#b4c8ce;font-size:11px}
-.actions button:hover{color:white}
-[data-copy-feedback]{max-width:100%;overflow-wrap:anywhere}
 .instrument{display:grid;place-items:center;position:relative;aspect-ratio:1;width:100%;min-width:0}
 .instrument video{position:absolute;width:135%;height:100%;max-width:none;object-fit:cover;mix-blend-mode:screen;mask-image:radial-gradient(ellipse 52% 54%,#000 46%,transparent 99%)}
 .instrument.controls video{width:100%;height:auto;object-fit:contain;mix-blend-mode:normal;mask-image:none;z-index:2}
@@ -199,7 +194,7 @@ button,.start{background:none;border:0;color:inherit;cursor:pointer;font:inherit
  .label{margin-top:14px;font-size:10px}
  .lead{max-width:50ch}
  .actions{margin-top:18px;font-size:11px;gap:12px}
- .start{padding:10px 15px;gap:12px}
+ .start{padding:10px 12px;gap:6px;letter-spacing:0;font-size:clamp(10px,2.7vw,12px)}
  .process{grid-template-columns:1fr;gap:14px;margin-top:32px}
  .stages{justify-content:space-between}
  .process p{font-size:15px}

@@ -196,7 +196,7 @@
     print.addEventListener("click", async () => {
         neutral();
         try {
-            const { openPrints } = await import("/assets/js/stilledev-prints.js?v=2");
+            const { openPrints } = await import("/assets/js/stilledev-prints.js?v=3");
             if (visible) openPrints();
         } catch { print.hidden = true; }
     });
