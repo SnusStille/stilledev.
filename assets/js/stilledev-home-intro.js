@@ -115,22 +115,31 @@
     let press;
     const clear = () => { press = null; };
     const radius = () => Math.min(innerHeight * .17, innerWidth * .31);
+    // Observe taps before the pre-launch shield consumes the release. Never
+    // cancel the event: pan and Work interactions still belong to the scene.
+    const capture = { passive: true, capture: true };
     window.addEventListener("pointerdown", e => {
         clear();
-        if (!visible || !e.isPrimary || e.button !== 0 || reduced.matches ||
+        if (!visible || !e.isPrimary || e.button !== 0 ||
             e.target.closest?.("button, a, input, dialog, .cookie-panel, .stilledev-site-footer")) return;
         if (Math.hypot(e.clientX - innerWidth/2, e.clientY - innerHeight/2) < radius()) {
-            press = {x: e.clientX, y: e.clientY, time: performance.now()};
+            press = {x: e.clientX, y: e.clientY, time: e.timeStamp, id: e.pointerId};
         }
-    }, { passive: true });
-    window.addEventListener("pointercancel", clear);
+    }, capture);
+    window.addEventListener("pointercancel", clear, capture);
+    window.addEventListener("blur", clear);
+    window.addEventListener("pointermove", e => {
+        if (press && Math.hypot(e.clientX-press.x, e.clientY-press.y) >= 10) clear();
+    }, capture);
     window.addEventListener("pointerup", e => {
-        if (!press || !e.isPrimary) return;
+        if (!press || press.id !== e.pointerId) return;
         const {x,y,time} = press;
         clear();
-        if (visible && !reduced.matches && performance.now()-time < 550 &&
-            Math.hypot(x-e.clientX, y-e.clientY) < 10) orbit();
-    }, { passive: true });
+        if (visible && home() && atTop() && e.timeStamp-time < 550 && Math.hypot(x-e.clientX, y-e.clientY) < 10) {
+            window.StilledevSky?.next();
+            if (!reduced.matches) orbit();
+        }
+    }, capture);
     function orbit() {
         star?.cancel();
         const canvas = document.createElement("canvas");
@@ -147,10 +156,11 @@
         let frame;
         star = { cancel() { cancelAnimationFrame(frame); canvas.remove(); star = null; } };
         const start = performance.now();
+        const ember = window.StilledevSky?.index === 1;
         const flare = ctx.createRadialGradient(0,0,0,0,0,34);
         flare.addColorStop(0,"#fff");
-        flare.addColorStop(.08,"#bfffee");
-        flare.addColorStop(.3,"#6deeff55");
+        flare.addColorStop(.08,ember ? "#ffeed0" : "#bfffee");
+        flare.addColorStop(.3,ember ? "#ffae6d55" : "#6deeff55");
         flare.addColorStop(1,"#41eaff00");
         function draw(now) {
             const t = Math.max(0,(now-start)/1840);
@@ -163,7 +173,7 @@
                 const x = orbit*Math.cos(angle), y = orbit*z*(.25+.06*Math.sin(27*f));
                 if (z < 0 && Math.hypot(x,y) < r) continue;
                 ctx.globalAlpha = Math.min(1,t*13,(1-t)*4) * Math.pow(1-f,2) * (z < 0 ? .4 : 1);
-                ctx.fillStyle = i%4 ? "#aaffea" : "#fcf2ca";
+                ctx.fillStyle = ember ? "#ffe0aa" : i%4 ? "#aaffea" : "#fcf2ca";
                 ctx.beginPath();
                 ctx.arc(x,y,1.85-1.1*f,0,2*Math.PI);
                 ctx.fill();
@@ -186,7 +196,7 @@
     print.addEventListener("click", async () => {
         neutral();
         try {
-            const { openPrints } = await import("/assets/js/stilledev-prints.js?v=1");
+            const { openPrints } = await import("/assets/js/stilledev-prints.js?v=2");
             if (visible) openPrints();
         } catch { print.hidden = true; }
     });

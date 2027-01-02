@@ -2585,7 +2585,19 @@ void main() {
     gl_FragColor = vec4((border.rgb * border.a + fill.rgb * fill.a * (1. - border.a)) / alpha, uAlpha * alpha);
 }{@}AboutComposite.fs{@}void main() {
     gl_FragColor = texture2D(tDiffuse, vUv);
-}{@}studioMetal.glsl{@}
+}{@}studioEdition.glsl{@}
+// The same atmosphere illuminates the sky, the silver and its satellites.
+// x/y are the two alternate light weights. z travels out from the seal once.
+vec3 studioTint(vec3 rgb, vec3 w, vec3 amber, vec3 ice) {
+    return rgb + (amber-rgb)*w.x + (ice-rgb)*w.y;
+}
+float studioWave(float r, float front) {
+    if(front<=0. || front>=1.) return 0.;
+    float d=r-.035-.96*front;
+    return (exp(-abs(d)*95.)+.28*exp(-abs(d)*23.))*smoothstep(0.,.16,front)*(1.-smoothstep(.55,1.,front));
+}
+{@}studioMetal.glsl{@}
+#require(studioEdition.glsl)
 // Two softboxes reflected in the bevel, plus a long horizon reflected
 // across the face. The fine brushed finish fades out below pixel size.
 vec3 studioMetal(vec3 env, vec3 N, vec3 V, vec3 point, float t) {
@@ -2611,6 +2623,7 @@ uniform sampler2D tNormal;
 uniform sampler2D tRefraction;
 uniform float uBadgeMotion;
 uniform float uBadgePulse;
+uniform vec3 uEdition;
 uniform float uAlpha;
 uniform float uNormalScale;
 uniform float uScrollDelta;
@@ -2644,7 +2657,7 @@ void main() {
     // assembly. The rail and its normals must stay in the same frame.
     if (length(position.xy) > .365) {
         float t=time*uBadgeMotion;
-        float spin=t*.58+.33;
+        float spin=t*.58+.33+6.2831853*smoothstep(0.,1.,uEdition.z);
         float cant=.72+.32*sin(t*.71)+.08*uBadgePulse;
         float tilt=-.42+.18*sin(t*.42);
         mat2 axle=mat2(cos(spin),sin(spin),-sin(spin),cos(spin));
@@ -2684,6 +2697,11 @@ void main() {
         vec3 tint=mix(vec3(.29,.98,.90),vec3(.59,.66,1.),smoothstep(-.32,.32,vPos.x));
         metal=metal*mix(tint,vec3(1.),.35)+tint*(.15+.62*frost+.32*uBadgePulse);
     }
+    vec3 key=studioTint(vec3(.36,.97,1.),uEdition,vec3(1.,.57,.21),vec3(.58,.84,1.));
+    float flare=studioWave(length(vPos)*.46,uEdition.z);
+    metal=studioTint(metal,uEdition,metal.bgr*vec3(1.05,.87,.79)+vec3(.035,.004,.021),
+        metal*vec3(.81,1.,1.14)+vec3(.05,.035,.01));
+    metal+=key*(flare*.49+.17*(uEdition.x+uEdition.y)*smoothstep(.30,.34,length(vPos.xy)));
     #drawbuffer Color gl_FragColor = vec4(metal,uAlpha);
     #drawbuffer Refraction gl_FragColor = vec4(0.);
 }{@}ChatBGShader.glsl{@}#!ATTRIBUTES
@@ -3874,6 +3892,7 @@ void main() {
 }{@}studioSky.glsl{@}// Polar light projected behind the metal, in the existing composite pass.
 // The two folds share a vanishing point behind the mark, but drift at
 // different depths. Feather subpixel details on a low-resolution buffer.
+#require(studioEdition.glsl)
 vec3 lightFold(vec2 p, float t, float farLayer, float drift, float passage) {
     float x = p.x + drift * mix(.052,.026,farLayer);
     float phase = t*.16 + 3.2*passage;
@@ -3897,12 +3916,79 @@ vec3 lightFold(vec2 p, float t, float farLayer, float drift, float passage) {
     vec3 silk = mix(vec3(.045,.76,.62),vec3(.27,.29,.88),band);
     silk += vec3(.16,.29,.26)*exp(-abs(x-.17)*5.);
     silk += vec3(.28,.11,.08)*smoothstep(.54,.91,x);
-    return silk*light;
+    vec3 dusk=mix(vec3(.99,.31,.095),vec3(.55,.17,.68),band)+vec3(.19,.28,.09)*exp(-abs(x+.14)*4.);
+    vec3 winter=mix(vec3(.16,.42,.71),vec3(.49,.85,1.),band);
+    return studioTint(silk,uEdition,dusk,winter)*light;
+}
+// A dark limb with a moving solar bead, or a distant ice world. Work in
+// aspect-correct coordinates, and shade only pixels near the planet.
+float frostHash(vec2 p) {
+    vec3 a=fract(p.xyx*vec3(.1031,.103,.0973));
+    a+=dot(a,a.yzx+33.33);
+    return fract((a.x+a.y)*a.z);
+}
+float frost(vec2 p) {
+    vec2 i=floor(p), f=fract(p);
+    f=f*f*(3.-2.*f);
+    return mix(mix(frostHash(i),frostHash(i+vec2(1.,0.)),f.x),
+               mix(frostHash(i+vec2(0.,1.)),frostHash(i+1.),f.x),f.y);
+}
+vec3 skyBody(vec3 bg,vec2 p,float t,float passage,vec3 w) {
+    float weight=w.x+w.y;
+    if(weight<.001) return bg;
+    float aspect=resolution.x/resolution.y;
+    float wide=smoothstep(.71,1.42,aspect);
+    float rad=mix(.047,.116,wide);
+    vec2 origin=vec2(-min(.32*aspect,.57),mix(.228,.153,wide)-.13*passage);
+    vec2 v=(p-origin)/rad;
+    float r=length(v);
+    float aa=1.2/(rad*resolution.y);
+    float phase=.52+.23*sin(t*.23);
+    vec2 light=vec2(cos(phase),sin(phase));
+    float warm=w.x/weight;
+    vec3 sunshine=vec3(1.,.51,.21);
+    vec3 rim=mix(vec3(.32,.68,1.),sunshine,warm);
+    float edge=abs(r-1.);
+    float direct=dot(v,light);
+    float lit=clamp(.5+.5*direct/max(.02,r),0.,1.);
+    float halo=exp(-edge*3.)*.52+exp(-edge*.92)*.26;
+    vec3 body=bg+rim*halo*(.32+.52*lit);
+    if(r<1.+aa) {
+        float z=sqrt(max(0.,1.-r*r));
+        vec3 face=vec3(.023,.011,.036)+vec3(.107,.029,.028)*(1.-z);
+        if(w.y>.001){
+            vec3 normal=vec3(v,z);
+            float sun=max(0.,dot(normal,vec3(light*.962,-.273)));
+            vec2 uv=vec2(v.y*.55-v.x,v.x*.55+v.y)*2.65+vec2(.02*t,.52*z);
+            float mineral=.55*frost(uv)+.28*frost(uv*3.)+.17*frost(uv*9.);
+            float crack=.16*exp(-abs(mineral-.49)*55.);
+            vec3 frozen=mix(vec3(.033,.095,.16),vec3(.58,.82,.98),mineral*mineral+crack);
+            frozen=frozen*(.26+2.35*sun)+vec3(.08,.2,.29)*pow(1.-z,2.);
+            face=mix(frozen,face,warm);
+        }
+        body=mix(face,body,smoothstep(1.-aa,1.+aa,r));
+    }
+    // Corona filaments, a thin limb and the last exposed point of the sun.
+    if(r<2.8) {
+        if(w.x>.001 && r>.98){
+            vec2 d=v/r;
+            float ray=.56+.25*sin(89.*d.x+48.*d.y+t*.31)+.17*cos(123.*d.y-72.*d.x);
+            body+=warm*sunshine*ray*exp(-edge*5.)*(.25+.84*lit);
+        }
+        body+=rim*(.29+lit)*exp(-edge*min(110.,1.3/aa));
+        body+=rim*lit*.41*exp(-edge*17.);
+        vec2 delta=v-light;
+        float bead=exp(-length(delta)*11.)+.57*exp(-abs(delta.x)*2.7-abs(delta.y)*66.);
+        body+=mix(vec3(.43,.88,1.),vec3(1.,.84,.56),warm)*bead*(.19+1.6*warm);
+    }
+    return mix(bg,body,weight*(1.-smoothstep(.12,.75,passage)));
 }
 vec3 studioSky(vec2 p, float t, float drift, float passage) {
     vec2 q=p+vec2(0.,.035-.18*passage);
     float r=length(p);
-    vec3 sky=vec3(.003,.011,.029) + lightFold(q,t,0.,drift,passage)*.83 + lightFold(q,t,1.,drift,passage)*.44;
+    float pulse=studioWave(r,uEdition.z);
+    q.y+=.028*pulse+.035*uEdition.x*sin(4.2*p.x+t*.3)-.045*uEdition.y*cos(3.2*p.x);
+    vec3 sky=studioTint(vec3(.003,.011,.029),uEdition,vec3(.026,.002,.027),vec3(.004,.024,.049)) + lightFold(q,t,0.,drift,passage)*.83 + lightFold(q,t,1.,drift,passage)*.44;
     // A long thin luminous orbit curves round the hero, dissolving at the sides.
     vec2 o=mat2(.93358,-.35837,.35837,.93358)*p;
     vec2 ellipse=o*vec2(1.,2.55+.18*sin(t*.27));
@@ -3911,13 +3997,16 @@ vec3 studioSky(vec2 p, float t, float drift, float passage) {
     float width=max(.00065,fwidth(length(ellipse)));
     float fade=smoothstep(.04,.44,abs(o.x));
     float arc=1.-smoothstep(.0,1.3*width,edge);
-    sky+=mix(vec3(.24,.91,.92),vec3(.41,.44,1.),smoothstep(-.5,.4,o.x))*fade*(.30*arc+.13*exp(-edge*44.));
+    vec3 stream=studioTint(mix(vec3(.24,.91,.92),vec3(.41,.44,1.),smoothstep(-.5,.4,o.x)),uEdition,
+                           vec3(.97,.56,.25),vec3(.62,.85,1.));
+    sky+=stream*fade*(.30*arc+.13*exp(-edge*44.));
     float a=t*.34+2.7;
     vec2 d=o-radius*vec2(cos(a),sin(a)/(2.55+.18*sin(t*.27)));
     float spark=exp(-length(d)*84.)+.60*exp(-length(d*vec2(31.,960.)))+.45*exp(-length(d*vec2(920.,50.)));
     sky+=vec3(.68,1.,1.)*spark;
     // The soft corona is behind the emblem, never over the lettering.
-    sky+=vec3(.043,.16,.22)*exp(-abs(r-.15)*14.);
+    sky+=studioTint(vec3(.043,.16,.22),uEdition,vec3(.28,.081,.026),vec3(.088,.21,.33))*exp(-abs(r-.15)*14.);
+    sky+=stream*pulse*(.24+.16*sin(94.*r));
     vec2 st=(p+vec2(drift*.012,t*.0018+passage*.28))*32.;
     vec2 cell=floor(st);
     vec3 h=fract(cell.xyx*vec3(.1031,.103,.0973));
@@ -3925,6 +4014,7 @@ vec3 studioSky(vec2 p, float t, float drift, float passage) {
     vec3 star=fract((h.xxy+h.yzz)*h.zyx);
     float dist=length(fract(st)-.1-.8*star.xy);
     sky+=vec3(.63,.90,1.)*step(.80,star.z)*(1.-smoothstep(.0,.072,dist))*(.60+.34*cos(t*1.1+star.x*31.));
+    sky=skyBody(sky,p,t,passage,uEdition);
     float floorLight=mix(.38,1.,smoothstep(-.45,-.08,p.y));
     return (.23+.77*smoothstep(.10,.24,r))*sky*floorLight;
 }
@@ -3937,6 +4027,7 @@ uniform sampler2D tVolumetricBlur;
 uniform float uPassage;
 uniform float uDrift;
 uniform float uSkyTime;
+uniform vec3 uEdition;
 varying vec2 vUv;
 
 #require(contrast.glsl)
@@ -3960,6 +4051,7 @@ uniform sampler2D tNormal;
 uniform sampler2D tRefraction;
 uniform float uBadgeMotion;
 uniform float uBadgePulse;
+uniform vec3 uEdition;
 uniform float uAlpha;
 uniform float uNormalScale;
 uniform float uScrollDelta;
@@ -3995,7 +4087,7 @@ void main() {
     // assembly. The rail and its normals must stay in the same frame.
     if (length(position.xy) > .365) {
         float t=time*uBadgeMotion;
-        float spin=t*.58+.33;
+        float spin=t*.58+.33+6.2831853*smoothstep(0.,1.,uEdition.z);
         float cant=.72+.32*sin(t*.71)+.08*uBadgePulse;
         float tilt=-.42+.18*sin(t*.42);
         mat2 axle=mat2(cos(spin),sin(spin),-sin(spin),cos(spin));
@@ -4035,6 +4127,11 @@ void main() {
         vec3 tint=mix(vec3(.29,.98,.90),vec3(.59,.66,1.),smoothstep(-.32,.32,vPos.x));
         metal=metal*mix(tint,vec3(1.),.35)+tint*(.15+.62*frost+.32*uBadgePulse);
     }
+    vec3 key=studioTint(vec3(.36,.97,1.),uEdition,vec3(1.,.57,.21),vec3(.58,.84,1.));
+    float flare=studioWave(length(vPos)*.46,uEdition.z);
+    metal=studioTint(metal,uEdition,metal.bgr*vec3(1.05,.87,.79)+vec3(.035,.004,.021),
+        metal*vec3(.81,1.,1.14)+vec3(.05,.035,.01));
+    metal+=key*(flare*.49+.17*(uEdition.x+uEdition.y)*smoothstep(.30,.34,length(vPos.xy)));
     gl_FragColor = vec4(metal*mix(.24,1.,uVisible),uAlpha);
 }{@}HomeVideoShader.glsl{@}#!ATTRIBUTES
 
@@ -5329,6 +5426,7 @@ uniform vec2 uContrast;
 uniform float uScroll;
 uniform float uContact;
 uniform float uStudioSkyTime;
+uniform vec3 uEdition;
 #require(studioSky.glsl)
 uniform float uScrollDelta;
 uniform vec2 uMouse;
@@ -5401,6 +5499,8 @@ void main() {
     gradient = hsv2rgb(gradient);
     gradient = mix(gradient, uUIColor, uUIBlend * 0.75);
 
+    gradient = studioTint(gradient, uEdition, vec3(.83,.34,.19), vec3(.22,.6,.86));
+
     // Glows
     color += pow(getUnrealBloom(uv), vec3(1.8)) * mix(1.0, 1.1, fluidEdge);
     color += pow(texture2D(tLightStreak, uv).rgb, vec3(1.25));
@@ -5414,7 +5514,8 @@ void main() {
     float gNoise = (0.5 + cnoise(noiseUV*mix(1.1, 0.6, uMobile) + time * 0.03 + uScroll * 0.08 + uContact * 0.2) * 0.5);
     vec2 gradientUV = squareUV;
     float cornerNoise = 0.7 * mix(1.6, 1.5, uMobile) * smoothstep(uGradient.x, uGradient.y * 0.9, length(gradientUV-0.5));;
-    color = blendAdd(color, gradient, (0.05 + pow(cornerNoise * gNoise, 2.0))*(1.-.83*uContact));
+    float cornerGain = mix(.2, 1., smoothstep(.72, 1.32, resolution.x / resolution.y));
+    color = blendAdd(color, gradient, (0.05 + pow(cornerNoise * gNoise, 2.0))*(1.-.83*uContact)*cornerGain);
     // Keep the landing sky across the whole viewport, even if Contact was
     // opened from a different world. The DOM supplies only a legibility fade.
     if (uContact > .001) {

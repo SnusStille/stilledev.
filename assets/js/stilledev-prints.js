@@ -56,6 +56,38 @@ function draw(canvas, index, portrait, proof) {
         if (i%10===0) { c.lineWidth = 34; c.globalAlpha = .017; c.stroke(); }
     }
     c.restore();
+    // Keep the sun or the frozen planet above a phone's lock-screen centre.
+    if (index) {
+        c.save();
+        c.translate(portrait ? -386 : -788, portrait ? -756 : -286);
+        const radius = portrait ? 132 : 155;
+        glow(0,0,radius*3.5,ice+"45");
+        glow(0,0,radius*1.6,ice+"8a");
+        c.globalCompositeOperation="source-over";
+        const planet = c.createRadialGradient(-32,53,24,-22,27,radius*1.35);
+        if (index === 1) {
+            planet.addColorStop(0,"#0e0716"); planet.addColorStop(.8,"#2b1220");
+            planet.addColorStop(1,"#863728");
+        } else {
+            planet.addColorStop(0,"#0b172b"); planet.addColorStop(.54,"#1d4472");
+            planet.addColorStop(.85,"#83d0f9"); planet.addColorStop(1,"#efffff");
+        }
+        c.beginPath(); c.arc(0,0,radius,0,Math.PI*2);
+        c.fillStyle=planet; c.fill();
+        c.strokeStyle=ice; c.lineWidth=2; c.stroke();
+        c.globalCompositeOperation="lighter";
+        if (index === 1) {
+            glow(radius*.8,-radius*.6,97,"#ffab5ef1");
+            glow(radius*.8,-radius*.6,35,"#fff8eaff");
+        } else {
+            c.globalCompositeOperation="source-over";
+            c.clip();
+            for(let i=0;i<1000;i++){
+                glow((noise()-.5)*radius*2,(noise()-.5)*radius*2,noise()*40,"#bed2ff16");
+            }
+        }
+        c.restore();
+    }
     // Two arcs of the same inclined orbit, passing behind and in front of the relief.
     function arc(start) {
         c.save();
@@ -95,6 +127,7 @@ export function openPrints() {
             </div>
             <div class="print-format" role="group" aria-label="Orientation"><button>Phone</button><button>Desktop</button></div>
             <button type="button" class="print-save" disabled>Download PNG <svg viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.5"><path d="M12 3v13m-5-5 5 5 5-5M4 16v5h16v-5"/></svg></button>
+            <button type="button" class="print-share">Copy scene link <svg viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.5"><path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-2 2M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l2-2"/></svg></button>
             <small role="status"></small>
         </div>`;
     document.body.append(dialog);
@@ -103,7 +136,7 @@ export function openPrints() {
     const status = dialog.querySelector("[role=status]");
     const colors = [...dialog.querySelectorAll(".print-swatches button")];
     const sizes = [...dialog.querySelectorAll(".print-format button")];
-    let portrait = innerHeight>innerWidth, index = 0, loaded = false;
+    let portrait = innerHeight>innerWidth, index = window.StilledevSky?.index ?? 0, loaded = false;
     function refresh() {
         colors.forEach((b,i) => b.setAttribute("aria-pressed", i===index));
         sizes.forEach((b,i) => b.setAttribute("aria-pressed", portrait===(i===0)));
@@ -116,10 +149,18 @@ export function openPrints() {
     for (const type of ["pointerdown","pointerup","mousemove","mousedown","mouseup","click","keydown","keyup","wheel","touchmove"]) {
         dialog.addEventListener(type, e => e.stopPropagation());
     }
-    colors.forEach((b,i) => b.onclick = () => { index=i; refresh(); });
+    colors.forEach((b,i) => b.onclick = () => { index=i; window.StilledevSky?.select(index); refresh(); });
     sizes.forEach((b,i) => b.onclick = () => { portrait=i===0; refresh(); });
     dialog.querySelector(".print-close").onclick = () => dialog.close();
     dialog.onclose = () => dialog.remove();
+    dialog.querySelector(".print-share").onclick = async () => {
+        const name = studies[index][0];
+        const link = "https://www.stilledev.se/?sky="+name.toLowerCase();
+        try {
+            await navigator.clipboard.writeText(link);
+            status.textContent = name+" scene link copied.";
+        } catch { status.textContent = link; }
+    };
     save.onclick = () => {
         save.disabled = true;
         const full = document.createElement("canvas");
@@ -137,6 +178,7 @@ export function openPrints() {
         });
     };
     dialog.showModal();
+    dialog.querySelector(".print-close").focus();
     refresh();
     relief.decode().then(() => { loaded = true; if(dialog.open) refresh(); }).catch(() => {
         status.textContent = "The image could not load. Reopen to retry.";

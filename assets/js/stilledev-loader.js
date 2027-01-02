@@ -5,6 +5,10 @@
     const labs = document.body.hasAttribute("data-stilledev-labs-document");
     const reduced = matchMedia("(prefers-reduced-motion: reduce)");
     const project = labs && location.pathname.startsWith("/oliver-stille/project/");
+    if (!labs) {
+        const edition = new URLSearchParams(location.search).get("sky");
+        if (edition === "eclipse" || edition === "glacier") document.documentElement.dataset.sky = edition;
+    }
     let parked = project;
     let safety;
     el.hidden = parked;

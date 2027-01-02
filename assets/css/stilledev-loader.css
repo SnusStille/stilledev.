@@ -94,3 +94,10 @@
     @keyframes dawn-launch {from{transform:rotateY(-65deg) rotateZ(-32deg) translateZ(calc(var(--dial)*-2))}to{transform:rotateY(0deg)}}
     @keyframes dawn-drift {to{transform:translate(1%,2%) scale(1.08) rotate(-2deg)}}
 }
+/* A shared scene link opens in the light of that scene. */
+[data-sky="eclipse"] #studio-dawn .dawn-light {filter:hue-rotate(164deg) saturate(.86)}
+[data-sky="eclipse"] #studio-dawn .dawn-stage {filter:hue-rotate(173deg)}
+[data-sky="eclipse"] #studio-dawn em {filter:hue-rotate(189deg)}
+[data-sky="glacier"] #studio-dawn .dawn-light {filter:saturate(.6) hue-rotate(12deg)}
+[data-sky="glacier"] #studio-dawn .dawn-plane {color:#b7e9ff}
+[data-sky] #studio-dawn :is(b,i) {color:var(--stellar,#adffed)}

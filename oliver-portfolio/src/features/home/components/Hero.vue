@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ref, watch } from "vue";
+import StudioClock from "./StudioClock.vue";
 import { patterns } from "../../../three/objects/room/tide";
 import { terminal, pattern, art, openScreen, editorOpen, paused, offset, saveTide, code } from "../../../three/objects/room/terminal";
 const viewer = ref<HTMLDialogElement>();
@@ -26,6 +27,7 @@ const arc = stars.map(point => point.join(",")).join(" ");
 
 <template>
   <div class="hero" :class="{ 'has-aurora': aurora }">
+    <StudioClock />
     <div class="hero-sky" aria-hidden="true"></div>
     <svg v-if="aurora" class="hero-chart" viewBox="0 0 160 120" aria-hidden="true" focusable="false">
       <g fill="#bef6ff" class="hero-field">

@@ -16,7 +16,7 @@ let now=0;
 const media={matches:false};
 const modules={
     three, vue:{ref:value=>({value})},
-    "./climate":{sky,sunPosition:()=>[.63,-.43]},
+    "./climate":{sky},
     "../../animations/scenes":{sceneWeights},
     "../../animations/transitions/about":{aboutProgress:{value:.4}},
     "../core/scene":{scene}, "./room":{room}, "../utils/raycast":{raycast},
@@ -31,6 +31,8 @@ function source(name){
         require:key=>{assert(Object.hasOwn(modules,key),key);return modules[key];}});
     return exports;
 }
+modules["./climate"].sunPosition=source("climate").sunPosition;
+modules["./solarDay"]=source("solarDay");
 const preview=source("daylight");
 modules["./daylight"]=preview;
 preview.toggleDay();

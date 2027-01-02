@@ -6,8 +6,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <base href="/">
     <link href="https://stilledev.se" rel="canonical">
-    <link rel="preload" as="script" href="/assets/js/stilledev-loader.js?v=6">
-    <link rel="stylesheet" href="/assets/css/stilledev-loader.css?v=6">
+    <link rel="preload" as="script" href="/assets/js/stilledev-loader.js?v=7">
+    <link rel="stylesheet" href="/assets/css/stilledev-loader.css?v=7">
     <title>Stilledev</title>
     <meta name="description" content="Oliver Stille builds custom websites, software and AI solutions through Stilledev EF in Gothenburg, Sweden. Designed around your business.">
     <meta property="og:url" content="https://stilledev.se">
@@ -80,7 +80,7 @@
             // handler. It cancels touchstart, which suppresses the click on
             // touch laptops and mobile browsers using desktop mode.
             function keepNativeTap(event) {
-                if (event.target.closest?.(".contact-directory, .studio-atlas, .stilledev-site-footer, .prelaunch-release-actions, .prelaunch-reveal, .studio-basic-bar, .light-print, #light-studies, #launch-night, #studio-share")) {
+                if (event.target.closest?.(".contact-directory, .studio-atlas, .stilledev-site-footer, .prelaunch-release-actions, .prelaunch-reveal, .studio-basic-bar, .sky-dial, .light-print, #light-studies, #launch-night, #studio-share")) {
                     event.stopImmediatePropagation();
                 }
             }
@@ -96,7 +96,7 @@
     <link rel="stylesheet" href="/assets/css/stilledev-contact-links.css?v=36">
     <link rel="stylesheet" href="/assets/css/stilledev-scene-labels.css?v=2">
     <script src="/assets/js/stilledev-preferences.js?v=2"></script>
-    <script>!function(){window._ENV_='production';window._CMS_="%CMS%";window._UNSUPPORTED_PAGE_=window.StilledevPolicyEntry?window.StilledevLegalFallback+location.hash:"/unsupported.html";try{eval("let obj = {}; obj?.prop")}catch(e){window.studioBasicView();return}window._CACHE_="1780406240914",window.UIL_STATIC_PATH="assets/data/uil.1780406240914.json?v=10";var p,s="assets/js/app."+window._CACHE_+".js?v=argent-21",h=document.head,e=document.createElement("link");e.href=s,e.rel="preload",e.as="script",h.appendChild(e),(e=document.createElement("script")).src=s,e.async=!0,e.onerror=window.studioBasicView,h.appendChild(e)}();</script>
+    <script>!function(){window._ENV_='production';window._CMS_="%CMS%";window._UNSUPPORTED_PAGE_=window.StilledevPolicyEntry?window.StilledevLegalFallback+location.hash:"/unsupported.html";try{eval("let obj = {}; obj?.prop")}catch(e){window.studioBasicView();return}window._CACHE_="1780406240914",window.UIL_STATIC_PATH="assets/data/uil.1780406240914.json?v=10";var p,s="assets/js/app."+window._CACHE_+".js?v=argent-22",h=document.head,e=document.createElement("link");e.href=s,e.rel="preload",e.as="script",h.appendChild(e),(e=document.createElement("script")).src=s,e.async=!0,e.onerror=window.studioBasicView,h.appendChild(e)}();</script>
     <style>
     .stilledev-signature, .stilledev-cookie-settings {
         position: fixed;
@@ -147,12 +147,12 @@
     .stilledev-footer-links a:hover, .stilledev-footer-links a:focus-visible { color: #fff; }
 
     </style>
-    <link rel="stylesheet" href="/assets/css/stilledev-intro.css?v=1">
+    <link rel="stylesheet" href="/assets/css/stilledev-intro.css?v=2">
     <link rel="stylesheet" href="/assets/css/stilledev-conversation.css?v=8">
     <link rel="stylesheet" href="/assets/css/stilledev-transitions.css?v=7">
     <link rel="stylesheet" href="/assets/css/stilledev-site-footer.css?v=4">
     <link rel="stylesheet" href="/assets/css/stilledev-gate.css?v=5">
-    <link rel="stylesheet" href="/assets/css/stilledev-prelaunch.css?v=32">
+    <link rel="stylesheet" href="/assets/css/stilledev-prelaunch.css?v=33">
     <link rel="stylesheet" href="/assets/css/stilledev-launch-tools.css?v=2">
     <script src="/assets/js/stilledev-page-transition.js?v=8"></script>
     <link rel="stylesheet" href="/assets/css/stilledev-policy-scene.css?v=21">
@@ -212,13 +212,14 @@
       ]
     }
     </script>
-    <script defer src="/assets/js/stilledev-home-intro.js?v=8"></script>
+    <script defer src="/assets/js/stilledev-sky.js?v=1"></script>
+    <script defer src="/assets/js/stilledev-home-intro.js?v=9"></script>
     <script defer src="/assets/js/stilledev-chrome-reveal.js?v=3"></script>
     <link rel="stylesheet" href="/assets/css/stilledev-harbour.css?v=6">
 </head>
 <body data-cookie-notice>
     <div id="studio-dawn" role="progressbar" aria-label="Loading Stilledev" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100"></div>
-    <script src="/assets/js/stilledev-loader.js?v=6" onerror="document.getElementById('studio-dawn')?.remove();document.documentElement.dataset.motion='idle'"></script>
+    <script src="/assets/js/stilledev-loader.js?v=7" onerror="document.getElementById('studio-dawn')?.remove();document.documentElement.dataset.motion='idle'"></script>
     <noscript><main style="max-width:44rem;margin:15vh auto;padding:2rem;font-family:Helvetica,Arial,sans-serif;color:#eef5f1">
         <h1>Stilledev — websites, software &amp; AI by Oliver Stille</h1>
         <p>Independent digital studio in Gothenburg, Sweden. Custom websites, software and AI solutions designed around your business.</p>
@@ -331,6 +332,13 @@
         </div>
     </dialog>
     <div class="stilledev-home-intro" data-home-intro inert>
+        <button type="button" class="sky-dial" hidden>
+            <span class="sky-globe" aria-hidden="true"></span>
+            <span class="sky-name" aria-hidden="true">Fjord</span>
+            <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.25" aria-hidden="true">
+                <path d="M2 7a6 6 0 0 1 11-2m0-4v4H9M14 9a6 6 0 0 1-11 2m0 4v-4h4"/>
+            </svg>
+        </button>
         <div class="intro-type">
             <h1 class="stilledev-home-intro-lead">We build websites, software and AI solutions.</h1>
             <button type="button" class="light-print" aria-label="Explore Stilledev wallpapers" aria-haspopup="dialog" title="Stilledev wallpapers" hidden></button>

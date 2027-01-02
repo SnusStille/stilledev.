@@ -1,6 +1,6 @@
 import { Box3, BoxGeometry, CanvasTexture, Group, Mesh, MeshBasicMaterial, SRGBColorSpace } from "three";
 import { room } from ".";
-import { sampleTime, toggleDay } from "../daylight";
+import { playing, sampleTime, toggleDay } from "../daylight";
 import { sceneWeights } from "../../../animations/scenes";
 import { raycast } from "../../utils/raycast";
 import type { ClickableBox3 } from "../../types";
@@ -65,7 +65,7 @@ const draw = (force = false) => {
 
   ctx.fillStyle = "rgba(183, 239, 232, 0.62)";
   ctx.font = "400 26px nbarchitekt, monospace";
-  ctx.fillText(sampleTime.value ? "TIME LAPSE" : "GOTHENBURG · SE", w / 2, h - 48);
+  ctx.fillText(playing.value ? "TIME LAPSE" : sampleTime.value ? "PREVIEW" : "GOTHENBURG · SE", w / 2, h - 48);
 
   currentMinute = minute;
   if (texture) texture.needsUpdate = true;

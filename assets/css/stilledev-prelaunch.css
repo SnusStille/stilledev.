@@ -594,3 +594,24 @@ body.stilledev-contact-open .prelaunch-release-actions[data-visible] { visibilit
     background:#abf2e81c;
     color:#c0fff3;
 }
+
+/* Keep the controls off the metal on shallow displays. The action group
+   follows the measured bottom of the clock when it changes layout. */
+@media (min-width:860px) and (max-height:700px) {
+    html[data-prelaunch-locked="true"] .prelaunch-countdown {top:clamp(16px,5vh,36px)}
+}
+@media (max-width:859px) and (max-height:740px) {
+    html[data-prelaunch-locked="true"] .prelaunch-countdown {top:95px;gap:4px;line-height:1.04}
+    .prelaunch-countdown-label {position:absolute;clip-path:inset(50%);white-space:nowrap}
+    .prelaunch-countdown-timer {margin-top:0}
+    .prelaunch-countdown-unit {flex-direction:row;align-items:baseline;gap:2px}
+    .prelaunch-countdown-unit i {font-size:8px}
+    .prelaunch-countdown-unit b {font-size:11px}
+}
+@media (orientation:landscape) and (max-height:555px) {
+    html[data-prelaunch-locked="true"] .prelaunch-countdown {top:104px;left:121px;gap:3px}
+    .prelaunch-release-actions {left:121px}
+    .prelaunch-countdown-label {position:absolute;clip-path:inset(50%);white-space:nowrap}
+    .prelaunch-countdown-date {font-size:1.65em}
+    .prelaunch-countdown-timer {margin-top:0}
+}

@@ -25,6 +25,7 @@ find dist/assets/music -type f -name '*.mp3' ! -name 'Travis Scott - THANK GOD (
 node scripts/forge-s.mjs
 node --check dist/assets/js/app.1780406240914.js
 node scripts/test-mark-motion.mjs
+node scripts/test-studio-light.mjs
 # The scene fetches its CMS data from /cdn at runtime, so the mirror ships with
 # the site. See docs/legal/third-party-licenses.md §7 before changing this.
 cp -R cdn dist/
